@@ -10,7 +10,7 @@
   const BUDGET = Object.freeze({
     arbres: 178, prochesHigh: 12, prochesMedium: 10, feuillusLointains: 84, coniferesLointains: 8, sousBois: 64,
     objetsArbres: 378, trianglesArbres: 471114, sectionsRoute: SEGMENTS,
-    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 6, objets: 986,
+    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 11, objets: 986,
     trianglesDecor: 114228, trianglesTotal: 585342, nappes: 6, trianglesNappes: 108904
   });
   // Début d'automne de la maquette d'Accueil : verts profonds dorés par le contre-jour, sans rouge.
@@ -125,6 +125,54 @@
     }
     return faces;
   }
+  function pinIle(graine) {
+    // Pin de la maquette : fût visible au pied, étages de plateaux d'aiguilles qui se resserrent, cime en pointe, silhouette ajourée.
+    const r = hasard(0x3E71 + graine * 977), faces = [], penche = [(r() - .5) * .05, (r() - .5) * .05];
+    const fut = y => [penche[0] * y * y, y, penche[1] * y * y];
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 5; i++) {
+      const y0 = k * .46, y1 = y0 + .46, q = y => .021 * (1 - y * .82), a = i * Math.PI * .4, b = a + Math.PI * .4;
+      const p = (t, y) => { const c = fut(y); return [c[0] + Math.cos(t) * q(y), y, c[2] + Math.sin(t) * q(y)]; };
+      quad(faces, p(a, y0), p(b, y0), p(b, y1), p(a, y1));
+    }
+    const etages = 11;
+    for (let e = 0; e < etages; e++) {
+      const y = .25 + e / (etages - 1) * .70, t = e / (etages - 1), rayon = (.205 * (1 - t) ** .72 + .022) * (.78 + r() * .40), n = e > 8 ? 3 : e > 5 ? 4 : 5, dep = r() * 6.28;
+      for (let i = 0; i < n; i++) {
+        const a = dep + i / n * Math.PI * 2 + (r() - .5) * .5, e0 = rayon * (.55 + r() * .25), axe = fut(y), c = [axe[0] + Math.cos(a) * e0, y + (r() - .5) * .035 - e0 * .10, axe[2] + Math.sin(a) * e0];
+        const demi = [rayon * .46 + .018, .024 + .012 * (1 - t), rayon * .46 + .018];
+        for (let j = 0; j < 20; j++) {
+          const g = c.map((v, k) => v + (r() + r() - 1) * demi[k]), q = () => g.map((v, k) => v + (r() - .5) * demi[k] * 1.15), tri = [q(), q(), q()], brut = croix(moins(tri[1], tri[0]), moins(tri[2], tri[0]));
+          if (Math.hypot(...brut) < 1e-7) continue;
+          const m = [0, 1, 2].map(k => (tri[0][k] + tri[1][k] + tri[2][k]) / 3), haut = unite([(m[0] - axe[0]) * 1.5, .06 + (m[1] - c[1]) * 1.6, (m[2] - axe[2]) * 1.5]);
+          const envers = produit(brut, haut) < 0, plan = unite(brut).map(v => envers ? -v : v), douce = unite(plan.map((v, k) => v * .45 + haut[k]));
+          // Le pin est deux fois plus haut que large : la normale adoucie doit rester du bon côté après la mise au cube unité.
+          const normale = (plan[0] * douce[0] + plan[2] * douce[2]) * .15 + plan[1] * douce[1] > .01 ? douce : plan;
+          faces.push([...(envers ? [tri[0], tri[2], tri[1]] : tri), normale, normale, normale]);
+        }
+      }
+    }
+    return faces;
+  }
+  function buissonIle() {
+    const r = hasard(0x7B15), faces = [];
+    for (let i = 0; i < 64; i++) {
+      const a = r() * 6.2832, h = r(), e = .46 * Math.sqrt(1 - h * h * .8) * Math.sqrt(r()), c = [Math.cos(a) * e, h * .85, Math.sin(a) * e], q = () => c.map(v => Math.max(0, v + (r() - .5) * .30)), tri = [q(), q(), q()];
+      const brut = croix(moins(tri[1], tri[0]), moins(tri[2], tri[0])), haut = unite([c[0], .28 + c[1], c[2]]); if (Math.hypot(...brut) < 1e-6) continue;
+      const envers = produit(brut, haut) < 0, normale = unite(unite(brut).map((v, k) => (envers ? -v : v) * .5 + haut[k]));
+      faces.push([...(envers ? [tri[0], tri[2], tri[1]] : tri), normale, normale, normale]);
+    }
+    return faces;
+  }
+  // Affleurements de ChatGPT : deux sujets, trois matières chacun.
+  let affleurements = null;
+  function facesPierres() {
+    affleurements = []; const faces = {};
+    if (!B.poste?.rochers) return faces;
+    for (const [k, type] of ['affleurement', 'falaise'].entries()) affleurements.push(B.poste.rochers.creer({ type, niveau: 0 }).filter(p => p.tri.length).map((p, j) => {
+      const nom = 'pierre-' + k + '-' + j; faces[nom] = p.tri; return { nom, mat: p.mat, couleur: p.couleur, echelle: k ? .62 : 1 };
+    }));
+    return faces;
+  }
   function rocher() {
     // Bloc calcaire à facettes franches, posé sur y = 0, large de 1.
     const r = hasard(0x20C5), faces = [], anneaux = [[-.05, .46], [.20, .50], [.42, .36], [.56, .14]], n = 7;
@@ -201,7 +249,7 @@
     }
     if (B.poste) pieces = construirePieces();
     if (pieces) glissiere.length = 0;
-    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), ...facesBranches(), feuille: limbeTombe(), touffe: touffe(), sapin: sapin(), 'arbre-ile': arbreIle(), rocher: rocher() })
+    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), ...facesBranches(), feuille: limbeTombe(), touffe: touffe(), sapin: sapin(), 'arbre-ile': arbreIle(), rocher: rocher(), 'pin-0': pinIle(0), 'pin-1': pinIle(1), 'pin-2': pinIle(2), buisson: buissonIle(), ...facesPierres() })
       .map(([nom, faces]) => [nom, normaliser(faces)]));
   }
   // Pièces des maquettes (src/poste) : glissière à trois lames, vibreur usé sur béton, tapis d'herbe et feuilles mortes.
@@ -239,6 +287,7 @@
     if (!B.botanique?.forme) throw new TypeError('Botanique absente du décor FerroView');
     if (!maillages) maillages = construireMaillages();
     for (const [nom, forme] of Object.entries(maillages)) renderer.forme(PREFIXE + nom, forme.faces);
+    renderer.forme(PREFIXE + 'talus', Array(TALUS).fill([[-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5], [0, 1, 0], [0, 1, 0], [0, 1, 0]]));
     if (!registres) registres = new WeakSet();
     registres.add(renderer);
     return true;
@@ -437,54 +486,108 @@
       total += aire; aires.push([total, t]);
       for (let j = 0; j < 3; j++) {
         const a = t[j], b = t[(j + 1) % 3], k = [cle(a), cle(b)].sort().join('|');
-        if (aretes.has(k)) aretes.set(k, null); else aretes.set(k, [a, b]);
+        if (aretes.has(k)) aretes.set(k, null); else aretes.set(k, [a, b, t[(j + 2) % 3]]);
       }
     }
-    const libre = largeur * .042, rochers = [];
-    for (let essai = 0; essai < 6400 && arbres.length < 760 && aires.length; essai++) {
-      const x = r() * total; let bas = 0, haut = aires.length - 1;
-      while (bas < haut) { const m = bas + haut >> 1; if (aires[m][0] < x) bas = m + 1; else haut = m; }
-      const t = aires[bas][1], u = Math.sqrt(r()), v = r();
-      const p = t[0].map((q, k) => q * (1 - u) + t[1][k] * u * (1 - v) + t[2][k] * u * v);
-      let proche = Infinity;
-      for (const q of points) { const d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (d < proche) proche = d; }
-      if (proche >= libre * .86 && proche < libre * 2.1 && rochers.length < 150 && bruit(p[0] / largeur * 7 + 31, p[2] / largeur * 7 - 12) > .70) {
-        const g = largeur * (.010 + r() * .020), f = .75 + r() * .5;
-        rochers.push({ p: [p[0], p[1] - g * .10, p[2]], s: [g, g * (.7 + r() * .6), g], cap: r() * Math.PI * 2, color: [.150, .122, .088].map(c => c * f) });
-        continue;
-      }
-      if (proche < libre || bruit(p[0] / largeur * 9 + 4, p[2] / largeur * 9) < .43) continue;
-      const h = largeur * (.029 + r() * .021), ton = r(), f = .7 + r() * .6;
-      const pigment = ton < .62 ? [.078, .076, .024] : ton < .88 ? [.150, .118, .032] : [.260, .160, .038];
-      arbres.push({ p, s: [h * (.95 + r() * .35), h, h * (.95 + r() * .35)], color: pigment.map(c => c * f), conifere: essai % 5 === 0 });
+    const rives = [...aretes.values()].filter(Boolean), pourtour = rives.map(([a, b]) => [a, b]), bord = plateau(pourtour, largeur), pente = talus(rives, bord, largeur);
+    const libre = largeur * .034, rochers = [], buissons = [], pierres = [];
+    const distance = p => { let d = Infinity; for (const q of points) d = Math.min(d, Math.hypot(p[0] - q[0], p[2] - q[2])); return d; };
+    const tirer = (liste, somme) => {
+      const x = r() * somme; let bas = 0, haut = liste.length - 1;
+      while (bas < haut) { const m = bas + haut >> 1; if (liste[m][0] < x) bas = m + 1; else haut = m; }
+      const t = liste[bas][1], u = Math.sqrt(r()), v = r(), n = unite(croix(moins(t[1], t[0]), moins(t[2], t[0])));
+      return { p: t[0].map((q, k) => q * (1 - u) + t[1][k] * u * (1 - v) + t[2][k] * u * v), n: n[1] < 0 ? n.map(q => -q) : n };
+    };
+    const planter = (p, proche, surPente) => {
+      // Des bosquets denses et des clairières : deux échelles de bruit, et l'arbre se tient d'autant plus loin de la route qu'il est haut.
+      const place = bruit(p[0] / largeur * 8 + 4, p[2] / largeur * 8) * .72 + bruit(p[0] / largeur * 23, p[2] / largeur * 23 + 9) * .28;
+      const ton = r(), f = .80 + r() * .45, pin = r() < .80, h = largeur * (pin ? .062 + r() * .042 : .046 + r() * .022) * (surPente ? .86 : 1);
+      if (place < .47 || proche < libre + h * .62) return false;
+      for (const a of arbres) if (Math.hypot(p[0] - a.p[0], p[2] - a.p[2]) < (h + a.s[1]) * .120) return false;
+      const pigment = pin ? (ton < .7 ? [.084, .064, .020] : [.112, .080, .022]) : ton < .75 ? [.118, .080, .020] : [.185, .108, .024];
+      arbres.push({ p, s: [h * (.92 + r() * .3), h, h * (.92 + r() * .3)], cap: r() * Math.PI * 2, color: pigment.map(c => c * f), pin, variante: Math.floor(r() * 3) });
+      return true;
+    };
+    for (let essai = 0; essai < 5200 && arbres.length < 330 && aires.length; essai++) { const { p } = tirer(aires, total); planter(p, distance(p), false); }
+    for (let essai = 0, n = 0; essai < 1400 && n < 90 && pente.aires.length; essai++) { const { p } = tirer(pente.aires, pente.total); if (planter(p, distance(p), true)) n++; }
+    // Affleurements calcaires (src/poste/rochers.js) tournés vers l'aval, sur les pentes et dans les clairières.
+    for (let essai = 0; essai < 900 && pierres.length < 13 && aires.length; essai++) {
+      const enPente = pente.aires.length && essai % 3 === 0, { p, n } = enPente ? tirer(pente.aires, pente.total) : tirer(aires, total), d = distance(p);
+      const e = largeur * (enPente ? .0095 + r() * .006 : .010 + r() * .009);
+      if (d < libre + e * 1.9 || !enPente && n[1] > .94 || pierres.some(q => Math.hypot(p[0] - q.p[0], p[2] - q.p[2]) < (e + q.e) * 3.3)) continue;
+      pierres.push({ p: [p[0], p[1] - e * .42, p[2]], e, cap: Math.atan2(n[0], n[2]) + (r() - .5) * .5, type: r() < .5 ? 0 : 1, f: .85 + r() * .5 });
     }
-    const pourtour = [...aretes.values()].filter(Boolean);
-    return { arbres, rochers, pourtour, plateau: plateau(pourtour, cle) };
+    for (const q of pierres) for (let i = arbres.length - 1; i >= 0; i--) if (Math.hypot(arbres[i].p[0] - q.p[0], arbres[i].p[2] - q.p[2]) < q.e * 2.4) arbres.splice(i, 1);
+    for (let essai = 0; essai < 2600 && buissons.length < 420 && aires.length; essai++) {
+      const enPente = pente.aires.length && essai % 4 === 0, { p } = enPente ? tirer(pente.aires, pente.total) : tirer(aires, total);
+      if (distance(p) < libre * .92 || bruit(p[0] / largeur * 17 - 8, p[2] / largeur * 17) < .40) continue;
+      const g = largeur * (.013 + r() * .016), f = .7 + r() * .7, ton = r();
+      buissons.push({ p, s: [g * (1 + r() * .6), g * (.55 + r() * .35), g * (1 + r() * .6)], cap: r() * Math.PI * 2, color: (ton < .6 ? [.105, .080, .024] : [.160, .104, .028]).map(c => c * f) });
+    }
+    for (let essai = 0; essai < 700 && rochers.length < 90 && aires.length; essai++) {
+      const { p } = essai % 2 && pente.aires.length ? tirer(pente.aires, pente.total) : tirer(aires, total);
+      if (distance(p) < libre || bruit(p[0] / largeur * 7 + 31, p[2] / largeur * 7 - 12) < .55) continue;
+      const g = largeur * (.004 + r() * .009), f = .75 + r() * .5;
+      rochers.push({ p: [p[0], p[1] - g * .12, p[2]], s: [g, g * (.7 + r() * .6), g], cap: r() * Math.PI * 2, color: [.215, .185, .148].map(c => c * f) });
+    }
+    return { arbres, buissons, rochers, pierres, pourtour, plateau: bord.anneau, talus: pente.faces, socle: pente.socle };
   }
-  // Contour du plateau de métal des maquettes : le bord réel de l'île, remis bout à bout, lissé puis élargi.
-  function plateau(pourtour, cle, total = 112) {
-    const suite = new Map(); let boucle = [];
-    for (const [a, b] of pourtour) for (const [p, q] of [[a, b], [b, a]]) { const k = cle(p); if (!suite.has(k)) suite.set(k, []); suite.get(k).push(q); }
-    const vus = new Set();
-    for (const [a] of pourtour) {
-      if (vus.has(cle(a))) continue;
-      const chaine = []; let p = a;
-      while (p && !vus.has(cle(p))) { vus.add(cle(p)); chaine.push(p); p = suite.get(cle(p)).find(q => !vus.has(cle(q))); }
-      if (chaine.length > boucle.length) boucle = chaine;
+  // La maquette n'a pas de falaise de terre : l'herbe descend du bord de l'île jusqu'au plateau de métal.
+  const TALUS = 5120, RAYONS = 112;
+  // Contour du plateau des maquettes : un galet lisse qui enveloppe toute l'île, quel que soit le découpage de son bord.
+  function plateau(pourtour, largeur) {
+    if (pourtour.length < 8) return { centre: [0, 0], rayons: [], anneau: [] };
+    const tous = pourtour.flat(), centre = [0, 2].map(k => (Math.min(...tous.map(p => p[k])) + Math.max(...tous.map(p => p[k]))) / 2);
+    const brut = Array(RAYONS).fill(0), pas = Math.PI * 2 / RAYONS;
+    for (const p of tous) {
+      const dx = p[0] - centre[0], dz = p[2] - centre[1], q = Math.hypot(dx, dz), a = Math.atan2(dz, dx) / pas;
+      for (let j = -1; j <= 2; j++) { const i = (Math.floor(a) + j + RAYONS * 2) % RAYONS; brut[i] = Math.max(brut[i], q * Math.cos((Math.floor(a) + j - a) * pas)); }
     }
-    if (boucle.length < 3) return [];
-    const cumul = [0];
-    for (let i = 0; i < boucle.length; i++) { const a = boucle[i], b = boucle[(i + 1) % boucle.length]; cumul.push(cumul[i] + Math.hypot(b[0] - a[0], b[2] - a[2])); }
-    let anneau = []; const perimetre = cumul[boucle.length];
-    for (let i = 0, j = 0; i < total; i++) {
-      const s = i / total * perimetre;
-      while (cumul[j + 1] < s) j++;
-      const a = boucle[j], b = boucle[(j + 1) % boucle.length], t = (s - cumul[j]) / ((cumul[j + 1] - cumul[j]) || 1);
-      anneau.push([a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t]);
+    let rayons = brut.map((_, i) => { let m = 0; for (let j = -18; j <= 18; j++) m = Math.max(m, brut[(i + j + RAYONS) % RAYONS] * Math.cos(j * pas) ** .9); return m; });
+    for (let passe = 0; passe < 24; passe++) rayons = rayons.map((v, i) => v * .5 + (rayons[(i + RAYONS - 1) % RAYONS] + rayons[(i + 1) % RAYONS]) * .25);
+    const marge = Math.max(0, ...rayons.map((v, i) => brut[i] - v)) + largeur * .016;
+    rayons = rayons.map(v => v + marge);
+    return { centre, rayons, anneau: rayons.map((v, i) => [centre[0] + Math.cos(i * pas) * v, centre[1] + Math.sin(i * pas) * v]) };
+  }
+  function talus(pourtour, bord, largeur) {
+    const rangs = 5, vide = { faces: null, aires: [], total: 0, socle: null }, pas = Math.PI * 2 / RAYONS;
+    if (!bord.rayons.length || pourtour.length * (rangs - 1) * 2 > TALUS) return vide;
+    const socle = Math.min(...pourtour.flatMap(([a, b]) => [a[1], b[1]])) - largeur * .012, [cx, cz] = bord.centre, colonnes = new Map();
+    // Sur le rayon d'un sommet : la rive opposée d'une anse si la terre reprend plus loin, sinon le bord du plateau.
+    const colonne = p => {
+      const cle = p.map(v => Math.round(v / largeur * 4000)).join(','); if (colonnes.has(cle)) return colonnes.get(cle);
+      const dx = p[0] - cx, dz = p[2] - cz, q = Math.hypot(dx, dz) || 1e-9, ux = dx / q, uz = dz / q, a = (Math.atan2(dz, dx) / pas + RAYONS) % RAYONS, i = Math.floor(a) % RAYONS;
+      const limite = bord.rayons[i] + (bord.rayons[(i + 1) % RAYONS] - bord.rayons[i]) * (a - Math.floor(a)); let t = limite, y = socle;
+      for (const [g, h] of pourtour) {
+        const ex = h[0] - g[0], ez = h[2] - g[2], d = ux * ez - uz * ex; if (Math.abs(d) < 1e-12) continue;
+        const gx = g[0] - cx, gz = g[2] - cz, s = (gx * ez - gz * ex) / d, v = (gx * uz - gz * ux) / d;
+        if (v >= 0 && v <= 1 && s > q + largeur * .004 && s < t) { t = s; y = g[1] + (h[1] - g[1]) * v; }
+      }
+      const fin = [cx + ux * t, y, cz + uz * t], anse = t < limite;
+      const c = Array.from({ length: rangs }, (_, k) => {
+        const f = k / (rangs - 1), creux = Math.sin(Math.PI * f), bosse = creux * (bruit(p[0] / largeur * 14 + k * .7, p[2] / largeur * 14) - .42) * largeur * .022;
+        return p.map((v, j) => v + (fin[j] - v) * (j === 1 && !anse ? f * .62 + f * f * .38 : f) + (j === 1 && k && k < rangs - 1 ? anse ? -creux * largeur * .012 : bosse : 0)).map((v, j) => j === 1 ? Math.max(socle, v) : v);
+      });
+      colonnes.set(cle, c); return c;
+    };
+    const tri = [], normales = new Map(), aires = []; let total = 0;
+    for (const [p, q, dedans] of pourtour) {
+      // Seules les rives tournées vers le large descendent ; les autres reçoivent déjà le fond de l'anse.
+      const mx = (p[0] + q[0]) / 2 - cx, mz = (p[2] + q[2]) / 2 - cz, nx = q[2] - p[2], nz = p[0] - q[0], sens = Math.sign(nx * (dedans[0] - p[0]) + nz * (dedans[2] - p[2]));
+      if (-(nx * mx + nz * mz) * sens <= 0) continue;
+      const g = colonne(p), h = colonne(q);
+      for (let k = 0; k < rangs - 1; k++) for (const t of [[g[k], h[k], h[k + 1]], [g[k], h[k + 1], g[k + 1]]]) {
+        let m = croix(moins(t[1], t[0]), moins(t[2], t[0])); if (m[1] < 0) { t.reverse(); m = m.map(v => -v); }
+        if (Math.hypot(...m) < 1e-14) continue;
+        tri.push(t); for (const p of t) { const s = normales.get(p) || [0, 0, 0]; normales.set(p, s.map((v, j) => v + m[j])); }
+        if (k < rangs - 2 && m[1] > 0) { total += Math.hypot(...m) / 2; aires.push([total, t]); }
+      }
     }
-    for (let passe = 0; passe < 14; passe++) anneau = anneau.map((p, i) => { const a = anneau[(i + total - 1) % total], b = anneau[(i + 1) % total]; return [0, 1].map(k => p[k] * .5 + (a[k] + b[k]) * .25); });
-    const centre = [0, 1].map(k => anneau.reduce((s, p) => s + p[k], 0) / total);
-    return anneau.map(p => p.map((v, k) => centre[k] + (v - centre[k]) * 1.045));
+    if (!tri.length) return vide;
+    const faces = new Float32Array(TALUS * 18);
+    tri.forEach((t, i) => t.forEach((p, j) => faces.set([...p, ...unite(normales.get(p))], i * 18 + j * 6)));
+    for (let i = tri.length; i < TALUS; i++) for (let j = 0; j < 3; j++) faces.set([...tri[0][0], 0, 1, 0], i * 18 + j * 6);
+    return { faces, aires, total, socle };
   }
   // Nappes du sol : même format et mêmes matières que la route de course (asphalte cuit 21.125, terre 25.125), donc le même
   // grain. Les taches de soleil filtré par les feuilles sont portées par le pigment, étirées dans l'axe du soleil.
@@ -622,5 +725,5 @@
       outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
     };
   }
-  B.ferroviewDecor = { construire, nappes, elargirObjets, foretVallee, branches, boiser, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
+  B.ferroviewDecor = { construire, nappes, elargirObjets, foretVallee, branches, boiser, get affleurements() { return affleurements || []; }, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
 })(globalThis.BITUME = globalThis.BITUME || {});

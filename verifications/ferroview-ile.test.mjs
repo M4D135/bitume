@@ -171,7 +171,8 @@ await verifier('le Worker réel traite les dix circuits sans course, réseau ou 
       assert.ok(m.presentation, 'le Worker transfère la maquette séparément de sa topographie source');
       assert.equal(m.presentation.stats.sourceMetriqueConservee, true);
       if (definition.nom === 'Circuit des Longues Ombres') {
-        assert.ok(m.presentation.stats.arbres >= 128 && m.presentation.stats.arbres <= 192, 'la miniature forestière retient davantage de positions réelles lisibles');
+        // La chaussée de présentation élargie (14/12/2026) réduit cette forêt de repli ; l'écran, lui, plante celle de ferroview-decor.
+        assert.ok(m.presentation.stats.arbres >= 32 && m.presentation.stats.arbres <= 192, 'la miniature forestière garde des positions réelles lisibles');
         assert.ok(m.presentation.stats.candidatsArbres > 128, 'le Worker transmet le décor complet à la présentation');
         assert.equal(m.presentation.stats.finesseArbres, 1);
         assert.ok(m.presentation.stats.trianglesArbres > 0 && m.presentation.stats.trianglesArbres <= 2400000);

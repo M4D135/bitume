@@ -514,8 +514,18 @@
     const hauts = [...sommets.values()].map(p => p[1]), bas = Math.min(...hauts), haut = Math.max(...hauts);
     const altitude = haut - bas > 1e-7 ? borne(largeur * .11 / (haut - bas), 1, 10) : 1;
     for (const p of sommets.values()) p[1] *= altitude;
-    const points = trace.points.map(p => p.map((v, k) => v * ile.reductionTrace * (k === 1 ? altitude : 1)));
-    const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0150), demiBord = demiRoute * 1.21;
+    let points = trace.points.map(p => p.map((v, k) => v * ile.reductionTrace * (k === 1 ? altitude : 1)));
+    // Présentation : la polyligne échantillonnée devient une courbe, comme le ruban souple de la maquette.
+    const boucle = Math.hypot(...points[0].map((v, k) => v - points.at(-1)[k])) < largeur * .004, dernier = points.length - 1;
+    for (let passe = 0; passe < 9; passe++) {
+      const avant = points;
+      points = avant.map((p, i) => {
+        if (!boucle && (i === 0 || i === dernier)) return p;
+        const a = avant[i === 0 ? dernier - 1 : i - 1], b = avant[i === dernier ? 1 : i + 1];
+        return p.map((v, k) => v * .5 + (a[k] + b[k]) * .25);
+      });
+    }
+    const demiRoute = Math.max(trace.demiRoute * ile.reductionTrace, largeur * .0255), demiBord = demiRoute * 1.11;
     const pres = (p, a, b) => {
       const dx = b[0] - a[0], dz = b[2] - a[2], t = borne(((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
       return { d: Math.hypot(p[0] - a[0] - dx * t, p[2] - a[2] - dz * t), y: a[1] + (b[1] - a[1]) * t };

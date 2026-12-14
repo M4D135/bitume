@@ -141,6 +141,13 @@ verifier('la forêt de l’île évite la chaussée, reste sur le sol et rend le
     assert.ok(Math.abs(a.p[2] - .5) > .026, 'aucun arbre sur la route');
   }
   assert.equal(f.pourtour.length, 4, 'la diagonale partagée n’est pas un bord');
+  // Île ronde de 64 facettes, avec une anse : le plateau l'enveloppe, le talus descend de toutes les rives du large.
+  const R = i => .5 - .16 * Math.max(0, Math.cos(i / 64 * Math.PI * 2)) ** 12, P = i => [Math.cos(i / 64 * Math.PI * 2) * R(i % 64), .1, Math.sin(i / 64 * Math.PI * 2) * R(i % 64)];
+  const ronde = new Float32Array(Array.from({ length: 64 }, (_, i) => [[0, .1, 0], P(i + 1), P(i)]).flat().flatMap(s)), g = D.boiser(ronde, [[0, .1, 0], [.05, .1, 0]], 1);
+  assert.equal(g.pourtour.length, 64); assert.ok(g.talus?.every(Number.isFinite) && g.socle < .1);
+  for (let i = 0; i < 64; i++) { const p = P(i), q = Math.hypot(p[0], p[2]); assert.ok(g.plateau.some(b => Math.hypot(b[0], b[1]) > q && (b[0] * p[0] + b[1] * p[2]) / Math.hypot(b[0], b[1]) / q > .99), 'plateau autour de la rive'); }
+  const bas = Array.from({ length: g.talus.length / 6 }, (_, i) => g.talus[i * 6 + 1]); assert.ok(Math.abs(Math.min(...bas) - g.socle) < 1e-6, 'le talus atteint le socle');
+  assert.ok(g.pierres.length <= 13 && g.buissons.length <= 420);
   assert.equal(hash(f), hash(D.boiser(sol, route, 1)));
 });
 

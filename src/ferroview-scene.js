@@ -20,6 +20,8 @@
   // Crépuscule couvert des maquettes Conditions et Pause : horizon orange sous des nuages mauves, sol mouillé.
   const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-1.44, .12, -.852], sunColor: [3.4, 1.30, .34], ambient: [.270, .262, .285],
     skyTop: [.105, .078, .105], skyBottom: [.62, .225, .085], fog: [.120, .082, .070], fogDensity: .0019, night: 0 });
+  // Île de l'écran Circuit : soleil du fond à droite et ombres denses, qui détachent chaque houppier comme sur la maquette.
+  const LUMIERE_ILE = Object.freeze({ ...LUMIERE, sunDirection: [-.36, .44, -.80], sunColor: [6.2, 3.75, 1.62], ambient: [.215, .190, .168] });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
   // Même extraction locale que route-sans-fin-flux : uniquement les modules
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
@@ -153,7 +155,7 @@
     let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
-    let foret = null, rameaux = null;
+    let foret = null, rameaux = null, talusCharge = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
     let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
     const cacheIles = new Map();
@@ -459,35 +461,49 @@
         }
         ileChargee = sourceMiniature; compteUploads += 2;
       }
-      const f = geometrie.cadre(p, camera, v, 2.5), local = euler(.58, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      // Six mètres et non deux : à cette échelle, la carte d'ombre du soleil dessine chaque arbre sans rayer la route.
+      p = { ...p, y: p.y + p.height * .07, height: p.height * .93 };
+      const f = geometrie.cadre(p, camera, v, 6.5), local = euler(.62, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
       const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
       const points = (miniature?.pointsCadrage || miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
       if (miniature && !miniature.pointsCadrage) {
         for (let i = 0; i < 8; i++) points.push(appliquer(local, [miniature.bornes[i & 1][0], miniature.bornes[(i >> 1) & 1][1], miniature.bornes[(i >> 2) & 1][2]]));
         for (const arbre of miniature.arbres) points.push(appliquer(local, arbre.p.map((x, k) => x + (k === 1 ? arbre.s[1] * .5 : 0))));
       }
+      if (miniature && B.ferroviewDecor?.sapin && B.ferroviewDecor.boiser) {
+        const l = Math.max(miniature.bornes[1][0] - miniature.bornes[0][0], miniature.bornes[1][2] - miniature.bornes[0][2]);
+        const foret = sourceMiniature.foretFerroview ??= B.ferroviewDecor.boiser(miniature.sol, miniature.points || trace.points, l);
+        if (foret.socle !== null && foret.socle !== undefined) {
+          for (const q of foret.plateau) points.push(appliquer(local, [q[0], foret.socle, q[1]]));
+          for (const a of foret.arbres) points.push(appliquer(local, [a.p[0], a.p[1] + a.s[1], a.p[2]]));
+        }
+      }
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
-      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .58 };
+      if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison: .62 };
       const axesVoile = geometrie.axes(camera);
       liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axesVoile.forward[k] * .9), s: [3, 2, .01], r: geometrie.angles([axesVoile.right, axesVoile.up, axesVoile.forward.map(v => -v)]),
-        fx: true, alpha: .68, color: [.028, .020, .015], emissive: .4, fog: 0, outdoor: true });
+        fx: true, alpha: .965, color: [.044, .033, .025], emissive: .4, fog: 0, outdoor: true });
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.088, .090, .030]], ['tranche', 23, [.205, .172, .130]]])
+        for (const [partie, mat, color] of [['sol', 25, [.175, .148, .062]], ...(B.ferroviewDecor?.sapin && B.ferroviewDecor.boiser ? [] : [['tranche', 23, [.205, .172, .130]]])])
           liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
         const sapin = B.ferroviewDecor?.sapin;
         if (sapin && B.ferroviewDecor.boiser) {
           const l = Math.max(miniature.bornes[1][0] - miniature.bornes[0][0], miniature.bornes[1][2] - miniature.bornes[0][2]);
           const foret = sourceMiniature.foretFerroview ??= B.ferroviewDecor.boiser(miniature.sol, miniature.points || trace.points, l);
           const angles = geometrie.angles(rotation), place = q => { const d = appliquer(rotation, q); return position.map((x, k) => x + d[k] * echelle); };
-          const feuillu = B.ferroviewDecor.maillage?.('arbre-ile') || sapin, rocher = B.ferroviewDecor.maillage?.('rocher');
-          for (const a of foret.arbres) { const m = a.conifere ? sapin : feuillu;
-            liste.push({ shape: 'ferroview-decor-' + (m === sapin ? 'sapin' : 'arbre-ile'), p: place(a.p.map((v, k) => v + m.p[k] * a.s[k])),
-              s: m.s.map((v, k) => v * a.s[k] * echelle), r: angles, mat: 27, color: a.color, overlay: true, outdoor: true, surface: 'object' }); }
-          if (rocher) for (const a of foret.rochers || []) {
-            const tourne = euler(0, a.cap, 0), c = appliquer(tourne, rocher.p.map((v, k) => v * a.s[k]));
-            liste.push({ shape: 'ferroview-decor-rocher', p: place(a.p.map((v, k) => v + c[k])), s: rocher.s.map((v, k) => v * a.s[k] * echelle),
-              r: geometrie.angles(matriceFois(rotation, tourne)), mat: 23, color: a.color, overlay: true, outdoor: true, surface: 'object' });
-          }
+          if (foret.talus && talusCharge !== foret) { renderer.updateShape('ferroview-decor-talus', foret.talus); talusCharge = foret; }
+          liste.push(foret.talus ? { shape: 'ferroview-decor-talus', p: position, s: [echelle, echelle, echelle], r: angles, mat: 25, color: [.175, .148, .062], overlay: true, outdoor: true, surface: 'object' }
+            : { shape: geometrie.PREFIXE + 'ile-tranche', p: position, s: [echelle, echelle, echelle], r: angles, mat: 23, color: [.205, .172, .130], overlay: true, outdoor: true, surface: 'object' });
+          const poser = (nom, a, taille, mat, color) => {
+            const m = B.ferroviewDecor.maillage?.(nom); if (!m) return;
+            const tourne = euler(0, a.cap || 0, 0), c = appliquer(tourne, m.p.map((v, k) => v * taille[k]));
+            liste.push({ shape: 'ferroview-decor-' + nom, p: place(a.p.map((v, k) => v + c[k])), s: m.s.map((v, k) => v * taille[k] * echelle),
+              r: geometrie.angles(matriceFois(rotation, tourne)), mat, color, overlay: true, outdoor: true, surface: 'object' });
+          };
+          for (const a of foret.arbres) poser(a.pin ? 'pin-' + a.variante : 'arbre-ile', a, a.s, 27, a.color);
+          for (const a of foret.buissons || []) poser('buisson', a, a.s, 27, a.color);
+          for (const a of foret.rochers || []) poser('rocher', a, a.s, 23, a.color);
+          for (const a of foret.pierres || []) for (const p of B.ferroviewDecor.affleurements[a.type] || []) poser(p.nom, a, [a.e * p.echelle, a.e * p.echelle, a.e * p.echelle], p.mat, p.mat > 26 ? [.085, .085, .026] : [.118, .104, .088].map(v => v * a.f));
           // Vibreurs rouge et blanc à l'extérieur des virages, et la monoplace rouge en piste, comme sur la maquette.
           const trajet = miniature.points || trace.points, demi = (sourceMiniature.presentation?.stats?.largeurChaussee || l * .033) / 2;
           const bloc = (centre, axe, taille, color, mat = 17, shape = 'box') => {
@@ -516,14 +532,14 @@
             for (const [av, cote, r] of [[.40, -.26, .20], [.40, .26, .20], [-.40, -.27, .25], [-.40, .27, .25]]) bloc(ici(av, r * .5, cote), x, [k * r, k * .17, k * r], noir, 7, 'cylinder');
           }
           // Plateau de métal sombre, lisse, sous la falaise ; un filet doré en souligne l'arête haute.
-          const socleY = miniature.bornes[0][1], bord = foret.plateau || [], centreBord = [0, 1].map(k => bord.reduce((s, p) => s + p[k], 0) / (bord.length || 1));
+          const socleY = foret.socle !== null && foret.socle !== undefined ? foret.socle - l * .006 : miniature.bornes[0][1], bord = foret.plateau || [], centreBord = [0, 1].map(k => bord.reduce((s, p) => s + p[k], 0) / (bord.length || 1));
           for (let i = 0; i < bord.length; i++) {
             const a = bord[i], b = bord[(i + 1) % bord.length], axe = [b[0] - a[0], 0, b[1] - a[1]], n = Math.hypot(...axe) || 1, milieu = [(a[0] + b[0]) / 2, socleY, (a[1] + b[1]) / 2];
-            bloc(milieu, axe, [n * 1.16, l * .020, l * .036], [.052, .042, .035], 17);
+            bloc(milieu, axe, [n * 1.16, l * .027, l * .022], [.068, .052, .041], 17);
             const dehors = [axe[2] / n, -axe[0] / n], cote = Math.sign((milieu[0] - centreBord[0]) * dehors[0] + (milieu[2] - centreBord[1]) * dehors[1]) || 1;
-            bloc([milieu[0] + dehors[0] * cote * l * .0172, socleY + l * .0096, milieu[2] + dehors[1] * cote * l * .0172], axe, [n * 1.12, l * .0022, l * .0022], [.36, .20, .085]);
+            bloc([milieu[0] + dehors[0] * cote * l * .0104, socleY + l * .0132, milieu[2] + dehors[1] * cote * l * .0104], axe, [n * 1.12, l * .0016, l * .0016], [.62, .36, .16]);
           }
-          for (const [a, b] of foret.pourtour) {
+          if (!foret.talus) for (const [a, b] of foret.pourtour) {
             const d = b.map((v, k) => v - a[k]), n = Math.hypot(...d) || 1, x = d.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
             const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
             liste.push({ shape: 'box', p: place(a.map((v, k) => (v + b[k]) / 2)), s: [n * 1.04 * echelle, l * .0032 * echelle, l * .0042 * echelle],
@@ -535,7 +551,7 @@
             mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
         }
       }
-      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 0, COULEURS.ambre], ['route', 21, [.135, .125, .112]]]) {
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 0, COULEURS.ambre], ['route', 18.125, [.125, .108, .094]]]) {
         liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color,
           emissive: partie === 'bordures' ? 1.1 : 0, overlay: true, outdoor: true, surface: 'object' });   // fil de lumière au bord de la route
       }
@@ -556,7 +572,7 @@
       const fixes = !(etat.ecran === 'preparation' && Number(etat.etape) === 1);
       const k = fixes ? CONDITIONS_FIXES : etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
       const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
-      const cle = [fixes, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      const surIle = etat.ecran === 'preparation' && Number(etat.etape) === 0, cle = [fixes, surIle, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
       if (cle === cleConditions) return false;
       cleConditions = cle;
       const profil = B.saisons?.profil(saison, 'foret');
@@ -575,7 +591,7 @@
         B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
         environnement = ambiance.atmosphere;
       } else environnement = base;
-      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(meteo.pluie > 0 ? LUMIERE_PLUIE : LUMIERE) };
+      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(surIle ? LUMIERE_ILE : meteo.pluie > 0 ? LUMIERE_PLUIE : LUMIERE) };
       if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
         for (const objet of foret ? [...decor, ...foret] : decor) {
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
