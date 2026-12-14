@@ -49,29 +49,72 @@
   }
   const quad = (f, a, b, c, d) => { f.push([a, b, c], [a, c, d]); };
 
-  // Coque creuse : lèvre frontale, épaulement de 108 × 67 mm et dos bombé.
-  // Le dos recule légèrement vers le bas et l'extérieur, dans le prolongement
-  // du regard du pilote : le bombé reste centré malgré sa profondeur.
+  // Repères du contour extérieur de 05-pause (1672 × 941), convertis
+  // en mètres dans le plan de l’épaulement à 16 mm derrière la glace.
+  // Les deux profils gardent leurs asymétries ; aucune donnée image au rendu.
+  const PROFILS = {
+    g: [
+      [-0.04893686, 0.02168914], [-0.05064823, 0.01500780], [-0.05137792, 0.00830469],
+      [-0.05100590, -0.00178312], [-0.04966036, -0.01188463], [-0.04681630, -0.01869409],
+      [-0.04240938, -0.02390364], [-0.03250790, -0.02804224], [-0.01606864, -0.03116857],
+      [0.00042172, -0.03296847], [0.01698261, -0.03376822], [0.03028891, -0.03373594],
+      [0.04023843, -0.03049407], [0.04683203, -0.02538033], [0.05288692, -0.00965047],
+      [0.05341609, -0.00283586], [0.05191383, 0.00407744], [0.04800047, 0.01281376],
+      [0.04244598, 0.01921444], [0.03557472, 0.02428699], [0.02536108, 0.02878846],
+      [0.01185914, 0.03202440], [-0.00154554, 0.03387574], [-0.01486702, 0.03503468],
+      [-0.02805645, 0.03414182], [-0.03457784, 0.03233563], [-0.04105516, 0.02985568],
+    ],
+    d: [
+      [-0.03826514, 0.02286670], [-0.04690029, 0.01462965], [-0.05111596, 0.00759645],
+      [-0.05337298, -0.00277262], [-0.05284684, -0.00958281], [-0.04284127, -0.02816246],
+      [-0.03622823, -0.03156603], [-0.02626114, -0.03310694], [-0.01300117, -0.03380527],
+      [0.00354529, -0.03232462], [0.02001471, -0.03018346], [0.03315430, -0.02754400],
+      [0.04308643, -0.02240047], [0.04855373, -0.01480563], [0.05041352, -0.00837333],
+      [0.05176367, 0.00173131], [0.05181498, 0.01180893], [0.04989620, 0.02150343],
+      [0.04493844, 0.02875044], [0.03852622, 0.03257967], [0.02542601, 0.03413876],
+      [0.01223090, 0.03502277], [-0.00109626, 0.03385512], [-0.01450660, 0.03199510],
+      [-0.02803175, 0.02806286],
+    ],
+  };
+
+  // Courbe périodique C1 ; l'échantillonnage garde les vrais volumes en 3D.
+  function profil(cote, t) {
+    const p = PROFILS[cote], n = p.length, q = t * n, i = Math.floor(q), u = q - i;
+    const a = p[(i + n - 1) % n], b = p[i % n], c = p[(i + 1) % n], d = p[(i + 2) % n];
+    return [0, 1].map(j => .5 * ((2 * b[j]) + (-a[j] + c[j]) * u +
+      (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u +
+      (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * u * u * u));
+  }
+
+  // Coque en goutte : ouverture, épaulement galbé puis dos fermé de 69 mm.
+  // La silhouette culmine à l'épaulement ; les sections arrière se resserrent.
   function coque(r) {
     const sections = [
-      [.0490, .0302, -.0006], [.0510, .0320, -.0015],
-      [.0520, .0324, -.017], [.0540, .0335, -.039],
-      [.0525, .0326, -.046], [.0470, .0292, -.054],
-      [.0360, .0224, -.060], [.0190, .0118, -.063], [.0060, .0037, -.064]
+      [0, .0006], [.60, .004], [.98, .010], [1, .016],
+      [.985, .026], [.94, .038], [.82, .051], [.61, .061], [.33, .066], [.11, .068]
     ];
-    const s = [], f = [], nb = 64;
+    const s = [], f = [], nb = 96, cote = r.k < 0 ? 'g' : 'd';
     const rayon = moins(r.centre, [-.61, .779, 0]), distance = -dot(r.n, rayon);
-    const centre = profondeur => plus(plus(r.centre, fois(rayon, profondeur / distance)), fois(r.h, -r.k * .0012 * Math.max(0, 1 - profondeur / .017)));
-    for (const [a, b, d] of sections) {
-      const rr = { ...r, centre: centre(-d) };
-      for (let j = 0; j < nb; j++) s.push(point(rr, ...ovale(a, b, 2 * PI * j / nb)));
+    const centre = profondeur => plus(r.centre, fois(rayon, profondeur / distance));
+    for (let i = 0; i < sections.length; i++) {
+      const [e, profondeur] = sections[i], rr = { ...r, centre: centre(profondeur) };
+      for (let j = 0; j < nb; j++) {
+        const [h, v] = profil(cote, j / nb);
+        const t = Math.atan2(puissance(v / .033, FORME / 2), puissance(h / .053, FORME / 2));
+        const bord = ovale(.04715, .02865, t);
+        const perspective = (1 + profondeur / distance) / (1 + .016 / distance);
+        const arriere = Math.max(0, (profondeur - .016) / .053);
+        const x = i < 2 ? bord[0] * (1 - e) + h * perspective * e : h * perspective * e;
+        const y = i < 2 ? bord[1] * (1 - e) + v * perspective * e : v * perspective * e;
+        s.push(point(rr, x + r.k * .002 * arriere * arriere, y - .0015 * arriere * arriere));
+      }
     }
     for (let i = 0; i < sections.length - 1; i++) for (let j = 0; j < nb; j++) {
       const a = i * nb + j, b = i * nb + (j + 1) % nb;
       quad(f, a, a + nb, b + nb, b);
     }
     const pole = s.length;
-    s.push(centre(.06415));
+    s.push(point({ ...r, centre: centre(.0685) }, r.k * .002, -.0015));
     const dernier = (sections.length - 1) * nb;
     for (let j = 0; j < nb; j++) f.push([dernier + j, pole, dernier + (j + 1) % nb]);
     return maillage(s, f);
@@ -97,19 +140,26 @@
   }
 
   // Petit volume de révolution aplati pour les embases et les têtes de vis.
-  function pastille(r, a, b, epaisseur, cotes = 24) {
+  function pastille(r, a, b, epaisseur, cotes = 24, forme = 'pleine') {
     const s = [], f = [];
-    const profil = [[.82, 0], [1, epaisseur * .25], [1, epaisseur * .65], [.84, epaisseur]];
-    for (const [e, d] of profil) for (let j = 0; j < cotes; j++) {
+    const profil = forme === 'col'
+      ? [[1, 0], [.98, epaisseur * .2], [.78, epaisseur * .72], [.60, epaisseur]]
+      : [[.82, 0], [1, epaisseur * .25], [1, epaisseur * .65], [.84, epaisseur]];
+    if (forme === 'vis') profil.push([.36, epaisseur], [.36, epaisseur * .45]);
+    for (let i = 0; i < profil.length; i++) for (let j = 0; j < cotes; j++) {
+      const [e, d] = profil[i];
       const t = 2 * PI * j / cotes;
-      s.push(point(r, a * e * Math.cos(t), b * e * Math.sin(t), d));
+      // Empreinte hexagonale creusée dans la tête : véritable paroi et fond.
+      const hex = forme === 'vis' && i >= 4 ? Math.cos(PI / 6) / Math.cos((t + PI / 6) % (PI / 3) - PI / 6) : 1;
+      s.push(point(r, a * e * hex * Math.cos(t), b * e * hex * Math.sin(t), d));
     }
     for (let i = 0; i < profil.length - 1; i++) for (let j = 0; j < cotes; j++) {
       const a0 = i * cotes + j, a1 = i * cotes + (j + 1) % cotes;
       quad(f, a0, a1, a1 + cotes, a0 + cotes);
     }
     // Faces planes, sans lissage au raccord avec les flancs.
-    for (const [anneau, d, sens] of [[0, 0, -1], [3, epaisseur, 1]]) {
+    const dernier = profil.length - 1;
+    for (const [anneau, d, sens] of [[0, 0, -1], [dernier, profil[dernier][1], 1]]) {
       const debut = s.length;
       for (let j = 0; j < cotes; j++) s.push(s[anneau * cotes + j].slice());
       const centre = s.length; s.push(point(r, 0, 0, d));
@@ -121,14 +171,16 @@
     return maillage(s, f);
   }
 
-  function tube(points, rayons, cotes = 16) {
+  function tube(points, rayons, cotes = 16, profile = false) {
     const s = [], f = [];
     for (let i = 0; i < points.length; i++) {
       const axe = unite(moins(points[Math.min(i + 1, points.length - 1)], points[Math.max(0, i - 1)]));
       const u = unite(croix([0, 1, 0], axe)), v = croix(axe, u);
       for (let j = 0; j < cotes; j++) {
         const t = 2 * PI * j / cotes;
-        s.push(plus(points[i], plus(fois(u, rayons[i] * Math.cos(t)), fois(v, rayons[i] * Math.sin(t)))));
+        // Section en goutte : corde allongée et flanc arrière aminci, sans pli.
+        const a = profile ? 1.28 : 1, b = profile ? .93 * (1 + .18 * Math.cos(t)) : 1;
+        s.push(plus(points[i], plus(fois(u, a * rayons[i] * Math.cos(t)), fois(v, b * rayons[i] * Math.sin(t)))));
       }
     }
     for (let i = 0; i < points.length - 1; i++) for (let j = 0; j < cotes; j++) {
@@ -157,8 +209,8 @@
       for (const [cote, k] of [['g', -1], ['d', 1]]) {
         const r = repere(k), g = glaces[cote];
         ajouter('retroviseur-coque-' + cote, coque(r), 16, ROUGE);
-        ajouter('retroviseur-jonc-' + cote, jonc(r, .0491, .03065, .0011, .0012, .0005), 1.25, CHROME);
-        ajouter('retroviseur-gorge-' + cote, jonc(r, .0474, .0289, .0009, .00045, -.00025, 32, 6), 7.25, [.009, .008, .007]);
+        ajouter('retroviseur-jonc-' + cote, jonc(r, .0469, .0284, .00045, .00065, .00075, 64, 6), 1.25, CHROME);
+        ajouter('retroviseur-gorge-' + cote, jonc(r, .04665, .02815, .00035, .0004, -.00015, 64, 4), 7.25, [.009, .008, .007]);
         ajouter('retroviseur-glace-' + cote, g.contour.map((p, i) => [g.centre.slice(), p.slice(), g.contour[(i + 1) % 32].slice(), g.normale.slice(), g.normale.slice(), g.normale.slice()]), 1.25, [.51, .55, .57], 'glace-' + cote);
 
         const embase = { centre: [.275, .533, k * .2565], h: [1, 0, 0], v: [0, k * .5, -Math.sqrt(.75)], n: [0, Math.sqrt(.75), k * .5] };
@@ -166,20 +218,22 @@
         const metal = { ...embase, centre: point(embase, 0, 0, .00085) };
         ajouter('retroviseur-embase-' + cote, pastille(metal, .0105, .0075, .0031), 1.125, [.49, .50, .51]);
 
-        const debut = point(embase, .001, 0, .0025), fin = point(r, -k * .049, -.017, -.014);
-        const p1 = plus(debut, [.006, .002, k * .009]), p2 = plus(fin, [-.006, -.002, -k * .010]);
+        const debut = point(embase, .001, 0, .0025), fin = point(r, -k * .0505, -.0195, -.016);
+        const axe = moins(fin, debut);
+        const p1 = plus(debut, fois(axe, 1 / 3)), p2 = plus(debut, fois(axe, 2 / 3));
         const points = [], rayons = [];
         for (let j = 0; j <= 8; j++) {
           const t = j / 8, u = 1 - t;
           points.push([0, 1, 2].map(i => u * u * u * debut[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * fin[i]));
-          rayons.push(.0043 + .0012 * t * t);
+          rayons.push(.0046 + .0007 * t + .0004 * t * t);
         }
-        ajouter('retroviseur-pied-' + cote, tube(points, rayons), 16, ROUGE);
-        const col = [points[0], plus(points[0], fois(moins(points[1], points[0]), .8))];
-        ajouter('retroviseur-collier-' + cote, tube(col, [.0050, .0050]), 1.25, CHROME);
+        ajouter('retroviseur-pied-' + cote, tube(points, rayons, 24, true), 16, ROUGE);
+        // Le col part dans le plan de la platine ; aucun anneau suspendu sous elle.
+        const col = { ...embase, centre: point(embase, .001, 0, .00335) };
+        ajouter('retroviseur-collier-' + cote, pastille(col, .0062, .0048, .0032, 24, 'col'), 1.25, CHROME);
         for (const sens of [-1, 1]) {
           const vis = { ...embase, centre: point(metal, sens * .0070, 0, .0028) };
-          ajouter('retroviseur-vis-' + cote + (sens < 0 ? '-av' : '-ar'), pastille(vis, .00145, .00145, .0008, 12), 1.25, [.42, .43, .44]);
+          ajouter('retroviseur-vis-' + cote + (sens < 0 ? '-av' : '-ar'), pastille(vis, .00145, .00145, .0008, 12, 'vis'), 1.25, [.42, .43, .44]);
         }
       }
       B.poste.retroviseurs.glaces = glaces;

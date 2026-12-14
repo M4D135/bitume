@@ -115,7 +115,15 @@
   // cycle pendant ce temps : la lumière, la nuit et la course du soleil restent celles de l'heure.
   const FONDU = 6;
 
-  function creer(base, montagne) {
+  // Contre-jour du soir, relevé sur la maquette 05-pause : soleil à 16° de haut et 23° à droite de la ligne de départ, entre
+  // les arbres. C'est lui qui dore la route mouillée, l'eau des pneus et le bord des feuilles. cap : atan2(dz, dx).
+  function soleilDuSoir(cap) {
+    if (!Number.isFinite(cap)) return null;
+    const h = 16 * Math.PI / 180, a = cap + 23 * Math.PI / 180;
+    return [Math.cos(a) * Math.cos(h), Math.sin(h), Math.sin(a) * Math.cos(h)];
+  }
+
+  function creer(base, montagne, soleilSoir = null) {
     const jour = {}, atmosphere = { ...base, night: 0 };
     for (const cle of CHAMPS) {
       jour[cle] = Array.from(base[cle]);
@@ -134,7 +142,7 @@
     }
     const heure = { ...atmosphere };
     for (const cle of CHAMPS) heure[cle] = atmosphere[cle].slice();
-    return { montagne: !!montagne, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
+    return { montagne: !!montagne, soleilSoir: midi && soleilSoir, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
       heurePubliee: -1, nuagePublie: -1, valeur: -1, phase: 'jour', midi, axeMidi, axeOuest,
       brume: base.fogDensity, relais: null, soirCycle: null, force: 1 };
   }
@@ -159,7 +167,9 @@
   function appliquerSeul(etat, mode, temps, taux) {
     if (mode === 'reel') return appliquerTaux(etat, taux);
     if (mode === 'cycle') return appliquerCycle(etat, tempsCycle(temps));
-    return appliquerTaux(etat, mode === 'jour' ? 0 : mode === 'nuit' ? 1 : .5);
+    appliquerTaux(etat, mode === 'jour' ? 0 : mode === 'nuit' ? 1 : .5);
+    if (mode === 'crepuscule' && etat.soleilSoir) for (let i = 0; i < 3; i++) etat.heure.sunDirection[i] = etat.soleilSoir[i];
+    return etat;
   }
 
   // temps : l'horloge de la course. Pendant un relais, tout se recalcule à chaque image, sans allocation ; sans
@@ -265,9 +275,9 @@
   // Lumière photographique (David, 13/12/2026 : la qualité des maquettes FerroView en course). Le soleil ne valait que quatre
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
-  const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.086, .094, .132], horizon: [.78, .41, .165], brume: [.140, .108, .082] };
+  const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.070, .070, .092], horizon: [.64, .32, .110], brume: [.098, .068, .042] };
   // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
-  const SOIR_COUVERT = { zenith: [.100, .094, .112], horizon: [.56, .325, .170], brume: [.130, .105, .088] };
+  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.150, .138, .130], zenith: [.030, .026, .028], horizon: [.26, .150, .070], brume: [.060, .045, .033] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;
@@ -280,7 +290,8 @@
     for (let i = 0; i < 3; i++) {
       const direct = a.sunColor[i] * (1 + .40 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
-      const crepuscule = [SOIR.soleil[i] * etat.force * (1 - .55 * couvert), SOIR.ambiante[i], ...['zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris)];
+      const teinte = ['soleil', 'ambiante', 'zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris);
+      const crepuscule = [teinte[0] * etat.force * (1 - .55 * couvert), ...teinte.slice(1)];
       const [s, d, z, h, b] = cibles.map((v, k) => v + (crepuscule[k] - v) * soir);
       a.sunColor[i] += (s - a.sunColor[i]) * part; a.ambient[i] += (d - a.ambient[i]) * part;
       a.skyTop[i] += (z - a.skyTop[i]) * part; a.skyBottom[i] += (h - a.skyBottom[i]) * part; a.fog[i] += (b - a.fog[i]) * part;
@@ -322,5 +333,5 @@
     return etat;
   }
 
-  B.ambiance = { MODES, DUREE_CYCLE, PHASES, REPERES, FONDU, normaliser, creer, relayer, appliquer, appliquerReel, phaseCycle, nuitCycle };
+  B.ambiance = { soleilDuSoir, MODES, DUREE_CYCLE, PHASES, REPERES, FONDU, normaliser, creer, relayer, appliquer, appliquerReel, phaseCycle, nuitCycle };
 })(globalThis.BITUME = globalThis.BITUME || {});

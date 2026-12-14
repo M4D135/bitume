@@ -919,8 +919,10 @@
     const coupee = gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages });
     const atm = !coupee && rendu && rendu.setEnvironment && session && session.nature ? session.nature.ambiance.atmosphere : null;
     const midi = sc.decor.atmosphere.sunDirection, d = atm && atm.sunDirection;
-    const decale = !!(d && midi && (d[0] !== midi[0] || d[1] !== midi[1] || d[2] !== midi[2]));
-    if (decale) rendu.setEnvironment(sc.decor.atmosphere);
+    // Séance au crépuscule : son soleil ne bouge pas, la carte se fait donc à contre-jour, comme l'image.
+    const soir = atm && session.nature.moment === 'crepuscule' ? session.nature.ambiance.soleilSoir : null;
+    const decale = !!soir || !!(d && midi && (d[0] !== midi[0] || d[1] !== midi[1] || d[2] !== midi[2]));
+    if (decale) rendu.setEnvironment(soir ? { ...sc.decor.atmosphere, sunDirection: soir } : sc.decor.atmosphere);
     try { return B.ombres.carte(rendu, coupee, sc.decor.lots); }
     finally { if (decale) rendu.setEnvironment(atm); }
   }
@@ -1018,7 +1020,7 @@
       // feu moteur de la Route sans fin (28/11) : flammes, braises, lampes et explosions préparées une fois
       feu: B.feuMoteur ? B.feuMoteur.creer(course.voitures.length) : null,
       meteo: meteoInit, conditions, eauCarrosserieTemps: 0, eauCarrosseriePoint: new Float64Array(3),
-      nature: { ambiance: B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne'),
+      nature: { ambiance: B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne', B.ambiance.soleilDuSoir(c.cap && c.cap[0])),
         secteurs: B.saisons.secteurs(c), aurorePossible: !!B.aurores?.concerne(c), moment: B.ambiance.normaliser(conditions.moment),
         horlogeReelle: horlogePartagee(conditions.horlogeReelle), dateDepart: enl && Number.isFinite(enl.dateDepart) ? enl.dateDepart : null,
         saison: sc.decor.saison || B.saisons.profil(sc.saison, CATALOGUE[i].theme), revisionRendu: -1, faune: null, effetsSaison: null, aurores: null },
@@ -2097,7 +2099,7 @@
   function rebaserAmbiance(S, sc, c) {
     if (!S.nature) return;
     const ancienne = S.nature.ambiance;
-    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, ancienne?.montagne ?? (c.theme === 'montagne'));
+    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, ancienne?.montagne ?? (c.theme === 'montagne'), ancienne?.soleilSoir);
     if (ancienne) B.ambiance.relayer(S.nature.ambiance, ancienne);
     S.nature.revisionRendu = -1;
   }
@@ -5612,7 +5614,7 @@
       const taa = reglages.anticrenelage === 'taa';
       const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
         renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
-      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 + couvertArbres(scene) : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
@@ -8121,10 +8123,12 @@
   }
   // une lampe de tunnel devant la caméra : la variante éclairée compile sans attendre le tunnel
   const lampeTemoin = cam => [{ p: [cam.pos[0] + Math.sin(cam.yaw) * 6, cam.pos[1] + 2.5, cam.pos[2] - Math.cos(cam.yaw) * 6], power: LAMPE_PUISSANCE, range: LAMPE_PORTEE, color: COULEUR_LAMPE }];
+  // Part de route sous les arbres, pour les reflets mouillés de FERRO : 0 horizon dégagé, 1 voûte continue.
+  const couvertArbres = sc => ({ foret: .85, montagne: .45, asie: .35 })[sc && sc.c && sc.c.theme] || 0;
   function fxVariante(S, v, cam) {
     return { time: horlogeReelle, msaa: v.msaa, shadowMapScale: v.shadowMapScale, shadows: v.shadows, bloom: v.bloom, brightness: 1,
       lights: v.lampes ? lampeTemoin(cam) : null, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0,
-      photo: v.bloom ? 1 : 0, reflections: v.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources,
+      photo: v.bloom ? 1 + couvertArbres(scene) : 0, reflections: v.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources,
       windStrength: v.windStrength, groundCover: v.groundCover, foule: publicVisible && scene && scene.vuePublic ? scene.vuePublic.fx : null };
   }
   // Objets de la chauffe : ceux de la vraie première image, plus un témoin de chaque sorte que la course peut faire

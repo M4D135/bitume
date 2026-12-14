@@ -51,7 +51,7 @@
   function enregistrer(p) {
     const n = C.normaliser(p.tri), nom = 'bitume-' + p.nom, R = globalThis.window && globalThis.window.FRender;
     if (R && R.forme) R.forme(nom, n.triangles);
-    return { nom, centre: n.centre, taille: n.taille, mat: p.mat, couleur: p.couleur, emissif: p.emissif, livree: couleurLivree(p), groupe: p.groupe || 'caisse', triangles: p.tri.length };
+    return { nom, centre: n.centre, taille: n.taille, mat: p.mat, couleur: p.couleur, emissif: p.emissif, livree: couleurLivree(p), dedans: p.dedans, groupe: p.groupe || 'caisse', triangles: p.tri.length };
   }
   // Les agents livrent une pièce par détail ; à l'affichage, tout ce qui partage groupe, matière et couleur ne fait
   // qu'un objet (une cinquantaine au lieu de plusieurs centaines par image).
@@ -62,19 +62,19 @@
     volant: { metal: .28, noir: [.085, .070, .055] }, gants: { metal: 1, clair: 2.9, noir: [.020, .016, .013] },
     retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
   };
-  const ABSENTES = /amortisseur|combine|ressort/;   // cachées par le capot sur la maquette
+  const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|roulement/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
   function regrouper(nom, pieces) {
     const lots = new Map();
     for (const p of pieces) {
       if (!p.tri.length || ABSENTES.test(p.nom)) continue;
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
-      const laque = nom === 'suspension' && metal && p.couleur[0] < .12;
+      const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
       const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [1.9, 2.1, 2.4][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
-      const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
+      const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), p.emissif || 0].join('|');
       let l = lots.get(cle);
-      if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif: p.emissif, livree: p.livree, groupe: p.groupe || 'caisse', tri: [] });
+      if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif: p.emissif, livree: p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });
       for (const t of p.tri) l.tri.push(t);
     }
     return [...lots.values()];
@@ -110,7 +110,7 @@
       return g;
     };
     const liv = livree || {}, objets = liste => liste.map(p => ({ o: p.centre, g: groupe(p.groupe), objet: {
-      shape: p.nom, p: [0, 0, 0], s: p.taille, r: groupe(p.groupe).r, mat: p.mat, surface: 'object', emissive: p.emissif,
+      shape: p.nom, p: [0, 0, 0], s: p.taille, r: groupe(p.groupe).r, mat: p.mat, surface: 'object', emissive: p.emissif, outdoor: p.dedans ? false : undefined,
       color: p.livree && liv[p.livree] ? peindre(liv[p.livree]) : p.couleur } }));
     const H = { pieces: objets(PIECES), perles: gouttes ? objets(gouttes) : [], groupes, liste: null };
     H.liste = [...groupes.values()];

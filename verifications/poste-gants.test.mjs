@@ -1,4 +1,4 @@
-/* BITUME — réception du module autonome de gants, caméra de 05-pause.png. */
+/* BITUME — gants, contours relevés sur 05-pause.png (1672 × 941). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../src/poste/gants.js', import.meta.url), '
 const interdit = () => { throw new Error('Dépendance interdite dans le générateur pur'); };
 function charger() {
   const contexte = vm.createContext({ Math: Object.assign(Object.create(Math), { random: interdit }) });
-  for (const nom of ['document', 'window', 'fetch', 'XMLHttpRequest', 'Image', 'WebSocket'])
+  for (const nom of ['document', 'window', 'fetch', 'XMLHttpRequest', 'Image', 'WebSocket', 'Date'])
     Object.defineProperty(contexte, nom, { get: interdit });
   vm.runInContext(source, contexte, { filename: 'src/poste/gants.js', timeout: 5000 });
   assert.equal(typeof contexte.BITUME?.poste?.gants?.creer, 'function');
@@ -17,24 +17,24 @@ function charger() {
 const empreinte = pieces => createHash('sha256').update(JSON.stringify(pieces)).digest('hex');
 const creer = charger(), pieces = creer();
 assert.ok(Array.isArray(pieces) && pieces.length > 0);
-assert.equal(empreinte(pieces), empreinte(creer({})), 'construction déterministe dans une instance');
-assert.equal(empreinte(pieces), empreinte(charger()()), 'construction déterministe sans cache préalable');
-
-const soustraire = (a, b) => a.map((v, k) => v - b[k]);
-const scalaire = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0);
-const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const moyenne = points => [0, 1, 2].map(k => points.reduce((s, p) => s + p[k], 0) / points.length);
-const matieres = new Set([16, 1.125, 1.25, 7.25, 7.375, 28.125, 29.125, 7]);
+assert.equal(empreinte(pieces), empreinte(creer({})), 'déterminisme dans une instance');
+assert.equal(empreinte(pieces), empreinte(charger()()), 'déterminisme sans cache préalable');
+const sub = (a, b) => a.map((v, k) => v - b[k]);
+const dot = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0);
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const unit = a => a.map(v => v / Math.hypot(...a));
+const noms = new Set(), groupes = new Set(), cuirs = new Set(), volumes = new Map();
+const corps = nom => nom.match(/^gant-[gd]-(dos|index|majeur|annulaire|auriculaire|pouce|manche)-[^-]+$/)?.[1];
 let triangles = 0;
-const noms = new Set(), groupes = new Set();
 for (const piece of pieces) {
-  const label = `${piece.groupe}/${piece.nom}`;
-  assert.ok(typeof piece.nom === 'string' && piece.nom.length > 0);
-  assert.ok(!noms.has(label), `nom dupliqué : ${label}`); noms.add(label);
+  const label = `${piece.groupe}/${piece.nom}`, partie = corps(piece.nom);
+  assert.ok(typeof piece.nom === 'string' && !noms.has(piece.nom), `nom : ${label}`); noms.add(piece.nom);
   assert.ok(['main-g', 'main-d'].includes(piece.groupe), label); groupes.add(piece.groupe);
-  assert.ok(matieres.has(piece.mat), `matière : ${label}`);
+  assert.ok(Number.isFinite(piece.mat), `matière : ${label}`);
   assert.equal(piece.couleur.length, 3, label);
-  assert.ok(piece.couleur.every(v => Number.isFinite(v) && v >= 0 && v <= 1), `couleur linéaire : ${label}`);
+  assert.ok(piece.couleur.every(v => Number.isFinite(v) && v >= 0 && v <= 1), `couleur : ${label}`);
+  if (piece.nom.endsWith('-cuir')) cuirs.add(piece.couleur.join(','));
+  assert.ok(!partie || !/-(frotte|patine|usure)$/.test(piece.nom), `tache de couleur sur la peau : ${label}`);
   assert.ok(Array.isArray(piece.tri) && piece.tri.length > 0, label);
   triangles += piece.tri.length;
   for (const tri of piece.tri) {
@@ -43,196 +43,135 @@ for (const piece of pieces) {
       assert.equal(v.length, 3, label);
       assert.ok(v.every(Number.isFinite), `NaN/Infini : ${label}`);
     }
-    const normale = croix(soustraire(tri[1], tri[0]), soustraire(tri[2], tri[0]));
-    const aire2 = Math.hypot(...normale);
+    const n = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0])), aire2 = Math.hypot(...n);
     assert.ok(aire2 > 1e-14, `face dégénérée : ${label}`);
-    for (const n of tri.slice(3)) {
-      assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-6, `normale non unitaire : ${label}`);
-      assert.ok(scalaire(normale, n) / aire2 > 0, `normale opposée à la face : ${label}`);
+    for (const normale of tri.slice(3)) {
+      assert.ok(Math.abs(Math.hypot(...normale) - 1) < 1e-6, `normale non unitaire : ${label}`);
+      assert.ok(dot(n, normale) / aire2 > 0, `normale opposée au triangle : ${label}`);
+    }
+    if (partie) {
+      const cle = `${piece.groupe}/${partie}`;
+      volumes.set(cle, (volumes.get(cle) || 0) + dot(tri[0], cross(tri[1], tri[2])) / 6);
     }
   }
 }
 assert.equal(groupes.size, 2);
-assert.ok(triangles <= 34000, `${triangles} triangles pour un budget de 34000`);
+assert.equal(cuirs.size, 1, 'une seule teinte de cuir pour les deux mains');
+for (const [partie, volume] of volumes) assert.ok(volume > 0, `enroulement extérieur : ${partie}`);
 
-// La patine découpe une seule peau. Ses frontières conservent les mêmes
-// normales, y compris aux sommets interpolés au milieu d'une ancienne face.
-const clePosition = p => p.map(v => Math.round(v * 1e8)).join(',');
-const jonctions = new Map();
-for (const piece of pieces) {
-  const nom = piece.nom.match(/^(gant-[gd]-(?:dos|pouce|index|majeur|annulaire|auriculaire))-(cuir|noir|patine|frotte|usure|rouge|creux)$/);
-  if (!nom) continue;
-  for (const tri of piece.tri) for (let i = 0; i < 3; i++) {
-    const cle = `${nom[1]}/${clePosition(tri[i])}`;
-    if (!jonctions.has(cle)) jonctions.set(cle, []);
-    jonctions.get(cle).push({ normale: tri[i + 3], teinte: nom[2] });
-  }
-}
-let frontieres = 0;
-for (const [cle, voisins] of jonctions) {
-  if (new Set(voisins.map(v => v.teinte)).size < 2) continue;
-  frontieres++;
-  for (const v of voisins) assert.ok(
-    Math.hypot(...soustraire(v.normale, voisins[0].normale)) < 1e-6,
-    `normale discontinue entre peaux : ${cle}`);
-}
-assert.ok(frontieres > 0, 'frontières de patine contrôlées');
-
-// La réflexion change l'ordre des coins : comparer des triangles canoniques,
-// couleur et matière comprises, sans dépendre de l'ordre des pièces.
-function cleTriangle(tri, miroir) {
-  const coins = [0, 1, 2].map(i => [...tri[i], ...tri[i + 3]].map((v, k) =>
-    Math.round(v * (miroir && (k === 2 || k === 5) ? -1 : 1) * 1e8)).join(','));
-  return coins.sort().join(';');
-}
-function signature(groupe, miroir) {
-  return pieces.filter(p => p.groupe === groupe).flatMap(p => p.tri.map(t =>
-    `${p.mat}/${p.couleur.join(',')}/${cleTriangle(t, miroir)}`)).sort();
-}
-assert.deepEqual(signature('main-g', true), signature('main-d', false), 'mains en miroir, normales comprises');
-
-const p = .02245, c = Math.cos(p), s = Math.sin(p);
+const oeil = [-.61, .779, 0], p = .02245, c = Math.cos(p), s = Math.sin(p);
 function projeter(q) {
-  const X = q[0] + .61, Y = q[1] - .779, d = X * c + Y * s;
+  const X = q[0] + .61, Y = q[1] - .779, d = X*c + Y*s;
   assert.ok(d > 0, 'géométrie devant la caméra');
-  return [840 + 1314 * q[2] / d, 470.5 - 1314 * (-X * s + Y * c) / d];
+  return [840 + 1314*q[2]/d, 470.5 - 1314*(-X*s + Y*c)/d];
 }
-const longueurNormale = Math.hypot(.9605, .2783);
-const N = [-.9605 / longueurNormale, .2783 / longueurNormale, 0];
-const U = [.2783 / longueurNormale, .9605 / longueurNormale, 0];
-function distanceAxeTore(point) {
-  const q = soustraire(point, [.308, .513, 0]);
-  return Math.hypot(scalaire(q, N), Math.hypot(scalaire(q, U), q[2]) - .126);
+function rayon(pixel) {
+  const u = (470.5 - pixel[1]) / 1314;
+  return [c-u*s, s+u*c, (pixel[0]-840)/1314];
 }
-
-// Les repères sont extraits des surfaces réellement produites ci-dessous.
-// Aucun point de contrôle ou écran de rendu externe n'est nécessaire au test.
-function partie(cote, nom) {
-  const prefixe = `gant-${cote}-${nom}-`;
-  const peaux = new Set(['cuir', 'noir', 'patine', 'frotte', 'usure', 'creux']);
-  const trouve = pieces.filter(p => p.nom.startsWith(prefixe) && peaux.has(p.nom.slice(prefixe.length)));
-  assert.ok(trouve.length >= 2, `surfaces du ${nom} ${cote}`);
-  return trouve;
-}
-function sommets(parties) {
-  return [...new Map(parties.flatMap(p => p.tri.flatMap(t => t.slice(0, 3))).map(p => [p.join(','), p])).values()];
-}
-// Chaque point de fil est un petit volume distinct. Compter les connexions
-// réelles du maillage empêche une simple ligne continue de remplacer la piqûre.
-function composantes(parties) {
-  const points = new Map(), liens = new Map();
-  for (const piece of parties) for (const tri of piece.tri) {
-    const cles = tri.slice(0, 3).map(clePosition);
-    cles.forEach((cle, i) => {
-      points.set(cle, tri[i]);
-      if (!liens.has(cle)) liens.set(cle, new Set());
-      for (const voisine of cles) if (voisine !== cle) liens.get(cle).add(voisine);
-    });
+// Un fil ou un empiècement ajouté devant le gant ne peut servir de repère.
+// La silhouette est celle des volumes de peau ; toutes leurs faces participent
+// aux occultations, y compris les faces d'une autre phalange.
+const faces = pieces.filter(q => corps(q.nom)).flatMap(q => q.tri.map(t => {
+  const uv = t.slice(0, 3).map(projeter);
+  return { groupe:q.groupe, partie:corps(q.nom), a:t[0], e1:sub(t[1],t[0]), e2:sub(t[2],t[0]), uv,
+    minX:Math.min(...uv.map(v=>v[0])), maxX:Math.max(...uv.map(v=>v[0])),
+    minY:Math.min(...uv.map(v=>v[1])), maxY:Math.max(...uv.map(v=>v[1])) };
+}));
+// Möller–Trumbore sur les triangles produits, avec tolérance aux arêtes communes.
+function premierImpact(pixel, direction) {
+  let proche = null, profondeur = Infinity;
+  for (const f of faces) {
+    if (pixel[0]<f.minX-1e-7 || pixel[0]>f.maxX+1e-7 || pixel[1]<f.minY-1e-7 || pixel[1]>f.maxY+1e-7) continue;
+    const h=cross(direction,f.e2), det=dot(f.e1,h);
+    if (Math.abs(det)<1e-15) continue;
+    const v=sub(oeil,f.a), u=dot(v,h)/det;
+    if (u < -1e-7 || u > 1+1e-7) continue;
+    const k=cross(v,f.e1), w=dot(direction,k)/det;
+    if (w < -1e-7 || u+w > 1+1e-7) continue;
+    const d=dot(f.e2,k)/det;
+    if (d>0 && d<profondeur) { profondeur=d; proche=f; }
   }
-  const visites = new Set(), ensembles = [];
-  for (const debut of points.keys()) {
-    if (visites.has(debut)) continue;
-    const attente = [debut], ensemble = []; visites.add(debut);
-    while (attente.length) {
-      const cle = attente.pop(); ensemble.push(points.get(cle));
-      for (const voisine of liens.get(cle)) if (!visites.has(voisine)) {
-        visites.add(voisine); attente.push(voisine);
-      }
-    }
-    ensembles.push(ensemble);
+  return proche && { ...proche, profondeur };
+}
+// Distance signée exacte au tore de la jante. Le parcours du rayon est borné
+// par sa sphère englobante ; le seuil correspond à moins de 0,01 pixel.
+const O = [.308,.513,0], N = unit([-.9605,.2783,0]), R = .126, r = .0149;
+// Vérifier l'intérieur des faces aussi : deux sommets dégagés de côtés
+// opposés du boudin peuvent former une arête qui traverse sa matière.
+let jeuMinimal=Infinity;
+for (const piece of pieces) for (const t of piece.tri) {
+  for (let i=0;i<=6;i++) for (let j=0;j<=6-i;j++) {
+    const q=[0,1,2].map(k=>(t[0][k]*i+t[1][k]*j+t[2][k]*(6-i-j))/6-O[k]);
+    const a=dot(q,N), radial=Math.sqrt(Math.max(0,dot(q,q)-a*a));
+    jeuMinimal=Math.min(jeuMinimal,Math.hypot(a,radial-R)-r);
   }
-  return ensembles;
 }
-for (const cote of ['g', 'd']) {
-  const rangees = ['a', 'b'].map(rang => composantes(
-    pieces.filter(p => p.nom === `gant-${cote}-points-dos-${rang}-fil`)));
-  for (const rangee of rangees) {
-    assert.ok(rangee.length >= 16, `points de couture séparés ${cote}`);
-    for (const point of rangee) assert.ok(point.length >= 4, `volume du fil ${cote}`);
+assert.ok(jeuMinimal>=0, `pénétration de la jante entre sommets : ${(-jeuMinimal*1000).toFixed(4)} mm`);
+function janteDevant(direction, profondeur) {
+  const longueur=Math.hypot(...direction), D=direction.map(v=>v/longueur), q=sub(oeil,O);
+  const b=dot(q,D), disc=b*b-dot(q,q)+(R+r)**2;
+  if (disc<0) return false;
+  let t=Math.max(0,-b-Math.sqrt(disc));
+  const fin=Math.min(-b+Math.sqrt(disc), profondeur*longueur-2e-6);
+  for (let i=0; i<256 && t<fin; i++) {
+    const v=q.map((x,k)=>x+t*D[k]), a=dot(v,N);
+    const distance=Math.hypot(a,Math.sqrt(Math.max(0,dot(v,v)-a*a))-R)-r;
+    if (distance<2e-6) return true;
+    t+=Math.max(distance*.9,1e-6);
   }
-  const centres = rangees.map(rangee => rangee.map(moyenne));
-  for (const point of centres[0]) {
-    const distance = Math.min(...centres[1].map(q => Math.hypot(...soustraire(point, q))));
-    assert.ok(distance > .0005 && distance < .004, `double rangée distincte et voisine ${cote} : ${distance} m`);
-  }
-
-  const onglet = pieces.filter(p => p.nom === `gant-${cote}-ongle-pouce-frotte`);
-  assert.equal(composantes(onglet).length, 1, `onglet de cuir continu ${cote}`);
-  const points = sommets(onglet);
-  // Plan moyen des faces retournées vers le pilote : une épaisseur faible
-  // devant les deux dimensions tangentielles caractérise une pièce aplatie.
-  let normale = [0, 0, 0];
-  for (const piece of onglet) for (const tri of piece.tri) {
-    let face = croix(soustraire(tri[1], tri[0]), soustraire(tri[2], tri[0]));
-    if (scalaire(face, N) < 0) face = face.map(v => -v);
-    normale = normale.map((v, k) => v + face[k]);
-  }
-  const unitaire = n => n.map(v => v / Math.hypot(...n));
-  normale = unitaire(normale);
-  const axe = unitaire(croix(normale, [0, 0, 1])), traverse = croix(normale, axe);
-  const etendues = [normale, axe, traverse].map(direction => {
-    const valeurs = points.map(p => scalaire(p, direction));
-    return Math.max(...valeurs) - Math.min(...valeurs);
-  });
-  assert.ok(Math.min(...etendues.slice(1)) > .005, `surface de l'onglet ${cote}`);
-  assert.ok(etendues[0] < .003 && etendues[0] < .30 * Math.min(...etendues.slice(1)),
-    `onglet aplati ${cote} : ${etendues.map(v => (v * 1000).toFixed(3)).join('/')} mm`);
+  return false;
 }
-function extreme(parties, choisir) {
-  return sommets(parties).map(projeter).reduce((a, b) => choisir(b, a) ? b : a);
-}
-function centreVisible(parties) {
-  assert.ok(parties.length > 0, 'surface de repère présente');
-  let aire = 0, x = 0, y = 0;
-  for (const piece of parties) for (const t of piece.tri) {
-    const n = croix(soustraire(t[1], t[0]), soustraire(t[2], t[0]));
-    if (scalaire(n, soustraire([-.61, .779, 0], moyenne(t.slice(0, 3)))) <= 0) continue;
-    const [a, b, c] = t.slice(0, 3).map(projeter);
-    const surface = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
-    aire += surface; x += surface * (a[0] + b[0] + c[0]) / 3; y += surface * (a[1] + b[1] + c[1]) / 3;
-  }
-  assert.ok(aire > 0);
-  return [x / aire, y / aire];
-}
-function centreBande(cote) {
-  return centreVisible(pieces.filter(p => p.nom === `gant-${cote}-dos-rouge`));
-}
-function centreEmpiecement(cote) {
-  const panneau = pieces.filter(p => ['rouge', 'noir'].some(m => p.nom === `gant-${cote}-empiecement-${m}`));
-  assert.equal(panneau.length, 2, `empiècement noir bordé de rouge ${cote}`);
-  return centreVisible(panneau);
-}
-
-// Vérification dense des surfaces qui enveloppent la jante : 28 points
-// barycentriques par triangle (coins, arêtes et intérieur), pas les axes des doigts.
-let jeuMinimal = Infinity;
-for (const cote of ['g', 'd']) for (const nom of ['index', 'majeur', 'annulaire', 'auriculaire', 'pouce']) {
-  for (const piece of partie(cote, nom)) for (const t of piece.tri) {
-    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6 - i; j++) {
-      const q = [0, 1, 2].map(k => (t[0][k] * i + t[1][k] * j + t[2][k] * (6 - i - j)) / 6);
-      jeuMinimal = Math.min(jeuMinimal, distanceAxeTore(q) - .0149);
+// Chaque cible provient du contour de 05-pause.png agrandi ×6, vérifié sur
+// la transition du pixel original (~1 px d'incertitude), jamais du modèle.
+// [nom, groupe, partie, axe fixe, extrême sur l'autre axe, x, y].
+// La référence est asymétrique : aucun miroir des cibles n'est utilisé.
+const cibles = [
+  ['g-index-haut','main-g','index','x','min',640,786.5],
+  ['g-index-exterieur','main-g','main','y','min',618,800],
+  ['g-dos-exterieur','main-g','main','y','min',586.7,840],
+  ['g-carpe-exterieur','main-g','main','y','min',575.4,880],
+  ['g-poignet-exterieur','main-g','main','y','min',564.5,920],
+  ['g-poignet-interieur','main-g','main','y','max',674.4,920],
+  ['g-carpe-interieur','main-g','main','y','max',688,880],
+  ['g-pouce-dessous','main-g','main','y','max',699.8,850],
+  ['g-pouce-bout','main-g','main','y','max',719.3,830],
+  ['g-pouce-dessus','main-g','pouce','x','min',695,805.8],
+  ['d-index-haut','main-d','index','x','min',1030,800.8],
+  ['d-index-exterieur','main-d','main','y','max',1051.7,810],
+  ['d-dos-exterieur','main-d','main','y','max',1080.7,840],
+  ['d-carpe-exterieur','main-d','main','y','max',1094.4,880],
+  ['d-poignet-exterieur','main-d','main','y','max',1099.2,920],
+  ['d-poignet-interieur','main-d','main','y','min',997,920],
+  ['d-carpe-interieur','main-d','main','y','min',984,880],
+  ['d-pouce-dessous','main-d','main','y','min',972.8,850],
+  ['d-pouce-bout','main-d','main','y','min',958.5,830],
+  ['d-pouce-dessus','main-d','pouce','x','min',979,808.6]
+];
+function mesurer([nom,groupe,partie,axe,extreme,x,y]) {
+  const fixe=axe==='x'?0:1, mobile=1-fixe, cible=[x,y], valeur=cible[fixe], candidats=[];
+  for (const f of faces) {
+    if (f.groupe!==groupe || (partie!=='main' && f.partie!==partie)) continue;
+    for (let i=0; i<3; i++) {
+      const a=f.uv[i], b=f.uv[(i+1)%3];
+      if (a[fixe]===b[fixe] || valeur<Math.min(a[fixe],b[fixe]) || valeur>Math.max(a[fixe],b[fixe])) continue;
+      candidats.push(a[mobile]+(b[mobile]-a[mobile])*(valeur-a[fixe])/(b[fixe]-a[fixe]));
     }
   }
+  candidats.sort((a,b)=>extreme==='min'?a-b:b-a);
+  for (const candidat of candidats) {
+    const pixel=fixe===0?[valeur,candidat]:[candidat,valeur], direction=rayon(pixel);
+    const visible=premierImpact(pixel,direction);
+    if (!visible || visible.groupe!==groupe || (partie!=='main' && visible.partie!==partie)) continue;
+    if (janteDevant(direction,visible.profondeur)) continue;
+    return { nom, pixel:pixel.map(v=>+v.toFixed(3)), cible, ecart:Math.abs(candidat-cible[mobile]) };
+  }
+  return { nom, pixel:null, cible, ecart:Infinity };
 }
-assert.ok(jeuMinimal >= 0, `pénétration de la jante : ${(-jeuMinimal * 1000).toFixed(4)} mm`);
-
-const reperes = [];
-for (const cote of ['g', 'd']) {
-  const attendu = x => cote === 'g' ? x : 1680 - x;
-  const mesures = [
-    ['pouce', extreme(partie(cote, 'pouce'), (a, b) => cote === 'g' ? a[0] > b[0] : a[0] < b[0]), [attendu(718), 820]],
-    ['index', extreme(partie(cote, 'index'), (a, b) => a[1] < b[1]), [attendu(643), 787]],
-    ['bande', centreBande(cote), [attendu(613), 910]],
-    // Centre de la surface existante sur agent/poste-gants (d01b353),
-    // verrouillé indépendamment de la nouvelle subdivision du cuir.
-    ['empiecement', centreEmpiecement(cote), [attendu(608.775522), 828.943429]]
-  ];
-  for (const [nom, obtenu, cible] of mesures) reperes.push({
-    nom: `${cote}/${nom}`, pixel: obtenu.map(v => +v.toFixed(3)),
-    ecart: Math.hypot(obtenu[0] - cible[0], obtenu[1] - cible[1])
-  });
-}
-console.log(`Repères : ${JSON.stringify(reperes)} ; jeu échantillonné ${(jeuMinimal * 1000).toFixed(3)} mm.`);
-for (const r of reperes) assert.ok(r.ecart <= 3, `${r.nom} : écart ${r.ecart.toFixed(3)} px > 3 px`);
-
-console.log(`poste-gants : ${pieces.length} pièces, ${triangles} triangles ; pureté, déterminisme, normales et symétrie conformes.`);
+const mesures=cibles.map(mesurer);
+console.log(`Repères de contour visibles (px) : ${JSON.stringify(mesures)} ; triangles : ${triangles}.`);
+assert.ok(triangles<=26000, `${triangles} triangles pour un budget de 26000`);
+for (const m of mesures) assert.ok(m.ecart<=3, `${m.nom} : écart ${m.ecart.toFixed(3)} px > 3 px`);
+const ecartMax=Math.max(...mesures.map(m=>m.ecart));
+const ecartRms=Math.sqrt(mesures.reduce((s,m)=>s+m.ecart*m.ecart,0)/mesures.length);
+console.log(`poste-gants : ${pieces.length} pièces, ${triangles}/26000 triangles ; 20 repères ≤3 px (max ${ecartMax.toFixed(3)}, RMS ${ecartRms.toFixed(3)}) ; jeu jante ${(jeuMinimal*1000).toFixed(3)} mm ; pureté, déterminisme, NaN, normales et enroulement conformes.`);

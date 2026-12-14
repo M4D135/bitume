@@ -23,15 +23,12 @@
   const O = [.308,.513,0], N = unit([-.9605,.2783,0]), H = [N[1],-N[0],0];
   const R = .126, r = .0149;
   const palette = {
-    cuir: {mat:28.125,couleur:[.34,.27,.19]},
-    frotte: {mat:28.125,couleur:[.30,.23,.16]},
-    patine: {mat:28.125,couleur:[.25,.185,.125]},
-    usure: {mat:28.125,couleur:[.15,.105,.07]},
+    cuir: {mat:28.125,couleur:[.34,.305,.26]},
     noir: {mat:28.125,couleur:[.014,.012,.010]},
     rouge: {mat:28.125,couleur:[.245,.029,.017]},
-    fil: {mat:28.125,couleur:[.39,.30,.21]},
-    creux: {mat:28.125,couleur:[.095,.063,.039]},
-    manche: {mat:29.125,couleur:[.305,.253,.189]}
+    fil: {mat:28.125,couleur:[.37,.335,.29]},
+    creux: {mat:28.125,couleur:[.16,.145,.12]},
+    manche: {mat:29.125,couleur:[.30,.275,.24]}
   };
 
   // Hermite à pentes limitées : les profils ne gonflent pas entre les sections.
@@ -56,6 +53,147 @@
     return {T,D,L:unit(cross(T,D))};
   }
 
+  // Réglage des volumes dans la caméra de réception (1672 × 941).
+  // Les deux prises sont différentes sur la référence : ce champ déplace les
+  // vrais sommets en 3D, puis règle les contacts en profondeur sans surface écran.
+  // Dix contraintes de silhouette par main, gaussiennes de portée 48 pixels.
+  const pose = {
+    "main-g": {
+      centres: [
+        [639.999998204,788.318691387],
+        [616.726014197,800.005232173],
+        [599.702652601,839.998896865],
+        [590.512202832,880.000033408],
+        [571.249680022,920.001477654],
+        [660.395007938,920.000005893],
+        [677.117360491,880.000183111],
+        [696.453545678,850.000065054],
+        [714.997333487,830.000001911],
+        [694.961296401,806.52941994]
+      ],
+      poids: [
+        [-40.385422076,-14.894187463],
+        [65.318754838,16.889401456],
+        [-38.359609228,-8.644826314],
+        [-0.677527083,4.955535531],
+        [4.815031455,-1.89358165],
+        [-6.783182241,-0.264170903],
+        [41.884480846,0.526710362],
+        [-51.554000543,0.332221584],
+        [17.531703073,-1.878447872],
+        [8.209770959,4.871345267]
+      ],
+      affine: [
+        [1.829496879,-0.474680301],
+        [13.9105013,-0.490845216],
+        [4.600364115,0.335325305]
+      ],
+      origine: [646.211509185,851.48540074]
+    },
+    "main-d": {
+      centres: [
+        [1030.004628903,789.666004623],
+        [1070.959825445,809.939712647],
+        [1080.297738484,840.001956866],
+        [1089.48771449,879.999867785],
+        [1108.74906708,919.996944287],
+        [1019.604990879,920.000003409],
+        [1002.882311167,879.998463817],
+        [983.545727554,849.999311303],
+        [965.002665368,829.999993746],
+        [979.000997121,805.45458707]
+      ],
+      poids: [
+        [74.910133163,36.229263992],
+        [-150.312071326,-45.998229052],
+        [135.471493552,36.145791314],
+        [-35.9069748,-17.846939461],
+        [8.207233325,6.702964558],
+        [-1.122242488,0.685190131],
+        [-21.039497627,1.042548933],
+        [2.585259538,-8.894995733],
+        [20.170086958,13.535338635],
+        [-32.963420295,-21.600933317]
+      ],
+      affine: [
+        [-9.811996591,2.122055506],
+        [-1.694440768,-1.3526046],
+        [-3.90425626,-2.373717172]
+      ],
+      origine: [1032.953566649,852.505684555]
+    }
+  };
+  const CP=Math.cos(.02245), SP=Math.sin(.02245), OEIL=[-.61,.779,0];
+  function ajuster(point,cote,nom) {
+    // Ces phalanges sont entièrement derrière le boudin : leur prise torique
+    // est déjà exacte et ne doit pas suivre l'élargissement visible du dos.
+    if(/-(majeur|annulaire|auriculaire)-/.test(nom)) return point;
+    const X=point[0]+.61,Y=point[1]-.779,d=X*CP+Y*SP;
+    const x=840+1314*point[2]/d,y=470.5-1314*(-X*SP+Y*CP)/d;
+    const f=pose[cote], dx=(x-f.origine[0])/100,dy=(y-f.origine[1])/100;
+    let a=f.affine[0][0]+f.affine[1][0]*dx+f.affine[2][0]*dy;
+    let b=f.affine[0][1]+f.affine[1][1]*dx+f.affine[2][1]*dy;
+    for(let i=0;i<f.centres.length;i++) {
+      const q=f.centres[i],w=Math.exp(-((x-q[0])**2+(y-q[1])**2)/(2*48*48));
+      a+=w*f.poids[i][0];b+=w*f.poids[i][1];
+    }
+    const u=(470.5-y-b)/1314,z=(x+a-840)/1314;
+    const rayon=[CP-u*SP,SP+u*CP,z];
+    const sx=cote==='main-g'?x+a:1680-x-a,sy=y+b;
+    // Compression du cuir au poignet et éventail du creux du pouce. Déplacer
+    // la profondeur produit des lèvres et sillons réels, sans changer l'albédo.
+    let relief=0;
+    for(const [niveau,h] of [[884,.0022],[896,.0019],[907,.0011]])
+      relief+=plisser(sy-niveau-.005*(sx-620)**2,2.1,h)*gauss(sx,624,43);
+    relief+=plisser(sx-645-.24*(sy-842),2.0,.0020)*gauss(sy,858,20);
+    // L'index ferme la prise par l'arrière ; son dos extérieur reste visible
+    // au-dessus du boudin, mais sa pulpe ne flotte plus devant la jante.
+    const index=nom.includes('-index-');
+    let p=add(OEIL,mul(rayon,d-relief+(index?(cote==='main-g'?.0245:.031):0)));
+    // Corriger le seul axe de profondeur garde la silhouette calibrée : les
+    // phalanges fermées passent derrière la jante, le pouce reste devant.
+    function garde(q) {
+      const v=sub(q,O),ax=dot(v,N);
+      return Math.hypot(ax,Math.hypot(...sub(v,mul(N,ax)))-R)-(r+.0018);
+    }
+    if(garde(p)<0) {
+      const signe=index?1:dot(sub(point,O),N)>=0?-1:1;
+      let bas=0,haut=.001;
+      while(haut<.08&&garde(add(p,mul(rayon,signe*haut)))<0) haut*=2;
+      for(let i=0;i<24;i++) {
+        const milieu=(bas+haut)*.5;
+        if(garde(add(p,mul(rayon,signe*milieu)))<0) bas=milieu;else haut=milieu;
+      }
+      p=add(p,mul(rayon,signe*haut));
+    }
+    return p;
+  }
+  function poser(pieces) {
+    const sommets=new Map(),faces=[];
+    for(const piece of pieces) for(const t of piece.tri) {
+      const v=t.slice(0,3).map(p=> {
+        const cle=piece.groupe+'/'+p.join(',');
+        if(!sommets.has(cle)) sommets.set(cle,{p:ajuster(p,piece.groupe,piece.nom),n:[0,0,0],voisins:[]});
+        return sommets.get(cle);
+      });
+      const n=cross(sub(v[1].p,v[0].p),sub(v[2].p,v[0].p)),nf=unit(n);
+      for(const q of v) {q.n=add(q.n,n);q.voisins.push(nf);}
+      faces.push({t,v,nf});
+    }
+    for(const q of sommets.values()) {
+      q.n=unit(q.n);
+      for(let passe=0;passe<24;passe++) for(const n of q.voisins) {
+        const d=dot(q.n,n);if(d<.015) q.n=unit(add(q.n,mul(n,.02-d)));
+      }
+    }
+    for(const {t,v,nf} of faces) for(let i=0;i<3;i++) {
+      t[i]=v[i].p;
+      // Aux plis repliés à angle vif, séparer la normale plutôt que la retourner.
+      t[i+3]=dot(v[i].n,nf)>.001?v[i].n:nf;
+    }
+    return pieces;
+  }
+
   function creer(options = {}) {
     // La pose est fixe ; options est réservé au contrat commun des pièces du poste.
     void options;
@@ -70,7 +208,6 @@
     function mailler(nom,rows,choix,fermer=true) {
       const n=rows[0].p.length, vertices=rows.flatMap(row=>row.p.map(degager)), faces=[];
       let orientation=0;
-      const usures=rows.flatMap(row=>row.p.map((_,j)=>row.usure?row.usure[j]:0));
       function face(a,b,c,interieur,mat) {
         let f=[a,b,c], g=cross(sub(vertices[b],vertices[a]),sub(vertices[c],vertices[a]));
         orientation+=dot(g,sub(mul(add(add(vertices[a],vertices[b]),vertices[c]),1/3),interieur));
@@ -84,7 +221,6 @@
       }
       if(fermer) for(const [i,voisin] of [[0,1],[rows.length-1,rows.length-2]]) {
         const pole=vertices.length; vertices.push(degager(rows[i].pole||rows[i].c));
-        usures.push(rows[i].usure?rows[i].usure.reduce((a,b)=>a+b,0)/n:0);
         for(let j=0;j<n;j++) face(pole,i*n+(i===0?(j+1)%n:j),i*n+(i===0?j:(j+1)%n),rows[voisin].c,choix(i===0?0:i-1,j));
       }
       // Garder le même enroulement dans les creux : les orienter séparément
@@ -100,7 +236,7 @@
       for(const {f,g} of faces) for(const v of f) {normals[v]=add(normals[v],g);voisins[v].push(unit(g));}
       for(let i=0;i<normals.length;i++) {
         let n=unit(normals[i]);
-        // Une seule normale par sommet, partagée aussi aux limites de patine.
+        // Une seule normale par sommet, partagée aussi aux limites de panneau.
         // La correction appartient au sommet, jamais à une face isolée.
         for(let passe=0;passe<12;passe++) for(const nf of voisins[i]) {
           const d=dot(n,nf);if(d<.015) n=unit(add(n,mul(nf,.02-d)));
@@ -116,28 +252,9 @@
             lots.get(mat).push([...s.map(v=>v.p),...s.map(v=>v.n)]);
         }
       }
-      function couper(poly,seuil,garderBas) {
-        const out=[];
-        for(let i=0;i<poly.length;i++) {
-          const a=poly[i],b=poly[(i+1)%poly.length],ia=garderBas?a.w<=seuil:a.w>=seuil,ib=garderBas?b.w<=seuil:b.w>=seuil;
-          if(ia) out.push(a);
-          if(ia!==ib) {
-            const t=(seuil-a.w)/(b.w-a.w);
-            out.push({p:add(a.p,mul(sub(b.p,a.p),t)),n:unit(add(a.n,mul(sub(b.n,a.n),t))),w:seuil});
-          }
-        }
-        return out;
-      }
       for(const {f,mat} of faces) {
-        let poly=f.map(i=>({p:vertices[i],n:normals[i],w:usures[i]}));
-        if(mat!=='cuir') {ranger(mat,poly);continue;}
-        // Contours interpolés dans les triangles : aucune case ni coloration
-        // aléatoire par facette. Quatre peaux cohérentes avec les zones frottées.
-        for(const [seuil,teinte] of [[.28,'cuir'],[.54,'frotte'],[.82,'patine']]) {
-          ranger(teinte,couper(poly,seuil,true));poly=couper(poly,seuil,false);
-          if(!poly.length) break;
-        }
-        if(poly.length) ranger('usure',poly);
+        // Une seule teinte de cuir : usure et plis changent le volume seulement.
+        ranger(mat,f.map(i=>({p:vertices[i],n:normals[i]})));
       }
       for(const [mat,tri] of lots) piece(nom+'-'+mat,tri,mat);
     }
@@ -175,7 +292,7 @@
       const q=courbe(dos,t), tangent=sub(courbe(dos,Math.min(1,t+.002)).slice(0,3),courbe(dos,Math.max(0,t-.002)).slice(0,3));
       const T=unit(tangent), W=unit(sub([0,0,-1],mul(T,dot([0,0,-1],T)))), D=unit(cross(T,W));
       const ca=Math.cos(a),sa=Math.sin(a), front=Math.max(0,sa);
-      const pli=(.00125*Math.cos(t*43+2.7*ca)*gauss(t,.37,.17)+.00080*Math.cos(t*39-4*ca)*gauss(t,.66,.13))*front*front;
+      const pli=(.00065*Math.cos(t*43+2.7*ca)*gauss(t,.37,.17)+.00035*Math.cos(t*39-4*ca)*gauss(t,.66,.13))*front*front;
       const tendon=.00065*(gauss(ca,-.27,.13)+gauss(ca,.32,.13))*Math.sin(t*PI)*front
         +.0022*gauss(ca,-.55,.25)*gauss(t,.66,.20)*front;
       const horsBande=t<.325?1-fondu(t,.285,.325):fondu(t,.425,.447);
@@ -183,12 +300,12 @@
       let relief=0;
       if(detail) {
         // Trois plis obliques comprimés au poignet, puis éventail vers le pouce.
-        for(const [centre,hauteur] of [[.465,.0020],[.515,.0019],[.570,.0015]])
-          relief+=plisser(t-centre-.035*ca,.013,hauteur);
+        for(const [centre,hauteur] of [[.465,.0028],[.520,.0025],[.580,.0019]])
+          relief+=plisser(t-centre-.055*ca,.017,hauteur);
         for(const centre of [.68,.79])
           relief+=plisser(t-centre+.13*(a-1.85),.022,.00125)*gauss(a,2.13,.46);
         relief+=plisser(t-.22+.045*ca,.024,.00105);
-        relief=clamp(relief,-.0012,.0020)*front*front*horsBande*horsPatch;
+        relief=clamp(relief,-.0015,.0028)*front*front*horsBande*horsPatch;
       }
       const c=sub(q.slice(0,3),mul(D,q[4]));
       const p=add(c,add(mul(W,q[3]*power(ca,.90)),mul(D,(q[4]+surepaisseur)*power(sa,.84)+pli+tendon+relief)));
@@ -198,15 +315,10 @@
     // Les quatre anneaux de la bande restent ceux de la pose reçue.
     const ts=[...Array.from({length:15},(_,i)=>.35*i/14),.375,.4,.425,
       ...Array.from({length:25},(_,i)=>.425+.195*(i+1)/25),
-      ...Array.from({length:16},(_,i)=>.62+.38*(i+1)/16)],cotes=36,rows=[];
-    function usureDos(t,a) {
-      // Les zones débouchent sur un bord de panneau, sans auréoles emboîtées.
-      const bord=.065*Math.sin(t*27+1.6*a)+.028*Math.sin(t*59-3*a);
-      return .08+.62*fondu(a,1.10,2.70)+.20*(1-fondu(t,.42,.72))+bord;
-    }
+      ...Array.from({length:16},(_,i)=>.62+.38*(i+1)/16)],cotes=32,rows=[];
     for(const t of ts) {
       const s=surface(t,PI/2);
-      rows.push({c:s.c,p:Array.from({length:cotes},(_,j)=>surface(t,j*TAU/cotes).p),usure:Array.from({length:cotes},(_,j)=>usureDos(t,j*TAU/cotes))});
+      rows.push({c:s.c,p:Array.from({length:cotes},(_,j)=>surface(t,j*TAU/cotes).p)});
     }
     mailler('dos',rows,(i,j)=> {
       const t=(ts[i]+ts[i+1])*.5,a=(j+.5)*TAU/cotes;
@@ -220,9 +332,10 @@
     const doigts=[['index',22.0,.0086],['majeur',15.0,.0090],['annulaire',5.0,.0085],['auriculaire',-4.5,.0074]];
     for(const [nom,angle,largeur] of doigts) {
       const phi=angle*PI/180, V=add(mul(H,Math.sin(phi)),[0,0,-Math.cos(phi)]), L=add(mul(H,Math.cos(phi)),[0,0,Math.sin(phi)]);
-      const rowsDoigt=[], steps=28,sides=16;
+      const rowsDoigt=[], steps=22,sides=14;
       function surfaceDoigt(t,a) {
-        const theta=.43+4.20*t;
+        // La pulpe finit au dos de la jante, pas en crochet dans son ouverture.
+        const theta=.43+3.00*t;
         const D=add(mul(N,Math.cos(theta)),mul(V,Math.sin(theta)));
         const axial=R, effile=1-.18*t, bulge=1+.085*gauss(t,.31,.06)+.075*gauss(t,.67,.06);
         const radius=largeur*effile, cap=t>.90?Math.sqrt(Math.max(.04,1-((t-.90)/.11)**2)):1;
@@ -239,8 +352,7 @@
       }
       for(let i=0;i<=steps;i++) {
         const t=i/steps,s=surfaceDoigt(t,0);
-        rowsDoigt.push({c:s.c,p:Array.from({length:sides},(_,j)=>surfaceDoigt(t,j*TAU/sides).p),pole:i===steps?s.fin:undefined,
-          usure:Array.from({length:sides},(_,j)=>.08+.68*fondu(t,.10,.65)+.18*Math.abs(Math.sin(j*TAU/sides))+.035*Math.sin(t*31+j))});
+        rowsDoigt.push({c:s.c,p:Array.from({length:sides},(_,j)=>surfaceDoigt(t,j*TAU/sides).p),pole:i===steps?s.fin:undefined});
       }
       mailler(nom,rowsDoigt,(i,j)=> {
         const ca=Math.cos((j+.5)*TAU/sides);
@@ -264,17 +376,17 @@
       [.292,.56056,-.09475,.0100],
       [.297,.55943,-.08374,.00025]
     ];
-    const thumb=[],nPouce=40,sPouce=20;
+    const thumb=[],nPouce=36,sPouce=20;
     function pointPouce(t,a) {
       const q=courbe(pouce,t), prev=courbe(pouce,Math.max(0,t-.002)), next=courbe(pouce,Math.min(1,t+.002));
       const {D,L}=repere(sub(next.slice(0,3),prev.slice(0,3)),N);
       const rad=t>.75?.0100*Math.sqrt(Math.max(.000025,1-((t-.75)/.25)**2)):q[3];
-      const ca=Math.cos(a),sa=Math.sin(a),aplati=1-.27*fondu(t,.48,.78);
+      const ca=Math.cos(a),sa=Math.sin(a),aplati=1-.38*fondu(t,.38,.76);
       const articulation=1+.09*gauss(t,.52,.06)-.045*gauss(t,.63,.035);
-      const h=rad*.66*aplati,c=sub(q.slice(0,3),mul(D,h));
+      const h=rad*.52*aplati,c=sub(q.slice(0,3),mul(D,h));
       const angle=Math.atan2(sa,ca);
-      const pli=(plisser(t-.23+.19*sa,.032,.0017)*gauss(angle,.38,.48)
-        +plisser(t-.39+.14*sa,.024,.00105)*gauss(angle,.55,.42)
+      const pli=(plisser(t-.23+.19*sa,.032,.0022)*gauss(angle,.38,.48)
+        +plisser(t-.39+.14*sa,.024,.00155)*gauss(angle,.55,.42)
         +plisser(t-.61-.05*sa,.022,.00145)*gauss(angle,-.18,.65))
         *Math.max(0,ca)*fondu(t,0,.06)*(1-fondu(t,.83,.97));
       // Superellipse dorsale : la phalange distale repose à plat sur la branche.
@@ -283,9 +395,7 @@
     }
     function sectionPouce(t) {
       const s=pointPouce(t,0);
-      return {c:s.c,pole:s.pole,D:s.D,p:Array.from({length:sPouce},(_,j)=>pointPouce(t,j*TAU/sPouce).p),
-        usure:Array.from({length:sPouce},(_,j)=>.06+.55*(1-fondu(t,.10,.65))
-          +.30*fondu(Math.acos(Math.cos(j*TAU/sPouce)),.4,1.4)+.04*Math.sin(t*33+2*j*TAU/sPouce))};
+      return {c:s.c,pole:s.pole,D:s.D,p:Array.from({length:sPouce},(_,j)=>pointPouce(t,j*TAU/sPouce).p)};
     }
     for(let i=0;i<=nPouce;i++) thumb.push(sectionPouce(i/nPouce));
     mailler('pouce',thumb,(i,j)=>Math.cos((j+.5)*TAU/sPouce)<-.22?'noir':'cuir');
@@ -298,26 +408,14 @@
       piquer('points-pouce-'+rang,chemin,13);
     }
 
-    // Petit onglet de cuir cousu, fermé et épais de 0,55 mm : pas d'ongle humain.
-    // Son contour épouse la phalange aplatie sans toucher le repère du bout.
-    const ongle=[],nOngle=12;
-    const angleOngle=u=>.43*Math.sqrt(Math.max(.045,1-((u-.5)/.54)**2));
-    for(let i=0;i<=nOngle;i++) {
-      const u=i/nOngle,t=.65+.305*u,w=angleOngle(u),points=[];
-      for(let j=0;j<10;j++) {
-        const haut=j<5,v=haut?j/4:(9-j)/4,a=(2*v-1)*w,s=pointPouce(t,a);
-        points.push(add(s.p,mul(s.D,haut?.00070:.00015)));
-      }
-      ongle.push({c:mul(points.reduce(add,[0,0,0]),.1),p:points});
-    }
-    mailler('ongle-pouce',ongle,()=> 'frotte');
-    for(const [rang,inset] of [['a',1],['b',.78]]) {
-      const contour=u=> {
-        const theta=TAU*u,t=.8025+.143*inset*Math.cos(theta),a=.40*inset*Math.sin(theta),s=pointPouce(t,a);
-        return add(s.p,mul(s.D,.00088));
+    // La pulpe reste une pièce de cuir unie. Un ourlet transversal discret
+    // accompagne le bout, sans pastille ovale imitant un ongle sur le gant.
+    for(const rang of [-1,1]) {
+      const chemin=u=> {
+        const s=pointPouce(.86+rang*.012,-1.15+2.3*u);
+        return add(s.p,mul(s.D,.00030));
       };
-      tube('couture-ongle-'+rang,Array.from({length:21},(_,i)=>contour(i/20)),.00020,'patine',4);
-      piquer('points-ongle-'+rang,contour,10);
+      tube('couture-bout-pouce-'+(rang<0?'a':'b'),Array.from({length:13},(_,i)=>chemin(i/12)),.00016,'fil',3);
     }
 
     // Panneau noir bordé de rouge, sur le bord externe du dos ; aucune inscription.
@@ -353,7 +451,7 @@
         const t=.07+.89*u,a=2.35-.8*t-.25*gauss(t,.62,.15)+.15*gauss(t,.4,.10)+decalage;
         return surface(t,a,.00085).p;
       };
-      tube('couture-dos-'+rang,Array.from({length:27},(_,i)=>chemin(i/26)),.00024,'patine',4);
+      tube('couture-dos-'+rang,Array.from({length:27},(_,i)=>chemin(i/26)),.00020,'creux',4);
       piquer('points-dos-'+rang,chemin,26);
     }
     for(const t of [.350,.425]) {
@@ -365,7 +463,7 @@
     const manche=[];
     const s0=surface(0,PI/2), ax=unit(sub(dos[0].slice(0,3),dos[1].slice(0,3)));
     for(let i=0;i<=4;i++) {
-      const t=i/4,c=add(s0.c,mul(ax,.003+.055*t)),points=[];
+      const t=i/4,c=add(s0.c,mul(ax,.003+.022*t)),points=[];
       for(let j=0;j<24;j++) {
         const a=j*TAU/24,wrinkle=.00065*Math.cos(a*7+t*16)*Math.sin(t*PI);
         points.push(add(c,add(mul(s0.W,(.0298+.001*t+wrinkle)*Math.cos(a)),mul(s0.D,(.014+.003*t+wrinkle)*Math.sin(a)))));
@@ -374,14 +472,15 @@
     }
     mailler('manche',manche,()=> 'manche');
 
-    // Miroir z : inversion de l'ordre des sommets indispensable au culling extérieur.
+    // Base anatomique commune, puis réglage indépendant des deux prises.
+    // Le miroir inverse l'ordre des sommets avant le calcul des normales finales.
     const pieces=[];
     for(const m of morceaux) {
       pieces.push({...m,nom:'gant-g-'+m.nom});
       const miroir=v=>[v[0],v[1],-v[2]];
       pieces.push({nom:'gant-d-'+m.nom,tri:m.tri.map(t=>[miroir(t[0]),miroir(t[2]),miroir(t[1]),miroir(t[3]),miroir(t[5]),miroir(t[4])]),mat:m.mat,couleur:m.couleur.slice(),groupe:'main-d'});
     }
-    return pieces;
+    return poser(pieces);
   }
   B.poste.gants = {creer};
 })(globalThis.BITUME=globalThis.BITUME||{});

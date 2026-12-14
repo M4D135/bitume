@@ -1,8 +1,8 @@
 /* BITUME — volant original, en mètres, braquage nul.
    Repère local : droite, haut du volant, vers le pilote ; D × U = N.
-   Caméra 05-pause : centre (840, 883.44), rayon visible ≈ 203.5 px.
+   Caméra 05-pause : pivot (840, 883.44), contour relevé sur vingt repères.
    Les trous et les empreintes des vis sont de la géométrie, sans disque noir.
-   Couleurs linéaires ; le grain du cuir / brossage viennent des matières FERRO.
+   Couleurs linéaires ; grain FERRO, brossage du bouchon en facettes annulaires.
    creer({ usure: 0..1 }) : usure géométrique, 1 par défaut ; aucune ressource externe. */
 (function (B) {
   'use strict';
@@ -49,7 +49,7 @@
 
   // Surface tournée autour de N. Le profil va du dos à la face, puis à l'axe.
   // Normales par tangentes centrées : les bagues et le bombé restent lisses.
-  function tourner(profil, segments, cx = 0, cy = 0) {
+  function tourner(profil, segments, cx = 0, cy = 0, facettes = false) {
     const tri = [], anneaux = [], normales = [];
     for (let k = 0; k < profil.length; k++) {
       const p = profil[k], avant = profil[Math.max(0, k - 1)], apres = profil[Math.min(profil.length - 1, k + 1)];
@@ -61,9 +61,26 @@
         if (p[0] === 0) return [0, 0, k === 0 ? -1 : 1];
         const a = i * TAU / segments; return unitaire([dw * Math.cos(a), dw * Math.sin(a), -dr]);
       }));
-      if (k) bande(tri, anneaux[k - 1], anneaux[k], normales[k - 1], normales[k]);
+      if (k) {
+        // Chaque anneau de brossage garde sa pente réelle jusqu'à ses deux bords.
+        // Les normales restent continues autour de l'axe, pas entre deux sillons.
+        const precedent = profil[k - 1];
+        const ns = facettes ? Array.from({ length: segments }, (_, i) => {
+          const a = i * TAU / segments;
+          return unitaire([(p[1] - precedent[1]) * Math.cos(a),
+            (p[1] - precedent[1]) * Math.sin(a), precedent[0] - p[0]]);
+        }) : null;
+        bande(tri, anneaux[k - 1], anneaux[k], ns || normales[k - 1], ns || normales[k]);
+      }
     }
     return tri;
+  }
+
+  function ovale(tri, sx, sy, dy) {
+    return tri.map(t => [
+      ...t.slice(0, 3).map(p => [p[0] * sx, p[1] * sy + dy, p[2]]),
+      ...t.slice(3).map(n => unitaire([n[0] / sx, n[1] / sy, n[2]]))
+    ]);
   }
 
   // Petite fibre fermée, quatre côtés : sous-pixel dans la caméra de référence.
@@ -134,13 +151,13 @@
     bande(tri, hautTrou, face, fixe(1), fixe(1));
     bande(tri, basTrou, dos, fixe(-1), fixe(-1));
     const b1 = bord(0, -0.00055), b2 = bord(0, -0.00295);
-    bande(tri, face, b1, pente(normalesBord, 1), normalesBord);
+    bande(tri, face, b1, pente(normalesBord, 1), pente(normalesBord, 1));
     bande(tri, b1, b2, normalesBord, normalesBord);
-    bande(tri, b2, dos, normalesBord, pente(normalesBord, -1));
+    bande(tri, b2, dos, pente(normalesBord, -1), pente(normalesBord, -1));
     const t1 = cercle(0.00625, -0.0005), t2 = cercle(0.00625, -0.0030);
-    bande(tri, hautTrou, t1, pente(dedans, 1), dedans);
+    bande(tri, hautTrou, t1, pente(dedans, 1), pente(dedans, 1));
     bande(tri, t1, t2, dedans, dedans);
-    bande(tri, t2, basTrou, dedans, pente(dedans, -1));
+    bande(tri, t2, basTrou, pente(dedans, -1), pente(dedans, -1));
     return tri;
   }
 
@@ -167,11 +184,16 @@
   function creer(options = {}) {
     const usure = options.usure === undefined ? 1 : options.usure;
     if (!Number.isFinite(usure) || usure < 0 || usure > 1) throw new RangeError('volant : usure entre 0 et 1');
-    const pieces = [], cuir = [0.017, 0.014, 0.011], metal = [0.34, 0.32, 0.285];
+    const pieces = [], cuir = [0.055, 0.048, 0.042], metal = [0.30, 0.295, 0.28];
     const surface = (a, b) => {
       const prise = Math.pow(Math.abs(Math.cos(a)), 8), face = Math.max(0, Math.sin(b));
       const r = 0.0149 - 0.00024 * usure * prise * Math.pow(face, 4);
-      const rayon = 0.126 + r * Math.cos(b);
+      // Épaule supérieure un peu plus pleine à gauche. Ce profil continu relève
+      // le contour extérieur sans déplacer le bord intérieur ni le pivot de prise.
+      const ca = Math.cos(a), sa = Math.max(0, Math.sin(a));
+      const epaule = sa * sa * (0.0005381 - 0.0005150 * ca +
+        0.0062392 * ca * ca - 0.0037746 * ca * ca * ca);
+      const rayon = 0.126 + epaule + (r + epaule) * Math.cos(b);
       // Méplat doux aux prises ; aucune variation aléatoire ni facette ajoutée.
       const w = r * Math.sin(b) - 0.00065 * usure * prise * Math.pow(face, 8);
       return [rayon * Math.cos(a), rayon * Math.sin(a), w];
@@ -180,32 +202,51 @@
       const e = 0.00001;
       return unitaire(croix(soustraire(surface(a + e, b), surface(a - e, b)), soustraire(surface(a, b + e), surface(a, b - e))));
     };
-    const jante = [], tours = 160, cotes = 20;
+    const jante = [[], [], []], tours = 160, cotes = 16;
     for (let i = 0; i < tours; i++) for (let j = 0; j < cotes; j++) {
       const a = i * TAU / tours, b = j * TAU / cotes, aa = (i + 1) * TAU / tours, bb = (j + 1) * TAU / cotes;
-      quad(jante, surface(a, b), surface(aa, b), surface(aa, bb), surface(a, bb), normale(a, b), normale(aa, b), normale(aa, bb), normale(a, bb));
+      const lustre = usure * Math.pow(Math.max(0, Math.sin((a + aa) / 2)), 2) *
+        Math.pow(Math.max(0, Math.cos((b + bb) / 2 - 0.45)), 4);
+      const teinte = lustre > 0.55 ? 2 : lustre > 0.14 ? 1 : 0;
+      quad(jante[teinte], surface(a, b), surface(aa, b), surface(aa, bb), surface(a, bb), normale(a, b), normale(aa, b), normale(aa, bb), normale(a, bb));
     }
-    piece(pieces, 'jante', jante, 28.125, cuir);
+    for (let i = 0; i < jante.length; i++) if (jante[i].length) {
+      piece(pieces, ['jante', 'jante-patine', 'jante-lustree'][i], jante[i], 28,
+        [cuir, [0.059, 0.0515, 0.045], [0.064, 0.056, 0.049]][i]);
+    }
     const couture = [];
-    const pointFil = (a, b) => ajouter(surface(a, b), fois(normale(a, b), 0.00014));
+    const pointFil = (a, b) => ajouter(surface(a, b), fois(normale(a, b), 0.00010));
     for (let i = 0; i < 96; i++) {
       const a = (i + 0.5) * TAU / 96;
-      fil(couture, pointFil(a - 0.012, 2.40), pointFil(a + 0.012, 2.62), 0.00016);
-      fil(couture, pointFil(a - 0.012, 2.62), pointFil(a + 0.012, 2.40), 0.00016);
+      const sens = i % 2 ? -1 : 1;
+      fil(couture, pointFil(a - 0.010, 2.51 - sens * 0.09),
+        pointFil(a + 0.010, 2.51 + sens * 0.09), 0.00011);
     }
-    piece(pieces, 'couture', couture, 18.25, [0.050, 0.040, 0.029]);
+    piece(pieces, 'couture', couture, 18.25, [0.066, 0.057, 0.048]);
 
     const droite = [[0.016, -0.024], [0.031, -0.019], [0.111, -0.001], [0.126, 0.002], [0.126, 0.015], [0.111, 0.0215], [0.044, 0.0195], [0.018, 0.024]];
-    piece(pieces, 'branche-droite', branche(droite, [0.044, 0.006]), 1.125, metal);
-    piece(pieces, 'branche-gauche', branche(droite.map(p => [-p[0], p[1]]).reverse(), [-0.044, 0.006]), 1.125, metal);
+    // Faces moins hautes, relevées vers les prises ; braquage toujours nul.
+    const relever = (haut, bas) => droite.map((p, i) => [p[0], p[1] + (i < 4 ? bas : haut)]);
+    piece(pieces, 'branche-droite', branche(relever(0.0028, 0.0097), [0.044, 0.006]), 1.125, metal);
+    piece(pieces, 'branche-gauche', branche(relever(0.0042, 0.0103).map(p => [-p[0], p[1]]).reverse(), [-0.044, 0.006]), 1.125, metal);
     const bas = [[-0.022, -0.019], [-0.009, -0.111], [-0.006, -0.126], [0.006, -0.126], [0.009, -0.111], [0.022, -0.019]];
     piece(pieces, 'branche-bas', branche(bas, [0, -0.038]), 1.125, metal);
 
-    piece(pieces, 'flasque', tourner([[0, -0.007], [0.0304, -0.007], [0.0312, -0.0062], [0.0312, 0.0012], [0.0305, 0.002], [0, 0.002]], 48), 1.125, [0.28, 0.26, 0.23]);
-    piece(pieces, 'bouchon', tourner([[0, 0.0019], [0.0216, 0.0019], [0.0222, 0.0025], [0.0218, 0.0034], [0.017, 0.0040], [0.009, 0.0045], [0, 0.0047]], 64), 1.125, [0.32, 0.30, 0.265]);
+    piece(pieces, 'flasque', ovale(tourner([[0, -0.007], [0.0304, -0.007], [0.0312, -0.0062], [0.0312, 0.0012], [0.0305, 0.002], [0, 0.002]], 48),
+      1.034, 0.97, 0.0005), 1.125, [0.25, 0.245, 0.23]);
+    const profilBouchon = [[0, 0.0019], [0.02106, 0.0019], [0.021645, 0.0025], [0.021255, 0.0034]];
+    // Trente facettes de 0,71 mm, environ un pixel chacune dans la référence.
+    // Le relief reste micrométrique : aucun anneau rapporté ni surface superposée.
+    for (let i = 1; i <= 30; i++) {
+      const r = 0.021255 * (1 - i / 30);
+      const strie = 0.000007 * (i % 2 ? 1 : -1) * Math.sin(Math.PI * i / 30);
+      profilBouchon.push([r, 0.0047 - 0.0013 * Math.pow(r / 0.021255, 1.55) + strie]);
+    }
+    piece(pieces, 'bouchon', tourner(profilBouchon, 48, 0, -0.0005, true), 1.125, [0.31, 0.305, 0.29]);
     for (let i = 0; i < 6; i++) {
       const a = Math.PI / 2 + i * TAU / 6;
-      piece(pieces, 'vis-' + (i + 1), vis(0.0263 * Math.cos(a), 0.0263 * Math.sin(a)), 1.25, [0.25, 0.235, 0.21]);
+      piece(pieces, 'vis-' + (i + 1), vis(0.0263 * Math.cos(a) * 1.034,
+        0.0263 * Math.sin(a) * 0.97 + 0.0005), 1.25, [0.25, 0.245, 0.23]);
     }
     piece(pieces, 'moyeu', tourner([[0, -0.056], [0.020, -0.056], [0.026, -0.045], [0.027, -0.007], [0, -0.007]], 32), 7.375, [0.012, 0.012, 0.012]);
     piece(pieces, 'colonne', tourner([[0, -0.153], [0.012, -0.153], [0.012, -0.052], [0, -0.052]], 24), 1.125, [0.13, 0.13, 0.13]);
