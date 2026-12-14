@@ -70,7 +70,7 @@
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
-      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [1.9, 2.1, 2.4][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
+      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [3.3, 3.5, 3.9][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
       const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
       const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .30 : 0);
@@ -100,7 +100,7 @@
     const w = norme(moins(coins[1], coins[0])), u = norme(moins(coins[0], coins[3]));
     let n = norme([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
     if (n[0] > 0) n = n.map(v => -v);
-    const vue = norme(moins(milieu, OEIL)), renvoi = norme([-1, .015, k * .10]);
+    const vue = norme(moins(milieu, OEIL)), renvoi = norme([-1, .03, k * -.05]);
     return { k, coins: coins.map(q => q.map((v, j) => v + n[j] * .0015)), c: milieu, n, w, garantie: true, optique: norme(moins(renvoi, vue)) };
   }) : null;
 

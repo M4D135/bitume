@@ -114,10 +114,11 @@
         const f = .92 + .16 * nuance;
         cible = [AUTOMNE[0] * f, AUTOMNE[1] * f, AUTOMNE[2] * f]; part = .84 + .12 * nuance;
       } else if (feuillage) {
-        cible = [base[0] * .96, base[1] * .92, base[2] * 1.03]; part = .55;
+        // Sous la futaie rousse des maquettes, un persistant est une masse sombre, pas une pointe vert vif.
+        cible = p.theme === 'foret' ? [base[1] * .34, base[1] * .36, base[1] * .16] : [base[0] * .96, base[1] * .92, base[2] * 1.03]; part = p.theme === 'foret' ? .85 : .55;
       } else if (fleurs) { cible = SEC; part = .30; }
       // Herbe de fin de saison des maquettes : olive doré et sombre, à la valeur du vert d'origine.
-      else { cible = [base[1] * .60, base[1] * .66, base[1] * .20]; part = .72 + .14 * nuance; }
+      else { const f = p.theme === 'foret' ? .58 : 1; cible = [base[1] * .62 * f, base[1] * .62 * f, base[1] * .18 * f]; part = .72 + .14 * nuance; }
     } else {
       // Le Sud reste sans neige, y compris sur les pins, les plantes et leurs sources d'effets.
       cible = FROID; part = feuillage ? .13 : .20;

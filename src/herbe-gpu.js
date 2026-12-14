@@ -337,7 +337,8 @@ fn ombrage(r:vec3f)->f32 {
   // Contour constant (David, 12/12) : la hauteur du brin ne dépend jamais de la distance, le dessus de la prairie
   // garde la même ligne de loin comme de près. Le fondu n'affine que la lame : la densité intérieure monte en approchant.
   let largeur=(1.-.80*t*t)*max(.013+.015*rnd.y,dist*u.ecran.x*.95)*fade;
-  let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w);
+  // ambiance.w : tonte de l'accotement (1 : prairie libre). Sous la futaie, l'herbe des maquettes est rase et brunie.
+  let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w)*u.ambiance.w;
   let pointe=groupe*.72+dir*.5+souffle;
   // Bézier quadratique : pied fixe, contrôle presque vertical, pointe libre.
   let centre=racine+n*hauteur*(t*(1.-.52*couche)-.22*t*t)+
@@ -351,7 +352,7 @@ fn ombrage(r:vec3f)->f32 {
   let transmission=pow(max(0.,dot(-vue,l)),3.)*(.25+.75*t)*.36;
   // Accord sol/herbe (mission du 6 décembre 2026) : ombre douce au pied et pointe éclairée tout en gardant
   // la radiance moyenne calée sur la teinte verte du sol pour fondre sans couture à 110 m.
-  let pigment=mix(teinte.rgb*.82,teinte.rgb*vec3f(1.24,1.14,.88),t*(.38+.62*rnd.y));
+  let pigment=mix(vec3f(.62,.46,.40),vec3f(1.),smoothstep(.3,1.,u.ambiance.w))*mix(teinte.rgb*.82,teinte.rgb*vec3f(1.24,1.14,.88),t*(.38+.62*rnd.y));
   let eclairage=u.ambiance.rgb+ombre*u.direct.rgb*(max(.0,dot(normale,l))+vec3f(1.,.78,.41)*transmission);
   let lin=mix(pigment*eclairage*mix(.38,1.32,t),u.brume.rgb,min(.86,1.-exp(-dist*u.brume.w)));
   // FERRO 0.3.39 : la scène WebGPU est en radiance linéaire ; courbe d'affichage et vignettage se font une seule fois
@@ -485,7 +486,7 @@ fn ombrage(r:vec3f)->f32 {
         if (!mots) return publicVu;
         u.set(v.vp); u.set(v.ombre.matrice,16); u.set(v.oeil,32); u[35]=v.temps;
         u.set(v.soleil,36); u[39]=+v.ombre.active; u.set(v.couleurSoleil,40); u[43]=+v.ombre.plein;
-        u.set(v.ambiance,44); u.set(v.brouillard,48); u[51]=v.densiteBrouillard;
+        u.set(v.ambiance,44); u[47]=decor.tonteHerbe||1; u.set(v.brouillard,48); u[51]=v.densiteBrouillard;
         u.set(r,52);
         u[56]=meteo?.ventX || 0; u[57]=meteo?.ventZ || 0;
         sillagesTuiles.fill(0);

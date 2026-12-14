@@ -6,11 +6,13 @@
   const PIECES = ['tronc', 'or', 'orange', 'olive'], GRAINES = [3, 11], MARGE = 1.6, RAYON = 9;
   // Part de la densité du palier par thème : la montagne reste ouverte sur ses versants.
   const THEMES = { foret: { automne: 1, ete: 1, printemps: 1 }, montagne: { automne: .6, ete: .6, printemps: .6 } };
-  const DENSITES = { low: .30, medium: .55, high: .85, ultra: 1 };
-  const FEUILLE = 27;
+  const DENSITES = { low: .30, medium: .55, high: 1.25, ultra: 1.5 };
+  // FERRO 0.3.70 : chaque triangle de houppier est découpé en une grappe de petites feuilles ; il grandit d'autant, pour que
+  // la couronne garde la même masse une fois trouée.
+  const FEUILLE = 27.125, AMPLEUR = 1.45;
   // Futaie des maquettes : les deux premiers rangs, de 20 à 28 m, referment le ciel au-dessus de la piste. À nombre d'arbres
   // égal, donc à triangles égaux ; les rangs du fond restent plus bas et laissent passer le soleil.
-  const GRANDEUR = [1.34, 1.26, 1.10, 1];
+  const GRANDEUR = [1.78, 1.62, 1.36, 1.18];
   // Une feuille plate tournée pile vers le soleil s'allumait d'un coup en blanc. Sa normale penche donc vers l'extérieur du
   // houppier : la couronne s'éclaire comme un volume. Le côté de la face est gardé, sinon le moteur la verrait à l'envers.
   function gonfler(tri) {
@@ -21,13 +23,13 @@
       const n = t[3], c = [0, 1, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3), d = [c[0], c[1] - coeur, c[2]], h = Math.hypot(...d) || 1;
       const v = n.map((q, k) => q * .55 + d[k] / h), p = v[0] * n[0] + v[1] * n[1] + v[2] * n[2];
       const w = p < .12 ? v.map((q, k) => q + n[k] * (.12 - p)) : v, l = Math.hypot(...w) || 1, f = w.map(q => q / l);
-      return [t[0], t[1], t[2], f, f, f];
+      return [...[0, 1, 2].map(i => t[i].map((q, k) => c[k] + (q - c[k]) * AMPLEUR)), f, f, f];
     });
   }
   const formes = new Map();
   // Allègement mesuré (14/12/2026, gouverneur figé : la lisière ajoutait 6 ms par image en Fine) : un arbre sur trois en moins
   // sauf en Extra. Réduire aussi le feuillage lointain a été essayé et refusé : de gros triangles à mi-distance.
-  const ECLAIRCIE = { medium: 3, high: 3 };
+  const ECLAIRCIE = { medium: 3 };
   let FORMES_PRETES = false;
   function preparer() {
     if (FORMES_PRETES) return true;
@@ -58,6 +60,16 @@
       formes.set('taillis' + v + niveau, pieces);
     }));
     if (B.poste.sousbois) GRAINES.forEach((graine, v) => [.34, .20].forEach((densite, niveau) => formes.set('sousbois' + v + niveau, tapis(graine, densite, 'lisiere-sousbois-' + v + '-' + niveau + '-'))));
+    // Érables tombés sur l'enrobé (src/poste/feuilles.js) : soixante feuilles par carreau, réunies en quatre teintes.
+    if (B.poste.feuilles) GRAINES.forEach((graine, v) => {
+      const teintes = new Map();
+      for (const p of B.poste.feuilles.creer({ graine, niveau: 1 })) {
+        const cle = p.couleur.join(); let l = teintes.get(cle);
+        if (!l) teintes.set(cle, l = { couleur: p.couleur, tri: [] });
+        for (const t of p.tri) l.tri.push(t);
+      }
+      formes.set('tombees' + v, [...teintes.values()].map((l, k) => { const shape = 'lisiere-tombees-' + v + '-' + k; R.forme(shape, l.tri); return { shape, couleur: l.couleur }; }));
+    });
     return FORMES_PRETES = true;
   }
   // Sous-bois : le module livre un pan par teinte ; ici un carreau de 6 m, fondu en deux teintes, répété en instances.
@@ -142,6 +154,33 @@
       delete l.places;
     }
     construire.sousBois = poses;
+    return [...lots.values()];
+  }
+  // Feuilles collées à l'enrobé mouillé, de plus en plus serrées vers la rive : le carreau livré est déjà réparti ainsi.
+  const ECHELLE_TOMBEES = 1.6, PAS_TOMBEES = 6.4;
+  function feuillesTombees(c) {
+    const lots = new Map(), total = Math.floor(c.n * c.pas / PAS_TOMBEES), w = c.largeur / 2;
+    const tirer = (i, k) => { const n = Math.sin((i + 1) * 91.7 + k * 247.3 + (c.graine % 997)) * 43758.5453; return n - Math.floor(n); };
+    for (let j = 0; j < total; j++) for (const cote of [-1, 1]) {
+      const n = j * 2 + (cote > 0 ? 1 : 0), s = (j + .5) * PAS_TOMBEES;
+      if (tirer(n, 1) < .22 || B.circuit.dansCouvert?.(c, s, 12)) continue;
+      const q = B.circuit.repere(c, s), X = q.r.map(v => v * cote), Y = q.n;
+      const Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
+      const p = B.circuit.point(c, s, cote * (w - 2 * ECHELLE_TOMBEES + .25 - 1.1 * tirer(n, 2)), .006);
+      const r = [Math.atan2(Y[2], Z[2]), Math.asin(Math.max(-1, Math.min(1, -X[2]))), Math.atan2(X[1], X[0])];
+      const cle = Math.floor(p[0] / 40) + ',' + Math.floor(p[2] / 40);
+      let l = lots.get(cle);
+      if (!l) lots.set(cle, l = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 72, bascule: 72, ombre: false, detailProcheSeul: true, places: [] });
+      l.places.push({ p, r, v: Math.floor(tirer(n, 3) * GRAINES.length) });
+    }
+    for (const l of lots.values()) {
+      for (const q of l.places) for (let k = 0; k < 3; k++) l.centre[k] += q.p[k] / l.places.length;
+      for (const q of l.places) {
+        l.rayon = Math.max(l.rayon, Math.hypot(q.p[0] - l.centre[0], q.p[2] - l.centre[2]) + 5);
+        for (const f of formes.get('tombees' + q.v) || []) l.objets.push({ shape: f.shape, p: q.p, r: q.r, s: [ECHELLE_TOMBEES, ECHELLE_TOMBEES, ECHELLE_TOMBEES], color: [f.couleur[0] * 1.5, f.couleur[1] * 1.05, f.couleur[2] * .6], mat: 7 });
+      }
+      delete l.places;
+    }
     return [...lots.values()];
   }
   // Emprises à 1 m près : la grille de 16 m des bosquets fermait toute la bande qui longe la glissière.
@@ -243,7 +282,14 @@
       if (trop) refus.limite++;
       return trop;
     };
-    const arbres = L.planter({ points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite] * theme[saison ? saison.id : 'ete'], interdits, sol: terrain.solRendu || terrain.sol });
+    const options = { points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite] * theme[saison ? saison.id : 'ete'], interdits, sol: terrain.solRendu || terrain.sol };
+    const arbres = L.planter({ ...options, trouees: c.theme !== 'foret' });
+    // Rideau du fond : une seconde plantation, plus loin, ferme le ciel bas derrière la lisière en forêt (maquette 05).
+    if (c.theme === 'foret' && DENSITES[qualite] >= 1) {
+      const pris = new Set(), cle = (x, z) => Math.round(x / 5) + ',' + Math.round(z / 5);
+      for (const a of arbres) for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) pris.add(cle(a.x + i * 5, a.z + j * 5));
+      for (const a of L.planter({ ...options, trouees: false, densite: 1.5, graine: (c.graine | 0) + 977, bords: [12, 19, 29, 43, 62], interdits: (x, z, r) => pris.has(cle(x, z)) || interdits(x, z, r) })) arbres.push({ ...a, rang: Math.min(3, a.rang + 1), fond: true });
+    }
     const cases = new Map();
     for (const a of arbres) {
       if (ECLAIRCIE[qualite] && (a.graine >>> 0) % ECLAIRCIE[qualite] === 0) continue;
@@ -271,6 +317,7 @@
     }
     if (B.poste.feuillage && DENSITES[qualite] >= .55) sortie.push(...taillis(c, terrain, limites, interdits, saison, DENSITES[qualite]));
     if (B.poste.sousbois && DENSITES[qualite] >= .55 && saison && saison.id === 'automne') sortie.push(...sousBois(c, terrain, limites, occupe, saison));
+    if (B.poste.feuilles && DENSITES[qualite] >= .55 && saison && saison.id === 'automne') sortie.push(...feuillesTombees(c));
     construire.dernier = { arbres: arbres.length, lots: sortie.length };
     return sortie;
   }

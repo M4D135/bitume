@@ -2883,7 +2883,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           for (const [j, role] of [[0, 'lames'], [1, 'poteaux']]) {
             const o = objets[j], proche = B.bordPiste.poser(role, cote, 1, pied, ax, ay, az, long, rot), eloigne = B.bordPiste.poser(role, cote, 2, pied, ax, ay, az, long, rot);
             // Le damier de virage reste lisible, mais son blanc presque pur brûlait au soleil du soir.
-            o.color = o.color.map(v => v * (o.repereVirage ? (o.color[1] > .5 ? .50 : .85) : j ? .36 : .34));
+            o.color = o.color.map(v => v * (o.repereVirage ? (o.color[1] > .5 ? .50 : .85) : j ? .10 : .085));
+            if (!o.repereVirage) o.mat = 1.125;   // acier brossé : il accroche le soleil bas au lieu de lire comme du béton
             if (j === 0 && eloigne) loin[0] = Object.assign({}, o, eloigne);
             if (proche) Object.assign(o, proche);
           }
@@ -3895,6 +3896,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       saison: { value: saison },
       sourcesFeuilles: { value: sourcesFeuilles },
       herbier: { get: ouvrirHerbier },
+      tonteHerbe: { value: c.theme === 'foret' && saison && saison.id === 'automne' ? .40 : 1 },
       surfaceHerbe: { value: (x, z, sortie) => terrain.niveauEauA && Number.isFinite(terrain.niveauEauA(x,z)) ? null : ouvrirHerbier().surface(x, z, sortie) },
     });
     if (tunnelLampes) decor.tunnelLampes = tunnelLampes;

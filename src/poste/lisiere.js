@@ -57,6 +57,8 @@
   function planter(options = {}) {
     const o = options || {}, points = o.points || [];
     const largeur = o.largeur === undefined ? 8 : o.largeur;
+    // bords : mêmes quatre rangs, posés ailleurs (rideau du fond) ; trouees false : aucune ouverture.
+    const bords = Array.isArray(o.bords) && o.bords.length === 5 ? o.bords : BORDS, pres = bords[0], fond = bords[4];
     const densite = o.densite === undefined ? 1 : o.densite;
     if (!Number.isFinite(largeur) || largeur < 0) throw new RangeError('largeur doit être positive ou nulle');
     if (!Number.isFinite(densite) || densite < 0) throw new RangeError('densite doit être positive ou nulle');
@@ -67,7 +69,7 @@
     const essences = o.essences === undefined ? DEFAUT : o.essences;
     if (!Array.isArray(essences) || !essences.length) return [];
     const ferme = !!o.ferme, g = graineEntiere(o.graine), hasard = aleatoire(g);
-    const demi = largeur / 2, portee = demi + 45, securite2 = (demi + 5.5) ** 2;
+    const demi = largeur / 2, portee = demi + fond, securite2 = (demi + pres) ** 2;
     let xmin = Infinity, xmax = -Infinity, zmin = Infinity;
     for (const p of points) {
       if (!p || p.length < 3 || !p.every(Number.isFinite)) throw new TypeError('point [x,y,z] non fini');
@@ -176,22 +178,22 @@
     const essais = Math.ceil(Math.min(cible * 32, longueur * 16 + 256));
     for (let tentative = 0; tentative < essais && arbres.length < cible; tentative++) {
       const s = hasard() * longueur, coteSource = hasard() < .5 ? -1 : 1;
-      if (dansTrouee(s, coteSource)) continue;
+      if (o.trouees !== false && dansTrouee(s, coteSource)) continue;
       const tirage = hasard(), rangSource = tirage < .57 ? 0 : tirage < .79 ? 1 : tirage < .92 ? 2 : 3;
-      const recul = BORDS[rangSource] + (BORDS[rangSource + 1] - BORDS[rangSource]) * hasard();
+      const recul = bords[rangSource] + (bords[rangSource + 1] - bords[rangSource]) * hasard();
       const source = segmentA(s), t = (s - source.s) / source.taille, rayonRoute = demi + recul;
       const x = source.x + t * source.dx - source.tz * coteSource * rayonRoute;
       const z = source.z + t * source.dz + source.tx * coteSource * rayonRoute;
       const p = projeter(x, z, rayonRoute);
       if (!p) continue;
       const bord = Math.sqrt(p.d2) - demi;
-      if (bord < 5.5 || bord > 45) continue;
+      if (bord < pres || bord > fond) continue;
       const seg = p.seg, px = seg.x + p.t * seg.dx, pz = seg.z + p.t * seg.dz;
       const cote = seg.tx * (z - pz) - seg.tz * (x - px) < 0 ? -1 : 1;
       let distance = seg.s + p.t * seg.taille;
       if (ferme && distance >= longueur) distance = 0;
-      if (dansTrouee(distance, cote)) continue;
-      const exterieur = -cote * seg.courbe, proximite = 1 - bord / 45;
+      if (o.trouees !== false && dansTrouee(distance, cote)) continue;
+      const exterieur = -cote * seg.courbe, proximite = 1 - bord / fond;
       const bosquet = .35 + .65 * bruit(x / 27, z / 27, g ^ 0xb5297a4d);
       if (hasard() > bosquet * (.7 + .3 * exterieur * (.25 + .75 * proximite))) continue;
       const echelle = borner(.78 + .42 * hasard() + .10 * proximite + .13 * exterieur, .75, 1.3);
