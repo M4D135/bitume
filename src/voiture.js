@@ -1495,11 +1495,37 @@
       }
       return sortie;
     };
+    // Dégagement des pneus avant : braqués à fond ou roue détendue, ils entraient dans le coin du ponton et dans la dérive de l'aileron.
+    // Chaque sommet pris dans le volume d'un pneu (8 mm de garde) en sort le long du rayon : la tôle se creuse autour de la gomme
+    // comme un passage de roue.
+    { const etats = []; for (const i of [0, 1]) for (const c of [0, .075, -.085]) for (const d of [-.38, 0, .38]) etats.push([ROUES[i], c, braquages(d)[i]]);
+      const dedans = (p, marge) => etats.some(([w, c, a]) => { const dx = p[0] - w.x, dz = p[2] - w.z, co = Math.cos(a), si = Math.sin(a); return Math.hypot(dx * co + dz * si, p[1] - (w.r + c)) < w.r + marge && Math.abs(-dx * si + dz * co) < w.l / 2 + marge; });
+      const sortir = v => { let p = v, touche = false;
+        for (let tour = 0; tour < 3; tour++) for (const [w, c, a] of etats) {
+          const dx = p[0] - w.x, dz = p[2] - w.z, co = Math.cos(a), si = Math.sin(a), x = dx * co + dz * si, y = p[1] - (w.r + c), rad = Math.hypot(x, y), R = w.r + .008, L = w.l / 2 + .008, z = -dx * si + dz * co;
+          if (rad >= R || Math.abs(z) >= L) continue; touche = true;
+          const k = R / Math.max(rad, 1e-6);
+          p = [w.x + x * k * co - z * si, w.r + c + y * k, w.z + x * k * si + z * co]; }
+        return [p, touche]; };
+      const mi = (a, b) => a.map((v, k) => (v + b[k]) / 2);
+      for (const nom of ['robe-caisson-claire', 'robe-caisson-vive', 'robe-caisson-bouche', 'robe-avant-derives', 'robe-avant-lames', 'robe-deflecteur']) {
+        const f = FORMES[nom]; if (!f) continue; let touche = false;
+        let mailles = f.tri.map(t => t.slice(0, 3).map(v => v.map((x, k) => x * f.taille[k] + f.centre[k])));
+        // Les sommets sortent d'abord ; une face dont le milieu ou un milieu d'arête reste dans la gomme est recoupée en quatre, puis
+        // l'on recommence. Seules les faces qui franchissent le creux sont affinées.
+        for (let passe = 0; passe < 9; passe++) { const suite = []; let coupe = false;
+          for (const face of mailles) { const [A, Bq, Cq] = face.map(v => { const [p, pris] = sortir(v); touche = touche || pris; return p; }), ab = mi(A, Bq), bc = mi(Bq, Cq), ca = mi(Cq, A), G = A.map((v, k) => (v + Bq[k] + Cq[k]) / 3);
+            const long = Math.max(Math.hypot(...A.map((v, k) => v - Bq[k])), Math.hypot(...Bq.map((v, k) => v - Cq[k])), Math.hypot(...Cq.map((v, k) => v - A[k])));
+            if (passe < 8 && long > .02 && [ab, bc, ca, G].some(p => dedans(p, .002))) { suite.push([A, ab, ca], [ab, Bq, bc], [ca, bc, Cq], [ab, bc, ca]); coupe = true; } else suite.push([A, Bq, Cq]); }
+          mailles = suite; if (!coupe) break; }
+        if (touche) forme(nom, C.lisser(mailles, 50)); } }
     forme('robe-eclats', [['robe-goutte-claire', 620], ['robe-goutte-vive', 300], ['robe-avant-lames', 190], ['robe-avant-derives', 260], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
       const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
       forme('robe-poussiere-' + essieu, semer(points(pneu), 6400, essieu === 'av' ? 4219 : 8087, .0010, .0046), { lo: demi.map(v => -v), hi: demi });
+      // En course, douze voitures roulent ensemble : cinq fois moins de grains par pneu, la même boîte.
+      forme('robe-poussiere-course-' + essieu, semer(points(pneu), 1200, essieu === 'av' ? 4219 : 8087, .0012, .0052), { lo: demi.map(v => -v), hi: demi });
     }
   }
 
@@ -1688,7 +1714,7 @@
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
       Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
-      if (robe) { const boue = FORMES['robe-poussiere-' + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.42, .31, .21], { detailRoueMax: 0 }); }
+      if (robe) { const boue = FORMES[(livree.robe === 'exposition' ? 'robe-poussiere-' : 'robe-poussiere-course-') + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.42, .31, .21], { detailRoueMax: 0 }); }
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
@@ -2417,7 +2443,7 @@
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
     // Poste de pilotage FerroView (src/poste-pilotage.js) : remplace caisse et habitacle dans cette vue seulement.
     if (etat.poste && B.postePilotage && B.postePilotage.pour(mod)) {
-      B.postePilotage.poser(e.poste || (e.poste = B.postePilotage.creer(mod.livree)), M, ev, sortie, etat);
+      B.postePilotage.poser(e.poste || (e.poste = B.postePilotage.creer(mod.livree)), M, ev, sortie, etat, e.pneusService && e.pneusService.type || mod.livree.pneus);
       return imbriquee(e.M3, M);
     }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
@@ -2647,12 +2673,16 @@
   const FOND_CONSOLE = fondCuve(PILOTE_PIED_LEVIER[0], PILOTE_PIED_LEVIER[2]) - .004;
   // Le pied est fixé à une petite console arrondie, elle-même ancrée dans le fond de la cuve. Son sommet
   // reçoit les deux derniers millimètres de la tige ; le reste du débattement est libre dans l'habitacle.
-  forme('console-levier-pilote', C.carene([
+  // La coque des maquettes est plus étroite et plus ronde en bas que l'ancienne : la console s'efface contre sa paroi, 16 mm en retrait.
+  const profilRobe = C.profil(S_GOUTTE_ROBE);
+  const dansLaRobe = tris => C.lisser(tris.map(t => t.slice(0, 3).map(p => { const c = profilRobe(p[0]), m = (c.y0 + c.y1) / 2, h = (c.y1 - c.y0) / 2, u = Math.min(1, Math.abs(p[1] - m) / h);
+    return [p[0], p[1], Math.sign(p[2]) * Math.min(Math.abs(p[2]), Math.max(0, c.l * Math.pow(1 - Math.pow(u, c.n), 1 / c.n) - .016))]; })), 50);
+  forme('console-levier-pilote', dansLaRobe(C.carene([
     { x: PILOTE_PIED_LEVIER[0] - .06, y0: FOND_CONSOLE, y1: PILOTE_PIED_LEVIER[1] - .012, l: .012, n: 3, z: PILOTE_PIED_LEVIER[2] },
     { x: PILOTE_PIED_LEVIER[0] - .025, y0: FOND_CONSOLE, y1: PILOTE_PIED_LEVIER[1] + .002, l: .030, n: 4, z: PILOTE_PIED_LEVIER[2] },
     { x: PILOTE_PIED_LEVIER[0] + .025, y0: FOND_CONSOLE, y1: PILOTE_PIED_LEVIER[1] + .002, l: .030, n: 4, z: PILOTE_PIED_LEVIER[2] },
     { x: PILOTE_PIED_LEVIER[0] + .06, y0: FOND_CONSOLE, y1: PILOTE_PIED_LEVIER[1] - .012, l: .012, n: 3, z: PILOTE_PIED_LEVIER[2] }
-  ], { cotes: 16, pas: 3 }));
+  ], { cotes: 16, pas: 3 })));
 
   function construirePiloteExterieur(mod, H) {
     const liv = mod.livree, combi = liv.combinaison || liv.couleur.map(v => v * .7);

@@ -461,7 +461,7 @@ test('joueur et rival, LOD et attitude de caisse conservent les dégagements des
   console.log('cockpit : ' + poses + ' poses joueur/rival, trois coques réellement affichées, braquages extrêmes et attitude composée');
 });
 
-test('le levier est fixé dans une console jointe à la cuve, seul son pied est serti', { skip: 'défaut connu depuis le 14/12/2026 : la console du levier traverse la peau claire de la robe (robe-goutte-claire) ; à corriger avec le recalage du pilote sur cette coque' }, () => {
+test('le levier est fixé dans une console jointe à la cuve, seul son pied est serti', () => {
   const modele = creer(), ev = pose(), reference = dessiner(modele, ev), obstacle = coque(reference.sortie);
   const cuveArbre = build(triangles(reference.sortie.find(o => o.shape === 'bitume-cuve')));
   for (const detail of ['complet', 'moyen', 'simple']) for (const passage of [0, .5, 1]) {

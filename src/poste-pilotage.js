@@ -86,6 +86,22 @@
   const brutes = [];
   for (const nom of NOMS) if (P[nom]) for (const p of regrouper(nom, P[nom].creer({}))) { brutes.push(p); PIECES.push(enregistrer(p)); }
   const actif = !!(P.coque && P.volant);
+  // Sculptures des pneus avant selon la monte (maquette 05 : pneus pluie striés). La carcasse lisse reste la même ; les rainures sont
+  // des bandes noires mates posées à un millimètre de la bande de roulement, dans un groupe qui tourne avec sa roue et ne se montre
+  // qu'avec sa monte. Repère de la roue : axe de rotation z, rayon .29 au milieu de la bande.
+  function sculptures(type) {
+    const tri = [], rayon = z => .29 - .0018 * (z / .1) ** 2 + .0011, sur = (a, z) => [rayon(z) * Math.cos(a), rayon(z) * Math.sin(a), z];
+    const trait = (a0, z0, a1, z1, w) => { const n = Math.max(1, Math.ceil(Math.abs(a1 - a0) / .07));
+      for (let i = 0; i < n; i++) { const ua = a0 + (a1 - a0) * i / n, ub = a0 + (a1 - a0) * (i + 1) / n, za = z0 + (z1 - z0) * i / n, zb = z0 + (z1 - z0) * (i + 1) / n, p = sur(ua, za), q = sur(ub, zb), am = (ua + ub) / 2, N = [Math.cos(am), Math.sin(am), 0];
+        const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], s = [N[1] * d[2] - N[2] * d[1], N[2] * d[0] - N[0] * d[2], N[0] * d[1] - N[1] * d[0]], l = Math.hypot(...s) || 1, e = s.map(v => v / l * w / 2);
+        const A = p.map((v, k) => v - e[k]), Bq = p.map((v, k) => v + e[k]), Cq = q.map((v, k) => v + e[k]), D = q.map((v, k) => v - e[k]); tri.push([A, Bq, Cq, N, N, N], [A, Cq, D, N, N, N], [A, Cq, Bq, N, N, N], [A, D, Cq, N, N, N]); } };
+    const tour = (z, w) => trait(0, z, 2 * Math.PI, z, w);
+    if (type === 'pluie') { for (let k = 0; k < 26; k++) { const a = k * 2 * Math.PI / 26; for (const c of [-1, 1]) trait(a, c * .016, a - .30, c * .124, .011); } tour(-.044, .006); tour(.044, .006); tour(0, .005); }
+    else if (type === 'inter') { for (const z of [-.092, -.046, 0, .046, .092]) tour(z, .007); for (let k = 0; k < 40; k++) { const a = k * 2 * Math.PI / 40; for (const z of [-.084, -.038, .008, .054]) trait(a, z, a + .05, z + .030, .004); } }
+    else { for (const z of [-.104, -.052, 0, .052, .104]) tour(z, .010); for (let k = 0; k < 44; k++) { const a = k * 2 * Math.PI / 44; trait(a, -.126, a, .126, .010); } }
+    return tri;
+  }
+  if (actif && P.pneus) for (const type of ['inter', 'pluie', 'neige']) { const tri = sculptures(type); for (const cote of ['g', 'd']) PIECES.push(enregistrer({ nom: 'poste-sculpture-' + type + '-' + cote, tri, mat: 7, couleur: [.004, .004, .004], groupe: 'roue-' + type + '-' + cote })); }
   // Perles et coulures attachées aux surfaces exposées : même groupe que leur support, donc même mouvement.
   if (actif && P.gouttes) {
     const exposees = brutes.filter(p => /^poste-(coque|retroviseurs|pneus)/.test(p.nom) && !/^glace/.test(p.groupe));
@@ -138,7 +154,8 @@
   }
   const lisse = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
   const T1 = unite(), T2 = unite(), Z = [0, 0, 1], Y = [0, 1, 0];
-  function poserGroupe(g, ev, etat) {
+  const MONTE = /^roue-(inter|pluie|neige)-/;
+  function poserGroupe(g, ev, etat, pneus) {
     const nom = g.nom, pivot = g.pivot, place = g.place;
     pivot[0] = pivot[1] = pivot[2] = place[0] = place[1] = place[2] = 0; g.visible = true;
     if (nom === 'volant' || nom.startsWith('main-')) {
@@ -161,6 +178,7 @@
     } else if (nom.startsWith('roue-')) {
       const i = GAUCHE.test(nom) ? 0 : 1, rebond = ev.rebond ? ev.rebond[i] || 0 : 0;
       if (etat.roues && etat.roues[i]) g.visible = false;
+      const monte = MONTE.exec(nom); if (monte && monte[1] !== pneus) g.visible = false;
       autour(T1, Y, -braquages(ev.braquage || 0)[i]); autour(T2, Z, -(ev.roule || 0) / ESSIEU.y);
       produit(g.m, T1, T2);
       place[0] = ESSIEU.x; place[1] = ESSIEU.y + rebond; place[2] = i ? ESSIEU.z : -ESSIEU.z;
@@ -184,8 +202,8 @@
   }
   // M : attitude de la voiture, à plat. Les pièces du poste restent des objets ordinaires : elles reçoivent et portent
   // les ombres de la tuile proche, comme la caisse qu'elles remplacent.
-  function poser(H, M, ev, sortie, etat) {
-    for (const g of H.liste) { poserGroupe(g, ev, etat); angles(g.r, produit(g.produit, M, g.m)); }
+  function poser(H, M, ev, sortie, etat, pneus) {
+    for (const g of H.liste) { poserGroupe(g, ev, etat, pneus); angles(g.r, produit(g.produit, M, g.m)); }
     ajouter(H.pieces, M, ev, sortie);
     if (etat.mouille > .05) ajouter(H.perles, M, ev, sortie);
   }

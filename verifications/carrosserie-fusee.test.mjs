@@ -309,10 +309,8 @@ test('toute la carrosserie dégage les quatre pneus (débattement de suspension 
   // identique au lot 0 (mêmes bornes, même point — sonde-avant-test.mjs) ; la mission n'a pas touché
   // cette forme. Les autres pièces : dégagement strict. Mesures lots 2–3 : dérives avant 174,2 mm,
   // plaques arrière 23,0 mm en compression pleine, plans 147,8 mm — toutes conservées.
-  // Deux contacts connus, bornés, relevés le 14/12/2026 sur la carrosserie des maquettes : le coin avant du ponton effleure le pneu
-  // avant braqué à fond (28 mm), la dérive avant le pneu braqué à fond ou détendu (50 mm). À reprendre sans changer la silhouette.
-  const tolere={'robe-caisson-claire':.030,'robe-avant-derives':.052}[nom];
-  if(!(min>0)&&!(entree<=(tolere||0)))fautes.push(`${nom} entre de ${(entree*1000).toFixed(0)} mm`);
+  // Ponton et dérive avant sont creusés autour des pneus avant (voiture.js, dégagement des pneus) : plus aucun contact toléré.
+  if(!(min>0))fautes.push(`${nom} entre de ${(entree*1000).toFixed(0)} mm`);
   if(min<minGlobal){minGlobal=min;minNom=nom;}
  }
  assert.deepEqual(fautes,[],'pièces qui touchent un pneu');
@@ -402,17 +400,17 @@ test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤
 test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const attendu={complet:[151,178188],moyen:[72,39762],simple:[42,20716]};
+ const attendu={complet:[151,137173],moyen:[72,40347],simple:[42,21301]};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   let n=0;for(const o of out)n+=V.FORMES[o.shape.replace(/^bitume-/,'')]?.tri.length??0;
   assert.deepEqual([out.length,n],attendu[detail],`comptes ${detail} : ${out.length} pièces, ${n} triangles`);
   assert(out.some(o=>/robe-/.test(o.shape)),`la robe est posée en ${detail}`);
  }
- // Avant le 14/12/2026 (ancienne caisse) : 107 896 / 37 569 / 19 721 triangles. Le lointain de la robe reprend ses grandes peaux
- // entières : il reste à l'alléger par des formes dédiées.
+ // Avant le 14/12/2026 (ancienne caisse) : 107 896 / 37 569 / 19 721 triangles. La robe pèse davantage de près (pneus, grains de
+ // poussière allégés en course, tôles creusées autour des pneus avant) ; son lointain reprend ses grandes peaux entières.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,696621,'total de FORMES');
+ assert.equal(total,702006,'total de FORMES');
 });
 
 test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{
