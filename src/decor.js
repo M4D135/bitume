@@ -314,7 +314,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     if (th.karstique) return melange(couleur, th.herbeClaire, lisse(.30, .90, habitat.herbe) * .18);
     // Clairières blondes et sol sombre des bosquets : l'herbe lointaine reste une couleur de la grille.
     if (th.pacifique) return melange(melange(th.terre, th.herbeClaire, .66), [.20, .28, .16], lisse(.05, .70, habitat.boisement) * .88);
-    const pousse = lisse(.02, .85, habitat.herbe), fleurs = habitat.fleurs * .14;
+    // `couvert` (palettes photo des pays frais) : entre les prairies, l'herbe rase couvre encore la terre.
+    const ras = th.couvert || 0, pousse = ras + (1 - ras) * lisse(.02, .85, habitat.herbe), fleurs = habitat.fleurs * .14;
     const fleur = FLEURS_LOINTAINES[th.essence] || FLEURS_LOINTAINES.feuillu, resultat = new Array(3);
     // Les nappes portent l'illusion à distance : ces mêmes poches restent lisibles quand les brins
     // deviennent trop petits. Seules les couleurs changent, sans couche ou géométrie supplémentaire.
@@ -343,7 +344,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       atmosphere: { skyTop: [.05, .20, .54], skyBottom: [.48, .64, .82], fog: [.52, .63, .75], sunColor: [1.62, 1.46, 1.24], ambient: [.19, .24, .30], fogDensity: .00062 }
     },
     baikal: {
-      herbe: [.095, .185, .080], herbeClaire: [.165, .255, .115], terre: [.165, .16, .12], roche: [.22, .23, .245], sable: [.26, .28, .27],
+      couvert: .72, herbe: [.095, .185, .080], herbeClaire: [.165, .255, .115], terre: [.165, .16, .12], roche: [.22, .23, .245], sable: [.26, .28, .27],
       atmosphere: { skyTop: [.06, .21, .48], skyBottom: [.54, .68, .78], fog: [.48, .60, .69], sunColor: [1.54, 1.46, 1.30], ambient: [.19, .24, .29], fogDensity: .00058 }
     },
     pacifique: {
@@ -367,7 +368,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       atmosphere: { skyTop: [.045, .205, .58], skyBottom: [.64, .67, .66], fog: [.58, .53, .45], sunColor: [1.70, 1.38, .98], ambient: [.23, .20, .18], fogDensity: .00046 }
     },
     fjord: {
-      herbe: [.09, .18, .065], herbeClaire: [.155, .245, .095], terre: [.14, .135, .105], roche: [.19, .205, .225],
+      couvert: .72, herbe: [.09, .18, .065], herbeClaire: [.155, .245, .095], terre: [.14, .135, .105], roche: [.19, .205, .225],
       atmosphere: { skyTop: [.06, .20, .46], skyBottom: [.52, .66, .76], fog: [.47, .58, .67], sunColor: [1.52, 1.44, 1.28], ambient: [.19, .24, .29], fogDensity: .00052 }
     },
     corail: {
@@ -383,7 +384,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const p = PALETTES_PHOTO[nomTheme] || PALETTES_PHOTO[th?.atmosphere?.biome];
     if (!p || !th) return th;
     const out = Object.assign({}, th);
-    for (const k of ['herbe', 'herbeClaire', 'terre', 'roche', 'sable', 'neige']) if (p[k]) out[k] = p[k];
+    for (const k of ['herbe', 'herbeClaire', 'terre', 'roche', 'sable', 'neige', 'couvert']) if (p[k]) out[k] = p[k];
     if (p.atmosphere && th.atmosphere) out.atmosphere = Object.assign({}, th.atmosphere, p.atmosphere);
     return out;
   }

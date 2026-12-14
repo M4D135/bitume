@@ -69,7 +69,7 @@
     }),
     baikal: Object.freeze({
       stations: .78, densite: .82, taille: .86, familles: ['herbes', 'fougères', 'fleurs', 'taillis'],
-      herbe: [.135, .235, .105], taillis: [.088, .185, .088], taillisNuance: [.03, .05, .025],
+      herbe: [.104, .228, .088], taillis: [.088, .185, .088], taillisNuance: [.03, .05, .025],
       fougere: [.085, .20, .105], humus: [.145, .13, .092],
       fleurs: [[.68, .60, .77], [.90, .88, .82], [.82, .65, .24]],
     }),
@@ -93,7 +93,7 @@
     }),
     fjord: Object.freeze({
       stations: .78, densite: .80, taille: .86, familles: ['herbes', 'fougères', 'taillis'],
-      herbe: [.115, .21, .088], taillis: [.078, .155, .078], taillisNuance: [.03, .045, .02],
+      herbe: [.090, .212, .076], taillis: [.078, .155, .078], taillisNuance: [.03, .045, .02],
       fougere: [.082, .185, .095], humus: [.125, .115, .085],
       fleurs: [[.62, .42, .72], [.90, .86, .52]],
     }),
