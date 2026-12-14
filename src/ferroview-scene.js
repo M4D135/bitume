@@ -11,12 +11,13 @@
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
-  const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.255, .245, .255],
-    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.23, .172, .118], fogDensity: .0005, night: 0 });
+  // Soleil de la maquette 01 : posé dans les feuilles à (1555, 50) pour la caméra fixe de l'Accueil.
+  const LUMIERE = Object.freeze({ sunDirection: [-.8632, .2146, -.6437], sunColor: [3.8, 2.22, 1.18], ambient: [.255, .245, .270],
+    skyTop: [.34, .36, .43], skyBottom: [1.45, .92, .56], fog: [.23, .172, .118], fogDensity: .00015, night: 0 });
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
-    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0062, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.12, grain: .012 }),
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0062, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0070, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
     ile: null });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
@@ -27,7 +28,7 @@
   const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-1.44, .12, -.852], sunColor: [3.4, 1.30, .34], ambient: [.270, .262, .285],
     skyTop: [.105, .078, .105], skyBottom: [.62, .225, .085], fog: [.120, .082, .070], fogDensity: .0019, night: 0 });
   // Conditions : soleil posé sur la crête à (1505, 272) dans la maquette 04, nuages mauves au-dessus d'un horizon abricot.
-  const LUMIERE_CONDITIONS = Object.freeze({ ...LUMIERE_PLUIE, sunDirection: [-1.4419, .176, -.8207], skyTop: [.105, .080, .140], skyBottom: [1.40, .43, .17], fog: [.084, .052, .040], fogDensity: .0046 });
+  const LUMIERE_CONDITIONS = Object.freeze({ ...LUMIERE_PLUIE, sunDirection: [-1.4419, .176, -.8207], skyTop: [.105, .080, .140], skyBottom: [1.40, .43, .17], fog: [.084, .052, .040], fogDensity: .0024 });
   // Île de l'écran Circuit : soleil du fond à droite et ombres denses, qui détachent chaque houppier comme sur la maquette.
   const LUMIERE_ILE = Object.freeze({ ...LUMIERE, sunDirection: [-.36, .44, -.80], sunColor: [6.2, 3.75, 1.62], ambient: [.215, .190, .168] });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
@@ -665,7 +666,11 @@
       .map(o => {
         // Accueil : la futaie de la maquette est dense, verte et à l'ombre ; seule la cime prend l'or. Les feuillages du décor, réglés
         // pour la lumière rasante de la course, y perdent un tiers de leur clarté et leur dominante brune.
-        if (accueil && o.mat >= 27 && o.mat < 28) return { ...o, color: o.color.map((c, k) => c * [.60, .72, .50][k]) };
+        if (accueil && o.mat >= 27 && o.mat < 28) {
+          // L'herbe du premier plan, elle, est rase et claire au bord du vibreur.
+          const teinte = /touffe|gazon|bosquet-(bord|haute)/.test(o.shape) ? [2.2, 2.0, 3.6] : /^lisiere|arbre/.test(o.shape.replace('ferroview-', '')) ? [.42, .56, .50] : [.60, .72, .60];
+          return { ...o, color: o.color.map((c, k) => c * teinte[k]) };
+        }
         if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
         const v = { ...o }; if (o.voileConditions) v.color = o.color.map((c, k) => c * o.voileConditions[k]);
         // Arbres de la trouée : rabaissés sous le rideau de la maquette, autour de leur pied.
@@ -721,11 +726,13 @@
       const cote = [axes.up[1] * d[2] - axes.up[2] * d[1], axes.up[2] * d[0] - axes.up[0] * d[2], axes.up[0] * d[1] - axes.up[1] * d[0]];
       const n = Math.hypot(...cote) || 1, u = cote.map(v => v / n), w = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];
       const tirage = hasardFixe(0x50E1E11);
-      for (let i = 0; i < 46; i++) {
-        const a = -(.5 + tirage() * 4.6), b = -(tirage() * 4.2 - 1.0), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
+      // Le soleil lui-même, derrière les feuilles des trois grands arbres : un disque vif que l'éblouissement étoile.
+      liste.push({ shape: 'sphere', p: camera.pos.map((v, k) => v + d[k] * 17.6), s: [.10, .10, .10], r: [0, 0, 0], fx: true, alpha: 1, color: [1, .80, .50], emissive: 16, fog: 0, outdoor: true });
+      for (let i = 0; i < 30; i++) {
+        const a = -(.3 + tirage() * 2.9), b = -(tirage() * 3.4 - .2), largeurRayon = .10 + tirage() ** 2 * .75, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
         const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
         liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
-          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .006 + tirage() * .015, color: [1, .66, .36], emissive: 1.9, fog: 0, outdoor: true });
+          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .006 + tirage() * .020, color: [1, .72, .46], emissive: 1.9, fog: 0, outdoor: true });
       }
     }
     function liberer(renderer, restaurer) {
@@ -827,18 +834,20 @@
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
                 if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
-                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17; o.color = [.034, .031, .029]; }
+                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.115, .104, .098]; }
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.052, .046, .042]; }
                 if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17; o.color = [.13, .115, .10]; }
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.105, .095, .088]; }   // chrome sombre
                 if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; o.s = [o.s[0], o.s[1], o.s[2] * .945]; }   // plancher sombre, il ne dépasse que de deux doigts
                 if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.78, .066, .022];
                 if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.40, .315, .285]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
+                if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.50, .405, .360]; }   // dessus de ponton à plat sous le soleil : même raison
+                if (/robe-appui$/.test(nom)) o.color = [.15, .125, .115];
                 if (/robe-trappes$/.test(nom)) o.color = [.48, .49, .47];
                   // face au soleil rasant, le rouge de caisse virait au rose
                 // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
                 if (/jonc-bulle$/.test(nom)) { o.mat = 17; o.color = [.30, .25, .21]; }
-                if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
+                if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.92, .040, .022]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
                 if (/bulle$/.test(nom)) { o.surfaceVerre = undefined; o.mat = 17; o.alpha = .84; o.color = [.070, .060, .052]; }
               }
@@ -848,7 +857,7 @@
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) o.color = pluvieux ? [.058, .086, .092] : [.112, .122, .140];
+              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) { o.color = pluvieux ? [.058, .086, .092] : [.176, .166, .164]; }
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.72, .62, .60] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }

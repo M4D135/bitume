@@ -81,7 +81,7 @@
   // Ligne brisée relevée à l'image : [abscisse, ordonnée].
   const suivre = (ligne, x) => { let i = 1; while (i < ligne.length - 1 && ligne[i][0] < x) i++; const [a, u] = ligne[i - 1], [b, v] = ligne[i]; return u + (v - u) * Math.max(0, Math.min(1, (x - a) / (b - a))); };
   const CRETE_CONDITIONS = [[880, 232], [1200, 246], [1250, 252], [1300, 259], [1350, 272], [1400, 281], [1450, 286], [1520, 284], [1560, 270], [1620, 256], [1720, 244]];
-  const FUTAIE_ACCUEIL = [[-60, -70], [1120, -70], [1190, -20], [1222, 60], [1250, 150], [1300, 230], [1330, 300]], VALLEE_ACCUEIL = [[1060, 150], [1200, 112], [1262, 88], [1330, 84], [1400, 96], [1500, 120], [1620, 140], [1900, 150]];
+  const FUTAIE_ACCUEIL = [[-60, -70], [1120, -70], [1178, -20], [1200, 70], [1216, 190], [1232, 300], [1250, 400], [1330, 452]], VALLEE_ACCUEIL = [[1060, 150], [1200, 112], [1262, 88], [1330, 84], [1400, 96], [1500, 120], [1620, 140], [1900, 150]];
   const RIDEAU_CONDITIONS = [[880, 250], [1180, 262], [1232, 262], [1258, 290], [1282, 262], [1312, 262], [1340, 292], [1356, 326], [1378, 344], [1420, 342], [1462, 320], [1482, 318], [1508, 338], [1540, 346], [1580, 330], [1720, 320]];
   // Teintes du bitume mouillé relevées sur la maquette 04 : une maille tous les 40 × 24 pixels à partir de (940, 484), rouge, vert,
   // bleu et éclat des gouttes. Le dessin fin (gouttes, traînées, bords des reflets) est calculé par-dessus.
@@ -381,7 +381,7 @@
   const SOLEILS = Object.freeze([[1060, 766, 78, 24, 1.25], [1000, 800, 100, 30, .55], [890, 775, 70, 16, .45], [1262, 752, 44, 11, 1.1], [1385, 750, 46, 10, .8], [1322, 802, 62, 20, 1.1], [1240, 790, 60, 14, .5], [1512, 790, 66, 18, 1.1], [1600, 820, 50, 22, .5],
     [670, 668, 84, 11, .95], [590, 690, 60, 9, .55], [560, 622, 80, 12, .8], [760, 742, 60, 7, .30], [1080, 860, 90, 30, .50], [1200, 880, 80, 30, .35], [1420, 890, 90, 26, .45], [1560, 900, 80, 24, .35], [1560, 672, 70, 22, .9], [1640, 640, 60, 16, 1.0], [1620, 725, 60, 14, .7], [930, 880, 70, 22, .25]]);
   const OMBRES = Object.freeze([[1180, 726, 430, 15, .72], [1150, 672, 330, 30, .80], [912, 700, 80, 14, .85], [1480, 688, 100, 14, .80], [735, 612, 95, 10, .75], [800, 640, 170, 15, .55], [850, 734, 190, 24, .48], [660, 636, 110, 8, .40], [700, 712, 120, 10, .35]]);
-  const LIGNE_ILOT = .15, PEINTURE_ILOT = Object.freeze({ rouge: [.330, .040, .026], blanc: [.500, .420, .400], lisere: [.480, .400, .375], eclats: [.170, .135, .115] });
+  const LIGNE_ILOT = .15, PEINTURE_ILOT = Object.freeze({ rouge: [.440, .085, .060], blanc: [.830, .700, .660], lisere: [.640, .530, .500], eclats: [.170, .135, .115] });
   // Début de la ligne reporté à une abscisse donnée.
   function depuis(ligne, s) {
     for (let i = 0; i < ligne.length - 1; i++) {
@@ -463,7 +463,7 @@
   }
 
   function poserPieces(objet, nappe) {
-    for (const q of pieces.poses) if (!/^(gazon|bosquet)/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; o.horsConditions = /^ilot-(vibreur|joint)/.test(q.nom); if (/rail/.test(q.nom)) o.mat = 14.25; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
+    for (const q of pieces.poses) if (!/^(gazon|bosquet)/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; o.horsConditions = /^ilot-(vibreur|joint)/.test(q.nom); if (/rail/.test(q.nom)) o.mat = 14.25; if (/^ilot-vibreur-/.test(q.nom)) o.mat = 22.375; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
     // Carreaux de gazon de 1,5 m sur la bande qui sépare le vibreur du talus, puis des feuilles au pied du vibreur.
     const r = hasard(0x9A50), oeil = OEIL_ACCUEIL;
     const ecart = (x, z) => { let d = Infinity; for (let t = -24; t <= 12; t += .5) { const s = section(x + t * .5); d = Math.min(d, Math.hypot(x - s.x, z - s.z)); } return d; };
@@ -619,12 +619,18 @@
     const proches = [[1505, 19], [1648, 16.5], [1476, 31], [1790, 15], [-120, 24], [60, 27], [215, 24.5], [400, 29], [545, 26], [690, 31], [835, 34], [985, 38]];
     proches.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 13 + r() * 4, 5.6 + r() * 1.8, 'high', false, 'feuillu', i, i < 4 ? .62 : .10, i < 4));
     const moyens = [[130, 37], [310, 41], [480, 39], [620, 44], [770, 46], [905, 50], [1085, 52], [1180, 58], [1705, 41], [1490, 46]];
+    // Accueil seul : les trois fûts qui encadrent le soleil à droite, à l'abscisse exacte de la maquette 01, derrière la glissière.
+    if (pieces) for (const [px, d, k, essence, cap, clair] of [[1512, 17, .60, 'erable', .7, .9], [1572, 19.5, .56, 'hetre', 2.4, .8], [1638, 14, .64, 'chene', 4.1, .75]]) {
+      const [x, , z] = versMonde([d, (px - 836) * d / FOCALE]);
+      for (const f of B.lisiereRoute?.pieces([essence], 3, 0) || []) objets.push({ shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
+        color: f.bois ? [.052, .038, .027] : (TEINTES_ACCUEIL[f.shape.split('-').pop()] || f.couleur).map(v => v * clair), accueilSeul: true, horsConditions: true });
+    }
     moyens.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 16 + r() * 4.5, 6.2 + r() * 1.6, 'medium', false, 'feuillu', i + 12, i < 7 ? .10 : .24, i > 6));
     // Conditions : troncs relevés sur la maquette 04, [abscisse du pied, profondeur, hauteur, cap, éclat].
     if (B.lisiereRoute) ARBRES_CONDITIONS.forEach(([px, d, hauteur, cap, eclat], i) => {
       const [x, , z] = pointConditions(px, 440, d), k = hauteur / 15.5, teintes = TEINTES_ACCUEIL;
       for (const f of B.lisiereRoute.pieces(['chene', 'hetre', 'erable'][i % 3], i, 0)) {
-        const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat, color: f.bois ? [.052, .040, .030] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * eclat), conditionsSeul: true };
+        const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat, color: f.bois ? [.052, .040, .030] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * eclat * 2.6), conditionsSeul: true };
         if (!f.bois) o.pigmentFerroview = o.color; objets.push(o);
       }
     });
@@ -962,13 +968,13 @@
     };
     const amas = (px, py, e, g) => lisser(.60, .74, bruit(px * e + g, py * e * 1.25) * .62 + bruit(px * e * 2.7 + 4, py * e * 3.1 + g) * .38);
     const futaie = () => ecranAccueil(FUTAIE_ACCUEIL, 74, -60, 1330, 2.4, 110, 26, (px, py, t) => {
-      const f = .55 + .55 * bruit(px * .034, py * .040) + .42 * bruit(px * .17, py * .20), fut = lisser(.66, .72, bruit(px * .085 + 2.7, 1.3)) * lisser(.10, .30, t), or = amas(px, py, .055, 3) * (1 - .75 * t) * lisser(430, 900, px) + .35 * amas(px, py, .085, 9) * (1 - t);
-      const droite = lisser(960, 1290, px), base = [.026 + .050 * droite, .021 + .034 * droite, .0075 + .019 * droite];
-      return base.map((v, k) => v * f * (1 - .72 * fut) + or * [.62, .37, .020][k] * (.25 + .75 * bruit(px * .31, py * .35)));
+      const f = .55 + .55 * bruit(px * .034, py * .040) + .42 * bruit(px * .17, py * .20), fut = lisser(.66, .72, bruit(px * .085 + 2.7, 1.3)) * lisser(.10, .30, t), or = amas(px, py, .055, 3) * (1 - .75 * t) * lisser(430, 900, px) + .35 * amas(px, py, .085, 9) * (1 - t), couvert = 1 - .86 * lisser(900, 1120, px);
+      const droite = lisser(960, 1290, px), base = [.026 + .046 * droite, .021 + .033 * droite, .0075 + .026 * droite];
+      return base.map((v, k) => v * f * (1 - .72 * fut) + or * couvert * [.62, .37, .020][k] * (.25 + .75 * bruit(px * .31, py * .35)));
     });
     const vallee01 = () => ecranAccueil(VALLEE_ACCUEIL, 108, 1060, 1900, 3, 60, 14, (px, py, t) => {
       const f = .82 + .34 * bruit(px * .06, py * .10) + .12 * bruit(px * .22, py * .3), brume = Math.exp(-(((px - 1290) / 170) ** 2)) * (1 - lisser(.0, .55, t));
-      return [[.17, .052], [.120, .039], [.072, .026]].map((c, k) => (c[0] + (c[1] - c[0]) * lisser(0, .60, t)) * f + brume * [.22, .13, .05][k]);
+      return [[.082, .045], [.066, .036], [.050, .027]].map((c, k) => (c[0] + (c[1] - c[0]) * lisser(0, .60, t)) * f + brume * [.085, .055, .026][k]);
     });
     const versant = () => ecranBoise(CRETE_CONDITIONS, 160, 880, 1720, 2.6, 16, 9, (px, py, t) => {
       const f = .88 + .24 * bruit(px * .09, py * .16), or = Math.exp(-(((px - 1505) / 95) ** 2)) * (1 - lisser(.05, .55, t));

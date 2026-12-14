@@ -1471,7 +1471,7 @@
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
       const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
-      forme('robe-poussiere-' + essieu, semer(points(pneu), 2600, essieu === 'av' ? 4219 : 8087, .0012, .0056), { lo: demi.map(v => -v), hi: demi });
+      forme('robe-poussiere-' + essieu, semer(points(pneu), 6400, essieu === 'av' ? 4219 : 8087, .0010, .0046), { lo: demi.map(v => -v), hi: demi });
     }
   }
 
@@ -1525,7 +1525,7 @@
     if (robe) Moy(L('robe-arceau', INOX_POLI, [.11, .105, .095], AR()));
     if (robe) { L('robe-bras', 17, [.050, .046, .043]); L('robe-rotules', 17, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
     else { Moy(L('arceau', INOX_POLI, TEINTE_POLI, AR())); Moy(L('arceau-renforts', INOX_POLI, TEINTE_POLI, AR())); }
-    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.030, .028, .026]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); }
+    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); }
     if (!robe) L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     if (!robe) L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
@@ -1648,7 +1648,7 @@
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
       Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
-      if (robe) { const boue = FORMES['robe-poussiere-' + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.27, .175, .095], { detailRoueMax: 0 }); }
+      if (robe) { const boue = FORMES['robe-poussiere-' + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.42, .31, .21], { detailRoueMax: 0 }); }
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
