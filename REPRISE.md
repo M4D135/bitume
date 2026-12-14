@@ -18,7 +18,8 @@ voitures : 1,89 million de triangles par image contre 1,98 avant. Non contrôlé
 repli WebGL 2 de la forêt peinte, cadence sur une fenêtre visible.
 
 Reste : pilote assis à recaler sur la nouvelle coque (mission du Spark relancée, branche `claude/pilote-20261214`),
-écarts des scènes avec les maquettes (Circuit, Conditions), FERRO 0.3.78 encore local dans `ferro-roche`.
+écarts des scènes avec les maquettes (Circuit, Conditions). FERRO 0.3.78 (`9aa21c9`) est poussé sur la branche
+`claude/roche-parois-20261214` de `M4D135/FERRO` ; son `main` n'a pas bougé.
 
 ## 13 décembre 2026 — FerroView : bande d’Accueil et corrections UI
 
