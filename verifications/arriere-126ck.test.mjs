@@ -15,36 +15,64 @@ function hit(a,b,t){
  const q=cross(s,u),y=dot(d,q)/det;if(y<0||x+y>1)return false;
  const f=dot(v,q)/det;return f>=0&&f<=1;
 }
-test('capot en arche : accès arrière ouvert et peau supérieure conservée',()=>{
- const peau=mesh('moteur');
- for(const z of [-.22,0,.22])for(const y of [.49,.55,.60])
-  assert(!peau.some(t=>hit([-1.05,y,z],[-.31,y,z],t)),`capot bouché en ${y}/${z}`);
+test('capot moteur : sections de la mission, peau conservée et découpes nettes des échappements hauts',()=>{
+ const peau=mesh('moteur'),pts=peau.flat();
+ // Mission, lot 4 : le capot est une seule peau fermée, de la section avant x .24 (derrière l'arceau)
+ // à l'anneau arrière x −1.35. Les anciennes bornes (arche ouverte y .49–.60, bord x −.30 à y .84,
+ // raccord au plateau) décrivaient le capot et le plateau d'avant mission.
+ const COTES=[[.24,.40,.862,.205],[-.10,.40,.815,.215],[-.45,.40,.730,.215],[-.90,.38,.610,.185],[-1.35,.36,.500,.135]];
+ for(const [x,y0,y1,l] of COTES){
+  const anneau=pts.filter(p=>Math.abs(p[0]-x)<1e-4);
+  assert(anneau.length>0,`anneau absent en x ${x}`);
+  const a=Math.min(...anneau.map(p=>p[1])),b=Math.max(...anneau.map(p=>p[1])),c=Math.max(...anneau.map(p=>Math.abs(p[2])));
+  assert(Math.abs(a-y0)<.002&&Math.abs(b-y1)<.002,`section x ${x} : y ${a}→${b}, attendu ${y0}→${y1}`);
+  if(Math.abs(x+.90)>1e-9)assert(Math.abs(c-l)<.002,`section x ${x} : |z| max ${c}, attendu ${l}`);
+ }
+ // Peau supérieure conservée (rayons verticaux) et capot fermé à l'arrière (coque bouchée, point 4 de la mission).
  for(const z of [-.20,0,.20])
   assert(peau.some(t=>hit([-.40,1,z],[-.40,.50,z],t)),'la peau supérieure doit être réellement présente');
- // Raccord au plateau : aucun abaissement arbitraire du bord supérieur avant.
- const bord=peau.flat().filter(p=>Math.abs(p[0]+.30)<1e-8&&Math.abs(p[2])<.24);
- assert(bord.length>0&&bord.every(p=>Math.abs(p[1]-.84)<1e-8));
+ assert(peau.some(t=>hit([-1.00,1,0],[-1.00,.40,0],t)),'peau supérieure absente en x −1.00');
+ assert(peau.some(t=>hit([-1.50,.43,0],[-1.20,.43,0],t)),"capot ouvert à l'arrière");
+ // Découpes nettes des deux échappements hauts (tubes z ±.215, y .575, r .052) : ouverture réelle,
+ // plancher conservé sous y .49, aucun sommet du capot dans le volume des tubes (x −.73 → −1.42).
+ for(const k of [1,-1]){
+  assert(!peau.some(t=>hit([-.85,.575,k*.40],[-.85,.575,k*.05],t)),`découpe bouchée côté ${k>0?'+z':'−z'}`);
+  assert(peau.some(t=>hit([-.85,.44,k*.40],[-.85,.44,0],t)),`plancher de découpe percé côté ${k>0?'+z':'−z'}`);
+ }
+ let rad=9;
+ for(const p of pts)if(p[0]>=-1.42&&p[0]<=-.73)rad=Math.min(rad,Math.hypot(p[1]-.575,Math.abs(p[2])-.215));
+ assert(rad>=.052,`capot dans le volume des tubes : radial ${(rad*1000).toFixed(1)} mm`);
+ // Liseré du bord arrière : anneau fermé posé sur la section x −1.35 (capot-bord).
+ const bord=mesh('capot-bord').flat();
+ assert(bord.length>0&&bord.every(p=>Math.abs(p[0]+1.35)<.02),"liseré du bord arrière hors de x −1.35");
  // Témoin négatif : un disque ajouté devant l'arche est correctement détecté.
  assert(hit([-1.05,.55,0],[-.31,.55,0],[[-.8,.4,-.3],[-.8,.4,.3],[-.8,.8,0]]));
 });
-test('plateau métallique et renforts sont implantés derrière le nouveau dossier',()=>{
- const p=mesh('plateau-arriere').flat(),a=mesh('arceau').flat(),r=mesh('arceau-renforts').flat();
- assert(Math.min(...p.map(v=>v[0]))>=-.301&&Math.max(...p.map(v=>v[0]))<=.351);
- assert(Math.max(...p.map(v=>v[1]))>.835&&Math.max(...p.map(v=>v[1]))<.845);
+test('arceau et renforts sont implantés, le plateau et le dedans moteur ont disparu',()=>{
+ // Mission, lot 4 : plateau métallique, ses détails et le dedans moteur sont supprimés ; l'arceau
+ // reste entier et visible et ses renforts descendent se poser sur la peau du capot (x −.255).
+ for(const nom of ['plateau-arriere','plateau-details','moteur-dedans'])assert(!V.FORMES[nom],`forme supprimée encore présente : ${nom}`);
+ const a=mesh('arceau').flat(),r=mesh('arceau-renforts').flat(),peau=mesh('moteur').flat();
  assert(Math.min(...a.map(v=>v[0]))>.30&&Math.max(...a.map(v=>v[0]))<.34);
  assert(Math.max(...a.map(v=>v[1]))>1.03&&Math.max(...a.map(v=>v[1]))<1.051);
  assert(Math.min(...r.map(v=>v[0]))<-.25&&Math.max(...r.map(v=>v[0]))>.31);
  assert(r.some(v=>v[2]<-.17)&&r.some(v=>v[2]>.17));
+ const bas=Math.min(...r.map(v=>v[1])),pres=peau.filter(p=>Math.abs(p[0]+.255)<.03);
+ const haut=Math.max(...pres.map(p=>p[1]));
+ assert(bas>haut-.012&&bas<haut+.006,`renforts non posés sur le capot : bas ${bas}, peau du capot ${haut}`);
 });
-test('détails lointains : capot commun, arceau, plateau, tubes et aile gardent leurs vrais sommets',()=>{
+test('détails lointains : arceau, renforts, tubes et aile gardent leurs vrais sommets ; capot posé à part',()=>{
+ // Mission, lot 4 : le plateau a quitté le lot lointain ; le capot (moteur) est posé à part aux trois
+ // niveaux pour que la silhouette arrière tienne même de loin, le liseré du bord en complet seulement.
  const agregat=new Set(mesh('arriere-metal-simple').flat().map(p=>p.map(x=>x.toFixed(6)).join(',')));
- for(const nom of ['arceau','arceau-renforts','plateau-arriere','echappements-hauts','echappements-bas','aileron-arriere','derives-arriere'])
+ for(const nom of ['arceau','arceau-renforts','echappements-hauts','echappements-bas','aileron-arriere','derives-arriere'])
   for(const p of mesh(nom).flat())assert(agregat.has(p.map(x=>x.toFixed(6)).join(',')),`sommet perdu ${nom}: ${p}`);
  const mod=V.modele({couleur:[.8,.1,.1],numero:27}),ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   assert(out.some(o=>o.shape==='bitume-moteur'),`capot absent ${detail}`);
-  assert(out.some(o=>o.shape===(detail==='simple'?'bitume-arriere-metal-simple':'bitume-plateau-arriere')),`plateau absent ${detail}`);
+  assert.equal(out.some(o=>o.shape==='bitume-arriere-metal-simple'),detail==='simple',`lot arrière au détail ${detail}`);
+  if(detail==='complet')assert(out.some(o=>o.shape==='bitume-capot-bord'),'liseré du capot absent en complet');
   for(const o of out)for(const k of ['p','s','r'])assert(o[k].every(Number.isFinite),`${detail}: ${o.shape}.${k}`);
  }
 });

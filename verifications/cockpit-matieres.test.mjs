@@ -56,14 +56,19 @@ test('cuir, tissu, métal brossé et peinture restent distincts dans les objets 
   }
   const capot=m.corps.find(p=>p.shape===V.FORMES.fleche.nom);
   const casque=m.corps.find(p=>p.shape===V.FORMES['pilote-casque'].nom);
-  assert.equal(capot.mat,17.125);assert.equal(casque.mat,16);
+  // Mission, lot 4 : la caisse (flèche, goutte, quille) est en inox poli — MATIERES_VARIANTES.fusee de
+  // mission/carro.py ; l'ancienne valeur 17.125 (émail de livrée) décrivait la carrosserie peinte d'avant mission.
+  assert.equal(capot.mat,1.25);assert.equal(casque.mat,16);
 });
 
 test('la peinture des livrées du catalogue suit le même rouge au garage et aux trois distances',()=>{
   const livree={couleur:[.86,.10,.08],seconde:[.95,.93,.88],numero:1};
   const modele=V.modele(livree,{peintureSRVB:true});
   const attendu=livree.couleur.map(v=>((v+.055)/1.055)**2.4);
-  for(const [liste,nom] of [[modele.corps,'fleche'],[modele.moyens,'goutte'],[modele.simples,'loin-caisse']]) {
+  // Mission, lot 4 : la caisse est en inox poli ; le rouge de livrée vit sur les dérives et la bande
+  // (email1), posées aux trois niveaux. Les anciens échantillons (fleche, goutte peintes en émail)
+  // décrivaient la carrosserie peinte d'avant mission ; loin-caisse reste émaillé en lointain jusqu'au lot 5.
+  for(const [liste,nom] of [[modele.corps,'derives-avant'],[modele.moyens,'derives-arriere'],[modele.simples,'loin-caisse']]) {
     const panneau=liste.find(p=>p.shape===V.FORMES[nom].nom);
     assert.equal(panneau.mat,17.125);
     assert.deepEqual(Array.from(panneau.color),attendu);

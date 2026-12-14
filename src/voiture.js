@@ -422,11 +422,10 @@
   const S_FLECHE = [{ x: 2.16, y0: .118, y1: .205, l: .05, n: 4.5 }, { x: 1.95, y0: .128, y1: .31, l: .105, n: 4.2 },
     { x: 1.75, y0: .172, y1: .43, l: .155, n: 4.0 }, { x: 1.56, y0: .25, y1: .52, l: .19, n: 4.0 },
     { x: 1.45, y0: .155, y1: .34, l: .245, n: 4.0 }, { x: 1.10, y0: .15, y1: .35, l: .30, n: 4.0 }, { x: .70, y0: .18, y1: .38, l: .20, n: 4.0 }];
-  // Pontons 126 CK RenderBlade : entrée d'air nette derrière les roues avant, flancs aux arêtes vives
-  // (n ↓ = transition plus franche), puis resserrement vers les roues arrière.
-  // Vu RenderBlade 02/22, 04/24, 11/31 : profil aigu, soubassement plat, arêtes vives sur le devant du ponton.
-  const S_PONTONS = [{ x: .96, y0: .140, y1: .41, l: .62, n: 3.0 }, { x: .92, y0: .110, y1: .46, l: .68, n: 3.2 }, { x: -.28, y0: .110, y1: .48, l: .68, n: 3.0 },
-    { x: -.60, y0: .100, y1: .44, l: .60, n: 2.8 }, { x: -.88, y0: .105, y1: .38, l: .48, n: 2.5 }];
+  // Pontons en obus (mission, lot 4 : sections de la variante « fusee » de mission/carro.py) —
+  // superellipses douces n 2.0–2.3, même largeur maximale étirée (l .68 → |z| .816), resserrement vers les roues arrière.
+  const S_PONTONS = [{ x: .96, y0: .140, y1: .43, l: .60, n: 2.2 }, { x: .90, y0: .105, y1: .48, l: .68, n: 2.3 }, { x: -.28, y0: .105, y1: .50, l: .68, n: 2.3 },
+    { x: -.62, y0: .100, y1: .46, l: .60, n: 2.2 }, { x: -.90, y0: .115, y1: .38, l: .44, n: 2.0 }];
   // Goutte (carénage du cockpit et nez) : une seule peau de la pointe à l'arceau, d'une seule matière.
   // Devant x = 1,40, museau bas en biseau presque droit et pointe basse (cotes de la mission) ; derrière,
   // les sections du cockpit, inchangées.
@@ -437,16 +436,18 @@
     { x: .95, y0: .28, y1: .725, l: .30, n: 3.8 }, { x: .44, y0: .28, y1: .745, l: .298, n: 3.8 },
     { x: .35, y0: .35, y1: .84, l: .285, n: 3.6 }];
   const OUVERTURE = { de: POSTE_126CK.ouvertureAvant, a: POSTE_126CK.ouvertureArriere, angle: 1.35 };
-  const S_MOTEUR = [{ x: -.35, y0: .40, y1: .70, l: .30, n: 3 }, { x: -1.00, y0: .42, y1: .60, l: .34, n: 4 }, { x: -1.40, y0: .38, y1: .51, l: .31, n: 4 }];
+  // Capot moteur (mission, lot 4) : sections finales d'une seule peau lisse, de derrière l'arceau (x .32)
+  // jusqu'aux tuyères. Le capot n'est pas dans CAISSE_LARGE : ces largeurs sont finales, sans étirement.
+  const S_MOTEUR = [{ x: .24, y0: .40, y1: .862, l: .205, n: 3.0 }, { x: -.10, y0: .40, y1: .815, l: .215, n: 2.9 },
+    { x: -.45, y0: .40, y1: .730, l: .215, n: 2.8 }, { x: -.90, y0: .38, y1: .610, l: .185, n: 2.6 },
+    { x: -1.35, y0: .36, y1: .500, l: .135, n: 2.4 }];
+  const profilCapot = C.profil(S_MOTEUR);
   // Ouïes latérales 126 CK (02/22, 04/24 et 11/31), décroissantes vers les roues avant.
   // Le contour est découpé dans les triangles : pas de panneau noir sur une peau pleine.
   const PONTON_OUIE = Object.freeze([[.10, .302], [.51, .302], [.73, .392], [.73, .416], [.10, .438]].map(Object.freeze));
 // Coques d'écopes de refroidissement latérales 126 CK (vue profil et vue axiale) :
   const ECOPE_GAUCHE = Object.freeze(C.carene([{ x: .85, y0: .25, y1: .55, l: .15, n: 3 }, { x: .70, y0: .20, y1: .50, l: .20, n: 3 }, { x: .55, y0: .18, y1: .45, l: .25, n: 4 }, { x: .40, y0: .15, y1: .40, l: .22, n: 4 }]));
   const ECOPE_DROITE = Object.freeze(C.carene([{ x: .85, y0: .25, y1: .55, l: .15, n: 3 }, { x: .70, y0: .20, y1: .50, l: .20, n: 3 }, { x: .55, y0: .18, y1: .45, l: .25, n: 4 }, { x: .40, y0: .15, y1: .40, l: .22, n: 4 }]).map(t => t.map(v => v[0] * -1)));
-// Ailerons avant et arrière 126 CK (vue dessus) :
-  const AILERON_AVANT = Object.freeze(C.carene([{ x: 2.00, y0: .55, y1: .80, l: .10, n: 4 }, { x: 1.70, y0: .50, y1: .75, l: .15, n: 4 }, { x: 1.40, y0: .45, y1: .70, l: .20, n: 5 }, { x: 1.10, y0: .40, y1: .65, l: .22, n: 5 }]));
-  const AILERON_ARRIERE = Object.freeze(C.carene([{ x: -.20, y0: .50, y1: .80, l: .10, n: 4 }, { x: -.50, y0: .45, y1: .75, l: .15, n: 4 }, { x: -.80, y0: .40, y1: .70, l: .20, n: 5 }, { x: -1.10, y0: .35, y1: .65, l: .22, n: 5 }]));
   const profilPonton = C.profil(S_PONTONS);
   const flancPonton = (x, y) => { const s = profilPonton(x), h = (s.y1 - s.y0) / 2,
     r = Math.min(1, Math.abs(y - (s.y0 + s.y1) / 2) / h) ** (s.n / 2);
@@ -718,8 +719,8 @@
   }
   // 126 CK — implantation estimée sur RenderBlade 09/29, 02/22 et photographies réelles.
   // Ces proportions visuelles restent adaptées au train roulant p15, pas des cotes constructeur.
-  const ARRIERE_126CK = Object.freeze({ arceauX: .32, arceauY: 1.026, plateauAvant: .35,
-    plateauArriere: -.30, plateauY: .84, capotArriere: -.80, sortieHauteX: -1.42,
+  // Lot 4 : plateauAvant/plateauArriere/capotArriere supprimés — le plateau et l'ancien capot à loft ont disparu.
+  const ARRIERE_126CK = Object.freeze({ arceauX: .32, arceauY: 1.026, plateauY: .84, sortieHauteX: -1.42,
     sortieHauteY: .575, sortieHauteZ: .215, sortieHauteRayon: .052,
     sortieBasseX: -1.82, sortieBasseY: .16, sortieBasseZ: .36, sortieBasseRayon: .033 });
   {
@@ -744,59 +745,26 @@
       }
       return C.lisser(faces, 55);
     };
-    // Plateau riveté derrière le dossier, deux jambes vers l'arrière et pieds porteurs.
     const arceau = C.tube([[A.arceauX, A.plateauY, -.185], [A.arceauX, .975, -.145],
       [A.arceauX, A.arceauY, -.07], [A.arceauX, A.arceauY, .07],
       [A.arceauX, .975, .145], [A.arceauX, A.plateauY, .185]], .017, { cotes: 10, pas: 3 });
-    const renforts = deuxCotes(tube([A.arceauX, 1.016, .105], [-.255, A.plateauY + .01, .192], .014));
+    // Les renforts de l'arceau aboutissaient au plateau, supprimé par le capot (lot 4) : ils se posent
+    // maintenant sur la peau du capot à x = −.255, avec 2 mm d'assise dans la tôle.
+    const renforts = deuxCotes(tube([A.arceauX, 1.016, .105], [-.255, profilCapot(-.255).y1 + .012, .192], .014));
     forme('arceau', arceau);
     forme('arceau-renforts', renforts);
-    const plateau = C.carene([{ x: A.plateauAvant, y0: A.plateauY - .010, y1: A.plateauY, l: .213, n: 12 },
-      { x: A.plateauArriere, y0: A.plateauY - .010, y1: A.plateauY, l: .242, n: 12 }], { cotes: 16, pas: 1 });
-    forme('plateau-arriere', plateau);
-    const rivets = [], pieds = [], bouchon = [];
-    for (const x of [.30, .20, .10, 0, -.10, -.20, -.27]) for (const k of [-1, 1]) {
-      const z = k * (.205 + (.35 - x) * .044);
-      rivets.push(...C.tube([[x, .840, z], [x, .844, z]], .004, { cotes: 6, pas: 1 }));
-    }
-    for (const x of [.32, -.255]) for (const k of [-1, 1]) {
-      pieds.push(...C.carene([{ x: x - .029, y0: .84, y1: .851, l: .028, n: 4, z: k * .19 },
-        { x: x + .029, y0: .84, y1: .851, l: .028, n: 4, z: k * .19 }], { cotes: 8, pas: 1 }));
-    }
-    bouchon.push(...C.tube([[-.12, .841, 0], [-.12, .852, 0]], .067, { cotes: 20, pas: 1 }),
-      ...tube([-.15, .856, 0], [-.09, .856, 0], .006));
-    forme('plateau-details', rivets.concat(pieds, bouchon));
-    // Le coffre ne recouvre jamais le plateau ; ses flancs prolongent la cellule.
-    const coffre = [];
-    for (const k of [-1, 1]) {
-      const lignes = [[.213, .84, .242, .84], [.267, .805, .29, .805], [.283, .43, .30, .43]];
-      for (let i = 0; i + 1 < lignes.length; i++) {
-        const u = lignes[i], v = lignes[i + 1];
-        quad(coffre, [A.plateauAvant, u[1], k * u[0]], [A.plateauArriere, u[3], k * u[2]],
-          [A.plateauArriere, v[3], k * v[2]], [A.plateauAvant, v[1], k * v[0]], [0, i ? 0 : 1, k]);
-      }
-    }
-    // Capot ouvert dessous et derrière : bord arrière en arche, sans disque bouchant la mécanique.
-    const capot = [], bord = [], NC = 20, NL = 5;
-    const point = (i, j) => {
-      const t = i / NL, a = Math.PI * j / NC, z = .30 * Math.cos(a), courbe = Math.pow(Math.max(0, Math.sin(a)), .48);
-      const fin = A.capotArriere + .17 * Math.sin(a), x = A.plateauArriere + (fin - A.plateauArriere) * t;
-      // La première section rejoint exactement le plateau et les deux plis du coffre.
-      // Une ellipse uniforme laissait un jour de 6–10 cm sous ses coins arrière.
-      const az = Math.abs(z), devant = az <= .242 ? A.plateauY : az <= .29
-        ? A.plateauY - .035 * (az - .242) / .048 : .805 - .375 * (az - .29) / .01;
-      const derriere = .43 + .255 * courbe, raccord = t * t * (3 - 2 * t);
-      return [x, devant + (derriere - devant) * raccord, z];
-    };
-    for (let i = 0; i < NL; i++) for (let j = 0; j < NC; j++) {
-      const a = point(i, j), b = point(i + 1, j), c = point(i + 1, j + 1), d = point(i, j + 1);
-      quad(capot, a, b, c, d, [0, 1, (a[2] + c[2]) * 5]);
-    }
-    for (let j = 0; j <= NC; j++) bord.push(point(NL, j));
-    const peauMoteur = C.lisser(coffre.concat(capot), 65);
-    forme('moteur', peauMoteur);
-    forme('moteur-dedans', peauMoteur.map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
-    forme('capot-bord', C.tube(bord, .004, { cotes: 6, pas: 1 }));
+    // Capot moteur (mission, lot 4) : une seule peau lisse qui part derrière l'arceau et plonge jusqu'aux
+    // tuyères ; il couvre le plateau plat d'avant mission, supprimé avec ses rivets, ses pieds et son bouchon.
+    // Les échappements hauts sortent par deux découpes nettes : une boîte par côté (x −.98..−.71, y .49–.78,
+    // |z| .115–.46), du bride (r .077) au dégagement de la peau, assez large pour qu'aucune arête n'atteigne le tube.
+    const decoupeTuyere = (peau, k) => creuserCellule(peau,
+      [[0, -.98, 1], [0, -.71, -1], [1, .49, 1], [1, .78, -1], [2, k * .115, k], [2, k * .46, -k]]);
+    const peauCapot = decoupeTuyere(decoupeTuyere(C.carene(S_MOTEUR, { cotes: 24, pas: 2 }), 1), -1);
+    forme('moteur', peauCapot);
+    // Liseré du bord arrière : anneau complet de la section de fin, posé sur la peau.
+    const bord = [];
+    for (let j = 0; j < 16; j++) bord.push(C.pointSection(profilCapot(-1.35), 2 * Math.PI * j / 16));
+    forme('capot-bord', C.tube(bord, .004, { cotes: 6, pas: 1, ferme: true }));
     // Admission/turbos sous l'arche et carter longitudinal, visibles entre les deux gros tubes.
     const turb = [], collecteurs = [], brides = [];
     for (const k of [-1, 1]) {
@@ -976,9 +944,9 @@
       forme('cardans-arriere', prendre(ar, p => /-soufflets$|-demi-arbre$/.test(p.nom)));
       forme('freins-arriere', prendre(ar, p => p.mat !== 7 && !etrier(p) && !/-demi-arbre$/.test(p.nom)));
     }
-    // Un lot métallique lointain conserve plateau, arceau/renforts, mécanique et aile.
+    // Un lot métallique lointain conserve arceau/renforts, mécanique et aile ; le capot (moteur) est posé à part.
     // Il n'ajoute aucune instance selon le nombre de petits boulons ou de spires.
-    forme('arriere-metal-simple', plateau.concat(arceau, renforts, bloc, boite, carterTri, sorties, mat, ailes, derives));
+    forme('arriere-metal-simple', arceau.concat(renforts, bloc, boite, carterTri, sorties, mat, ailes, derives));
   }
   // Version lointaine : mêmes sections, un seul lot. Les douze côtés des pontons préservent les lèvres des ouïes.
   // La bascule de détail ne rétablit pas l'ancienne flèche pleine entre les roues avant.
@@ -1355,7 +1323,7 @@
     Moy(L('pontons-grilles', EMAIL_CAISSE, E1));
     L('pontons-joints', MAT, [.07, .055, .05]);
     Moy(L('bande', EMAIL_CAISSE, E2));
-    L('filet', EMAIL_CAISSE, email2);
+    L('filet', INOX_POLI, TEINTE_POLI);
     if (robe) { Moy(L('robe-goutte-claire', EMAIL_CAISSE, email2)); Moy(L('robe-goutte-vive', EMAIL_CAISSE, email1)); }
     else Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));
@@ -1363,17 +1331,15 @@
     const surfaceVerre = { id: livree.numero || 0, vitesse: 0, mouillage: 0 };
     // Saute-vent fumé des maquettes.
     Moy(L('bulle', METAL_MAT, B.poste ? [.040, .034, .028] : [.30, .50, .86], { fx: true, alpha: B.poste ? .58 : .3, surfaceVerre }));
-    Moy(L('fond-plat', CARBONE_TISSE, CARBONE));
+    Moy(L('fond-plat', CARBONE_VERNI, CARBONE));
+    // Capot du lot 4 : sa peau reste peinte, comme sur les maquettes et pour reconnaître l'équipe ; le liseré est en inox.
     Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
-    Moy(L('moteur-dedans', MAT, [.08, .075, .07], AR()));
-    L('capot-bord', EMAIL_CAISSE, email1, AR());
-    Moy(L('arceau', robe ? PLASTIQUE : METAL_MAT, robe ? NOIR : ARGENT, AR()));
-    Moy(L('arceau-renforts', robe ? PLASTIQUE : METAL_MAT, robe ? NOIR : ARGENT, AR()));
-    Moy(L('plateau-arriere', METAL_MAT, [.58, .60, .63], AR()));
-    L('plateau-details', METAL_MAT, [.48, .50, .52], AR());
+    L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
+    Moy(L('arceau', robe ? PLASTIQUE : INOX_POLI, robe ? NOIR : TEINTE_POLI, AR()));
+    Moy(L('arceau-renforts', robe ? PLASTIQUE : INOX_POLI, robe ? NOIR : TEINTE_POLI, AR()));
     L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
-    L('triangles', trains ? MAT : METAL_MAT, trains ? [.085, .082, .077] : SOMBRE);
+    L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
     // Aile avant bi-plan en carbone verni entrant dans les flancs, dérives vernies de la caisse et
     // liseré d'arête haute en inox poli (détail de quelques millimètres, niveau complet seul).
     Moy(L('aileron-avant', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE));
@@ -1446,11 +1412,11 @@
     Moy(L('carter-arriere', METAL_MAT, [.43, .44, .44], AR()));
     L('nervures-boite', METAL_MAT, [.53, .54, .53], AR());
     L('platines-arriere', METAL_MAT, [.57, .58, .57], AR());
-    Moy(L('echappements-hauts', METAL_MAT, [.50, .44, .37], AR()));
-    Moy(L('echappements-bas', METAL_MAT, [.42, .37, .32], AR()));
+    Moy(L('echappements-hauts', INOX_POLI, TEINTE_POLI, AR()));
+    Moy(L('echappements-bas', INOX_POLI, [.60, .56, .50], AR()));
     Moy(L('echappements-interieurs', MAT, [.018, .019, .021], AR()));
-    Moy(L('echappements-levres', METAL_MAT, [.58, .51, .42], AR()));
-    Moy(L('diffuseur', CARBONE_TISSE, CARBONE, AR()));
+    Moy(L('echappements-levres', INOX_POLI, TEINTE_POLI, AR()));
+    Moy(L('diffuseur', CARBONE_VERNI, CARBONE, AR()));
     Moy(L('feu-stop-boitier', PLASTIQUE, NOIR, AR()));
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
@@ -1509,7 +1475,7 @@
       simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, GOMME, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
-    const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'plateau-arriere', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
+    const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'arceau', 'arceau-renforts', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
     const mod = { corps, simples, epave, moyens: corps.filter(p => moyennes.has(p)), livree };
     Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre });
     B.cockpitMatieres?.pilote(corps);
@@ -2251,7 +2217,9 @@
   // change, par les mêmes opérations dans le même ordre : l'image ne dépend pas de ce qui a été gardé.
   function construireHabitacle(mod) {
     const liv = mod.livree, c1 = liv.couleur, c2 = liv.seconde || BLANC;
-    const email = mod.corps.find(p => p.shape === FORMES.fleche.nom)?.color || c1;
+    // Couleur email1 lue sur derives-avant, qui la garde (la fleche est passee a l'inox poli au lot 4) :
+    // les boitiers des retroviseurs restent aux couleurs de l'équipe (mission, lot 4).
+    const email = mod.corps.find(p => p.shape === FORMES['derives-avant'].nom)?.color || c1;
     const H = { rotM: trois(), epoque: 0, c2, pret: false, cle: new Float64Array(10), planche: [], lampe: null, alerte: null, aiguilles: [],
       rapport: null, diagonale: null, vitesse: [], volant: [], rJante: null, jante: null, branches: null, rCaches: null, caches: [], vis: [],
       ruban: null, moyeu: [], supportVolant: [], tige: null, pommeau: null, mains: null, glaces: [],
