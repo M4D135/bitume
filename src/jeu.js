@@ -70,7 +70,7 @@
   const preferenceMouvement = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
-  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 58, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, meteo: 'aleatoire',
+  const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 58, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, vent: 'naturel', meteo: 'aleatoire',
     anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
     radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non', inclinaison: ['non', 'non', 'non', 'non'] };
@@ -93,6 +93,7 @@
   reglages.momentMode = B.conditionsCourse.normaliserMode(reglages.momentMode);
   reglages.meteoMode = B.conditionsCourse.normaliserMode(reglages.meteoMode || (reglages.meteo === 'aleatoire' ? 'aleatoire' : 'manuel'));
   reglages.forcePluie = B.conditionsCourse.normaliserForcePluie(reglages.forcePluie);
+  reglages.vent = B.conditionsCourse.normaliserVent(reglages.vent);
   // Champ du cockpit : défaut 58° (mission Spark du 10/12/2026, David « on est ptet aussi trop loin du
   // volant » ; elle remplace le défaut 70° de la décision du 21/11, plus récente que le 60° du 14/11).
   // Les anciennes valeurs par défaut 69°, 80° (avant le 22/11) et 70° reviennent une fois au défaut
@@ -1080,6 +1081,8 @@
     jeu.dataset.partage = duo ? (nbLocaux >= 3 ? 'grille' : reglages.partage === 'cote' ? 'cote' : 'haut-bas') : '';
     jeu.dataset.joueurs = duo ? String(nbLocaux) : '1';
     delete $('hud').dataset.reduit; delete hud2.dataset.reduit; delete hud3.dataset.reduit; delete hud4.dataset.reduit;
+    // Les sons du grand vent et de l'orage se synthétisent ici, derrière le voile (environ 200 ms), jamais en course.
+    if (son && son.preparerClimat && (B.meteo.forceVent(meteoInit) > .03 || meteoInit.phase === 'orage')) son.preparerClimat();
     remplirPoses(S.cour, course); remplirPoses(S.prec, course);
     // « Revoir » (lot L7) : anneau borné de la course, rempli à chaque pas. Course seule seulement ; jamais en
     // ligne (les états distants ne font pas une relecture vraie), ni en démo (son propre réalisateur y choisit
@@ -2250,6 +2253,7 @@
     if (S.animaux && reglages.faune !== 'off') B.animaux.pas(S.animaux, co.horloge, S.cour);
     synchroniserReplacement(S, ev);
     const tFx = S.banc ? performance.now() : 0;
+    S.fx.orage = S.ambianceImage && S.ambianceImage.orage || 0;
     B.traces.pas(S.fx, co, S.cour, S.suivie || 0, DT, ev);
     if (S.ech) B.echappement.pas(S.ech, co.voitures, co.horloge);
     if (S.banc) S.banc.effets += performance.now() - tFx;
@@ -2786,12 +2790,12 @@
   const NOMS_MOMENT = { jour: 'jour', crepuscule: 'crépuscule', nuit: 'nuit', cycle: 'cycle jour / nuit' };
   const NOMS_SAISON = { printemps: 'printemps', ete: 'été', automne: 'automne', hiver: 'hiver' };
   function cleConditions() {
-    return [reglages.saisonMode, reglages.saison, reglages.momentMode, reglages.moment, reglages.meteoMode, reglages.meteo, reglages.forcePluie].join('|');
+    return [reglages.saisonMode, reglages.saison, reglages.momentMode, reglages.moment, reglages.meteoMode, reglages.meteo, reglages.forcePluie, reglages.vent].join('|');
   }
   function conditionsDuDepart() {
     if (conditionsPreparation && conditionsPreparationCle === cleConditions()) return conditionsPreparation;
     return { saison: B.saisons.normaliser(reglages.saison), moment: B.ambiance.normaliser(reglages.moment),
-      meteo: reglages.meteo || 'aleatoire', forcePluie: B.conditionsCourse.normaliserForcePluie(reglages.forcePluie), mReelle: null, horlogeReelle: null };
+      meteo: reglages.meteo || 'aleatoire', forcePluie: B.conditionsCourse.normaliserForcePluie(reglages.forcePluie), vent: B.conditionsCourse.normaliserVent(reglages.vent), mReelle: null, horlogeReelle: null };
   }
   // Même initialisation au conseil, au départ et chez les invités : les flocons ne sont pas
   // de l'eau liquide, et le paysage hivernal fournit une couverture de chaussée explicite.
@@ -2811,6 +2815,12 @@
     if (!k.mReelle && climat) {
       if (climat.grele > 0) m.grele = climat.grele;
       if (climat.vent > 0) m.vent = climat.vent;
+    }
+    // Vent réglé au menu : il remplace celui de la saison. La tempête sous la pluie est un orage, éclairs et tonnerre.
+    const vent = B.conditionsCourse.normaliserVent(k.vent), vitesse = B.conditionsCourse.VENTS[vent];
+    if (!k.mReelle && Number.isFinite(vitesse)) {
+      m.ventChoisi = vitesse; m.capVent = B.meteo.capVent(graine);
+      if (vent === 'tempete' && k.meteo === 'pluie') { m.phase = 'orage'; m.nuage = 1; if (!(m.prochainEclair > 0)) m.prochainEclair = 1.6; }
     }
     return B.chaussee.preparer(m, B.saisons.profil(k.saison, CATALOGUE[i].theme));
   }
@@ -2840,7 +2850,7 @@
   function conditionsCommunes(k) {
     return { saison: B.saisons.normaliser(k.saison), moment: B.ambiance.normaliser(k.moment),
       meteo: ['soleil', 'pluie', 'variable', 'aleatoire'].includes(k.meteo) ? k.meteo : 'soleil',
-      forcePluie: B.conditionsCourse.normaliserForcePluie(k.forcePluie),
+      forcePluie: B.conditionsCourse.normaliserForcePluie(k.forcePluie), vent: B.conditionsCourse.normaliserVent(k.vent),
       mReelle: B.meteo.depuisReel(k.mReelle), horlogeReelle: horlogePartagee(k.horlogeReelle) };
   }
   function nomMeteoCourse(k) {
@@ -2853,7 +2863,9 @@
       : k.mReelle.nuage > .65 ? 'couvert' : k.mReelle.nuage > .25 ? 'éclaircies' : 'soleil') + ' · réelle';
     const annonce = neige ? (nom === 'déluge' ? 'tempête de neige' : nom.replace('pluie', 'neige')) : nom;
     // Climat de saison (lot S1) : la grêle est annoncée dans le conseil, sur le climat résolu effectif.
-    return B.conditionsCourse.climatCoherent(k).grele > 0 ? annonce + ' et grêle' : annonce;
+    const temps = B.conditionsCourse.climatCoherent(k).grele > 0 ? annonce + ' et grêle' : annonce;
+    const vent = { calme: 'sans vent', brise: 'brise', fort: 'vent fort', tempete: 'tempête' }[B.conditionsCourse.normaliserVent(k.vent)];
+    return vent ? temps + ', ' + vent : temps;
   }
   function annoncerCourse() {
     if (EL.role !== 'hote' || !EL.R) return;
@@ -5369,6 +5381,28 @@
       contexte.abri = sousLaVoute(c, cam.pos);
       B.effetsSaison.dessiner(nature.effetsSaison, horlogeReelle, contexte, sortie);
     }
+    // Grand vent : feuilles et brindilles arrachées, et les éclairs de l'orage (src/tempete.js).
+    const forceVent = B.meteo.forceVent(S.meteo), orage = (meteo.eclair || 0) > 0 || S.meteo && S.meteo.prochainEclair > 0;
+    if (vueLourde(S) && S.nature && B.tempete && (forceVent > .04 || orage)) {
+      const nature = S.nature;
+      if (nature.tempete === undefined) nature.tempete = creationTardive('tempete', B.tempete.creer(S.course.graine, scene.decor));
+      if (nature.tempete) {
+        const contexte = S.tempeteVue || (S.tempeteVue = creationTardive('contexteTempete', { force: 0, vitesse: 0, cap: 0, derive: [0, 0], densite: 1, foudre: [0, 1, 0, 0], pose: cam.pos, qualite: 'high', saison: 'ete', abri: false, vue: S === session ? 0 : 1, coup: undefined })), m = S.meteo;
+        contexte.force = forceVent; contexte.vitesse = Number.isFinite(m.ventChoisi) ? m.ventChoisi : Math.round(2 + 21 * forceVent);
+        const couche = S.ambianceImage.grandVent; contexte.cap = Math.atan2(couche[1], couche[0]);
+        // Même graine, même dérive : toutes les vues d'un écran partagé voient les mêmes feuilles. Peu d'arbres, peu de feuilles.
+        contexte.derive[0] = S.ambianceImage.deriveX; contexte.derive[1] = S.ambianceImage.deriveZ; contexte.densite = couvertArbres(scene) > 0 ? 1 : .22;
+        contexte.pose = cam.pos; contexte.qualite = P.decor.vegetationQualite === 'ultra' ? 'ultra' : P.palier;
+        contexte.saison = nature.saison ? nature.saison.id : 'ete'; contexte.abri = sousLaVoute(c, cam.pos);
+        if (forceVent > .04) B.tempete.dessiner(nature.tempete, horlogeReelle, contexte, sortie);
+        // Un coup de foudre : la météo vient de fixer le suivant. Devant la caméra, pour être vu.
+        if (nature.tempete.suivant !== undefined && nature.tempete.suivant !== m.prochainEclair && (m.eclair || 0) > .05)
+          B.tempete.frapper(nature.tempete, horlogeReelle, m.prochainEclair, B.meteo.distanceEclair(m), cam.pos, cam.yaw - Math.PI / 2);
+        nature.tempete.suivant = m.prochainEclair;
+        S.ambianceImage.foudre = contexte.abri ? null : B.tempete.lumiere(nature.tempete, horlogeReelle, cam.pos, contexte.foudre);
+        if (!contexte.abri) B.tempete.dessinerEclair(nature.tempete, horlogeReelle, sortie);
+      }
+    }
     // Brume de chaleur (lot S5) : cartes d'air chaud au-dessus du bitume, matière fumée FERRO,
     // passe transparente à profondeur testée ; intensité été/soleil/sec, palier par palier.
     if (vueLourde(S) && S.nature && B.brumeChaleur && saisonLocale) {
@@ -5763,10 +5797,15 @@
       const mt = S.meteo, dehors = (ecran === 'course' || ecran === 'demo') && S.type !== 'vitrine' && !!mt;
       const liquide = dehors && precipitationsNeige(S) === 0 ? clamp(mt.pluie || 0, 0, 1) : 0;
       son.pluie(liquide, liquide > 0 ? clamp(mt.furie || 0, 0, 1) : 0, !!S.abriSon);
+      // Le grand vent : hurlement qui suit la rafale de l'instant, feuillages, sifflement, trombe.
+      if (son.climat) {
+        const force = dehors ? B.meteo.forceVent(mt) : 0, moyen = Number.isFinite(mt && mt.ventChoisi) ? mt.ventChoisi : 2 + 21 * force;
+        son.climat(force, force > 0 ? Math.hypot(mt.ventX || 0, mt.ventZ || 0) / Math.max(1, moyen) : 1, couvertArbres(scene), liquide, !!S.abriSon, !exterieur);
+      }
       // un éclair vient de tomber quand la météo a déjà fixé le suivant (quelle que soit la cadence d'image)
       const prochain = mt ? mt.prochainEclair || 0 : 0;
       if (dehors && prochain !== S.eclairSuivant && S.eclairSuivant !== undefined && (mt.eclair || 0) > .3) {
-        const loin = ((Math.sin((mt.t || 0) * 12.9898) * 43758.5453) % 1 + 1) % 1;
+        const loin = B.meteo.distanceEclair(mt);
         son.evenement('tonnerre', { distance: loin, delai: .25 + loin * 2.8 });
       }
       S.eclairSuivant = prochain;
@@ -7278,6 +7317,8 @@
     const profil = B.saisons.profil(k.saison, CATALOGUE[reglages.circuit].theme);
     $('p-type-precipitations').textContent = profil.neige ? 'Neige' : 'Pluie';
     $('p-force-pluie').hidden = reglages.meteoMode !== 'manuel' || reglages.meteo !== 'pluie';
+    $('p-vent').hidden = reglages.meteoMode === 'reel';
+    for (const r of document.querySelectorAll('input[name="vent"]')) r.checked = r.value === reglages.vent;
     $('p-force-pluie-titre').textContent = profil.neige ? 'Intensité de la neige' : 'Intensité de la pluie';
     for (const r of document.querySelectorAll('input[name="forcePluie"]')) r.checked = r.value === reglages.forcePluie;
     $('p-saison-note').textContent = (reglages.saisonMode === 'manuel' ? '' : NOMS_SAISON[k.saison] + ' · ')
@@ -7319,7 +7360,7 @@
       if (numero !== conditionsNumero || erreur.name === 'AbortError') return null;
       // Défaut imprévu : le pilote peut toujours partir avec ses choix manuels visibles.
       conditionsPreparation = { saison: B.saisons.normaliser(choix.saison), moment: B.ambiance.normaliser(choix.moment),
-        meteo: ['soleil', 'pluie', 'variable'].includes(choix.meteo) ? choix.meteo : 'soleil', forcePluie: B.conditionsCourse.normaliserForcePluie(choix.forcePluie), mReelle: null, horlogeReelle: null,
+        meteo: ['soleil', 'pluie', 'variable'].includes(choix.meteo) ? choix.meteo : 'soleil', forcePluie: B.conditionsCourse.normaliserForcePluie(choix.forcePluie), vent: B.conditionsCourse.normaliserVent(choix.vent), mReelle: null, horlogeReelle: null,
         meta: { statut: 'repli', message: 'Détection indisponible : conditions manuelles affichées.' } };
       preselectionnerPneus();
       return conditionsPreparation;
@@ -7580,6 +7621,7 @@
     if (t.name === 'tours' || t.name === 'difficulte') { reglages[t.name] = +t.value; sauverReglages(); }
     if (t.name === 'meteo') { reglages.meteo = t.value; sauverReglages(); preselectionnerPneus(); }
     if (t.name === 'forcePluie') { reglages.forcePluie = B.conditionsCourse.normaliserForcePluie(t.value); sauverReglages(); preselectionnerPneus(); }
+    if (t.name === 'vent') { reglages.vent = B.conditionsCourse.normaliserVent(t.value); sauverReglages(); }
     if (['pneus', 'pneus2', 'pneusIci', 'pneusPret', 'pneusPret2'].includes(t.name) && choisirPneusPilote(t.name.endsWith('2') ? 1 : 0, t.value)) {
       retirerPret(); sauverReglages(); envoyerPneus(); majChoixPneus();
     }
@@ -7587,7 +7629,7 @@
     if (/^pneusStand[0-3]$/.test(t.name)) choisirPneusStands(+t.name.slice(-1), t.value);
     if (t.name === 'boitePret' && ['auto', 'manuelle'].includes(t.value)) { reglages.boite = t.value; sauverReglages(); }
     if (typeof RANGS_VUE !== 'undefined' && t.name in RANGS_VUE) reglerVue(RANGS_VUE[t.name], t.value);
-    if (['meteo', 'forcePluie', 'momentDepart', 'saisonDepart', 'saisonMode', 'momentMode', 'meteoMode'].includes(t.name) && ecran === 'preparation') actualiserConditions();
+    if (['meteo', 'forcePluie', 'vent', 'momentDepart', 'saisonDepart', 'saisonMode', 'momentMode', 'meteoMode'].includes(t.name) && ecran === 'preparation') actualiserConditions();
     if (EL.role === 'hote' && lienActif() && ['tours', 'difficulte'].includes(t.name)) annoncerCourse();
     if (t.name === 'joueursIci') { reglages.joueursLocaux = [2, 3, 4].includes(+t.value) ? +t.value : 1; sauverReglages(); }
     if (t.name === 'joueursLocaux') {
@@ -9365,7 +9407,7 @@
     const mode = options.mode || 'solo', qualite = options.qualite || 'high';
     const i = options.circuit ?? 0, graine = options.graine ?? 17017;
     const meteo = ['sec', 'clair'].includes(options.meteo) ? 'soleil' : (options.meteo || 'soleil');
-    const forcePluie = B.conditionsCourse.normaliserForcePluie(options.forcePluie);
+    const forcePluie = B.conditionsCourse.normaliserForcePluie(options.forcePluie), vent = B.conditionsCourse.normaliserVent(options.vent);
     const vue = options.vue || 'cockpit', vue2 = options.vue2 || 'cockpit';
     const partage = options.partage || 'haut-bas', glaces = options.retro || 'oui';
     const difficulte = options.difficulte ?? 1, tours = options.tours ?? 3;
@@ -9384,9 +9426,9 @@
     const depart = options.depart === 'tunnel' ? c.tunnel.debut - 40 : (options.depart ?? 800);
     if (!Number.isFinite(depart)) throw new Error('abscisse de départ invalide');
     restaurerReference();
-    const cles = ['vue', 'vue2', 'partage', 'qualite', ...Object.keys(B.graphismes.OPTIONS), 'moment', 'saison', 'retro', 'meteo', 'forcePluie', 'saisonMode', 'momentMode', 'meteoMode', 'pneus', 'pneusPilotes', 'pneusAutoPilotes', 'secousses', 'vibrations', 'champ', 'difficulte', 'tours'];
+    const cles = ['vue', 'vue2', 'partage', 'qualite', ...Object.keys(B.graphismes.OPTIONS), 'moment', 'saison', 'retro', 'meteo', 'forcePluie', 'vent', 'saisonMode', 'momentMode', 'meteoMode', 'pneus', 'pneusPilotes', 'pneusAutoPilotes', 'secousses', 'vibrations', 'champ', 'difficulte', 'tours'];
     const avant = Object.fromEntries(cles.map(k => [k, reglages[k]])), decorAvant = decorEnrichi;
-    Object.assign(reglages, { vue, vue2, partage, qualite, difficulte, tours, retro: glaces, meteo, forcePluie, saisonMode: 'manuel', momentMode: 'manuel', meteoMode: 'manuel', secousses: 0, vibrations: 'non', champ: DEFAUT.champ });
+    Object.assign(reglages, { vue, vue2, partage, qualite, difficulte, tours, retro: glaces, meteo, forcePluie, vent, saisonMode: 'manuel', momentMode: 'manuel', meteoMode: 'manuel', secousses: 0, vibrations: 'non', champ: DEFAUT.champ });
     Object.assign(reglages, B.graphismes.normaliserOptions(options));
     reglages.moment = B.ambiance.normaliser(options.moment ?? 'jour');
     reglages.saison = B.saisons.normaliser(options.saison ?? 'ete');

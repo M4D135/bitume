@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../src/poste/arbres.js', import.meta.url), 
 const ESSENCES = ['chene', 'erable', 'hetre'];
 const BUDGETS = [14000, 2500, 300];
 const PALETTE = [
-  [26.25, [.10, .075, .055]],
+  [26.375, [.10, .075, .055]],
   [27.25, [.46, .27, .045]],
   [27.25, [.42, .15, .025]],
   [27.25, [.13, .15, .035]],

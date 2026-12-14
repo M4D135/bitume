@@ -322,6 +322,15 @@ fn ombrage(r:vec3f)->f32 {
   let temps=u.oeil.w; let vent=u.vent.xy; let courant=vent/max(1.,length(vent));
   let onde=.5+.5*sin(dot(xz,vec2f(.24,.17))-temps*1.9+.7*sin(dot(xz,vec2f(-.11,.08))-temps*.7));
   var souffle=courant*(.09+.45*onde)*min(1.,length(vent)*.3); var couche=0.;
+  // Grand vent : vent.zw porte la direction constante de la séance, longue de sa force. La prairie se couche par
+  // nappes, sous le même front de rafale que les arbres (FERRO 0.3.73).
+  let force=length(u.vent.zw);
+  if(force>0.){
+    let sens=u.vent.zw/force; let long=dot(xz,sens); let travers=dot(xz,vec2f(-sens.y,sens.x));
+    let rafale=clamp(.5+.34*sin(long*.052-temps*.95+1.4*sin(travers*.031+temps*.11))+.22*sin(long*.121-temps*2.1+travers*.067),0.,1.);
+    let fremi=sin(dot(xz,vec2f(2.3,1.7))-temps*(9.+4.*rnd.x)+6.283*rnd.y);
+    souffle+=sens*force*(.45+.95*rafale+.16*fremi); couche=force*(.18+.62*rafale);
+  }
   var sillages=u32(tuile.z)>>8u;
   while(sillages!=0u){
     let k=firstTrailingBit(sillages); sillages &= sillages-1u;
@@ -489,6 +498,7 @@ fn ombrage(r:vec3f)->f32 {
         u.set(v.ambiance,44); u[47]=decor.tonteHerbe||1; u.set(v.brouillard,48); u[51]=v.densiteBrouillard;
         u.set(r,52);
         u[56]=meteo?.ventX || 0; u[57]=meteo?.ventZ || 0;
+        const couche=meteo?.grandVent; u[58]=couche ? couche[0]*couche[2] : 0; u[59]=couche ? couche[1]*couche[2] : 0;
         sillagesTuiles.fill(0);
         let n=0;
         for (const s of sources || []) {

@@ -133,14 +133,14 @@ verifier('corail : parcelles de palmiers, jamais nues, sous-bois au seul premier
     assert(ete.length,'des parcelles de palmiers au corail');
     assert(ete.every(l=>l.typeForet===5&&!l.nu));
     const l=ete[0],detail=l.preparerDetail(),loin=l.preparerLoin();
-    const adultes=detail.objets.filter(o=>o.mat===26&&o.shape.startsWith('futaie-palmier')&&o.shape.endsWith('-adulte-bois'));
+    const adultes=detail.objets.filter(o=>Math.floor(o.mat)===26&&o.shape.startsWith('futaie-palmier')&&o.shape.endsWith('-adulte-bois'));
     assert.equal(adultes.length,l.parcelles*F.ADULTES);
     if(q==='high')assert.equal(adultes[0].shape,'futaie-palmier-'+l.varianteForet+'-adulte-bois');
     // Deux objets par adulte proche : fût et couronne, tous deux mat 26/27.
     const couronnes=detail.objets.filter(o=>o.shape==='futaie-palmier-'+l.varianteForet+'-adulte');
     assert.equal(couronnes.length,adultes.length);
     // Jeunesses : jeunes plants et pousses, avec leurs deux matières.
-    const jeunes=detail.objets.filter(o=>/-jeune|-pousse/.test(o.shape)&&o.mat===26);
+    const jeunes=detail.objets.filter(o=>/-jeune|-pousse/.test(o.shape)&&Math.floor(o.mat)===26);
     assert(jeunes.length>adultes.length,'des jeunesses sous la couronne');
     // Sous-bois : quatre arbustes par cellule de palmier, jamais dans le lointain.
     const arbustes=detail.objets.filter(o=>o.shape==='alizes-arbuste');
@@ -163,20 +163,20 @@ verifier('baïkal : parcelles de mélèzes, caducs — aiguilles l’été, bois
     assert(ete.length,'des parcelles de mélèzes au baïkal');
     assert(ete.every(l=>l.typeForet===4&&!l.nu));
     const l=ete[0],detail=l.preparerDetail();
-    const adultes=detail.objets.filter(o=>o.mat===26&&o.shape.startsWith('arbre-alpin-meleze'));
+    const adultes=detail.objets.filter(o=>Math.floor(o.mat)===26&&o.shape.startsWith('arbre-alpin-meleze'));
     assert.equal(adultes.length,l.parcelles*F.ADULTES);
     const detailAttendu=A.nom(q==='low'?'leger':'moyen',l.varianteForet,'bois');
     assert.equal(adultes[0].shape,detailAttendu);
     assert(detail.objets.some(o=>o.shape===A.nom(q==='low'?'leger':'moyen',l.varianteForet,'toutes')));
-    const jeunes=detail.objets.filter(o=>/-jeune|-pousse/.test(o.shape)&&o.mat===26);
+    const jeunes=detail.objets.filter(o=>/-jeune|-pousse/.test(o.shape)&&Math.floor(o.mat)===26);
     assert(jeunes.length>adultes.length);
     for(const o of [...detail.objets,...l.preparerLoin()])assert(!o.collision&&!o.solide);
     verifierEnveloppe(l);
     // Hiver : nu comme les caducs du décor, bois seul, au détail comme au miroir.
     const hiver=creer('baikal','hiver',q);
     assert(hiver.every(x=>x.nu),'mélèze nu en hiver');
-    assert(hiver.every(x=>x.preparerDetail().objets.every(o=>o.mat===26)));
-    assert(hiver.every(x=>F.lotMiroir(x).preparerLoin().every(o=>o.mat===26)));
+    assert(hiver.every(x=>x.preparerDetail().objets.every(o=>Math.floor(o.mat)===26)));
+    assert(hiver.every(x=>F.lotMiroir(x).preparerLoin().every(o=>Math.floor(o.mat)===26)));
     // Automne : palette caduque (teinte saisonnière appliquée, aiguilles présentes).
     const automne=creer('baikal','automne',q);
     assert(automne.every(x=>!x.nu));

@@ -197,7 +197,7 @@ test('invité en ligne : aucun appel de résolution, préférences saison/moment
 test('conditionsCommunes filtre lieu/IP/coordonnées et détache les observations et horaires', () => {
   const f = fixture(), k = snapshot(); k.horlogeReelle.latitude = 48.9; k.horlogeReelle.jours[0].ip = '203.0.113.10'; k.mReelle.longitude = 2.4;
   const commun = f.conditionsCommunes(k), texte = JSON.stringify(commun);
-  assert.deepEqual(Object.keys(commun).sort(), ['forcePluie', 'horlogeReelle', 'mReelle', 'meteo', 'moment', 'saison']);
+  assert.deepEqual(Object.keys(commun).sort(), ['forcePluie', 'horlogeReelle', 'mReelle', 'meteo', 'moment', 'saison', 'vent']);
   for (const mot of ['Lieu privé', '203.0.113.10', 'latitude', 'longitude', 'meta', 'ip']) assert(!texte.includes(mot));
   k.mReelle.pluie = 0; k.horlogeReelle.jours[0].lever = 0;
   assert.equal(commun.mReelle.pluie, .4); assert.notEqual(commun.horlogeReelle.jours[0].lever, 0);

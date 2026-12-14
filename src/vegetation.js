@@ -675,10 +675,11 @@
           const j = (i + k + Math.floor(t[3] * pasL * .75)) % c.n, vert = .84 + t[2 + (k % 4)] * .30;
           const decalage = d + cote * k * .6;
           const [orientation, ampleur, stature] = tiragesSpecimen(j, decalage, 1031);
-          const largeur = (.62 + ampleur * .40) * biome.taille, h = (.30 + stature * .18) * biome.taille;
+          // Touffes de 30 à 50 cm (14/12) : à un mètre, chaque corolle en mesurait quarante et se lisait comme une plaque blanche.
+          const largeur = (.32 + ampleur * .20) * biome.taille, h = (.30 + stature * .18) * biome.taille;
           const c0 = biome.fleurs[Math.floor(t[5] * biome.fleurs.length) % biome.fleurs.length];
           if (ajouter(j, decalage, 'fleurs', orientation * PI2,
-            [largeur, h, largeur * (.9 + t[5] * .25)], [c0[0] * vert, c0[1] * vert, c0[2] * vert], palier.mat)) fleurs++;
+            [largeur, h, largeur * (.9 + t[5] * .25)], [c0[0] * vert * .78, c0[1] * vert * .78, c0[2] * vert * .78], palier.mat)) fleurs++;
         }
       }
     }

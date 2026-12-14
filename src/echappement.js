@@ -437,7 +437,7 @@
     if (b >= 0) {
       const a = t - E.impT0[b], x = a / VIE_BOUFFEE, tau = .05, y = 1 - x;
       const recul = .06 + vit * a + (6 - vit) * tau * (1 - Math.exp(-a / tau)), monte = .5 * a;
-      const ob = objs[base + 2], d = (.2 + 2.5 * a) * (.7 + .6 * E.impBouffee[b]), F = FORMES[E.impForme[b]] || FORME_DEFAUT;
+      const ob = objs[base + 2], d = (.2 + 1.3 * a) * (.7 + .6 * E.impBouffee[b]), F = FORMES[E.impForme[b]] || FORME_DEFAUT;
       ob.shape = F.nom;
       ob.s[0] = F.taille[0] * 1.3 * d; ob.s[1] = F.taille[1] * d; ob.s[2] = F.taille[2] * d;
       const cx = S.x - recul, cy = S.y + monte;
@@ -445,8 +445,10 @@
       ob.p[1] = p.y + M[1] * cx + M[4] * cy + M[7] * S.z;
       ob.p[2] = p.z + M[2] * cx + M[5] * cy + M[8] * S.z;
       anglesDans(M, ob.r);
-      ob.color[0] = 1; ob.color[1] = .06 + .14 * y * y; ob.color[2] = .008 + .01 * y;
-      ob.alpha = .7 * E.impBouffee[b] * Math.pow(Math.max(0, y), 2) * Math.min(1, a / .01);
+      // La boule de feu s'éteint en fumée brune et translucide : pleine et rouge jusqu'au bout, elle collait des ballons
+      // rouges sur la route derrière la voiture (image du 14/12).
+      ob.color[0] = .34 + .66 * y * y; ob.color[1] = .20 + .06 * y; ob.color[2] = .12 - .10 * y;
+      ob.alpha = (.14 + .5 * y * y) * E.impBouffee[b] * Math.pow(Math.max(0, y), 2) * Math.min(1, a / .01);
       ob.emissive = .2 + 1.6 * y;
       if (ob.alpha > .004) { sortie.push(ob); n++; }
     }

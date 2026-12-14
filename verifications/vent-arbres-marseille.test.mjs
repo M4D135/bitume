@@ -22,7 +22,7 @@ const B = globalThis.BITUME;
 // 1. Contrat moteur FERRO 0.3.52 : le vent hiérarchique couvre bois (26) et feuillage (27)
 const rendererSrc = readFileSync(path.join(racine, 'src/moteur/renderer.js'), 'utf8');
 assert.ok(rendererSrc.includes('iPosition.w>25.5&&iPosition.w<27.5'), 'WebGL2 anime le bois 26 et le feuillage 27');
-assert.ok(rendererSrc.includes('material>25.5&&material<27.5 ? .95 : 0'), 'sunLotPlan réserve la marge de 0,95 m');
+assert.ok(rendererSrc.includes('material>25.5&&material<27.5 ? treeReach : 0') && /reach=weather\.gale\[2\]>0\?GALE_REACH:\.95;/.test(rendererSrc), 'sunLotPlan réserve 0,95 m, et davantage par grand vent');
 for (const prog of ['world', 'worldPhoto', 'depth']) {
   const v = globalThis.FRenderWebGPUShaders.programs[prog].vertex;
   assert.ok(v.includes('25.5') && v.includes('27.5'), `WebGPU ${prog} anime 26 et 27`);

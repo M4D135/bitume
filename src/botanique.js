@@ -1,6 +1,6 @@
 /* BITUME — arbres procéduraux : bois ramifié et feuilles individuelles, sans texture ni modèle importé.
    Une graine décrit les attaches avant le maillage : proche et loin partagent les mêmes rameaux.
-   Le bois utilise l'écorce 26 ; seuls les limbes / aiguilles reçoivent le feuillage animé 27.
+   Le bois utilise l'écorce crevassée 26.375 (26 pour le bouleau) ; seuls les limbes / aiguilles reçoivent le feuillage animé 27.
    Le bouleau (T4, biome islande/ecosse) rejoint le feuillu comme port et comme limbe ovale, avec
    une couronne plus étroite et dressée, des feuilles plus petites et un budget allégé. Il reste
    hors de la liste ESSENCES des arbres du décor : seules les parcelles forestières l'emploient,
@@ -11,7 +11,10 @@
   const ESSENCES = Object.freeze(['feuillu', 'pin', 'conifere']);
   const BOULEAU = 'bouleau';
   const QUALITES = Object.freeze(['low', 'medium', 'high']);
-  const MATIERES = Object.freeze({ ecorce: 26, feuillage: 27 });
+  // Écorce crevassée du catalogue FERRO (David, 14/12 : « les troncs lisses qui brillent c'est rare, applique les textures
+  // d'écorce ») ; le bouleau garde la recette 26, pâle et lisse comme lui.
+  const MATIERES = Object.freeze({ ecorce: 26.375, feuillage: 27 }), ECORCE_BOULEAU = 26;
+  const matiere = (partie, essence) => partie === 'ecorce' && essence === 'bouleau' ? ECORCE_BOULEAU : MATIERES[partie];
   const VARIANTES = 3;
   const BUDGETS = Object.freeze({
     low: Object.freeze({ segments: Object.freeze({proche:2,loin:1}),
@@ -468,7 +471,7 @@
       // Le chemin « nu » des modeles du décor garde le squelette historique du feuillu ;
       // les parcelles de bouleau demandent leur propre nom (src/forets.js).
       shape:options.nu?nomFormeNue(loin,q,variante):nomForme(essence,loin,q,partie,variante),
-      mat:partie==='bois'?(options.matieres?.bois??26):(options.matieres?.feuillage??27),color:partie==='bois'?ecorce.slice():couleur.map((v,i)=>v*(partie==='clair'?lumiere:partie==='toutes'?moyen:ombre)[i]),
+      mat:partie==='bois'?(options.matieres?.bois??matiere('ecorce',essence)):(options.matieres?.feuillage??27),color:partie==='bois'?ecorce.slice():couleur.map((v,i)=>v*(partie==='clair'?lumiere:partie==='toutes'?moyen:ombre)[i]),
       boisArbre:partie==='bois',
     }));
     return {proche:objets(false),loin:objets(true)};
@@ -530,6 +533,6 @@
     return true;
   }
   B.botanique={ESSENCES,QUALITES,MATIERES,VARIANTES,BUDGETS,SILHOUETTE,forme,nomForme,formeNue,nomFormeNue,
-    modeles,organes,installer,formeMassif,contour,ordreContour,matiere:p=>MATIERES[p],TRONC_LOINTAIN,TRONC_DETAILLE,formeTroncLointain,COURONNE_ALLEE,RAMURE_ALLEE};
+    modeles,organes,installer,formeMassif,contour,ordreContour,matiere,TRONC_LOINTAIN,TRONC_DETAILLE,formeTroncLointain,COURONNE_ALLEE,RAMURE_ALLEE};
   installer(globalThis.FRender);
 })(globalThis.BITUME=globalThis.BITUME||{});

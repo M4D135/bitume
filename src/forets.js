@@ -44,6 +44,8 @@
   // Écorce claire du bouleau, nettement plus pâle que les trois bois sombres.
   // Mélèze : brun roux des résineux caducs. Palmier : stipe fibreux gris-brun.
   const ECORCE=[[.23,.16,.105],[.32,.19,.095],[.19,.145,.105],[.58,.56,.50],[.30,.19,.115],[.45,.36,.23]];
+  // Écorce du catalogue FERRO par essence : crevassée, en plaques pour le pin, pâle pour le bouleau, stipe du palmier.
+  const BOIS=[26.375,26.25,26.375,26,26.375,26];
   const unite=a=>{const d=Math.hypot(...a)||1;return a.map(x=>x/d);};
   const produit=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const avancer=(a,b,t)=>a.map((x,k)=>x+b[k]*t);
@@ -426,7 +428,7 @@
         const [rx,ry,rz]=r,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
         const ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx];
         function poser(age,position,rotation,echelle,teinte){
-          objets.push({shape:nom(essence,v,age,true),p:position,r:rotation,s:echelle,mat:26,color:ECORCE[type]});
+          objets.push({shape:nom(essence,v,age,true),p:position,r:rotation,s:echelle,mat:BOIS[type],color:ECORCE[type]});
           if(!lot.nu)objets.push({shape:nom(essence,v,age,false),p:position,r:rotation,s:echelle,mat:27,color:teinte});
         }
         // Racines exactes au sol. Sur une forte pente le bois doit rester
@@ -477,15 +479,15 @@
               // Mélèze : les détails alpins de coniferes-alpins (moyen, ou léger au
               // palier économique), squelette nu en hiver comme les caducs du décor.
               const detail=q==='low'?'leger':'moyen';
-              matiere(B.coniferesAlpins.nom(detail,v,'bois'),p,r,s,26,ECORCE[type]);
+              matiere(B.coniferesAlpins.nom(detail,v,'bois'),p,r,s,BOIS[type],ECORCE[type]);
               if(!lot.nu)matiere(B.coniferesAlpins.nom(detail,v,'toutes'),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
             }else if(type===5){
               // Palmier : jamais nu (tropical), fût transformé et couronne riche.
-              matiere(nom(t,v,'adulte',true),p,r,s,26,ECORCE[type]);
+              matiere(nom(t,v,'adulte',true),p,r,s,BOIS[type],ECORCE[type]);
               if(!lot.nu)matiere(nom(t,v,'adulte',false),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
             }else{
               const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
-              matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,26,ECORCE[type]);
+              matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,BOIS[type],ECORCE[type]);
               if(!lot.nu){
                 matiere(forme('feuillage'),p,r,s,27,col.map((x,k)=>x*a.teinte*.84*a.decal[k]));
                 matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)*a.decal[k]));
@@ -493,7 +495,7 @@
             }
           }else{
             const age=adulte?(lot.lisiere?'lisiere':'loin'):a.h>.44?'jeune':'pousse';
-            matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,26,ECORCE[type]);
+            matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,BOIS[type],ECORCE[type]);
             if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map((x,k)=>x*a.teinte*(adulte?1:.92)*a.decal[k]));
           }
         }

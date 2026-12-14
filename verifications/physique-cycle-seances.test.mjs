@@ -43,7 +43,7 @@ for (const panne of ['modele', 'prechauffage']) test('PhysX : une exception de '
     reglages: { qualite: 'low', tours: 3, difficulte: 1 }, etatProfils: { decor: {} }, capacitesRendu: {},
     graineCourse: 3, CATALOGUE: catalogue, COMBATIVITE: combativite,
     meteoPourConditions: () => B.chaussee.preparer({}, B.saisons.profil('ete', c.theme)),
-    monterPneusDepart() {}, horlogePartagee: x => x, animauxDe: () => null,
+    monterPneusDepart() {}, horlogePartagee: x => x, animauxDe: () => null, ambianceDe: () => null, son: null,
     majPneusHUD() {}, HUD1: {}, HUD2: {}, HUDS: [{}, {}, {}, {}], jeu: element, hud2: element, hud3: element, hud4: element, $: () => element, tactile() {},
     conditions: { saison: 'ete', moment: 'jour', meteo: 'sec' },
     prechargerSeance(S) {

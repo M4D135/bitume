@@ -772,6 +772,53 @@
       o.connect(og).connect(busEff);
       ponctuelle(o, [og], t, duree * .85);
     }
+    // Grand vent et orage (David, 14/12 : « tempête orages éclairs, avec les sons etc ») : boucles et coups synthétisés par
+    // src/poste/son-*.js, à 24 kHz. Préparés derrière le voile de chargement ; à défaut, un tampon par image.
+    const SONS_CLIMAT = { vent: ['son-vent', { force: 1 }], feuillage: ['son-feuillage', { force: 1 }], sifflement: ['son-sifflement', { force: 1 }], trombe: ['son-pluie-forte', { force: 1 }],
+      proche0: ['son-tonnerre-proche', { graine: 3 }], proche1: ['son-tonnerre-proche', { graine: 11 }], loin0: ['son-tonnerre-loin', { graine: 5 }], loin1: ['son-tonnerre-loin', { graine: 19 }] };
+    const tamponsClimat = {}, bouclesClimat = {};
+    function tamponClimat(nom) {
+      if (tamponsClimat[nom] !== undefined) return tamponsClimat[nom];
+      const [piece, options] = SONS_CLIMAT[nom], module = B.poste && B.poste[piece];
+      let b = null;
+      if (module) try {
+        const onde = module.creer({ taux: 24000, graine: 7, ...options });
+        b = ctx.createBuffer(2, onde.gauche.length, 24000);
+        b.getChannelData(0).set(onde.gauche); b.getChannelData(1).set(onde.droite);
+      } catch (e) { b = null; }
+      return tamponsClimat[nom] = b;
+    }
+    function preparerClimat() { if (pret) for (const nom in SONS_CLIMAT) tamponClimat(nom); }
+    function boucleClimat(nom, niveau, hauteur, coupe, t) {
+      let v = bouclesClimat[nom];
+      if (!v) {
+        if (niveau < .004) return;
+        const b = tamponClimat(nom); if (!b) return;
+        const s = ctx.createBufferSource(), pb = filtre('lowpass', 18000, .5), g = gain(0);
+        s.buffer = b; s.loop = true; s.connect(pb).connect(g).connect(busEff); s.start(t);
+        v = bouclesClimat[nom] = { s, pb, g };
+      }
+      vise(v.g.gain, niveau, t, .22); vise(v.s.playbackRate, hauteur, t, .5); vise(v.pb.frequency, coupe, t, .25);
+    }
+    // Appelé à chaque image. force : grand vent 0..1 ; rafale : vent de l'instant / vent moyen ; feuilles : densité des
+    // arbres 0..1 ; pluie 0..1 ; abri : tunnel ou toit ; dedans : casque et habitacle.
+    function climat(force, rafale, feuilles, pluieForce, abri, dedans) {
+      if (!pret || !ctx.createBuffer) return;
+      const f = enPause ? 0 : clamp(force || 0, 0, 1), r = clamp(rafale || 1, 0, 2);
+      if (f < .03 && !bouclesClimat.vent) return;
+      const t = ctx.currentTime, pousse = Math.pow(f, 1.2) * (.45 + .55 * r * r), ferme = (abri ? .35 : 1) * (dedans ? .72 : 1), coupe = abri ? 700 : dedans ? 5200 : 16000;
+      boucleClimat('vent', .95 * pousse * ferme, .82 + .22 * r, coupe, t);
+      boucleClimat('feuillage', .62 * pousse * clamp(feuilles || 0, 0, 1) * ferme, .9 + .16 * r, coupe, t);
+      boucleClimat('sifflement', 1.1 * Math.max(0, pousse - .22) * ferme, .78 + .30 * r, coupe, t);
+      boucleClimat('trombe', .55 * clamp((pluieForce || 0) - .3, 0, 1) * (.4 + f) * ferme, 1, coupe, t);
+    }
+    function coupDeTonnerre(t, distance) {
+      const proche = distance < .42, b = tamponClimat((proche ? 'proche' : 'loin') + (Math.round(distance * 997) % 2));
+      if (!b) return;
+      const s = ctx.createBufferSource(), pb = filtre('lowpass', proche ? 16000 : 9000 - 6500 * distance, .5), g = gain(proche ? 1.15 - .6 * distance : 1.05 - .45 * distance);
+      s.buffer = b; s.playbackRate.value = .86 + .22 * ((distance * 7919) % 1);
+      s.connect(pb).connect(g).connect(busEff); ponctuelle(s, [pb, g], t, b.duration / .86);
+    }
     // Bruit de la pluie, appelé à chaque image : force 0..1, furie du déluge 0..1, abri (toit, tunnel) qui l'étouffe.
     function pluie(force, furie, abri) {
       if (!pret || !pluieNoeud) return;
@@ -912,7 +959,7 @@
         case 'casse': choc(t, 1); detonation(t, 0.9); break;                           // la caisse casse, rentre au stand
         case 'tonneau': choc(t, 1); detonation(t, 1); break;                           // tonneau à la réception
         case 'explosion': explosion(t, clamp(p?.proche ?? 1, .05, 1)); break;             // une voiture saute (feu, gros choc)
-        case 'tonnerre': if (!enPause) tonnerre(t + clamp(p.delai ?? 0, 0, 4), clamp(p.distance ?? .5, 0, 1)); break; // après l'éclair
+        case 'tonnerre': if (!enPause) { const loin = clamp(p.distance ?? .5, 0, 1), quand = t + clamp(p.delai ?? 0, 0, 6); tonnerre(quand, loin); coupDeTonnerre(quand, loin); } break; // après l'éclair
         case 'reparation': choc(t, 0.5); for (let i = 0; i < 3; i++) ton(t + i * 0.12, 300 + i * 90, 0.05, 0.18, 'square'); break; // clics d'outillage à l'arrêt
         case 'repare': ton(t, 720, 0.1, 0.24); ton(t + 0.12, 1080, 0.12, 0.26); break;  // roue remise, on repart
         case 'feu': ton(t, 620, 0.22, 0.3); break;
@@ -1034,6 +1081,7 @@
       couperRaclements();
       if (fouleNoeud) vise(fouleNoeud.master.gain, 0, t, 0.05);
       if (pluieNoeud) vise(pluieNoeud.master.gain, 0, t, 0.08);
+      for (const nom in bouclesClimat) vise(bouclesClimat[nom].g.gain, 0, t, .08);
       if (m2) { vise(m2.sortie.gain, 0, t, .03); vise(m2.echoG.gain, 0, t, .03); }
       for (const v of vents) { vise(v.aiguG.gain, 0, t, .03); vise(v.graveG.gain, 0, t, .03); }
       for (const v of voix) vise(v.sortie.gain, 0, t, .03);
@@ -1062,7 +1110,7 @@
         klaxons: { voix: pret ? voixKlaxon.length : 0, actives: klaxonsActifs, budget: KLAXON_VOIX, dureeMax: DUREES_KLAXON.mariage, joues: klaxonsJoues, ignores: klaxonsIgnores } };
     }
 
-    return { demarrer, regler, mettreAJour, couperRaclements, evenement, echappement, klaxon, musique, foule, pluie, suspendre, reprendre, stats };
+    return { demarrer, regler, mettreAJour, couperRaclements, evenement, echappement, klaxon, musique, foule, pluie, climat, preparerClimat, suspendre, reprendre, stats };
   }
 
   B.son = { creer, creerRaclement, suivreRaclement, matiereRaclement, frequenceAllumage, frequenceCycle, spectreMoteur, coupure, gainDistance, doppler, panoramique, selectionnerRivaux, MAX_RIVAUX, THEME, RADIOS,

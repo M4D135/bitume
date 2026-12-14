@@ -253,7 +253,9 @@
       O[0] = -1.75 - TIR[1] * .5; O[1] = crete ? .45 : .3; O[2] = crete ? (TIR[2] - .5) * .5 : cote * (.6 + TIR[2] * .2);
       tourner(MV);
       const f = fx.embruns[fx.prochainEmbrun]; fx.prochainEmbrun = (fx.prochainEmbrun + 1) % EMBRUNS;
-      for (let j=0;j<3;j++) f.objet.color[j] = EMBRUN[j];
+      // Ciel d'orage (14/12) : une brume non éclairée y restait claire et se lisait comme des boules grises derrière les roues.
+      const noir = fx.orage || 0;
+      for (let j=0;j<3;j++) f.objet.color[j] = EMBRUN[j] * (1 - .62 * noir);
       f.actif = true; f.age = 0; f.vie = .9 + TIR[3] * .7;
       f.x = p.x + O[0]; f.y = p.y + O[1]; f.z = p.z + O[2]; f.sol = p.y;
       // l'air derrière la voiture emporte la brume ; elle s'écarte des roues et monte, plus vite à la crête
@@ -263,7 +265,7 @@
       f.taille = .35 + .2 * TIR[7];
       f.tailleMax = (crete ? 3.4 : 2.8) * (.75 + .5 * TIR[1]) * (.55 + .45 * vit) * (.75 + .25 * eau);
       f.etire = et.v * (.035 + .025 * TIR[2]); f.capEtire = cap;
-      f.a0 = (.10 + .14 * eau) * (.55 + .45 * vit);
+      f.a0 = (.10 + .14 * eau) * (.55 + .45 * vit) * (1 - noir * (.62 - .40 * vit));
       tirer(fx, 2);
       f.haut = crete ? .75 + .35 * TIR[0] : .4 + .45 * TIR[0]; f.roulis = (TIR[1] - .5) * 1.2;
     }

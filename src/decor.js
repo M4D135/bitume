@@ -1900,7 +1900,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     for (let k = loin.length - 1; k >= 0; k--) if (couronneArbre(loin[k])) loin.splice(k, 1);
     const pied = liste.find(o => o.collision === 'tronc');
     if (!pied) return;
-    pied.mat = B.botanique.matiere('ecorce');
+    pied.mat = B.botanique.matiere('ecorce', e);
     const x = pied.p[0], y = pied.p[1] - pied.s[1] * .5, z = pied.p[2];
     const variante = precedent ? Number(precedent.shape.match(/-v(\d+)/)?.[1] || 0)
       : Math.abs((Math.round(x * 9) ^ Math.imul(Math.round(z * 9), 31)) % B.botanique.VARIANTES);
@@ -3325,7 +3325,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // (même pose, même matière, même couleur, aucune collision).
       // Cap-Séquoia met déjà son tronc géant dans la version lointaine ; un arbre en blobs n'a pas d'écorce.
       const tronc = objets.find(o => o.collision === 'tronc');
-      if (B.botanique && B.botanique.TRONC_LOINTAIN && tronc && !objets.some(o => o.boisArbre) && tronc.mat === B.botanique.matiere('ecorce') && !loin.includes(tronc))
+      if (B.botanique && B.botanique.TRONC_LOINTAIN && tronc && !objets.some(o => o.boisArbre) && Math.floor(tronc.mat) === 26 && !loin.includes(tronc))
         l.loin.push({ shape: B.botanique.TRONC_LOINTAIN, p: tronc.p.slice(), s: tronc.s.slice(), r: tronc.r.slice(), mat: tronc.mat, color: tronc.color.slice() });
     }
     function saisonArbre(objets, loin, x, z, essence = th.essence, solSource = null, paysage = null, habitatLu = false) {

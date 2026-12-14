@@ -83,6 +83,18 @@ struct V { @builtin(position) pos:vec4f,@location(0) local:vec3f,@location(1) @i
   let phase=u.oeil.w*.85+dot(centre.xz,vec2f(.37,.21));
   let racine=clamp(p.y+.5,0.,1.);let vent=racine*racine*u.soleil.w*.062*clamp(forme.x,.25,4.);
   monde.x+=sin(phase)*vent;monde.z+=cos(phase*.73)*vent*.65;
+  // Grand vent (FERRO 0.3.73) : même front de rafale que les arbres dessinés devant. La carte ne porte que le houppier :
+  // il file sous le vent comme la moyenne de ses branches, au-dessus d'un fût qui reste droit.
+  let force=u.cielBas.w*(.45+.55*u.cielBas.w);
+  if(force>0.){
+    let sensVent=vec2f(u.ambiance.w,u.cielHaut.w);let t=u.oeil.w;
+    let long=dot(centre.xz,sensVent);let travers=dot(centre.xz,vec2f(-sensVent.y,sensVent.x));
+    let rafale=clamp(.5+.34*sin(long*.052-t*.95+1.4*sin(travers*.031+t*.11))+.22*sin(long*.121-t*2.1+travers*.067),0.,1.);
+    let haut=clamp((p.y+.5)*forme.x,0.,22.);
+    let pousse=.08+.92*rafale*rafale+.20*sin(t*2.4+centre.x*.61+centre.z*.47);
+    let penche=(.80*min(haut*.35,1.)+.15*max(haut-7.,0.))*force*pousse;
+    monde=vec3f(monde.x+sensVent.x*penche,monde.y-penche*penche*.045,monde.z+sensVent.y*penche);
+  }
   var v:V;v.pos=u.vp*vec4f(monde,1.);v.pos.z=(v.pos.z+v.pos.w)*.5;
   let distance=length(sens);
   v.local=p;v.grille=(hemiEncoder(dir)+1.)*4.;v.pigment=vec4f(couleur.rgb,forme.w);v.demi=couleur.w;
@@ -349,7 +361,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     for (let i = 0; i < decor.lots.length; i++) {
       const lot = originaux[i];
       if (!lot.foret || lot.nu) continue;
-      const bois = () => lot.preparerLoin().filter(o => o.mat === 26);
+      const bois = () => lot.preparerLoin().filter(o => Math.floor(o.mat) === 26);
       const feuilles = () => lot.preparerLoin().filter(o => o.mat === 27);
       // Au premier plan, garder le lot composé, dans son ordre d'origine.
       lots[i] = {...lot, preparerLoin: bois, objetsOmbreLointaine: bois,
@@ -384,6 +396,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
         u.set(meteo.sunColor, 24); u[27] = meteo.values[0]; u.set(ciel.c0, 28); u.set(meteo.fog, 32); u[35] = meteo.fogDensity;
         u.set(ciel.c1, 36); u[39] = photo; u.set(ciel.c2, 40); u[43] = 1 / Math.max(1, v.focale);
         u.set(meteo.ambient, 44); u.set(meteo.skyTop, 48); u.set(meteo.skyBottom, 52);
+        u[47] = meteo.gale?.[0] || 0; u[51] = meteo.gale?.[1] || 0; u[55] = meteo.gale?.[2] || 0;
         device.queue.writeBuffer(uniform, 0, u);
         if (finModifiee > debutModifie) {
           device.queue.writeBuffer(tampon, debutModifie * 4, donnees, debutModifie, finModifiee - debutModifie);

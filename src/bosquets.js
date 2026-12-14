@@ -191,7 +191,7 @@
     const o=instance(site,distant,p,largeur,h,axes,color,t,B.botanique?27:11);
     if(!B.botanique)return [o];
     const nu=caduc&&site.saison?.id==='hiver';
-    const bois={...o,shape:o.shape.replace(/(-loin)?$/, '-bois$1'),mat:26,color:[.24+.05*t,.17+.035*t,.10+.025*t],
+    const bois={...o,shape:o.shape.replace(/(-loin)?$/, '-bois$1'),mat:B.botanique.matiere('ecorce',site.essence),color:[.24+.05*t,.17+.035*t,.10+.025*t],
       essenceArbre:site.essence,partieArbre:nu?'branches':'bois',boisArbre:true};
     o.essenceArbre=site.essence;o.partieArbre='feuillage';
     return nu?[bois]:[bois,o];

@@ -80,7 +80,7 @@ assert(peuple.length>0);
 for(const l of peuple){
   verifierEnveloppe(l);
   const detail=l.preparerDetail(),semis=F.serialiser(l).semisProgressif.semis;
-  const arbres=detail.objets.filter(o=>o.mat===26),loin=detail.loin.filter(o=>o.mat===26);
+  const arbres=detail.objets.filter(o=>Math.floor(o.mat)===26),loin=detail.loin.filter(o=>Math.floor(o.mat)===26);
   assert.equal(arbres.length,l.parcelles*128);assert.equal(loin.length,l.parcelles*5);
   for(let parcelle=0;parcelle<l.parcelles;parcelle++){
     const n=parcelle*12,[rx,ry,rz]=semis.subarray(n+3,n+6),cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
@@ -119,10 +119,10 @@ for(let n=0;n<reg.length;n+=12)reg[n+8]=reg[n+6];
 for(const lot of [...peuple,F.rehydrater(carree)]){
   const glace=F.lotMiroir(lot);assert.notEqual(glace,lot);
   assert.deepEqual([glace.centre,glace.rayon,glace.portee,glace.bascule],[lot.centre,lot.rayon,lot.portee,lot.bascule]);
-  const original=lot.preparerDetail(),miroir=glace.preparerDetail(),futs=miroir.loin.filter(o=>o.mat===26);
-  assert.deepEqual(miroir.objets.map(o=>[o.p,o.r,o.s]).filter((o,i)=>miroir.objets[i].mat===26),
-    original.objets.filter(o=>o.mat===26).map(o=>[o.p,o.r,o.s]));
-  const adultes=original.loin.filter(o=>o.mat===26);
+  const original=lot.preparerDetail(),miroir=glace.preparerDetail(),futs=miroir.loin.filter(o=>Math.floor(o.mat)===26);
+  assert.deepEqual(miroir.objets.map(o=>[o.p,o.r,o.s]).filter((o,i)=>Math.floor(miroir.objets[i].mat)===26),
+    original.objets.filter(o=>Math.floor(o.mat)===26).map(o=>[o.p,o.r,o.s]));
+  const adultes=original.loin.filter(o=>Math.floor(o.mat)===26);
   assert(new Set(miroir.loin.map(o=>o.shape)).size<=2,'deux appels par lot de miroir');
   assert(miroir.loin.every(o=>R.shapes.has(o.shape)));
   if(futs[0].shape.includes('parcelle')){
@@ -145,12 +145,12 @@ for(const lot of [...peuple,F.rehydrater(carree)]){
 }
 assert(groupesVerifies>0&&piedsMiroir>=5);
 const pente=F.serialiser(peuple[0]);pente.lisiere=false;pente.semisProgressif.semis[3]=.81;
-const escarpe=F.rehydrater(pente),refPente=F.lotMiroir(escarpe).preparerLoin().filter(o=>o.mat===26);
+const escarpe=F.rehydrater(pente),refPente=F.lotMiroir(escarpe).preparerLoin().filter(o=>Math.floor(o.mat)===26);
 assert(refPente.every(o=>o.r[0]===0&&o.r[2]===0&&!o.shape.includes('parcelle')));
-assert.deepEqual(refPente.map(o=>o.p),escarpe.preparerLoin().filter(o=>o.mat===26).map(o=>o.p));
+assert.deepEqual(refPente.map(o=>o.p),escarpe.preparerLoin().filter(o=>Math.floor(o.mat)===26).map(o=>o.p));
 const nus=creer(B.saisons.profil('hiver','foret'));
-assert(nus.every(l=>l.nu&&l.preparerDetail().objets.every(o=>o.mat===26)));
-assert(nus.every(l=>F.lotMiroir(l).preparerLoin().every(o=>o.mat===26)));
+assert(nus.every(l=>l.nu&&l.preparerDetail().objets.every(o=>Math.floor(o.mat)===26)));
+assert(nus.every(l=>F.lotMiroir(l).preparerLoin().every(o=>Math.floor(o.mat)===26)));
 
 // Toutes les espèces rejoignent le même chemin de pose. Les persistants gardent
 // leurs aiguilles en hiver, y compris au niveau de détail économique.
@@ -162,7 +162,7 @@ for(const [theme,type,essence] of [['cote',1,'pin'],['pacifique',2,'conifere']])
     assert(lots.every(l=>l.typeForet===type&&!l.nu));
     const l=lots[0],o=l.preparerDetail().objets;
     assert.equal(o[0].shape,B.botanique.nomForme(essence,false,q==='low'?'low':'medium','bois',l.varianteForet));
-    assert.deepEqual(o.slice(0,3).map(x=>x.mat),[26,27,27]);
+    assert.deepEqual(o.slice(0,3).map(x=>Math.floor(x.mat)),[26,27,27]);
     verifierEnveloppe(l);
   }
 }
@@ -176,14 +176,14 @@ for(const theme of ['islande','ecosse']){
     assert(ete.every(l=>l.typeForet===3&&!l.nu));
     const l=ete[0],o=l.preparerDetail().objets;
     assert.equal(o[0].shape,B.botanique.nomForme('bouleau',false,q==='low'?'low':'medium','bois',l.varianteForet));
-    assert.deepEqual(o.slice(0,3).map(x=>x.mat),[26,27,27]);
+    assert.deepEqual(o.slice(0,3).map(x=>Math.floor(x.mat)),[26,27,27]);
     verifierEnveloppe(l);
     const hiver=F.construireEtapes({...circuit,theme},sol,batiments,axe,B.saisons.profil('hiver',theme),
       {vegetationQualite:q},null).next().value;
     assert(hiver.length);
     assert(hiver.every(l=>l.typeForet===3&&l.nu));
-    assert(hiver.every(l=>l.preparerDetail().objets.every(x=>x.mat===26)));
-    assert(hiver.every(l=>F.lotMiroir(l).preparerLoin().every(x=>x.mat===26)));
+    assert(hiver.every(l=>l.preparerDetail().objets.every(x=>Math.floor(x.mat)===26)));
+    assert(hiver.every(l=>F.lotMiroir(l).preparerLoin().every(x=>Math.floor(x.mat)===26)));
   }
 }
 // « Rideau vert aplati » : chaque sujet porte sa propre nuance (teinte élargie, écart
@@ -231,7 +231,7 @@ const graines=B.bosquets.serialiser(miroirSeul);
 const copie=B.bosquets.rehydrater(structuredClone(graines));
 assert.deepEqual(copie.preparerLoin(),miroirSeul.preparerLoin());
 const A=copie.preparerDetail(),B0=miroirSeul.preparerDetail();assert.deepEqual(A,B0);
-assert.equal(A.objets.filter(o=>o.mat===26).length,128*copie.parcelles);
+assert.equal(A.objets.filter(o=>Math.floor(o.mat)===26).length,128*copie.parcelles);
 const procheDabord=B.bosquets.rehydrater(structuredClone(graines));
 assert(procheDabord.preparerDetail().loin.length);
 assert.deepEqual(copie.objetsOmbreLointaine(),A.loin);

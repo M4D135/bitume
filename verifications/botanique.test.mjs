@@ -105,7 +105,7 @@ verifier('instances regroupées par matière, même pose, même squelette en hiv
   const ete=A.modeles('feuillu','high',pose,options),hiver=A.modeles('feuillu','high',pose,{...options,nu:true});
   for(const L of ['proche','loin']) {
     assert.equal(ete[L].length,L==='proche'?3:2);assert.equal(hiver[L].length,1);
-    assert.equal(ete[L][0].mat,26);assert(ete[L][0].boisArbre);assert(ete[L].slice(1).every(o=>o.mat===27&&!o.boisArbre));
+    assert.equal(ete[L][0].mat,A.matiere('ecorce'));assert(ete[L][0].boisArbre);assert(ete[L].slice(1).every(o=>o.mat===27&&!o.boisArbre));
     if(L==='proche')assert.notDeepEqual(ete[L][1].color,ete[L][2].color);
     for(const o of ete[L].concat(hiver[L]))for(const k of ['p','s','r'])assert.deepEqual(o[k],pose[k]);
     assert.equal(hiver[L][0].shape,A.nomFormeNue(L==='loin','high',2));

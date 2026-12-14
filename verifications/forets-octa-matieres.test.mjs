@@ -19,7 +19,7 @@ function parcelle(typeForet, varianteForet, x, nu = false) {
 function verifierMatieres(bois, feuilles, original) {
   assert.ok(bois.length > 0 && feuilles.length > 0);
   assert.equal(bois.length + feuilles.length, original.length);
-  assert.deepEqual(bois, original.filter(objet => objet.mat === 26));
+  assert.deepEqual(bois, original.filter(objet => Math.floor(objet.mat)===26));
   assert.deepEqual(feuilles, original.filter(objet => objet.mat === 27));
 }
 
@@ -35,7 +35,7 @@ test('les lots octa conservent les objets proches, lointains et d’ombre, et le
   assert.equal(lots.length, originaux.length + 2);
   for (const i of [0, 2, 3, 5]) assert.strictEqual(lots[i], originaux[i]);
   assert.ok(hiver.preparerLoin().length > 0);
-  assert.ok(hiver.preparerLoin().every(objet => objet.mat === 26));
+  assert.ok(hiver.preparerLoin().every(objet => Math.floor(objet.mat)===26));
 
   for (const [indice, couronne] of [[1, originaux.length], [4, originaux.length + 1]]) {
     const original = originaux[indice], bois = lots[indice], feuilles = lots[couronne];

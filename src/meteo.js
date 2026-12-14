@@ -25,9 +25,23 @@
   // furie, les formules d'origine ; la furie du déluge (constante pendant une course) multiplie le vent et ajoute des
   // rafales lentes qui couchent la pluie. `bonus` (facultatif, lot S1) renforce le vent du climat automnal et
   // hivernal : 1 + bonus, borné à 5 fois ; absent ou nul, les formules d'origine à bit près.
+  // `choisi` (facultatif, m/s) : le vent réglé au menu remplace le tout ; direction constante (`cap`, en radians), rafales dans le sens du
+  // vent et léger balayage en travers, eux aussi intégrés exactement.
   // sortie = [ventX, ventZ, deriveX, deriveZ].
   const COS1 = Math.cos(1), COS2 = Math.cos(2);
-  function ventJeu(t, furie, sortie, bonus) {
+  const CAP_VENT = Math.hypot(1.8, .55), CAP_X = 1.8 / CAP_VENT, CAP_Z = .55 / CAP_VENT;
+  const ventChoisiDe = m => m && Number.isFinite(m.ventChoisi) ? clamp(m.ventChoisi, 0, 40) : undefined;
+  function ventJeu(t, furie, sortie, bonus, choisi, cap) {
+    if (Number.isFinite(choisi)) {
+      const cx = Number.isFinite(cap) ? Math.cos(cap) : CAP_X, cz = Number.isFinite(cap) ? Math.sin(cap) : CAP_Z;
+      const v = clamp(choisi, 0, 40);
+      const long = v * (1 + .24 * Math.sin(t * .61) + .12 * Math.sin(t * 1.47)), travers = v * .14 * Math.sin(t * .43);
+      const deriveLong = v * (t + .24 / .61 * (1 - Math.cos(t * .61)) + .12 / 1.47 * (1 - Math.cos(t * 1.47)));
+      const deriveTravers = v * .14 / .43 * (1 - Math.cos(t * .43));
+      sortie[0] = cx * long - cz * travers; sortie[1] = cz * long + cx * travers;
+      sortie[2] = cx * deriveLong - cz * deriveTravers; sortie[3] = cz * deriveLong + cx * deriveTravers;
+      return sortie;
+    }
     const e = 1 + (Number.isFinite(bonus) && bonus > 0 ? Math.min(4, bonus) : 0);
     const k = 1 + 3.2 * furie, g = 4.5 * furie;
     sortie[0] = k * (1.8 + .9 * Math.sin(t * .61) + .5 * Math.sin(t * 1.47)) + g * (Math.sin(t * .37) + .6 * Math.sin(t * .91 + 1));
@@ -39,7 +53,17 @@
     if (e !== 1) { sortie[0] *= e; sortie[1] *= e; sortie[2] *= e; sortie[3] *= e; }
     return sortie;
   }
+  // Direction du vent d'une course, tirée de sa graine : la même pour tous les pilotes d'une salle.
+  const capVent = graine => 2 * Math.PI * hasard((Number(graine) >>> 0) ^ 0x5bd1e995);
   const furieDe = m => clamp(Number(m && m.furie) || 0, 0, 1);
+  // Force du grand vent, de 0 à 1, constante pendant la séance : rien sous 2 m/s, la tempête à 23. C'est elle qui couche
+  // arbres et herbes ; le déluge au vent naturel a déjà ses rafales. Le vent mesuré donne la sienne.
+  function forceVent(m) {
+    if (!m) return 0;
+    const choisi = ventChoisiDe(m);
+    const v = choisi !== undefined ? choisi : m.reel ? Math.hypot(m.ventX || 0, m.ventZ || 0) : 2 + 9 * furieDe(m);
+    return clamp((v - 2) / 21, 0, 1);
+  }
   function integrerMouille(mouille, apport, sechageSousPluie, fractionSeche, pas) {
     const exposant = .012 * fractionSeche * pas;
     const variation = Math.expm1(-exposant);
@@ -103,17 +127,27 @@
         if (m.phase === 'orage') m.prochainEclair = m.t + 1.2;
       }
     }
-    const v = ventJeu(m.t, furieDe(m), VENT_METEO, m.vent);
-    m.ventX = v[0]; m.ventZ = v[1];
+    const v = ventJeu(m.t, furieDe(m), VENT_METEO, m.vent, ventChoisiDe(m), m.capVent);
+    m.ventX = v[0]; m.ventZ = v[1]; m.deriveX = v[2]; m.deriveZ = v[3];
     return m;
   }
+  // Éloignement du dernier éclair, de 0 (tout près) à 1 : fixé par le coup, donc commun à l'image, au son et aux vues.
+  const distanceEclair = m => hasard(Math.round((m && m.prochainEclair || 0) * 1000) ^ 0x2f6b);
   function ambiance(m, sortie = {}) {
     // Humidité résiduelle = brume légère ; aucun reflet de sol n'est simulé par cet overlay.
     const flocons = typeof m.precipitationsNeige === 'boolean' ? m.precipitationsNeige : m.reel && m.neige;
     const furie = furieDe(m);
     sortie.pluie = Math.max(flocons ? 0 : m.pluie * (.72 + .28 * furie), (m.mouille || 0) * .14); sortie.nuage = m.nuage * (.86 + .14 * furie);
-    sortie.eclair = m.eclair * (.30 + .2 * furie); sortie.mouille = m.mouille || 0;
+    sortie.eclair = m.eclair * (.30 + .2 * Math.max(furie, ventChoisiDe(m) > 18 ? 1 : 0)); sortie.mouille = m.mouille || 0;
     sortie.ventX = m.ventX || 0; sortie.ventZ = m.ventZ || 0;
+    // Les nuages suivent la dérive, pas la rafale de l'instant.
+    sortie.deriveX = m.reel ? (m.t || 0) * sortie.ventX : m.deriveX || 0; sortie.deriveZ = m.reel ? (m.t || 0) * sortie.ventZ : m.deriveZ || 0;
+    const grand = sortie.grandVent || (sortie.grandVent = [0, 0, 0]), force = forceVent(m);
+    sortie.orage = force * clamp(((m.pluie || 0) - .2) / .5, 0, 1) * (ventChoisiDe(m) === undefined ? .6 : 1);
+    sortie.foudre = null;   // rempli par B.tempete.lumiere pendant un éclair seulement
+    const cap = ventChoisiDe(m) !== undefined && Number.isFinite(m.capVent);
+    grand[0] = m.reel && force > 0 ? sortie.ventX : cap ? Math.cos(m.capVent) : CAP_X;
+    grand[1] = m.reel && force > 0 ? sortie.ventZ : cap ? Math.sin(m.capVent) : CAP_Z; grand[2] = force;
     return sortie;
   }
 
@@ -310,14 +344,16 @@
       const t = m.t || 0;
       // Intégrales analytiques du vent, sans saut lorsque sa vitesse change.
       const furie = m.reel ? 0 : furieDe(m), chuteFurie = 1 + .3 * furie;
-      if (!m.reel) ventJeu(t, furie, vent, m.vent);
+      if (!m.reel) ventJeu(t, furie, vent, m.vent, ventChoisiDe(m), m.capVent);
       const ventX = m.reel ? m.ventX || 0 : vent[0];
       const ventZ = m.reel ? m.ventZ || 0 : vent[1];
       const deriveX = m.reel ? t * ventX : vent[2];
       const deriveZ = m.reel ? t * ventZ : vent[3];
       const intensite = clamp((pluie - .35) / .65, 0, 1), averse = intensite * intensite * (3 - 2 * intensite);
-      const exposition = EXPOSITION * (1 + .45 * averse) * (1 + .5 * furie), maximum = Math.min(18, h * .025) * (1 + .30 * averse) * (1 + .7 * furie);
-      const cible = Math.min(N_MAX, Math.round((BUDGETS[o.palier] || N) * pluie * (1 + furie)));
+      // Sous le grand vent choisi, la pluie file couchée : traits plus longs, plus serrés.
+      const fouet = ventChoisiDe(m) === undefined ? 0 : forceVent(m);
+      const exposition = EXPOSITION * (1 + .45 * averse) * (1 + .5 * Math.max(furie, fouet)), maximum = Math.min(18, h * .025) * (1 + .30 * averse) * (1 + .7 * furie + .9 * fouet);
+      const cible = Math.min(N_MAX, Math.round((BUDGETS[o.palier] || N) * pluie * (1 + Math.max(furie, .6 * fouet))));
       // Inclure les têtes, les queues et la bande de fondu autour de leur enveloppe.
       const ouvrages = boitesCouverts(o.circuit), boites = boitesLocales;
       const mx = LARGEUR / 2 + Math.abs(ventX - vx) * exposition + FONDU_COUVERT;
@@ -485,5 +521,5 @@
     if (mode === 'variable') return { t: 0, phase: 'clair', tp: 0, pluie: 0, nuage: .12, eclair: 0, prochainEclair: 0, mouille: 0, ventX: 1.8, ventZ: .9, fixe: false };
     return null;
   }
-  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, ventJeu, mulberry32, GOUTTES: BUDGETS, GOUTTES_MAX: N_MAX, MAX_PIXELS };
+  B.meteo = { avancer, ambiance, creerPluie, abriCouverts, initial, pour, depuisReel, ventJeu, forceVent, capVent, distanceEclair, mulberry32, GOUTTES: BUDGETS, GOUTTES_MAX: N_MAX, MAX_PIXELS };
 })(globalThis.BITUME = globalThis.BITUME || {});

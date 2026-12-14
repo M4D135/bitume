@@ -13,6 +13,10 @@
   // Déluge (David, 28/11 : « au moins 3 niveaux de pluie dont un vraiment enervé ») : la pluie au plus fort, et la
   // furie en plus : rafales qui couchent la pluie, rideaux d'eau, ciel d'orage, éclairs et tonnerre.
   const FURIES_PLUIE = Object.freeze({ fine: 0, moderee: 0, forte: 0, tres_forte: 0, deluge: 1 });
+  // Vent (David, 14/12 : « il faut un nouvel élément climat, le vent, avec arbres qui bougent beaucoup et feuilles qui
+  // volent »), à mêler à toute météo. Vitesse moyenne en m/s ; null : le vent naturel de la saison et du temps qu'il fait.
+  // Avec la pluie, la tempête est un orage fixe : ciel noir, éclairs et tonnerre.
+  const VENTS = Object.freeze({ naturel: null, calme: .4, brise: 5, fort: 13, tempete: 23 });
   const SAISONS = ['printemps', 'ete', 'automne', 'hiver'], MOMENTS = ['jour', 'crepuscule', 'nuit', 'cycle'];
   const METEOS = ['soleil', 'pluie', 'variable'], JOUR = 86400000, CACHE = 12 * 60000, DELAI_MIN = 30000;
   // Climat selon la saison (lot S1, David 28/11 : « oui tu fais genre les 4 saisons avec un climat différent
@@ -35,6 +39,7 @@
   const formats = new Map(), heures = new Map();
   const normaliserMode = id => MODES.includes(id) ? id : 'manuel';
   const normaliserForcePluie = id => Object.prototype.hasOwnProperty.call(FORCES_PLUIE, id) ? id : 'forte';
+  const normaliserVent = id => Object.prototype.hasOwnProperty.call(VENTS, id) ? id : 'naturel';
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
   const lisse = (a, b, x) => { const t = borne((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const propre = value => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f]/g, '').slice(0, 80) : '';
@@ -213,7 +218,7 @@
       ? choisir(CLIMATS_SAISON[SAISONS.includes(saison) ? saison : 'ete'], reglages.meteo, 'soleil', 'aleatoire', hasard)
       : choisir(METEOS, reglages.meteo, 'soleil', meteoMode, hasard);
     const forcePluie = normaliserForcePluie(reglages.forcePluie);
-    const resultat = { saisonMode, momentMode, meteoMode, saison, moment, meteo, forcePluie,
+    const resultat = { saisonMode, momentMode, meteoMode, saison, moment, meteo, forcePluie, vent: normaliserVent(reglages.vent),
       climat: meteoMode === 'aleatoire' ? climatDe(saison, meteo, forcePluie) : null,
       mReelle: null, horlogeReelle: null,
       meta: { statut: 'ok', sources, lieu: null, message: '', cache: false, limite: false, releve: null, lever: null, coucher: null } };
@@ -289,5 +294,5 @@
     resultat.meta.message = messages.join(' ') || (resultat.meta.lieu ? 'Conditions locales : ' + resultat.meta.lieu + '.' : 'Conditions réelles disponibles.');
     return resultat;
   }
-  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, partJour, saisonReelle, meteoWMO, climatDe, climatCoherent };
+  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, VENTS, normaliserVent, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, partJour, saisonReelle, meteoWMO, climatDe, climatCoherent };
 })(globalThis.BITUME = globalThis.BITUME || {});

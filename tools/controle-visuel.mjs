@@ -20,7 +20,7 @@ const aide = `Contrôle visuel de BITUME (Node >= 22 + Chrome/Chromium)
   --images 48 --pas 0.1 --chauffe 4   nombre de captures, secondes simulées, images de chauffe
   --taille 960,540 --qualite high      résolution CSS ; DPR fixé à 1 (low, medium ou high)
   --graine 17017 --circuit 2          défaut circuit 2 pour tunnel, 0 pour les autres
-  --meteo sec|pluie --vue cockpit --vue2 cockpit --partage haut-bas|cote
+  --meteo sec|pluie --force-pluie forte --vent naturel|calme|brise|fort|tempete --vue cockpit --vue2 cockpit --partage haut-bas|cote
   --moment jour|crepuscule|nuit|cycle --saison printemps|ete|automne|hiver
   --depart tunnel|<abscisse> --vitesse 75 --retro oui|non
   --decor reference|enrichi             variante visuelle, comparable à conditions identiques
@@ -31,7 +31,7 @@ Cette commande ne mesure pas les FPS ; utiliser séparément banc-navigateur.mjs
 
 export function optionsCapture(argv) {
   const a = {};
-  const connus = new Set(['url', 'sortie', 'scenario', 'images', 'pas', 'chauffe', 'taille', 'qualite', 'graine', 'circuit', 'meteo', 'moment', 'saison', 'vue', 'vue2', 'partage', 'depart', 'vitesse', 'retro', 'decor', 'reference', 'chrome', 'angle', 'attendre']);
+  const connus = new Set(['url', 'sortie', 'scenario', 'images', 'pas', 'chauffe', 'taille', 'qualite', 'graine', 'circuit', 'meteo', 'force-pluie', 'vent', 'moment', 'saison', 'vue', 'vue2', 'partage', 'depart', 'vitesse', 'retro', 'decor', 'reference', 'chrome', 'angle', 'attendre']);
   for (let i = 0; i < argv.length; i += 2) {
     if (argv[i] === '--help' || argv[i] === '-h') return { aide: true };
     const nom = argv[i].replace(/^--/, '');
@@ -65,6 +65,8 @@ export function optionsCapture(argv) {
       vue: choix('vue', 'cockpit', ['cockpit', 'poursuite']),
       vue2: choix('vue2', 'cockpit', ['cockpit', 'poursuite']),
       meteo: choix('meteo', scenario === 'pluie' ? 'pluie' : 'sec', ['sec', 'pluie']),
+      forcePluie: choix('force-pluie', 'forte', ['fine', 'moderee', 'forte', 'tres_forte', 'deluge']),
+      vent: choix('vent', 'naturel', ['naturel', 'calme', 'brise', 'fort', 'tempete']),
       moment: choix('moment', 'jour', ['jour', 'crepuscule', 'nuit', 'cycle']),
       saison: choix('saison', 'ete', ['printemps', 'ete', 'automne', 'hiver']),
       partage: choix('partage', 'haut-bas', ['haut-bas', 'cote']), retro: choix('retro', 'oui', ['oui', 'non']),

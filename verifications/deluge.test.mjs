@@ -112,7 +112,7 @@ verifier('la pluie projetée du déluge : deux fois plus de gouttes, plus longue
 verifier('le son : la pluie dosée par sa force et étouffée à l’abri, un tonnerre après chaque éclair', () => {
   const son = readFileSync(new URL('../src/son.js', import.meta.url), 'utf8');
   assert.ok(/case 'tonnerre':/.test(son) && /function tonnerre\(t, distance\)/.test(son) && /function pluie\(force, furie, abri\)/.test(son));
-  assert.ok(/foule, pluie, suspendre/.test(son), 'pluie exportée');
+  assert.ok(/foule, pluie, climat, preparerClimat, suspendre/.test(son), 'pluie exportée');
   const jeu = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
   assert.ok(jeu.includes("son.evenement('tonnerre', { distance: loin, delai: .25 + loin * 2.8 })") && jeu.includes('son.pluie(liquide'));
 });
