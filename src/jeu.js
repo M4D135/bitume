@@ -919,8 +919,8 @@
     const coupee = gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages });
     const atm = !coupee && rendu && rendu.setEnvironment && session && session.nature ? session.nature.ambiance.atmosphere : null;
     const midi = sc.decor.atmosphere.sunDirection, d = atm && atm.sunDirection;
-    // Séance au crépuscule : son soleil ne bouge pas, la carte se fait donc à contre-jour, comme l'image.
-    const soir = atm && session.nature.moment === 'crepuscule' ? session.nature.ambiance.soleilSoir : null;
+    // Séance au crépuscule ou à l'heure réelle : son soleil ne bouge pas, la carte se fait donc à contre-jour, comme l'image.
+    const soir = atm ? B.ambiance.soleilSeance(session.nature.ambiance, session.nature.moment, session.nature.horlogeReelle) : null;
     const decale = !!soir || !!(d && midi && (d[0] !== midi[0] || d[1] !== midi[1] || d[2] !== midi[2]));
     if (decale) rendu.setEnvironment(soir ? { ...sc.decor.atmosphere, sunDirection: soir } : sc.decor.atmosphere);
     try { return B.ombres.carte(rendu, coupee, sc.decor.lots); }
@@ -1020,7 +1020,7 @@
       // feu moteur de la Route sans fin (28/11) : flammes, braises, lampes et explosions préparées une fois
       feu: B.feuMoteur ? B.feuMoteur.creer(course.voitures.length) : null,
       meteo: meteoInit, conditions, eauCarrosserieTemps: 0, eauCarrosseriePoint: new Float64Array(3),
-      nature: { ambiance: B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne', B.ambiance.soleilDuSoir(c.cap && c.cap[0])),
+      nature: { ambiance: ambianceDe(sc, c, conditions, enl),
         secteurs: B.saisons.secteurs(c), aurorePossible: !!B.aurores?.concerne(c), moment: B.ambiance.normaliser(conditions.moment),
         horlogeReelle: horlogePartagee(conditions.horlogeReelle), dateDepart: enl && Number.isFinite(enl.dateDepart) ? enl.dateDepart : null,
         saison: sc.decor.saison || B.saisons.profil(sc.saison, CATALOGUE[i].theme), revisionRendu: -1, faune: null, effetsSaison: null, aurores: null },
@@ -2099,7 +2099,8 @@
   function rebaserAmbiance(S, sc, c) {
     if (!S.nature) return;
     const ancienne = S.nature.ambiance;
-    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, ancienne?.montagne ?? (c.theme === 'montagne'), ancienne?.soleilSoir);
+    S.nature.ambiance = B.ambiance.creer(sc.decor.atmosphere, ancienne?.montagne ?? (c.theme === 'montagne'), ancienne?.course);
+    S.nature.ambiance.soleilReel = ancienne?.soleilReel || null;
     if (ancienne) B.ambiance.relayer(S.nature.ambiance, ancienne);
     S.nature.revisionRendu = -1;
   }
@@ -2818,6 +2819,11 @@
     // L'eau de la météo aléatoire vient de la prévision annoncée par l'hôte.
     if (Number.isFinite(k.eau)) surface.eau = clamp(k.eau, 0, 1);
     return surface;
+  }
+  // Le soleil de la séance : course de la saison au lieu du circuit (src/soleil.js) ; à l'horloge réelle, place de l'heure du départ.
+  function ambianceDe(sc, c, conditions, enl) {
+    const etat = B.ambiance.creer(sc.decor.atmosphere, c.theme === 'montagne', sc.decor.courseSoleil), h = horlogePartagee(conditions.horlogeReelle);
+    return h ? B.ambiance.poserHeure(etat, B.conditionsCourse.partJour(enl && Number.isFinite(enl.dateDepart) ? enl.dateDepart : Date.now(), h)) : etat;
   }
   // Les messages transportent les conditions utiles, jamais la localisation IP ni le lieu de l’hôte.
   function horlogePartagee(h) {

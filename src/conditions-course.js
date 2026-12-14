@@ -104,6 +104,14 @@
     const decalage = Math.abs(ms - jour.midi) > JOUR / 2 ? Math.round((ms - jour.midi) / JOUR) * JOUR : 0;
     return { lever: jour.lever === null ? null : jour.lever + decalage, coucher: jour.coucher === null ? null : jour.coucher + decalage, polaire: jour.polaire };
   }
+  // Place de l'heure dans la journée : −1 au lever, 0 au midi solaire, 1 au coucher ; au-delà la nuit. Même horloge que nuitReelle.
+  function partJour(value, horloge) {
+    const ms = dateValide(value).getTime(), jour = horloge && horloge.type === 'soleil' ? jourProche(ms, horloge) : null;
+    if (jour && Number.isFinite(jour.lever) && Number.isFinite(jour.coucher) && jour.coucher > jour.lever)
+      return (ms - (jour.lever + jour.coucher) / 2) / ((jour.coucher - jour.lever) / 2);
+    const p = parties(dateValide(value), horloge && horloge.fuseau);
+    return (p.hour + p.minute / 60 - 12) / 6;
+  }
   function nuitReelle(value, horloge) {
     const date = dateValide(value), ms = date.getTime();
     if (horloge && horloge.type === 'soleil') {
@@ -281,5 +289,5 @@
     resultat.meta.message = messages.join(' ') || (resultat.meta.lieu ? 'Conditions locales : ' + resultat.meta.lieu + '.' : 'Conditions réelles disponibles.');
     return resultat;
   }
-  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, saisonReelle, meteoWMO, climatDe, climatCoherent };
+  B.conditionsCourse = { MODES, FORCES_PLUIE, FURIES_PLUIE, CLIMATS_SAISON, GRELES_PLUIE, normaliserMode, normaliserForcePluie, resoudre, nuitReelle, partJour, saisonReelle, meteoWMO, climatDe, climatCoherent };
 })(globalThis.BITUME = globalThis.BITUME || {});

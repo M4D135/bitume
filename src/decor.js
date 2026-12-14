@@ -2713,13 +2713,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const soleil = Array.isArray(c.soleil) ? c.soleil : null;
     const th = soleil && thBrut.atmosphere
       ? Object.assign({}, thBrut, { atmosphere: Object.assign({}, thBrut.atmosphere, { sunDirection: soleil.slice(0, 3) }) })
-      : thBrut;
+      : Object.assign({}, thBrut);   // copie : la saison y pose son soleil sans toucher au thème partagé
     const g = (c.graine * 7919 + 13) >>> 0, r = alea(g);
     const pierresProcedurales = c.theme === 'montagne' && qualite === 'high'
       && options.matieres !== false && options.pierresProcedurales === true;
     const themeReference = c.sansFinFenetre && B.routeSansFin ? B.routeSansFin.pointsSegment(0, c.graine).profil.theme : c.theme;
     const ecologie = B.ecologie ? B.ecologie.creer(c.graine, themeReference) : null;
     const saison = B.saisons ? B.saisons.profil(options.saison, themeReference) : null;
+    // Le soleil suit la saison et l'heure (src/soleil.js) ; la direction du thème n'est plus que le repère de l'automne à 15 h.
+    const courseSoleil = saison && B.soleil && th.atmosphere && Array.isArray(th.atmosphere.sunDirection)
+      ? B.soleil.course(B.soleil.lieu(c, themeReference, th.atmosphere.sunDirection), saison.id) : null;
+    if (courseSoleil) th.atmosphere = Object.assign({}, th.atmosphere, { sunDirection: courseSoleil.jour.slice() });
     if ((c.theme === 'foret' || organique) && options.matieres !== false) th.matieres = MATIERES_PILOTES;
     // Les deux enrobés conservent le pigment du circuit et le film d'eau ; le palier léger omet le relief fin.
     th.asphalte = qualite!=='low' && options.matieres!==false ? MATIERES_PILOTES.asphalte : 14.125;
@@ -3849,12 +3853,12 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const objets = l.objets.filter(visible), loin = (l.loin || []).filter(visible);
       return objets.length === l.objets.length && loin.length === (l.loin || []).length ? l : {...l, objets, loin};
     });
-    const ciel = c.sansFinFenetre ? Object.assign({}, (THEMES[themeReference] || B.destinations?.THEMES?.[themeReference] || th).atmosphere, { sunDirection: soleil }) : th.atmosphere;
+    const ciel = c.sansFinFenetre ? Object.assign({}, (THEMES[themeReference] || B.destinations?.THEMES?.[themeReference] || th).atmosphere, { sunDirection: courseSoleil ? courseSoleil.jour.slice() : soleil }) : th.atmosphere;
     const atmosphereBase = Object.assign({ outdoorZones: [{ x: 0, z: 0, w: 1e7, d: 1e7 }] }, ciel, estMarseille ? { fogDensity: .00046 } : null);
     const atmosphere = saison ? B.saisons.atmosphere(saison, atmosphereBase) : atmosphereBase;
     // enceinte : portion de la ligne droite bordée de tribunes et de stands (abscisses comptées depuis la ligne) ; une
     // caméra de bord de piste s'y place devant eux, pas derrière la glissière où elle serait dans les gradins.
-    const decor = { mobilesPhysX, nappes: nappes.concat(terrain.liste), lots: lotsDessin, railsVirages, atmosphere, portique, obstacles, sol: terrain.sol, niveauEau: terrain.niveauEau, lagon: terrain.lagon, niveauEauA: terrain.niveauEauA, limites: lim, theme: th,
+    const decor = { courseSoleil, mobilesPhysX, nappes: nappes.concat(terrain.liste), lots: lotsDessin, railsVirages, atmosphere, portique, obstacles, sol: terrain.sol, niveauEau: terrain.niveauEau, lagon: terrain.lagon, niveauEauA: terrain.niveauEauA, limites: lim, theme: th,
       arbres: positionsArbres,
       enceinte: amenagement.enceinte };
     Object.defineProperty(decor, 'saisonA', { value: saisonA });

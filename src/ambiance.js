@@ -115,15 +115,9 @@
   // cycle pendant ce temps : la lumière, la nuit et la course du soleil restent celles de l'heure.
   const FONDU = 6;
 
-  // Contre-jour du soir, relevé sur la maquette 05-pause : soleil à 16° de haut et 23° à droite de la ligne de départ, entre
-  // les arbres. C'est lui qui dore la route mouillée, l'eau des pneus et le bord des feuilles. cap : atan2(dz, dx).
-  function soleilDuSoir(cap) {
-    if (!Number.isFinite(cap)) return null;
-    const h = 16 * Math.PI / 180, a = cap + 23 * Math.PI / 180;
-    return [Math.cos(a) * Math.cos(h), Math.sin(h), Math.sin(a) * Math.cos(h)];
-  }
-
-  function creer(base, montagne, soleilSoir = null) {
+  // course (src/soleil.js) : celle du soleil dans la saison et au lieu du circuit. Elle donne le crépuscule, le trajet du cycle
+  // et, à l'horloge réelle, la position de l'heure. Sans elle, l'ancien arc entre le midi du décor et l'horizon reste en place.
+  function creer(base, montagne, course = null) {
     const jour = {}, atmosphere = { ...base, night: 0 };
     for (const cle of CHAMPS) {
       jour[cle] = Array.from(base[cle]);
@@ -142,7 +136,7 @@
     }
     const heure = { ...atmosphere };
     for (const cle of CHAMPS) heure[cle] = atmosphere[cle].slice();
-    return { montagne: !!montagne, soleilSoir: midi && soleilSoir, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
+    return { montagne: !!montagne, course: midi ? course : null, soleilSoir: midi && course ? course.soir : null, soleilReel: null, jour, atmosphere, heure, nuit: 0, revision: 0, revisionHeure: 0,
       heurePubliee: -1, nuagePublie: -1, valeur: -1, phase: 'jour', midi, axeMidi, axeOuest,
       brume: base.fogDensity, relais: null, soirCycle: null, force: 1 };
   }
@@ -160,12 +154,13 @@
     const d = etat.heure.sunDirection, m = etat.midi;
     if (!m || !d) return;
     if (angle === 0) { d[0] = m[0]; d[1] = m[1]; d[2] = m[2]; return; }
+    if (etat.course) { etat.course.trajet(d, angle / (Math.PI / 2)); return; }
     const N = etat.axeMidi, W = etat.axeOuest, c = Math.cos(angle), s = Math.sin(angle);
     d[0] = c * N[0] + s * W[0]; d[1] = c * N[1] + s * W[1]; d[2] = c * N[2] + s * W[2];
   }
 
   function appliquerSeul(etat, mode, temps, taux) {
-    if (mode === 'reel') return appliquerTaux(etat, taux);
+    if (mode === 'reel') return appliquerTaux(etat, taux, true);
     if (mode === 'cycle') return appliquerCycle(etat, tempsCycle(temps));
     appliquerTaux(etat, mode === 'jour' ? 0 : mode === 'nuit' ? 1 : .5);
     if (mode === 'crepuscule' && etat.soleilSoir) for (let i = 0; i < 3; i++) etat.heure.sunDirection[i] = etat.soleilSoir[i];
@@ -244,21 +239,29 @@
     return appliquer(etat, 'reel', temps, taux, nuage);
   }
 
-  function appliquerTaux(etat, taux) {
+  function appliquerTaux(etat, taux, reel = false) {
     const nuit = Number.isFinite(taux) ? Math.max(0, Math.min(1, taux)) : 0;
-    etat.nuit = nuit; etat.soirCycle = null; etat.force = 1;
+    etat.nuit = nuit;
     // Pas de normalisation/allocation moteur à chaque image : un changement de 1/512 suffit pour la lumière.
     const valeur = Math.round(nuit * 512);
     if (valeur === etat.valeur) return etat;
-    etat.valeur = valeur;
+    etat.valeur = valeur; etat.soirCycle = null; etat.force = 1;
     const crepuscule = etat.montagne ? CREPUSCULE : CREPUSCULE_NATURE, cielNuit = etat.montagne ? NUIT : NUIT_NATURE;
     const n = valeur / 512, debut = n <= .5 ? etat.jour : crepuscule, fin = n <= .5 ? crepuscule : cielNuit;
     const melange = lisser(n <= .5 ? n * 2 : (n - .5) * 2);
     for (const cle of CHAMPS) for (let i = 0; i < 3; i++)
       etat.heure[cle][i] = debut[cle][i] + (fin[cle][i] - debut[cle][i]) * melange;
+    // Horloge réelle : le soleil est à la place de son heure ; il s'éteint à la bascule, où la lune prend celle du décor.
+    if (reel && etat.soleilReel) {
+      etat.force = ETEINTE + (1 - ETEINTE) * lisser(Math.abs(n - .5) / .12);
+      for (let i = 0; i < 3; i++) etat.heure.sunColor[i] *= etat.force;
+      const h = Math.asin(Math.max(-1, Math.min(1, etat.soleilReel[1]))) * 180 / Math.PI;
+      etat.soirCycle = n < .5 ? lisser((20 - h) / 12) * lisser((.5 - n) / .12) : 0;
+    }
     etat.heure.night = n;
     etat.phase = n < .15 ? 'jour' : n > .85 ? 'nuit' : 'crepuscule';
     poserSoleil(etat, 0);
+    if (reel && etat.soleilReel && n < .5) for (let i = 0; i < 3; i++) etat.heure.sunDirection[i] = etat.soleilReel[i];
     etat.revisionHeure++;
     return etat;
   }
@@ -335,5 +338,14 @@
     return etat;
   }
 
-  B.ambiance = { soleilDuSoir, MODES, DUREE_CYCLE, PHASES, REPERES, FONDU, normaliser, creer, relayer, appliquer, appliquerReel, phaseCycle, nuitCycle };
+  // Séance à l'horloge réelle : part de la demi-journée (−1 lever, 0 midi solaire, 1 coucher) au départ. La course est courte au
+  // regard du jour : le soleil y garde sa place, et la carte d'ombre lointaine avec lui.
+  function poserHeure(etat, part) {
+    etat.soleilReel = etat.course && Number.isFinite(part) ? etat.course.reel(part) : null; etat.valeur = NaN;
+    return etat;
+  }
+  // Soleil fixe d'une séance, quand ce n'est pas celui du décor : carte des ombres lointaines (src/jeu.js, carteOmbre).
+  const soleilSeance = (etat, moment, reelle) => reelle ? etat.soleilReel : moment === 'crepuscule' ? etat.soleilSoir : null;
+
+  B.ambiance = { poserHeure, soleilSeance, MODES, DUREE_CYCLE, PHASES, REPERES, FONDU, normaliser, creer, relayer, appliquer, appliquerReel, phaseCycle, nuitCycle };
 })(globalThis.BITUME = globalThis.BITUME || {});
