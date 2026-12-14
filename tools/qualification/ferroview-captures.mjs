@@ -26,6 +26,7 @@ Usage : node tools/qualification/ferroview-captures.mjs --html /chemin/bitume.ht
   --backend swiftshader           native, vulkan-mesa ou swiftshader ; défaut : swiftshader
   --presentation CONFIG          remplace les flags backend ; native, vulkan-mesa-blit,
                                  swiftshader-standard ou swiftshader-vulkan-blit
+  --echelle 1                    1, ou 2 : rendu Retina ramené à 1672 × 941
   --headless true                 true ou false ; false exige un affichage (par exemple Xvfb)
   --screens accueil,circuit,...   sous-ensemble ; rapport toujours déclaré partiel
   --timeout 120000                délai maximal par chargement, en millisecondes
@@ -40,7 +41,7 @@ Code 1 : état, activation FerroView, interaction ou rendu non qualifié ; code 
 
 function argumentsCli(argv) {
   const options = { chrome: '/usr/bin/chromium', backend: 'swiftshader', screens: ECRANS, timeout: 120000, maxDuration: 600000, headless: 'true', gpuWatchdog: 'true', reducedMotion: 'reduce' };
-  const correspondance = { '--html': 'html', '--sortie': 'sortie', '--chrome': 'chrome', '--backend': 'backend', '--presentation': 'presentation', '--screens': 'screens', '--timeout': 'timeout', '--max-duration': 'maxDuration', '--headless': 'headless', '--gpu-watchdog': 'gpuWatchdog', '--reduced-motion': 'reducedMotion' };
+  const correspondance = { '--html': 'html', '--sortie': 'sortie', '--chrome': 'chrome', '--backend': 'backend', '--presentation': 'presentation', '--screens': 'screens', '--timeout': 'timeout', '--max-duration': 'maxDuration', '--headless': 'headless', '--gpu-watchdog': 'gpuWatchdog', '--reduced-motion': 'reducedMotion', '--echelle': 'echelle' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--help' || argv[i] === '-h') return null;
     const cle = correspondance[argv[i]];
@@ -52,6 +53,8 @@ function argumentsCli(argv) {
   options.sortie = resolve(options.sortie);
   if (typeof options.screens === 'string') options.screens = options.screens.split(',');
   if (!options.screens.length || options.screens.some(e => !ECRANS.includes(e)) || new Set(options.screens).size !== options.screens.length) throw new Error('--screens contient un écran inconnu ou répété.');
+  options.echelle = Number(options.echelle || 1);
+  if (![1, 2].includes(options.echelle)) throw new Error('--echelle : 1, ou 2 pour un écran Retina.');
   options.timeout = Number(options.timeout);
   if (!Number.isInteger(options.timeout) || options.timeout < 1000 || options.timeout > 600000) throw new Error('--timeout doit être compris entre 1000 et 600000 ms.');
   options.maxDuration = Number(options.maxDuration);
@@ -299,7 +302,7 @@ async function executer(options) {
     verdict: 'en_cours', complet: false,
     html: { fichier: options.html, sha256: empreinte(html), octets: html.length, git: provenanceGit(dirname(options.html)) },
     outil: { fichier: script, sha256: empreinte(await readFile(script)), git: provenanceGit(dirname(script)) },
-    protocole: { viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, transport: 'file_et_devtools_pipe', interactions: 'clavier_natif', capture: 'Page.captureScreenshot_brut', pointeur_qualifie: false, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
+    protocole: { viewport: TAILLE, deviceScaleFactor: options.echelle, reducedMotion: options.reducedMotion, chrome: options.chrome, backend_demande: options.backend, presentation_demande: options.presentation || null, headless: options.headless, gpu_watchdog: options.gpuWatchdog, arguments_chrome: argumentsChrome, ecrans_demandes: options.screens, contexte_neuf: true, references_accessibles_au_navigateur: false, injection_scene: false, retouche_captures: false, reglages_initiaux_session: REGLAGES_INITIAUX, duree_maximum_ms: options.maxDuration, transport: 'file_et_devtools_pipe', interactions: 'clavier_natif', capture: 'Page.captureScreenshot_brut', pointeur_qualifie: false, diagnostic_gpu: 'Vraies méthodes requestDevice/destroy et promesse lost observées ; promesses et résultats natifs conservés.' },
     captures: [], controles: [], parcours_curseurs: [], demarrage: [], erreurs: [], erreurs_page: [], console: [], reseau_bloque: [], backend_observe: null,
     evenements_gpu: [], diagnostic_gpu: null, evenements_navigateur: [], diagnostics_tronques: false, journaux_chromium: {},
     fidelite: { valide: false, evaluee: false, instruction: 'Exécuter séparément ferroview-comparer.py sur les cinq PNG bruts.' },
@@ -456,7 +459,7 @@ async function executer(options) {
     assert.equal(etat.reglages.definition, REGLAGES_INITIAUX.definition, 'La vraie préférence Définition native doit être conservée.');
     if (!options.gpuWatchdog && (options.presentation?.startsWith('swiftshader-') || (!options.presentation && options.backend === 'swiftshader'))) assert.equal(etat.backend.logicielDetecte, true, 'L’essai SwiftShader sans watchdog exige un adaptateur logiciel réellement observé.');
     assert.deepEqual(etat.backend.erreurs, [], 'Erreur de rendu WebGPU.');
-    assert.deepEqual(etat.viewport, { ...TAILLE, dpr: 1 }, 'Viewport natif et DPR 1 obligatoires.');
+    assert.deepEqual(etat.viewport, { ...TAILLE, dpr: options.echelle }, 'Viewport natif et échelle demandée obligatoires.');
     rapport.backend_observe = etat.backend;
     return etat;
   };
@@ -516,8 +519,8 @@ async function executer(options) {
     await page.mouse.move(TAILLE.width - 3, TAILLE.height - 3);
     await cadres();
     const avant = await verifierFV();
-    assert.equal(avant.ferroview.renderWidth, TAILLE.width, 'Le vrai réglage Définition native doit produire 1672 pixels de rendu.');
-    assert.equal(avant.ferroview.renderHeight, TAILLE.height, 'Le vrai réglage Définition native doit produire 941 pixels de rendu.');
+    assert.equal(avant.ferroview.renderWidth, TAILLE.width * options.echelle, 'Le vrai réglage Définition native doit produire 1672 pixels de rendu.');
+    assert.equal(avant.ferroview.renderHeight, TAILLE.height * options.echelle, 'Le vrai réglage Définition native doit produire 941 pixels de rendu.');
     const etats = await verifierEtat(avant);
     if (avant.ecran === 'preparation') etats['Un seul bouton de progression, Départ réservé au bilan'] = actionsExclusives(avant);
     const numero = String(ECRANS.indexOf(id) + 1).padStart(2, '0');
@@ -527,8 +530,8 @@ async function executer(options) {
     assert.equal(png.readUInt32BE(16), TAILLE.width, 'Largeur PNG incorrecte.');
     assert.equal(png.readUInt32BE(20), TAILLE.height, 'Hauteur PNG incorrecte.');
     const apres = await verifierFV();
-    assert.equal(apres.ferroview.renderWidth, TAILLE.width, 'La largeur de rendu a changé pendant la capture.');
-    assert.equal(apres.ferroview.renderHeight, TAILLE.height, 'La hauteur de rendu a changé pendant la capture.');
+    assert.equal(apres.ferroview.renderWidth, TAILLE.width * options.echelle, 'La largeur de rendu a changé pendant la capture.');
+    assert.equal(apres.ferroview.renderHeight, TAILLE.height * options.echelle, 'La hauteur de rendu a changé pendant la capture.');
     etats['Écran et réglages stables pendant la capture'] = avant.ecran === apres.ecran && JSON.stringify(avant.reglages) === JSON.stringify(apres.reglages);
     if (id === 'pause') {
       etats['Overlay de Pause présent avant et après la capture'] = avant.ferroview.ecran === 'pause' && apres.ferroview.ecran === 'pause' &&
@@ -566,7 +569,7 @@ async function executer(options) {
       enregistrer('navigateur', { type: 'processus_lance', pid: rapport.chromium_pid, transport: 'pipe' });
     } catch (erreur) { enregistrer('navigateur', { type: 'pid_indisponible', erreur: String(erreur) }); }
     finally { await controleNavigateur.detach(); }
-    contexte = await navigateur.newContext({ viewport: TAILLE, deviceScaleFactor: 1, reducedMotion: options.reducedMotion, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
+    contexte = await navigateur.newContext({ viewport: TAILLE, deviceScaleFactor: options.echelle, reducedMotion: options.reducedMotion, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
     contexte.setDefaultTimeout(options.timeout);
     await contexte.route('**/*', async route => {
       const url = new URL(route.request().url());

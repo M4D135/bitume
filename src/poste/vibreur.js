@@ -89,7 +89,7 @@
   function creer(options) {
     options = options || {};
     const cotePositive = (v, defaut, mini = 0.4) => Number.isFinite(v) && v >= mini ? v : defaut;
-    const PAS = cotePositive(options.pas, 2.2), LARGEUR = cotePositive(options.largeur, 0.95), LISERE = cotePositive(options.lisere, 0.35, 0.04);
+    const PAS = cotePositive(options.pas, 2.2), LARGEUR = cotePositive(options.largeur, 0.95, 0.2), LISERE = cotePositive(options.lisere, 0.35, 0.04);
     const route = chemin(options.points);
     if (!route) return [];
     const niveau = Number.isFinite(options.niveau) ? borne(Math.round(options.niveau), 0, 2) : 0;

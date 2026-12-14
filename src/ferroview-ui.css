@@ -613,3 +613,7 @@
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] #pneus-stands .options > fieldset > label > span { left: 0; top: 0; height: 100%; text-shadow: 0 2px 4px #120804a8; white-space: nowrap; }
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] .fv-pneus-legende { color: #ffefdd; text-shadow: 0 2px 4px #120804a8; }
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] #pneus-stands .fv-pause-etats { left: 640px; top: 470px; }
+
+/* La commande choisie vient devant les autres : le texte et la zone de clic suivent la pièce de verre (AVANCE, ferroview-verre.js). */
+#jeu[data-fv-ui="oui"] [data-fv-avance] { scale: calc(1 + .07 * var(--fv-avance, 0)); translate: calc(-1.5px * var(--fv-avance, 0)) calc(-5px * var(--fv-avance, 0)); z-index: 4; }
+#jeu[data-fv-ui="oui"] [data-fv-avance="lame"] { scale: calc(1 + .032 * var(--fv-avance, 0)); translate: calc(3px * var(--fv-avance, 0)) calc(-4px * var(--fv-avance, 0)); transform-origin: 0 50% !important; }

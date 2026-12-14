@@ -275,20 +275,30 @@ void main() {
     });
   }
 
+  // La commande choisie sort de son support et passe devant ses voisines (demande de David, 14/12/2026) : elle grandit autour de
+  // son centre, monte d'un cran, montre sa paroi du dessous et allonge son ombre. Gain, décalages et paroi, en pixels du relevé ;
+  // ferroview-ui.css porte les mêmes valeurs pour le texte et la zone de clic.
+  const AVANCE = Object.freeze({ bouton: [.07, -1.5, -5, 8], lame: [.032, 3, -4, 7] });
+  const devant = (points, c, k, [gain, dx, dy], e) => k > 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
+  const milieuDe = points => { const x = points.map(p => p[0]), y = points.map(p => p[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
+
   // Les commandes voisines d'un même groupe deviennent une barre continue ; le choix actif se pose dessus.
   function composer(elements, echelle, etats) {
     const pieces = [], groupes = new Map(), releve = etats.releve, repere = etats.repere, R = B.ferroviewReleves;
     if (releve) {
-      const poser = liste => liste.map(q => R.porter(q, repere)), bruts = liste => liste.map(([x, y, r, f]) => [repere.x + x * repere.e, repere.y + y * repere.e, r * repere.e, f]);
+      const posees = liste => liste.map(q => R.porter(q, repere)), brutes = liste => liste.map(([x, y, r, f]) => [repere.x + x * repere.e, repere.y + y * repere.e, r * repere.e, f]);
       for (const l of releve.lames) {
         // Une lame peut être elle-même une commande : choisie, toute son arête s'allume.
-        const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte);
-        const base = { couche: l.couche, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
+        const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte), k = porte && etats.avance?.(porte) || 0;
+        const pivot = k > 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
+        const poser = liste => devant(posees(liste), pivot, k, AVANCE.lame, repere.e), bruts = liste => devant(brutes(liste), pivot, k, AVANCE.lame, repere.e);
+        const base = { couche: l.couche + .3 * k, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
         if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
-        if (l.dessous) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + l.dessous])) });
-        pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
+        if (l.dessous || k > 0) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: (l.ombre || 15) + 12 * k, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + (l.dessous || 0) + AVANCE.lame[3] * k])) });
+        pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || k > 0 || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
         if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive ? 1.02 + (l.ambre || 0) : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
       }
+      const poser = posees, bruts = brutes;
       for (const [g, h, d, b, ...ton] of releve.voiles || []) pieces.push({ genre: GENRES.voile, couche: -9, ombre: 0, tranche: 3, trancheDroite: 3, ton: [...ton, 1],
         contour: [[g, h], [d, h], [d, b], [g, b]].map(([x, y]) => [repere.x + x * repere.e, repere.y + y * repere.e]) });
       for (const [x, y, rayon, force] of releve.eclats || []) pieces.push({ genre: GENRES.eclat, couche: -8, ombre: 0, tranche: 3, trancheDroite: 3, ton: [force, 1, 1, 1],
@@ -307,7 +317,9 @@ void main() {
       const couche = Number.isFinite(p.layer) ? p.layer : 3, actif = etats.selection(p), survol = etats.survol(p);
       if (p.type === 'bouton' || p.type === 'button' || p.coins) {
         const cle = p.groupe || p.element?.parentElement || p.id, g = groupes.get(cle) || groupes.set(cle, []).get(cle);
-        g.push({ p, coins: coins(p), couche: p.coins ? 3 : couche, actif, survol, rayons: p.rayons?.map(r => r * echelle) });
+        // Coins relevés : le verre avance lui-même. Boîte lue sur la page : la feuille de style l'a déjà agrandie.
+        const k = !p.allume && etats.avance?.(p) || 0, c = coins(p), avances = p.coins ? devant(c, milieuDe(c), k, AVANCE.bouton, echelle) : c;
+        g.push({ p, k, coins: c, avances, couche: p.coins ? 3 : couche, actif, survol, rayons: p.rayons?.map(r => r * echelle) });
       } else {
         const grand = p.type === 'ribbon' || p.type === 'ruban', decor = p.element?.classList?.contains('fv-decoration');
         pieces.push({ genre: grand || decor ? GENRES.ruban : GENRES.barre, contour: p.points || arrondir(coins(p), (p.radius || 14) * echelle), couche,
@@ -337,10 +349,14 @@ void main() {
         haut.push(r.at(-1).coins[1]); bas.push(r.at(-1).coins[2]);
         if (r[0].p.allume) { pieces.push({ genre: GENRES.allume, couche: r[0].couche + .5, lueur: true, ombre: 0, tranche: 3, trancheDroite: 3, survol: r[0].survol ? 1 : 0, contour: arrondir(r[0].coins, r[0].rayons) }); continue; }
         const hauteur = r[0].p.height, rayon = r.length === 1 && r[0].rayons || [.36, .24, .30, .20].map(k => Math.min(20 * echelle, hauteur * k)), couche = r[0].couche, ton = releve?.tonPlaques;
-        if (!(r.length === 1 && (r[0].actif || r[0].p.posee && !r[0].survol))) pieces.push({ genre: GENRES.barre, contour: arrondir([...haut, ...bas.reverse()], [...haut.map((_, i) => i ? rayon[1] : rayon[0]), ...bas.map((_, i) => i === bas.length - 1 ? rayon[3] : rayon[2])]), couche, ombre: releve?.ombrePlaques || 7, tranche: 3, trancheDroite: 3, ton,
+        // Paroi et ombre de la pièce avancée, posées juste dessous.
+        const socle = b => { if (b.k > 0) pieces.push({ genre: GENRES.dessous, couche: couche + .5 + .2 * b.k, ombre: 10 + 16 * b.k, tranche: 3, trancheDroite: 3, contour: arrondir(b.avances.map(([x, y]) => [x - 1.5 * echelle * b.k, y + AVANCE.bouton[3] * b.k * echelle]), b.rayons || rayon) }); };
+        const seule = r.length === 1 && !r[0].actif && r[0].k > 0;
+        if (seule) { socle(r[0]); const a = r[0].avances; haut.splice(0, 2, a[0], a[1]); bas.splice(0, 2, a[3], a[2]); }
+        if (!(r.length === 1 && (r[0].actif || r[0].p.posee && !r[0].survol))) pieces.push({ genre: GENRES.barre, contour: arrondir([...haut, ...bas.reverse()], [...haut.map((_, i) => i ? rayon[1] : rayon[0]), ...bas.map((_, i) => i === bas.length - 1 ? rayon[3] : rayon[2])]), couche: seule ? couche + .5 + .2 * r[0].k : couche, ombre: seule ? 0 : releve?.ombrePlaques || 7, tranche: 3, trancheDroite: 3, ton,
           separateurs, survol: r.length === 1 && r[0].survol ? 1 : 0, eteint: r.length === 1 && r[0].p.state?.disabled ? 1 : 0 });
-        for (const b of r) if (b.actif || r.length > 1 && b.survol) pieces.push({ genre: b.actif ? GENRES.choisi : GENRES.barre, contour: arrondir(b.coins, b.rayons || [.36, .24, .34, .20].map(k => Math.min(20 * echelle, b.p.height * k))), ton: b.actif && releve?.tonChoisi || ton,
-          couche: couche + .5, ombre: b.actif ? 9 : 0, tranche: 3, trancheDroite: 3, survol: b.survol ? 1 : 0, lueur: b.actif, eteint: 0 });
+        for (const b of r) if (b.actif || r.length > 1 && (b.survol || b.k > .02)) socle(b), pieces.push({ genre: b.actif ? GENRES.choisi : GENRES.barre, contour: arrondir(b.avances, b.rayons || [.36, .24, .34, .20].map(k => Math.min(20 * echelle, b.p.height * k))), ton: b.actif && releve?.tonChoisi || ton,
+          couche: couche + .5 + .2 * b.k, ombre: b.actif && !b.k ? 9 : 0, tranche: 3, trancheDroite: 3, survol: b.survol ? 1 : 0, lueur: b.actif, eteint: 0 });
       }
     }
     if (releve) for (const f of etats.fenetres || []) {

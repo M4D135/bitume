@@ -421,7 +421,7 @@ test('comptes de triangles verrouillés : 107 896 / 37 569 / 19 721',()=>{
  // Dont les joints, éclats et poussières de la robe d'exposition, que seule la voiture des menus pose.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
  // Robe d'exposition : pontons en caisson (+ 580), puis poste, saute-vent, capot, trappes, ailerons, nez et déflecteurs relevés sur la maquette (+ 14 560) ; la voiture de course n'en pose aucun.
- assert.equal(total,696619,'total de FORMES');
+ assert.equal(total,696573,'total de FORMES');
  { const course=[];for(const detail of ['complet','moyen','simple'])V.poser(mod,ev,course,{detail});assert.equal(course.some(o=>/robe-/.test(o.shape)),false,'aucune pièce d’exposition en course'); }
 });
 

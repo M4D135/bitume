@@ -274,5 +274,8 @@
     return regles.join('\n');
   }
   const coins = (element, etat) => { const e = ECRANS[cle(etat)]; if (!e || !element?.matches) return null; for (const c of e.commandes) if (element.matches(c[0])) return c[4] === 'lame' ? { coins: c[1], lame: c[0] } : { coins: c[1], posee: c[4] === true, allume: c[4] === 'allume', rayons: c[5] }; return null; };
-  B.ferroviewReleves = { ECRANS, cle, css, coins, lisser, porter, reperer, pente };
+  // Commandes que les maquettes dessinent déjà en avant, plus grandes que leurs voisines : leur relevé contient l'avance.
+  const DEJA_DEVANT = [SOLO, '[data-aller="course"]', '[data-aller="duo"]', '#onglet-p-piste', STANDS];
+  const dejaDevant = element => !!element?.matches && DEJA_DEVANT.some(c => element.matches(c));
+  B.ferroviewReleves = { ECRANS, cle, css, coins, lisser, porter, reperer, pente, dejaDevant };
 })(globalThis.BITUME = globalThis.BITUME || {});

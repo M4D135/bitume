@@ -626,9 +626,11 @@
     // net selon deux plans penchés ; aucune surface n'est doublée.
     // Son ouverture est courte et reculée, comme sur les maquettes 01 et 04 : le capot rouge se prolonge jusqu'au saute-vent.
     const peauRobe = C.carene(S_GOUTTE_ROBE, { cotes: 36, pas: 5, ouverture: OUVERTURE_ROBE });
-    forme('robe-goutte-dedans', peauRobe.map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
+    // Le haut du flanc droit, derrière le saute-vent, se confondait avec une bosse noire : les maquettes y montrent la forêt.
+    const derriereVerre = f => f.slice(0, 3).every(p => p[0] < .66 && p[1] > .60 && p[2] < -.075);
+    forme('robe-goutte-dedans', peauRobe.filter(f => !derriereVerre(f)).map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
     const [dosPoste, coqueRobe] = couperPeau(peauRobe, p => Math.max(p[0] - .478, .655 - p[1])); // encadrement noir de l'appuie-tête
-    forme('robe-poste', dosPoste);
+    forme('robe-poste', dosPoste.filter(f => !derriereVerre(f)));
     { const [reste, museau] = couperPeau(coqueRobe, p => { const t = Math.min(1, Math.max(0, (Math.abs(p[2]) - .02) / .17)); return p[0] - 1.604 - .108 * t * t * (3 - 2 * t); }), [flancs, capot] = couperPeau(reste, p => p[0] - .95 + 1.9 * Math.max(0, p[1] - .55));
       forme('robe-goutte-claire', [...museau, ...flancs]); forme('robe-goutte-vive', capot); }
     // La doublure suit toute la vraie peau. Les anciennes cloisons en éventail fermaient la cavité
@@ -647,17 +649,41 @@
     // arceau serré et ses deux jambes. Largeurs, hauteurs et abscisses relevées sur les maquettes 01 et 04.
     const gr = C.profil(S_GOUTTE_ROBE), hautCoque = (profil, x, z) => { const c = profil(x), m = (c.y0 + c.y1) / 2; return m + (c.y1 - c.y0) / 2 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(z) / c.l, c.n)), 1 / c.n); };
     const reculer = p => { const x = .80 + (p[0] - 1.37) * .95, z = p[2] * .70; return [x, hautCoque(gr, x, z) + (p[1] - hautCoque(g, p[0], p[2])) * .78, z]; };
-    forme('robe-bulle', C.lisser(sauteVent.verre.map(t => t.slice(0, 3).map(reculer)), 50));
-    forme('robe-jonc-bulle', C.tube(sauteVent.bord.map(reculer), .0036, { cotes: 8, pas: 1 })
-      .concat(C.tube(sauteVent.embase.map(reculer), .0024, { cotes: 8, pas: 2 })));
+    // Saute-vent fumé de la maquette 01 : deux pans, l'avant jusqu'à sa lèvre, puis la bande du fond jusqu'au bord lointain. Ses
+    // lignes sont relevées au pixel de l'image [abscisse, ordonnée, distance] et ramenées dans le repère de la voiture.
+    const alImage = ([px, py, d]) => { const u = (px - 836) / 1800; return [6.262 + d * (-.96618 + .25784 * u), .766 + d * (436.3 - py) / 1800, 2.342 + d * (-.25784 - .96618 * u)]; };
+    const courbeImage = (points, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * (points.length - 1), k = Math.min(points.length - 2, Math.floor(t)), f = t - k, p = q => points[Math.max(0, Math.min(points.length - 1, q))];
+      return alImage([0, 1, 2].map(m => .5 * (2 * p(k)[m] + (p(k + 1)[m] - p(k - 1)[m]) * f + (2 * p(k - 1)[m] - 5 * p(k)[m] + 4 * p(k + 1)[m] - p(k + 2)[m]) * f * f + (3 * p(k)[m] - p(k - 1)[m] - 3 * p(k + 1)[m] + p(k + 2)[m]) * f * f * f))); });
+    const pied = courbeImage([[1041, 470, 5.85], [1056, 471, 5.79], [1076, 472, 5.765], [1100, 473.5, 5.755], [1130, 475, 5.75], [1152, 477, 5.73], [1173, 479, 5.70]], 40);
+    const levre = courbeImage([[1041, 469, 5.87], [1056, 457.5, 5.85], [1076, 450, 5.86], [1098, 446.8, 5.87], [1124, 447.6, 5.87], [1149, 457, 5.84], [1173, 478, 5.74]], 40);
+    const bordLoin = courbeImage([[1040, 468, 5.90], [1055, 455, 5.98], [1074, 445.5, 6.05], [1097, 440.2, 6.08], [1126, 439.8, 6.08], [1150, 452, 6.0], [1174, 477, 5.80]], 40);
+    const pan = (a, b, n) => { const f = []; for (let i = 0; i < a.length - 1; i++) for (let j = 0; j < n; j++) { const p = (k, v) => { const s = j + v, w = s / n, e = Math.sin(Math.PI * w) * .012; return a[k].map((q, m) => q + (b[k][m] - q) * w + (m === 1 ? e : 0)); }; f.push([p(i, 0), p(i + 1, 0), p(i + 1, 1)], [p(i, 0), p(i + 1, 1), p(i, 1)]); } return f; };
+    const deuxFaces = f => f.concat(f.map(q => [q[0], q[2], q[1]]));
+    forme('robe-bulle', C.lisser(deuxFaces(pan(pied, levre, 6)), 50));
+    forme('robe-bulle-fond', C.lisser(deuxFaces(pan(levre, bordLoin, 3)), 50));
+    forme('robe-jonc-bulle', C.tube(levre, .0016, { cotes: 8, pas: 1 }).concat(C.tube(bordLoin, .0022, { cotes: 8, pas: 1 })));
+    // Le soleil accroche l'arête droite du verre : un filet clair, du sommet au capot.
+    forme('robe-filet-bulle', C.lisser(deuxFaces(pan(courbeImage([[1126, 441.2, 5.80], [1139, 447, 5.78], [1152, 458, 5.72], [1163, 468, 5.69], [1172, 478, 5.67]], 24), courbeImage([[1127, 441.6, 5.80], [1143, 446, 5.78], [1158, 458, 5.72], [1168, 469, 5.69], [1174, 478, 5.67]], 24), 1)), 50));
+    // Rétroviseurs : coques carrées aux coins ronds, une par côté, sur une patte noire.
+    const coqueRetro = (px, py, d, l, h) => { const c = alImage([px, py, d]), k = (x, e) => ({ x: c[0] + x, y0: c[1] - h * e, y1: c[1] + h * e, l: l * e, n: 6.5 }); return C.carene([k(-.052, .80), k(-.048, .92), k(-.020, 1), k(.018, 1), k(.030, .95), k(.036, .82)], { cotes: 40, pas: 2 }).map(f => f.map((p, i) => i < 3 ? [p[0], p[1], p[2] + c[2]] : p)); };
+    forme('robe-retro', coqueRetro(1017.5, 468.5, 5.70, .071, .0365).concat(coqueRetro(1181, 467.5, 5.92, .054, .0345)));
+    forme('robe-retro-patte', C.tube([[1026, 479, 5.73], [1032, 486, 5.76], [1038, 491, 5.80]].map(alImage), .0065, { cotes: 10, pas: 2 }).concat(C.tube([[1172, 478, 5.93], [1166, 480, 5.90]].map(alImage), .005, { cotes: 8, pas: 1 })));
     const o = OUVERTURE_ROBE, tour = [], suite = (n, f) => { for (let i = 0; i <= n; i++) tour.push(f(i / n)); };
     suite(6, t => C.pointSection(gr(o.de + (o.a - o.de) * t), Math.PI / 2 + w));
     for (let k = 1; k <= 3; k++) tour.push(C.pointSection(gr(o.a), Math.PI / 2 + w - 2 * w * k / 4));
     suite(6, t => C.pointSection(gr(o.a + (o.de - o.a) * t), Math.PI / 2 - w));
     for (let k = 1; k <= 3; k++) tour.push(C.pointSection(gr(o.de), Math.PI / 2 - w + 2 * w * k / 4));
     forme('robe-jonc', C.tube(tour, .007, { cotes: 8, ferme: true, pas: 3 }));
-    forme('robe-appui', C.carene([{ x: .470, y0: .68, y1: .800, l: .070, n: 3.2 }, { x: .455, y0: .64, y1: .848, l: .098, n: 3.4 },
-      { x: .410, y0: .62, y1: .866, l: .108, n: 3.6 }, { x: .350, y0: .62, y1: .870, l: .108, n: 3.6 }], { cotes: 24, pas: 4 }));
+    // Appuie-tête de la maquette : un trapèze de cuir noir aux coins ronds, bombé, cerné par la coque.
+    const trapeze = (haut, bas, y0, y1, zc, r) => { const c = [], coin = (z, y, a) => { for (let i = 0; i <= 6; i++) { const t = a + i / 6 * Math.PI / 2; c.push([y + r * Math.sin(t), z + r * Math.cos(t)]); } };
+      coin(zc + haut - r, y1 - r, 0); coin(zc - haut + r, y1 - r, Math.PI / 2); coin(zc - bas + r, y0 + r, Math.PI); coin(zc + bas - r, y0 + r, 3 * Math.PI / 2); return c; };
+    const coussin = (contour, etages) => { const cy = contour.reduce((s, p) => s + p[0], 0) / contour.length, cz = contour.reduce((s, p) => s + p[1], 0) / contour.length, f = [], p = (k, i) => { const [x, e] = etages[k], q = contour[i % contour.length]; return [x, cy + (q[0] - cy) * e, cz + (q[1] - cz) * e]; };
+      for (let k = 0; k < etages.length - 1; k++) for (let i = 0; i < contour.length; i++) f.push([p(k, i), p(k, i + 1), p(k + 1, i + 1)], [p(k, i), p(k + 1, i + 1), p(k + 1, i)]);
+      const fin = etages.length - 1; for (let i = 0; i < contour.length; i++) f.push([p(fin, i), p(fin, i + 1), [etages[fin][0] + .002, cy, cz]]);
+      return C.lisser(deuxFaces(f), 60); };
+    forme('robe-appui', coussin(trapeze(.076, .112, .655, .868, .066, .026), [[.300, 1], [.440, 1], [.458, .975], [.468, .90], [.472, .70], [.474, .35]]));
+    // Garniture latérale : le soleil y glisse à gauche de l'appuie-tête.
+    forme('robe-garniture', C.lisser(deuxFaces(pan([[992, 455, 5.98], [996, 440, 6.0], [1000, 425, 6.02], [1005, 412, 6.04]].map(alImage), [[999, 455, 5.98], [1002, 440, 6.0], [1006, 425, 6.02], [1010, 412.5, 6.04]].map(alImage), 2)), 50));
     const demi = [[.104, .83], [.099, .91], [.089, .965], [.069, 1.010], [.038, 1.036]], cintre = [...demi.map(([z, y]) => [.08 - .06 * (y - .83), y, -z]), [.068, 1.044, 0], ...demi.slice().reverse().map(([z, y]) => [.08 - .06 * (y - .83), y, z])];
     forme('robe-arceau', C.tube(cintre, .0175, { cotes: 14, pas: 4 }).concat(...[-1, 1].map(k => C.tube([[.068, .985, k * .080], [-.10, .915, k * .092], [-.28, .835, k * .104]], .0085, { cotes: 10, pas: 3 }))));
     // Train avant de la maquette : bras noirs polis, épais comme un pouce, pris dans la coque par de vraies rotules, et fond de
@@ -835,7 +861,9 @@
     forme('moteur', peauCapot);
     { const [avant, reste] = couperPeau(C.carene(S_MOTEUR_ROBE, { cotes: 32, pas: 3 }), p => .232 - p[0]); // la face avant, noire, borde l'appuie-tête
       const [arriere, dos] = couperPeau(reste, p => p[0] + .297 - 1.82 * (p[1] - .775));
-      forme('robe-capot-face', avant); forme('robe-capot-clair', dos); forme('robe-capot-vif', arriere);
+      // À droite de l'appuie-tête, la maquette ne montre qu'un mince bord de coque : la face noire s'arrête derrière le coussin.
+      forme('robe-capot-face', avant.filter(f => f.slice(0, 3).some(p => p[2] > -.085)));
+      { const bord = [], g2 = C.profil(S_MOTEUR_ROBE)(.24); for (let i = 0; i <= 26; i++) bord.push(C.pointSection(g2, Math.PI * (.98 - i / 26 * .84))); forme('robe-jonc-capot', C.tube(bord, .0065, { cotes: 10, pas: 2 })); } forme('robe-capot-clair', dos); forme('robe-capot-vif', arriere);
       // Deux trappes vitrées par flanc, coins lancés depuis la maquette sur la peau : arrière bas, arrière haut, avant haut, avant bas.
       const gm = C.profil(S_MOTEUR_ROBE), flancCapot = (x, y, e) => { const c = gm(x), m = (c.y0 + c.y1) / 2, h = (c.y1 - c.y0) / 2; return [x, y, e + c.l * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(y - m) / h, c.n)), 1 / c.n)]; };
       const vitres = [], cadres = [];
@@ -1442,9 +1470,6 @@
     };
     anneau(() => 1.95, -.35, Math.PI + .35);
     anneau(y => 1.78 - .12 * (y - .20), -.35, Math.PI + .35);
-    for (const angle of [.10, Math.PI - .10]) joints.push(...C.tube(Array.from({ length: 12 }, (_, i) => {
-      const q = C.pointSection(g(1.10 + .84 * i / 11), angle); return [q[0], q[1], largeZ(q[2])];
-    }), .0008, { cotes: 5, pas: 1 }));
     forme('robe-joints', joints);
     // Éclats tirés selon l'aire des faces, d'une suite fixe : la même voiture à chaque ouverture.
     const semer = (peau, nombre, graine, petit, grand) => {
@@ -1467,7 +1492,7 @@
       }
       return sortie;
     };
-    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['robe-avant-lames', 900], ['robe-avant-derives', 320], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
+    forme('robe-eclats', [['robe-goutte-claire', 620], ['robe-goutte-vive', 300], ['robe-avant-lames', 190], ['robe-avant-derives', 260], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
       const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
@@ -1525,7 +1550,7 @@
     if (robe) Moy(L('robe-arceau', INOX_POLI, [.11, .105, .095], AR()));
     if (robe) { L('robe-bras', 17, [.050, .046, .043]); L('robe-rotules', 17, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
     else { Moy(L('arceau', INOX_POLI, TEINTE_POLI, AR())); Moy(L('arceau-renforts', INOX_POLI, TEINTE_POLI, AR())); }
-    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); }
+    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.062, .054, .050]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); L('robe-jonc-capot', MAT, [.46, .38, .34], AR()); L('robe-bulle-fond', 17, [.012, .011, .011]); L('robe-filet-bulle', MAT, [.9, .62, .40]); Moy(L('robe-retro', EMAIL_CAISSE, email1)); L('robe-retro-patte', MAT, [.030, .027, .026]); L('robe-garniture', MAT, [.30, .17, .08]); }
     if (!robe) L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     if (!robe) L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);

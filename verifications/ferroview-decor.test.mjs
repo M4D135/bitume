@@ -215,7 +215,9 @@ verifier('Conditions : sol peint pour sa caméra fixe, trouée sur la vallée, s
   const rabaisses = vallee.filter(o => o.pivotConditions); assert.ok(rabaisses.length > 10 && rabaisses.every(o => o.pivotConditions[2] > 0 && o.pivotConditions[2] < 1));
   assert.equal(JSON.stringify(D.nappes(false, false, true, true).map(n => n.sommets.length)), avant, 'l’Accueil garde ses nappes');
   for (const ecran of ['accueil', 'conditions']) { const b = D.branches(ecran); assert.equal(b.length, 12); assert.ok(b.every(o => o.p.every(Number.isFinite) && o.s.every(v => v > 0))); }
-  assert.equal(D.branches('reglages').length + D.branches('conditions', 'hiver').length, 0, 'ni branche aux Réglages, ni feuille en hiver');
+  // Réglages : la maquette 03 porte des rameaux en haut à droite, relevés sur l'image ; l'hiver n'en montre aucun.
+  { const b = D.branches('reglages'); assert.ok(b.length >= 12 && b.every(o => o.p.every(Number.isFinite) && o.s.every(v => v > 0)), 'rameaux de la maquette 03'); }
+  assert.equal(D.branches('conditions', 'hiver').length + D.branches('reglages', 'hiver').length, 0, 'aucune feuille en hiver');
 });
 
 verifier('palette et ambiance restent des valeurs privées sans mutation ni remplacement des autres saisons', () => {
@@ -246,15 +248,18 @@ verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maqu
   assert.ok(objets.every(o => !(o.accueilSeul && o.horsAccueil)));
   assert.ok(objets.every(o => [...o.p, ...o.s, ...o.color].every(Number.isFinite)));
   const autres = D.nappes(false, false, true), accueil = D.nappes(false, false, true, true);
-  // Deux bas-côtés, la futaie et la vallée peintes (couchant seul), la colline, le bitume entier, les deux îlots et le talus.
-  assert.equal(accueil.length, 9); assert.equal(D.nappes(false, false, false, true).length, 7, 'de jour, pas de fond peint pour le couchant'); assert.ok(autres.length < accueil.length);
+  // Deux bas-côtés, la forêt peinte feuille par feuille (couchant seul ; de jour, la colline), le bitume entier, les deux îlots et le talus.
+  const peinte = n => { for (let i = 9; i < n.sommets.length; i += 13) if (Math.abs(n.sommets[i] - 18.875) < 1e-3) return true; return false; }, jour = D.nappes(false, false, false, true);
+  assert.equal(accueil.length, 7); assert.equal(accueil.filter(peinte).length, 1, 'une seule toile peinte, la forêt de la maquette 01'); assert.ok(peinte(accueil[2]));
+  assert.equal(jour.length, 7); assert.ok(!jour.some(peinte), 'de jour, pas de fond peint pour le couchant'); assert.ok(autres.length < accueil.length);
+  { const s = accueil[2].sommets; let n = 0; for (let i = 0; i < s.length; i += 13) { for (const k of [0, 1, 2, 10, 11, 12]) assert.ok(Number.isFinite(s[i + k])); assert.ok(s[i + 10] >= 0 && s[i + 11] >= 0 && s[i + 12] >= 0); n++; } assert.ok(n > 150000 && n < 600000, n + ' sommets de forêt'); }
   // La voiture d'exposition (voie 1,7 m, empattement 2,7 m) tient tout entière sur le bitume, à plat.
   for (const [x, z] of [[1.35, .95], [1.35, -.95], [-1.35, .95], [-1.35, -.95], [2.24, 0], [-2.27, 0]]) assert.ok(D.surChaussee(x, z), `roue ou bout de caisse hors du bitume : ${x} ${z}`);
-  const bitume = accueil[5].sommets; let sous = 0;
+  const bitume = accueil[3].sommets; let sous = 0;
   for (let i = 0; i < bitume.length; i += 13) if (Math.abs(bitume[i]) < 2.3 && Math.abs(bitume[i + 2]) < 1) { assert.ok(Math.abs(bitume[i + 1]) < 1e-6, 'bitume plat sous la voiture'); sous++; }
   assert.ok(sous > 1000, sous + ' points de bitume sous la voiture');
   // Ce que l'Accueil montre : aucun tronc, aucune touffe ni aucun carreau d'herbe au milieu de la chaussée.
-  const vus = objets.filter(o => !o.horsAccueil && !o.conditionsSeul), genants = vus.filter(o => /^lisiere-|-(gazon-|touffe)/.test(o.shape) && D.surChaussee(o.p[0], o.p[2], -.6));
+  const vus = objets.filter(o => !o.horsAccueil && !o.conditionsSeul && !o.pilotageSeul), genants = vus.filter(o => /^lisiere-|-(gazon-|touffe)/.test(o.shape) && D.surChaussee(o.p[0], o.p[2], -.6));
   assert.deepEqual([...new Set(genants.map(o => o.shape))], [], genants.length + ' objets sur le bitume');
   for (const nom of ['ilot-rail-droit', 'ilot-rail-fond', 'ilot-fond']) assert.ok(seuls.some(o => o.shape.includes(nom)), nom);
   assert.ok(retires.some(o => /-rail-g1/.test(o.shape)) && !vus.some(o => /-rail-[gd]\d/.test(o.shape)), 'les glissières ordinaires sont retirées à l’Accueil');
