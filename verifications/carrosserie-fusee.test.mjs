@@ -180,18 +180,17 @@ test('aile avant : cotes exactes de la mission (boîtes et bords d\'attaque), d�
  const verif=(nom,att)=>{const p=mesh(nom).flat();
   for(let k=0;k<3;k++){const lo=Math.min(...p.map(v=>v[k])),hi=Math.max(...p.map(v=>v[k]));
    assert(Math.abs(lo-att[k][0])<TOL&&Math.abs(hi-att[k][1])<TOL,`${nom} : borne ${'xyz'[k]} ${lo}→${hi}, attendu ${att[k][0]}→${att[k][1]}`);}};
- // Plans : bord d'attaque x 2,27 (y .070, corde .28, pente .022, épaisseur .014) et x 2,02 (y .118,
- // corde .17, pente .066, épaisseur .010) — bords de fuite 1,99 et 1,85 ; z intérieur .0753 (flanc du
- // nez − 1 cm) à .955. Fente 21,5 mm sur cotes exactes (22,0 mesurées au maillage) : hors de la
- // fourchette 12–20 mm, écart consigné au lot 2, cotes exactes tenues.
- verif('aileron-avant',[[1.850,2.270],[.069,.184],[-.955,.955]]);
- // Dérives : contour (2.30,.040) (2.30,.110) (1.90,.318) (1.845,.330) (1.835,.300) (1.835,.040),
+ // Plans élargis et rapprochés d'après la maquette 01 (14/12/2026) : bord d'attaque x 2,27 (y .070, corde .33,
+ // pente .016, épaisseur .016) et x 1,975 (y .106, corde .185, pente .042, épaisseur .012) — bords de fuite 1,94
+ // et 1,79 ; z intérieur .0753 (flanc du nez − 1 cm) à .955. Fente 16,5 mm au maillage, dans la fourchette 12–20 mm.
+ verif('aileron-avant',[[1.790,2.270],[.068,.150],[-.955,.955]]);
+ // Dérives : contour (2.30,.040) (2.30,.110) (1.845,.318) (1.790,.330) (1.780,.300) (1.780,.040),
  // coins adoucis r .012 (le coin haut .330 est ramené par l'arrondi) ; liseré tube r .005 en z .972.
- verif('derives-avant',[[1.835,2.300],[.040,.328],[-.972,.972]]);
- verif('derives-liseres',[[1.840,2.305],[.106,.334],[-.977,.977]]);
+ verif('derives-avant',[[1.780,2.300],[.040,.328],[-.972,.972]]);
+ verif('derives-liseres',[[1.785,2.305],[.106,.334],[-.977,.977]]);
  const p=mesh('aileron-avant').flat();
  assert(p.some(v=>Math.abs(v[0]-2.27)<.004&&v[1]>=.062&&v[1]<=.078),'bord d\'attaque du plan principal absent (x 2,27, y .070)');
- assert(p.some(v=>Math.abs(v[0]-2.02)<.004&&v[1]>=.110&&v[1]<=.126),'bord d\'attaque du volet absent (x 2,02, y .118)');
+ assert(p.some(v=>Math.abs(v[0]-1.975)<.004&&v[1]>=.098&&v[1]<=.114),'bord d\'attaque du volet absent (x 1,975, y .106)');
  // Version lointaine : même géométrie que les plans + dérives réels (tranché au lot 5 : liseré exclu,
  // tube de 5 mm invisible au niveau le plus lointain) ; matière carbone verni au test 14.
  assert.deepEqual(uniq(cle(mesh('aileron-avant-simple').flat())),
@@ -421,7 +420,7 @@ test('comptes de triangles verrouillés : 107 896 / 37 569 / 19 721',()=>{
  // lointains réutilisent les mêmes triangles.
  // Dont les joints, éclats et poussières de la robe d'exposition, que seule la voiture des menus pose.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,653735,'total de FORMES');
+ assert.equal(total,655143,'total de FORMES');
 });
 
 test('matières lointaines conformes à la variante fusee ; capot identique aux trois niveaux ; épave sur la nouvelle silhouette',()=>{

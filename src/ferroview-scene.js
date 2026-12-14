@@ -708,7 +708,7 @@
                 if (/derives-arriere/.test(nom)) o.color = [.46, .018, .010];   // face au soleil rasant, le rouge de caisse virait au rose
                 if (/retro-(boitier|patte)/.test(nom)) { o.mat = 17; o.color = [.60, .030, .018]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
-                if (/bulle$/.test(nom)) { o.surfaceVerre = undefined; o.mat = 1.25; o.alpha = .78; o.color = [.045, .038, .032]; }
+                if (/bulle$/.test(nom)) { o.surfaceVerre = undefined; o.mat = 18; o.alpha = .56; o.color = [.030, .026, .022]; }
               }
             }
             // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas. Son cockpit est vide.

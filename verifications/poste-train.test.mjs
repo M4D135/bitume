@@ -274,7 +274,7 @@ for (const essieu of ['av', 'ar']) for (const niveau of [0, 1]) {
     }
   });
 
-  verifier(`${etiquette} : bras ovales de 26 × 11 mm, peau lissée`, () => {
+  verifier(`${etiquette} : bras ovales de 32 × 19 mm, peau lissée`, () => {
     for (const piece of pieces.filter(p => /-bras-/.test(p.nom))) {
       const ps = points([piece]);
       const centre = [0, 1, 2].map(k => ps.reduce((s, p) => s + p[k], 0) / ps.length);
@@ -294,8 +294,8 @@ for (const essieu of ['av', 'ar']) for (const niveau of [0, 1]) {
         const projections = ecarts.map(p => produit(p, direction));
         return Math.max(...projections) - Math.min(...projections);
       };
-      assert.ok(Math.abs(dimension(u) - 0.026) < 0.0002, `largeur ovale : ${piece.nom}`);
-      assert.ok(Math.abs(dimension(v) - 0.011) < 0.0002, `hauteur ovale : ${piece.nom}`);
+      assert.ok(Math.abs(dimension(u) - 0.032) < 0.0002, `largeur ovale : ${piece.nom}`);
+      assert.ok(Math.abs(dimension(v) - 0.019) < 0.0002, `hauteur ovale : ${piece.nom}`);
       const normales = new Map();
       let lissees = 0;
       for (const t of piece.tri) for (let i = 0; i < 3; i++) {

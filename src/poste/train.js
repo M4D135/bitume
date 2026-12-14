@@ -244,7 +244,7 @@
     const noms = ['superieur-arriere', 'superieur-avant', 'inferieur-arriere', 'inferieur-avant'];
     const rotules = [], chapes = [], boulons = [];
     ancrages.forEach((c, i) => {
-      piece('bras-' + noms[i], tube(c, extremites[i], .013, .0055, detail ? 12 : 4, detail), 7, BRAS);
+      piece('bras-' + noms[i], tube(c, extremites[i], .016, .0095, detail ? 12 : 4, detail), 7, BRAS);
       rotules.push(...boule(c, .010, detail));
       chapes.push(...chape(c, detail));
       if (detail) boulons.push(...tube(add(c, [0, -.021, 0]), add(c, [0, .021, 0]), .006, .006, 6, false));
@@ -253,8 +253,8 @@
     if (av) {
       const poussee = [[1.16, .40, .20], [1.35, .252, .625]];
       const direction = [[1.565, .285, .20], [1.455, .315, .642]];
-      piece('poussee', tube(...poussee, .0085, .0085, detail ? 10 : 4, detail), 7, BRAS);
-      piece('direction', tube(...direction, .006, .006, detail ? 10 : 4, detail), 7, BRAS);
+      piece('poussee', tube(...poussee, .0110, .0110, detail ? 10 : 4, detail), 7, BRAS);
+      piece('direction', tube(...direction, .0085, .0085, detail ? 10 : 4, detail), 7, BRAS);
       for (const c of [...poussee, ...direction]) rotules.push(...boule(c, .009, detail));
       for (const c of [poussee[0], direction[0]]) {
         chapes.push(...chape(c, detail));

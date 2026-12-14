@@ -606,6 +606,10 @@
     for (let k = 1; k <= 3; k++) bord.push(C.pointSection(g(OUVERTURE.de), Math.PI / 2 - w + 2 * w * k / 4));
     const sauteVent = construireSauteVent(peau);
     forme('bulle', sauteVent.verre);
+    // Poste vide de la voiture d'exposition : jonc de la vitre et appuie-tête noir devant l'arceau (maquette 01).
+    forme('robe-jonc-bulle', C.tube(sauteVent.bord, .0042, { cotes: 8, pas: 1 }));
+    forme('robe-appui', C.carene([{ x: .455, y0: .79, y1: .90, l: .075, n: 3.2 }, { x: .440, y0: .755, y1: .945, l: .118, n: 3.4 },
+      { x: .395, y0: .74, y1: .965, l: .135, n: 3.6 }, { x: .340, y0: .74, y1: .970, l: .135, n: 3.6 }], { cotes: 24, pas: 4 }));
     forme('jonc', C.tube(bord, .012, { cotes: 8, ferme: true, pas: 3 })
       .concat(C.tube(sauteVent.embase, .0045, { cotes: 8, pas: 2 })));
   }
@@ -649,7 +653,7 @@
       }
     }
     const interieur = faces.map(([a, b, c]) => [a, c, b]);
-    return { verre: C.lisser(faces).concat(C.lisser(interieur)), embase };
+    return { verre: C.lisser(faces).concat(C.lisser(interieur)), embase, bord: lignes.slice(1, -1).map(l => l[etages]) };
   }
   // Une seule verrière : retirer le pilote ou changer de caméra ne change jamais sa peau.
   Object.defineProperty(FORMES, 'bulle-pilote', { value: FORMES.bulle });
@@ -864,12 +868,11 @@
     };
     // Aile avant bi-plan sans mâts (mission, lot 2) : deux demi-plans du flanc du nez au bord d'attaque
     // (x 2,27, z intérieur moins 1 cm) jusqu'à |z| = .955, entrant dans les flancs ; flap au-dessus du
-    // plan principal, fente mesurée 21,5 mm avec ces cotes exactes (fourchette annoncée 12–20, écart
-    // consigné au RAPPORT) ; dérives basses devant / hautes derrière en |z| .955–.972, coins adoucis ;
+    // plan principal, fente de 16,5 mm ; cordes élargies d'après la maquette 01 (14/12/2026) ; dérives basses devant / hautes derrière en |z| .955–.972, coins adoucis ;
     // liseré d'arête haute en tube r .005.
     const zAile = C.profil(S_GOUTTE)(2.27).l - .01;
-    const aileAvant = deuxCotes(plaque(profilAile(2.27, .070, .28, .022, .014), zAile, .955))
-      .concat(deuxCotes(plaque(profilAile(2.02, .118, .17, .066, .010), zAile, .955)));
+    const aileAvant = deuxCotes(plaque(profilAile(2.27, .070, .33, .016, .016), zAile, .955))
+      .concat(deuxCotes(plaque(profilAile(1.975, .106, .185, .042, .012), zAile, .955)));
     const arrondi = (contour, r, seg) => contour.map((p, i) => {
       const a = contour[(i + contour.length - 1) % contour.length], b = contour[(i + 1) % contour.length], pts = [];
       const la = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1, lb = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
@@ -879,14 +882,14 @@
         pts.push([w * t1[0] + q * p[0] + e * t2[0], w * t1[1] + q * p[1] + e * t2[1]]); }
       return [t1, ...pts, t2];
     }).flat();
-    const derivesAvant = deuxCotes(plaque(arrondi([[2.30, .040], [2.30, .110], [1.90, .318], [1.845, .330], [1.835, .300], [1.835, .040]], .012, 3), .955, .972));
+    const derivesAvant = deuxCotes(plaque(arrondi([[2.30, .040], [2.30, .110], [1.845, .318], [1.790, .330], [1.780, .300], [1.780, .040]], .012, 3), .955, .972));
     forme('aileron-avant', aileAvant); forme('derives-avant', derivesAvant);
     forme('aileron-avant-simple', aileAvant.concat(derivesAvant));
     // Liseré d'arête haute, chemin deniché (B→C en 5 points, C→D en 2) : le lissage du tube sur trois
     // seuls points ferait déborder le liseré de 7 mm au-dessus du coin arrière des dérives.
     const bordHaut = [];
-    for (let k = 0; k <= 4; k++) bordHaut.push([2.30 - .40 * k / 4, .110 + .208 * k / 4, .972]);
-    for (let k = 1; k <= 2; k++) bordHaut.push([1.90 - .055 * k / 2, .318 + .012 * k / 2, .972]);
+    for (let k = 0; k <= 4; k++) bordHaut.push([2.30 - .455 * k / 4, .110 + .208 * k / 4, .972]);
+    for (let k = 1; k <= 2; k++) bordHaut.push([1.845 - .055 * k / 2, .318 + .012 * k / 2, .972]);
     const liseresAvant = deuxCotes(C.tube(bordHaut, .005, { cotes: 6, pas: 2 }));
     forme('derives-liseres', liseresAvant);
     // Plans à cotes finales (lot 3) : plan principal, volet et petit plan bas, tous trois à |z| ≤ .700.
@@ -1393,7 +1396,7 @@
     L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
     Moy(L('arceau', INOX_POLI, robe ? [.11, .105, .095] : TEINTE_POLI, AR()));
     Moy(L('arceau-renforts', INOX_POLI, robe ? [.11, .105, .095] : TEINTE_POLI, AR()));
-    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); }
+    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.030, .028, .026]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); }
     L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
