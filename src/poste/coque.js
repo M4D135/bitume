@@ -324,9 +324,29 @@
 
     // Même lissage avant séparation rouge/blanc : aucune couture lumineuse
     // aux frontières du décor. Les véritables chants gardent leurs arêtes.
+    // Le profil relevé est une ligne brisée : ses pans se voyaient au soleil. La silhouette reste au point près ; la normale,
+    // elle, est prise sur une corde de cinq centimètres, comme une tôle formée d'une seule pièce.
+    const CORDE = .026;
+    const surCapot = (x, z) => {
+      const [i, t] = intervalle(x), l = largeurs[i] + (largeurs[i + 1] - largeurs[i]) * t;
+      return point(x, Math.min(1, Math.abs(z) / l), z < 0 ? -1 : 1);
+    };
+    const demiLargeur = x => { const [i, t] = intervalle(x); return largeurs[i] + (largeurs[i + 1] - largeurs[i]) * t; };
+    function normaleTole(v) {
+      const [x, , z] = v; if (x < .6401 || x > 1.8999) return null;
+      const l = demiLargeur(x); if (Math.abs(z) > l - .004) return null;
+      if (Math.abs(surCapot(x, z)[1] - v[1]) > .0002) return null;
+      const h = Math.min(CORDE, l - Math.abs(z)), m = Math.min(CORDE, x - .64, 1.9 - x) + .0005;
+      let a = [0, 0, 0];
+      for (const k of [.34, .67, 1]) a = plus(a, fois(sous(surCapot(x, z + h * k), surCapot(x, z - h * k)), 1 / k));
+      const n = unite(croix(a, sous(surCapot(x + m, z), surCapot(x - m, z))));
+      return n[1] < 0 ? fois(n, -1) : n;
+    }
     const seuil = Math.cos(70 * Math.PI / 180);
     for (const f of faces) {
       const normales = f.v.map(v => {
+        const tole = f.groupe === 'peau' && f.un[1] > .2 ? normaleTole(v) : null;
+        if (tole) return tole;
         let somme = [0, 0, 0];
         for (const autre of groupes.get(f.groupe + ':' + cle(v))) if (scal(f.un, autre.un) >= seuil) somme = plus(somme, autre.n);
         return unite(somme);

@@ -59,10 +59,10 @@
   // aluminium est un gris moyen. Facteurs par pièce : métal, cuir et tissu clairs, plancher des noirs.
   const REGLAGES = {
     coque: { metal: .50, noir: [.020, .017, .014] }, cuve: { metal: .5 }, cadrans: { metal: .42, noir: [.085, .070, .050] },
-    volant: { metal: .28, noir: [.085, .070, .055] }, gants: { metal: 1, clair: 2.9, noir: [.020, .016, .013] },
+    volant: { metal: .34, noir: [.150, .112, .080] }, gants: { metal: 1, clair: [3.6, 3.0, 2.5], noir: [.020, .016, .013] },
     retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
   };
-  const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|roulement/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
+  const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|roulement|grains-usure/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
   function regrouper(nom, pieces) {
     const lots = new Map();
     for (const p of pieces) {
@@ -70,7 +70,7 @@
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
-      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [2.7, 2.6, 2.5][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
+      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [2.7, 2.6, 2.5][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair ? r.clair[k] : 1));
       const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
       const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .30 : 0);

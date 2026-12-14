@@ -80,7 +80,8 @@ export function chargerCiel(racine = RACINE) {
   `)(B);
   const profondeurOmbre = new Function(fonction(jeu, 'profondeurOmbre') + '\nreturn profondeurOmbre;')();
   const shader = globalThis.FRenderWebGPUShaders.programs.sky.fragment;
-  const disques = [...shader.matchAll(/smoothstep\((0\.999\d+)f,\s*0\.999\d+f,/g)];
+  // FERRO 0.3.69 : au couchant, le disque du soleil se resserre (mix). On retient son rayon de plein jour, le plus grand.
+  const disques = [...shader.matchAll(/smoothstep\((?:mix\()?(0\.999\d+)f,\s*0\.999\d+f,/g)];
   if (disques.length !== 2) throw new Error('Rayons du soleil/de la lune à relire dans le shader FERRO');
   const rayons = { soleil: Math.acos(Number(disques[0][1])) * DEG, lune: Math.acos(Number(disques[1][1])) * DEG };
   return { racine, B, ferro, catalogue, circuit, theme, cameras, profondeurOmbre, rayons };

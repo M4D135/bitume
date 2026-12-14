@@ -277,7 +277,7 @@
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
   const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.070, .070, .092], horizon: [.64, .32, .110], brume: [.098, .068, .042] };
   // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
-  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.150, .138, .130], zenith: [.030, .026, .028], horizon: [.235, .158, .098], brume: [.056, .046, .038] };
+  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.150, .138, .130], zenith: [.031, .028, .030], horizon: [.235, .174, .124], brume: [.080, .065, .053] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;
@@ -288,7 +288,7 @@
     const clair = 1 - couvert;
     // Plein jour : +40 % de direct suffit avec l'ambiante réduite ; à +95 %, murs clairs et plaques d'aileron brûlaient.
     for (let i = 0; i < 3; i++) {
-      const direct = a.sunColor[i] * (1 + .40 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
+      const direct = a.sunColor[i] * (1 + .40 * clair), diffus = a.ambient[i] * (1 - .34 * clair) * (1 + [.10, .02, -.24][i] * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
       const teinte = ['soleil', 'ambiante', 'zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris);
       const crepuscule = [teinte[0] * etat.force * (1 - .55 * couvert), ...teinte.slice(1)];
@@ -297,6 +297,8 @@
       a.skyTop[i] += (z - a.skyTop[i]) * part; a.skyBottom[i] += (h - a.skyBottom[i]) * part; a.fog[i] += (b - a.fog[i]) * part;
     }
     if (Number.isFinite(a.fogDensity)) a.fogDensity *= 1 - (.45 + .25 * soir) * clair * part;
+    // Soir de pluie : l'humidité tient entre les arbres et détache les troncs en plans successifs (maquette 05-pause).
+    if (Number.isFinite(a.fogDensity)) a.fogDensity = Math.max(a.fogDensity, .0027 * soir * gris * part);
     if (soir > 0 && n <= .5) a.night = n * (1 - soir);
   }
 
