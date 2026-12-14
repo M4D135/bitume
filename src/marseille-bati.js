@@ -13,12 +13,13 @@
   const PENTE = .30, MONTEE_MAX = .20; // tuiles canal : pente basse (≈ 17°), montée ≤ 20 % de h
   const ACROTERE = .9;
 
-  // Enduits marseillais (albédos linéaires) par zone d'abscisse ; tuiles canal ; persiennes.
+  // Enduits marseillais par zone d'abscisse ; tuiles canal ; persiennes. Albédos linéaires d'enduits réels (.50 à .63
+  // au plus clair) : à .92, toute façade au soleil brûlait au blanc.
   // Saturés à dessein : à l'ombre, sous le seul ciel bleu, l'ocre et la crème tournent au gris.
   const FACADES = [
-    { jusqua: 800, teintes: [[.92, .86, .72], [.94, .91, .84], [.88, .72, .50], [.92, .82, .60], [.84, .80, .72]] },
-    { jusqua: 4900, teintes: [[.92, .88, .78], [.90, .80, .62], [.86, .70, .54], [.92, .84, .72], [.88, .70, .60]] },
-    { jusqua: Infinity, teintes: [[.94, .92, .86], [.88, .84, .76], [.84, .76, .64], [.92, .86, .74], [.86, .82, .74]] }
+    { jusqua: 800, teintes: [[.60, .52, .35], [.63, .59, .49], [.54, .35, .16], [.60, .47, .23], [.49, .44, .35]] },
+    { jusqua: 4900, teintes: [[.60, .54, .42], [.57, .44, .25], [.52, .33, .19], [.60, .49, .35], [.54, .33, .23]] },
+    { jusqua: Infinity, teintes: [[.63, .60, .52], [.54, .49, .39], [.49, .39, .27], [.60, .52, .37], [.52, .47, .37]] }
   ];
   const TUILES = [[.60, .33, .23], [.56, .30, .21], [.64, .39, .27]];
   const VOLETS = [[.42, .50, .52], [.32, .40, .30], [.78, .78, .74]];
@@ -238,7 +239,7 @@
     if (lot.startsWith('volets-')) return VOLETS[+lot.slice(7)];
     // toits plats des quais du Vieux-Port en tuile (vus d'en haut, Google Earth), gravier ailleurs
     if (lot === 'toits-p') return s < 960 ? [.58, .34, .24] : [.60, .58, .54];
-    return { baies: [.07, .09, .11], bandeaux: [.92, .91, .88], vitrines: [.06, .08, .09] }[lot];
+    return { baies: [.07, .09, .11], bandeaux: [.60, .58, .54], vitrines: [.06, .08, .09] }[lot];
   }
   const MATIERE = { baies: 19.1, vitrines: 19.1 };
 

@@ -276,8 +276,9 @@
     const gris = couvert; etat.soir = soir;
     couvert *= 1 - .70 * soir;
     const clair = 1 - couvert;
+    // Plein jour : +40 % de direct suffit avec l'ambiante réduite ; à +95 %, murs clairs et plaques d'aileron brûlaient.
     for (let i = 0; i < 3; i++) {
-      const direct = a.sunColor[i] * (1 + .95 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
+      const direct = a.sunColor[i] * (1 + .40 * clair), diffus = a.ambient[i] * (1 - .34 * clair);
       const cibles = [direct, diffus, a.skyTop[i] * (1 - .18 * clair), a.skyBottom[i], a.fog[i] * (1 - .20 * clair)];
       const crepuscule = [SOIR.soleil[i] * etat.force * (1 - .55 * couvert), SOIR.ambiante[i], ...['zenith', 'horizon', 'brume'].map(q => SOIR[q][i] + (SOIR_COUVERT[q][i] - SOIR[q][i]) * gris)];
       const [s, d, z, h, b] = cibles.map((v, k) => v + (crepuscule[k] - v) * soir);
