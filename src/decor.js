@@ -136,8 +136,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // Matières du catalogue FERRO posées sur le décor (David, 14/12/2026 : « tous les matériaux qu'on a créés, faut tout
   // utiliser ») : béton banché, tôle peinte écaillée, roche calcaire, pierre de taille, brique, planches. Sans le catalogue
   // (WebGL 2), chaque variante retombe sur sa famille : béton, pierre, peinture, bois.
-  // La roche des ouvrages de montagne garde la pierre calculée de la famille 23 (pierres procédurales, contrôlées à part).
-  const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22.375, roche: 23, metalPeint: 24.125 });
+  // Les matières pilotes restent les familles calculées (béton 22, pierre 23, peinture 24) : des contrôles les ciblent.
+  // Les variantes du catalogue se posent objet par objet.
+  const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22, roche: 23, metalPeint: 24 });
   // M1 : les ouvrages rocheux de montagne ont des identités explicites. Les fossés, rochers libres et
   // parements en béton ne sont pas sélectionnés par leur seule matière historique.
   const PIERRES_MONTAGNE = new Set(['roche-tunnel', 'portail-tunnel', 'arche-cimes', 'tympan-cimes', 'rive-pont-cimes']);
@@ -2023,8 +2024,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               haut0 + (haut1 - haut0) * u - sag * 4 * u * (1 - u),
               pose.p0[2] + (pose.p1[2] - pose.p0[2]) * u];
           };
+          // Aluminium brossé (.375) pour les mâts métalliques des fanions d'été.
           for (const [p, y] of [[pose.p0, pose.y0], [pose.p1, pose.y1]])
-            objets.push({ shape: 'cylinder', p: [p[0], y + 2.25, p[2]], s: [.1, 4.5, .1], mat: 0, color: [.55, .56, .57] });
+            objets.push({ shape: 'cylinder', p: [p[0], y + 2.25, p[2]], s: [.1, 4.5, .1], mat: .375, color: [.55, .56, .57] });
           for (let j = 0; j < 8; j++) {
             const a = point(j), b = point(j + 1);
             const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz);
@@ -2238,7 +2240,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     liste.push({ shape: 'box', collision: 'toit', p: vers(recul + cote * 6, 8.25), s: [longueur + 1, .5, 13], r: rot, mat: matieres ? matieres.metalPeint : 0, color: [.30, .32, .34] });
     for (let k = -longueur / 2 + 3; k < longueur / 2 - 2; k += 6) liste.push({ shape: 'box', p: vers(recul - cote * .02, 1.6, k), s: [4.4, 3.2, .12], r: rot, mat: 7, color: [.08, .09, .1] });
     // muret des stands
-    liste.push({ shape: 'box', collision: 'muret', p: vers(cote * (w + 6.2), .55), s: [longueur + 30, 1.1, .5], r: rot, mat: 3, color: [.82, .82, .8] });
+    // Béton banché (22.375) pour le muret de séparation des stands.
+    liste.push({ shape: 'box', collision: 'muret', p: vers(cote * (w + 6.2), .55), s: [longueur + 30, 1.1, .5], r: rot, mat: 22.375, color: [.82, .82, .8] });
     liste.push({ shape: 'box', collision: 'muret', p: vers(cote * (w + 6.2), 1.2), s: [longueur + 30, .2, .54], r: rot, mat: 16, color: [.86, .12, .08] });
   }
 
@@ -2909,9 +2912,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           // Sous le soleil du soir, une tôle claire brûlait en rose pâle : même valeur que la glissière voisine.
           const tole = v => organique ? v.map(x => x * .42) : v, coul = tole(pubFanee(pubTeinte(), organique)), coul2 = tole(pubFanee(pubTeinte(), organique));
           const pp = [milieu[0] - az[0] * cote * .18, milieu[1] + 1.25, milieu[2] - az[2] * cote * .18];
-          objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: organique ? 24 : 16, color: coul });
+          // Tôle peinte écaillée (24.125) pour les panneaux publicitaires de bord de piste en mode organique.
+          objets.push({ shape: 'box', p: pp, s: [long * .9, .9, .06], r: rot, mat: organique ? 24.125 : 16, color: coul });
           marquerSolide(objets[objets.length - 1], 'publicite');
-          objets.push({ shape: 'box', p: [pp[0] - az[0] * cote * .04, pp[1] + .12, pp[2] - az[2] * cote * .04], s: [long * .55, .26, .03], r: rot, mat: organique ? 24 : 16, color: coul2 });
+          objets.push({ shape: 'box', p: [pp[0] - az[0] * cote * .04, pp[1] + .12, pp[2] - az[2] * cote * .04], s: [long * .55, .26, .03], r: rot, mat: organique ? 24.125 : 16, color: coul2 });
           loin.push(objets[objets.length - 2]);
         }
         // lot 22F : le parapet d'un vide, le muret ou les balises d'un fossé remplacent la glissière ; le hasard du décor
@@ -3147,8 +3151,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const p = pointPlan(f, ext * (w + 3.2), yb), rot = capRot(f.a);
         // Tôle peinte patinée (mission du 6 décembre 2026) : matière 24 et ivoire délavé au lieu du
         // blanc aveuglant, en mode organique ; l'oracle historique garde la matière 16 et son blanc pur.
-        const objets = [{ shape: 'box', p: [p[0], p[1] + 1.3, p[2]], s: [.08, 1.5, 1.2], r: rot, mat: organique ? 24 : 16, color: organique ? [.78, .77, .72] : [.93, .93, .9] },
-          { shape: 'cylinder', p: [p[0], p[1] + .3, p[2]], s: [.08, .6, .08], mat: 0, color: [.5, .5, .5] }];
+        // Tôle peinte écaillée (24.125) en mode organique et pied en aluminium brossé (.375) pour les repères de freinage.
+        const objets = [{ shape: 'box', p: [p[0], p[1] + 1.3, p[2]], s: [.08, 1.5, 1.2], r: rot, mat: organique ? 24.125 : 16, color: organique ? [.78, .77, .72] : [.93, .93, .9] },
+          { shape: 'cylinder', p: [p[0], p[1] + .3, p[2]], s: [.08, .6, .08], mat: .375, color: [.5, .5, .5] }];
         marquerSolide(objets[0], 'repere-freinage'); marquerSolide(objets[1], 'repere-freinage');
         for (let b = 0; b < barres; b++) objets.push({ shape: 'box', p: [p[0] - f.t[0] * .05, p[1] + .85 + b * .38, p[2] - f.t[2] * .05], s: [.03, .18, 1.0], r: rot, mat: 16, color: [.07, .07, .08] });
         ajouter(objets, [objets[0]], p[0], p[2]);
@@ -3198,7 +3203,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       const fondation={shape:'box',collision:'fondation-commissaires',p:[p[0],(bas-.12+p[1])/2,p[2]],s:[2.4,p[1]-bas+.12,2.2],r:rot,mat:MATIERES_PILOTES.beton,color:[.39,.38,.34],fondationCommissaires:true};
       ajouter([fondation,{ shape: 'box', collision: 'cabane', p: [p[0], p[1] + 1.1, p[2]], s: [2.2, 2.2, 2], r: rot, mat: 13.6, color: [.92, .9, .84] },
         { shape: 'box', collision: 'toit', p: [p[0], p[1] + 2.3, p[2]], s: [2.6, .2, 2.4], r: rot, mat: 16, color: [.9, .42, .06] },
-        { shape: 'cylinder', collision: 'pilier', p: [p[0] + 1.3, p[1] + 2.2, p[2]], s: [.05, 4.4, .05], mat: 0, color: [.6, .6, .6] },
+        // Aluminium brossé (.375) pour le mât de drapeau des postes de commissaires.
+        { shape: 'cylinder', collision: 'pilier', p: [p[0] + 1.3, p[1] + 2.2, p[2]], s: [.05, 4.4, .05], mat: .375, color: [.6, .6, .6] },
         { shape: 'box', p: [p[0] + 1.3, p[1] + 4.0, p[2] + .45], s: [.02, .55, .8], r: rot, mat: 16, color: [.95, .78, .08] }], [], p[0], p[2]);
       if (architecture) architecture.maisons.push({ x: p[0], sol: p[1], z: p[2], a: f.a + (cote < 0 ? Math.PI : 0), l: 2.2, w: 2, h: 2.2, cabane: true, graine: c.graine });
     }
@@ -3221,12 +3227,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     // portique des feux, au-dessus de la ligne
     const yP = hauteurRoute(f0, 0, w), portique = { feux: [], cap: f0.a };
+    // Aluminium brossé (.375) pour les montants et la traverse du portique des feux de départ.
     for (const cote of [-1, 1]) {
       const p = pointPlan(f0, cote * (w + 1.6), yP);
-      objetsDepart.push({ shape: 'box', collision: 'pilier', p: [p[0], p[1] + 3.6, p[2]], s: [.5, 7.2, .5], r: rot0, mat: 0, color: [.22, .24, .26] });
+      objetsDepart.push({ shape: 'box', collision: 'pilier', p: [p[0], p[1] + 3.6, p[2]], s: [.5, 7.2, .5], r: rot0, mat: .375, color: [.22, .24, .26] });
       loinDepart.push(objetsDepart[objetsDepart.length - 1]);
     }
-    const poutre = { shape: 'box', collision: 'poutre', p: [f0.x, yP + 7.4, f0.z], s: [.7, .9, 2 * w + 3.8], r: rot0, mat: 0, color: [.18, .2, .22] };
+    const poutre = { shape: 'box', collision: 'poutre', p: [f0.x, yP + 7.4, f0.z], s: [.7, .9, 2 * w + 3.8], r: rot0, mat: .375, color: [.18, .2, .22] };
     objetsDepart.push(poutre); loinDepart.push(poutre);
     objetsDepart.push({ shape: 'box', p: [f0.x - f0.t[0] * .36, yP + 7.4, f0.z - f0.t[2] * .36], s: [.04, .5, 2 * w + 3.6], r: rot0, mat: 16, color: [.92, .92, .9] });
     for (let k = 0; k < 5; k++) {
@@ -3251,12 +3258,13 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           pieds.push(cote * distance);
           const ySol = terrain ? Math.min(yC, terrain.sol(p[0], p[2])) - .4 : yC - .4;
           const haut = (yC + 6.8) - ySol;
-          const pil = { shape: 'box', collision: 'pilier', p: [p[0], ySol + haut / 2, p[2]], s: [.55, haut, .55], r: rotC, mat: 0, color: [.16, .19, .23] };
+          // Aluminium brossé (.375) pour les piliers et la poutre des portiques de contrôle de la Route sans fin.
+          const pil = { shape: 'box', collision: 'pilier', p: [p[0], ySol + haut / 2, p[2]], s: [.55, haut, .55], r: rotC, mat: .375, color: [.16, .19, .23] };
           const bague = { shape: 'box', p: [p[0], yC + 2.6, p[2]], s: [.66, .42, .66], r: rotC, mat: 16, color: [.98, .72, .12] };
           ob.push(pil, bague); ln.push(pil, bague);
         }
         const portee = pieds[1] - pieds[0], centre = pointPlan(fc, (pieds[0] + pieds[1]) / 2, yC + 6.9);
-        const poutreCp = { shape: 'box', collision: 'poutre', p: centre, s: [.78, 1.05, portee + .7], r: rotC, mat: 0, color: [.11, .14, .18] };
+        const poutreCp = { shape: 'box', collision: 'poutre', p: centre, s: [.78, 1.05, portee + .7], r: rotC, mat: .375, color: [.11, .14, .18] };
         const ledAv = { shape: 'box', p: [centre[0] - fc.t[0] * .42, centre[1], centre[2] - fc.t[2] * .42], s: [.06, .62, portee + .2], r: rotC, mat: 16, color: [.98, .74, .14] };
         const ledAr = { shape: 'box', p: [centre[0] + fc.t[0] * .42, centre[1], centre[2] + fc.t[2] * .42], s: [.06, .62, portee + .2], r: rotC, mat: 16, color: [.24, .92, .56] };
         ob.push(poutreCp, ledAv, ledAr); ln.push(poutreCp, ledAv);
@@ -3301,8 +3309,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         const i = Math.floor((.45 + essai * .002) * (paysages ? paysages[0].c.n : c.n));
         if (Math.abs(c.courbure[i]) > 1 / 600) continue;
         const f = cadre(c, i), L = Math.min(lim.G[i], lim.D[i]) + 1, y = hauteurRoute(f, 0, w), rot = capRot(f.a), objets = [];
-        for (const cote of [-1, 1]) { const p = pointPlan(f, cote * L, y); objets.push({ shape: 'box', collision: 'pilier', p: [p[0], y + 3.4, p[2]], s: [1.4, 6.8, 1.4], r: rot, mat: 3, color: [.7, .7, .68] }); }
-        objets.push({ shape: 'box', collision: 'poutre', p: [f.x, y + 7.2, f.z], s: [2.6, 1.0, 2 * L + 1.4], r: rot, mat: 3, color: [.74, .74, .72] });
+        // Béton banché (22.375) pour les piles et le tablier de la passerelle béton au-dessus de la piste.
+        for (const cote of [-1, 1]) { const p = pointPlan(f, cote * L, y); objets.push({ shape: 'box', collision: 'pilier', p: [p[0], y + 3.4, p[2]], s: [1.4, 6.8, 1.4], r: rot, mat: 22.375, color: [.7, .7, .68] }); }
+        objets.push({ shape: 'box', collision: 'poutre', p: [f.x, y + 7.2, f.z], s: [2.6, 1.0, 2 * L + 1.4], r: rot, mat: 22.375, color: [.74, .74, .72] });
         const coul = pubFanee(PUBLICITES[Math.floor(r() * PUBLICITES.length)], organique);
         for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [f.x + f.t[0] * sens * 1.32, y + 7.2, f.z + f.t[2] * sens * 1.32], s: [.05, .8, 2 * L], r: rot, mat: 16, color: coul });
         const l = lotDe(f.x, f.z, i); l.objets.push(...objets); l.loin.push(...objets);
@@ -3559,7 +3568,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             objets.push({ shape: 'box', p: [mx, my + h / 2 - .3, mz], s: [lx, h, lz], r: [0, a, 0], mat: matMur, color: enduit });
             // deux pans de toit inclinés de 0,5 rad autour de l'axe long de la maison (rotation Ry(a)·Rx(±0,5))
             const ez = [Math.sin(a), 0, Math.cos(a)];
-            for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [mx + ez[0] * sens * lz * .25, my + h - .3 + lz * .14, mz + ez[2] * sens * lz * .25], s: [lx + .6, .22, lz * .6], r: [sens * .5, a, 0], mat: 1, color: th.montagnes ? [.30, .20, .14] : [.62, .26, .14] });
+            // Ardoise (23.875) sur les toitures sombres de montagne et tuiles plates (23.75) sur les maisons de village ailleurs.
+            for (const sens of [-1, 1]) objets.push({ shape: 'box', p: [mx + ez[0] * sens * lz * .25, my + h - .3 + lz * .14, mz + ez[2] * sens * lz * .25], s: [lx + .6, .22, lz * .6], r: [sens * .5, a, 0], mat: th.montagnes ? 23.875 : 23.75, color: th.montagnes ? [.30, .20, .14] : [.62, .26, .14] });
             if (architecture) architecture.maisons.push({ x: mx, z: mz, sol: my - .3, a: -a, l: lx, w: lz, h, enduit, theme: c.theme, graine: c.graine });
           }
           if (th.eau !== undefined && v === 0) {

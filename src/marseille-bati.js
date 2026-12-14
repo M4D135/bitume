@@ -254,9 +254,10 @@
       for (const lot of LOTS) {
         const f = facettes[lot];
         if (!f || (isLow && DETAIL.has(lot))) continue;
+        // Tuiles plates (23.75) sur les couvertures basses du Vieux-Port et béton banché (22.375) sur les toits-terrasses et bandeaux.
         const o = {
           shape: f.nom, p: f.p, s: f.s, architecture: 'marseille-bati', partie: lot,
-          mat: MATIERE[lot] || (lot.startsWith('toits-t-') ? 24.25 : lot.startsWith('volets-') ? 10.25 : lot.startsWith('facades-') ? 22.25 : 22),
+          mat: MATIERE[lot] || (lot.startsWith('toits-t-') ? 24.25 : lot.startsWith('volets-') ? 10.25 : lot.startsWith('facades-') ? 22.25 : lot === 'toits-p' && (cle + .5) * ILOT < 960 ? 23.75 : 22.375),
           color: couleur(lot, cle),
           trianglesMasque: masque && lot.startsWith('facades-') ? empreintes : []
         };

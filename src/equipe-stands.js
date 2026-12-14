@@ -105,10 +105,11 @@
     for(const entree of [true,false]){
       const s=entree?S.debut+2:S.fin-2,d=voie(c,s),bord=B.circuit.bordStands?.(c,s,cote);
       const pied=cote*(Math.max(d*cote+S.demi,Number.isFinite(bord)?bord:c.largeur/2)+.95),rep=ancrage(c,s,pied);
-      bloc(s,pied,2.66,'box',.26,5.32,.29,acier,0,true,'pied-portique');
-      bloc(s,pied,.23,'bevel',.56,.46,.56,anthracite,22,true);
-      bloc(s,(pied+d)/2,5.09,'box',.25,.25,Math.abs(pied-d)+.27,acier,0,true);
-      bloc(s,d,4.83,'bevel',.32,.68,2.4,anthracite,24,true,'panneau-voie');
+      // Aluminium brossé (.375), socle en béton banché (22.375) et tôle peinte écaillée (24.125) sur les portiques de la voie des stands.
+      bloc(s,pied,2.66,'box',.26,5.32,.29,acier,.375,true,'pied-portique');
+      bloc(s,pied,.23,'bevel',.56,.46,.56,anthracite,22.375,true);
+      bloc(s,(pied+d)/2,5.09,'box',.25,.25,Math.abs(pied-d)+.27,acier,.375,true);
+      bloc(s,d,4.83,'bevel',.32,.68,2.4,anthracite,24.125,true,'panneau-voie');
       const couleur=entree?ambre:vert,texte=entree?'PIT IN':'PIT OUT';
       // Même alphabet que les portiques de course, devant le support et face à l'arrivée.
       if(B.signalisationCourse&&(globalThis.FRender||globalThis.window?.FRender)?.forme){
@@ -126,46 +127,51 @@
       const pied=ancrage(c,box.s+x,box.d+cote*z),sol=terrain.sol(pied.x,pied.z);
       if(Number.isFinite(sol))bas=Math.min(bas,sol-pied.y-.05);
     }
-    const dalle=garage(0,6.54,(bas+.018)*.5,'box',14.4,.018-bas,6.82,[.32,.34,.34],22,true,'socle-atelier');
+    // Dalles calcaires (22.125) pour la dalle de sol du box des stands.
+    const dalle=garage(0,6.54,(bas+.018)*.5,'box',14.4,.018-bas,6.82,[.32,.34,.34],22.125,true,'socle-atelier');
     const pente=Math.atan(f.pente),sy=Math.sin(-f.cap),cy=Math.cos(f.cap),sp=Math.sin(pente),cp=Math.cos(pente);
     xyz(dalle.r,Math.atan2(sy*sp,cy),Math.asin(sy*cp),Math.atan2(sp,cy*cp));
-    garage(0,6.45,3.54,'box',14.6,.24,7.0,atelier,24,true,'couverture');
-    garage(0,3.02,3.54,'box',14.65,.32,.16,ivoire,24,true,'rive');
-    garage(0,3.0,3.37,'box',14.64,.075,.17,orange,24,true);
-    garage(0,9.78,1.74,'box',14.35,3.48,.18,anthracite,24,true,'fond');
+    // Tôle peinte écaillée (24.125) pour le bardage et la couverture de l'atelier, acier galvanisé (.25) pour l'ossature.
+    garage(0,6.45,3.54,'box',14.6,.24,7.0,atelier,24.125,true,'couverture');
+    garage(0,3.02,3.54,'box',14.65,.32,.16,ivoire,24.125,true,'rive');
+    garage(0,3.0,3.37,'box',14.64,.075,.17,orange,24.125,true);
+    garage(0,9.78,1.74,'box',14.35,3.48,.18,anthracite,24.125,true,'fond');
     for(const x of [-7,7]){
-      garage(x,8.52,1.7,'box',.18,3.4,2.62,atelier,24,true,'retour');
-      for(const z of [3.65,9.5])garage(x,z,1.73,'box',.18,3.46,.18,acier,0,true,'poteau');
+      garage(x,8.52,1.7,'box',.18,3.4,2.62,atelier,24.125,true,'retour');
+      for(const z of [3.65,9.5])garage(x,z,1.73,'box',.18,3.46,.18,acier,.25,true,'poteau');
     }
     for(const x of [-4.7,0,4.7]){
-      garage(x,6.45,3.32,'box',.10,.19,6.55,acier,0,true);
+      garage(x,6.45,3.32,'box',.10,.19,6.55,acier,.25,true);
       const lampe=garage(x,4.35,3.34,'box',2.4,.04,.12,ivoire,16); lampe.emissive=.75;
     }
     // Contraste à distance : un seul numéro de box, formé de deux traits, et une baie de matériel à sa droite.
-    garage(4.9,2.90,3.53,'box',1.45,.42,.06,atelier,24,true,'enseigne');
+    // Tôle peinte écaillée (24.125) pour l'enseigne et le bâti de l'établi, acier galvanisé (.25) pour son plateau.
+    garage(4.9,2.90,3.53,'box',1.45,.42,.06,atelier,24.125,true,'enseigne');
     for(const x of [4.70,5.08])garage(x,2.856,3.54,'box',.075,.28,.025,ivoire,16,true);
-    garage(.45,8.7,.58,'bevel',4.35,1.12,.92,atelier,24,true,'etabli');
-    garage(.45,8.7,1.17,'box',4.5,.1,1.04,acier,0);
+    garage(.45,8.7,.58,'bevel',4.35,1.12,.92,atelier,24.125,true,'etabli');
+    garage(.45,8.7,1.17,'box',4.5,.1,1.04,acier,.25);
     for(const x of [-.65,.85]){
       garage(x,8.94,1.71,'box',1.25,.74,.15,anthracite,0);
       garage(x,8.85,1.71,'box',1.10,.58,.035,[.075,.32,.34],16);
       for(let n=0;n<3;n++)garage(x-.2,8.826,1.55+n*.11,'box',.36+n*.15,.021,.015,ivoire,16);
     }
+    // Tôle peinte écaillée (24.125) et poignées en aluminium brossé (.375) sur les servantes d'atelier.
     for(const x of [-4.65,4.4]){
-      garage(x,7.55,.58,'bevel',1.5,.9,.72,orange,24,true,'servante');
-      for(let j=0;j<3;j++)garage(x,7.17,.38+.22*j,'box',1.23,.035,.04,acier,0);
+      garage(x,7.55,.58,'bevel',1.5,.9,.72,orange,24.125,true,'servante');
+      for(let j=0;j<3;j++)garage(x,7.17,.38+.22*j,'box',1.23,.035,.04,acier,.375);
       for(const h of [-.53,.53])garage(x+h,7.50,.14,'bevel',.16,.22,.46,anthracite,7);
     }
     for(const x of [-5.7,-4.7])for(let n=0;n<3;n++)
       garage(x,8.86,.16+n*.29,'cylinder',.76,.28,.76,gomme,7,n===2,'stock-pneus');
     // Tourelle incendie, enrouleur et alimentation par le haut : aucune conduite en travers de la voie rapide.
+    // Tôle peinte écaillée (24.125) et acier galvanisé (.25) pour les extincteurs muraux et la potence articulée.
     for(const x of [-2.4,-1.96]){
-      garage(x,8.05,.48,'cylinder',.29,.89,.29,rouge,24,false,'extincteur');
-      garage(x,8.05,.98,'bevel',.21,.12,.15,acier,0);
+      garage(x,8.05,.48,'cylinder',.29,.89,.29,rouge,24.125,false,'extincteur');
+      garage(x,8.05,.98,'bevel',.21,.12,.15,acier,.25);
     }
-    garage(-.85,4.0,2.1,'box',.22,4.2,.22,acier,0,true,'colonne-flexible');
-    garage(-.85,2.75,4.05,'box',.2,.22,2.70,acier,0,true,'fleche-flexible');
-    garage(-.85,1.53,3.89,'sphere',.42,.42,.42,orange,24);
+    garage(-.85,4.0,2.1,'box',.22,4.2,.22,acier,.25,true,'colonne-flexible');
+    garage(-.85,2.75,4.05,'box',.2,.22,2.70,acier,.25,true,'fleche-flexible');
+    garage(-.85,1.53,3.89,'sphere',.42,.42,.42,orange,24.125);
     for(const x of [-2.65,2.65])garage(x,0,.022,'box',.13,.027,2.58,ivoire,24,false,'repere-arret');
     for(const z of [-1.23,1.23])garage(0,z,.022,'box',5.18,.027,.10,orange,24,false,'repere-arret');
     livrer(f.x,f.z);
@@ -285,7 +291,8 @@
       // le pilote sorti de sa voiture, sans outil : couleurs propres, celles de la livrée de la voiture servie (vetirPilote)
       for(const o of parts){o.teinte=o.color===tissu?'combi':o===m.casquette?'casque':o===m.lisere||o===m.plastron?'couleur':null;o.color=o.color.slice();}
     }else{
-      m.perche=p('cylinder',[.04,1,.04],acier,0); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
+      // Aluminium brossé (.375) pour la perche de la sucette du chef de stand.
+      m.perche=p('cylinder',[.04,1,.04],acier,.375); m.disque=p('cylinder',[.45,.055,.45],rouge.slice(),16);
       m.barre=p('bevel',[.021,.045,.29],ivoire,16,1);
     }
     // incendie au box (mécaniciens en feu, plus bas) : ceux qui peuvent prendre feu, les pompiers qui les secourent
@@ -1636,8 +1643,9 @@
     if(eq.piloteDehors>=0&&v?.id===eq.piloteDehors)dessinerPilote(eq,eq.pilote,t,detail,out);
     if(!eq.lampes){
       const pied=ancrage(eq.c,eq.box.s+3.35,eq.box.d+eq.cote*2.42);
+      // Aluminium brossé (.375) pour le mât du feu de sortie de stand.
       eq.lampes=[piece('bevel',[.19,.53,.26],0,anthracite),piece('sphere',[.10,.14,.14],16,rouge),piece('sphere',[.10,.14,.14],16,vert),
-        piece('cylinder',[.065,1.72,.065],0,acier)];
+        piece('cylinder',[.065,1.72,.065],.375,acier)];
       eq.lampes.forEach((o,j)=>{
         const dep=j===1||j===2?-.10:0;
         xyz(o.p,pied.x+pied.tx*dep,pied.y+[1.95,2.08,1.83,.88][j],pied.z+pied.tz*dep);o.r[1]=-pied.cap;

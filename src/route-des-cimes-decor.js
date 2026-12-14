@@ -134,11 +134,12 @@
         { shape: lacForme, p: [lacX, lacY, lacZ], s: [78, .6, 56], r: [0, -f.cap + .3, 0], mat: 12, color: [.07, .24, .34], lieuCimes: "Lac de l'Aiglière" }
       ];
       const rocheForme = B.lieux ? 'bitume-lieu-rocher-alpin' : 'octa';
+      // Roche calcaire (23.25) pour les blocs naturels qui bordent le lac alpin.
       for (let k = 0; k < 10; k++) {
         const a = k * Math.PI / 5 + Math.sin(k * 2.9) * 0.28;
         const rRad = 0.84 + Math.sin(k * 3.7) * 0.18;
         const rx = lacX + Math.cos(a) * 36 * rRad, rz = lacZ + Math.sin(a) * 25 * rRad;
-        lacObj.push({ shape: rocheForme, p: [rx, lacY + .7, rz], s: [4.2 + (k % 3) * 1.4, 2.1 + (k % 2), 3.6 + (k % 3)], r: [Math.sin(k) * .12, a + k * .6, Math.cos(k) * .09], mat: 23, color: [.46, .45, .42], lieuCimes: "Lac de l'Aiglière" });
+        lacObj.push({ shape: rocheForme, p: [rx, lacY + .7, rz], s: [4.2 + (k % 3) * 1.4, 2.1 + (k % 2), 3.6 + (k % 3)], r: [Math.sin(k) * .12, a + k * .6, Math.cos(k) * .09], mat: 23.25, color: [.46, .45, .42], lieuCimes: "Lac de l'Aiglière" });
       }
       ajouter(lacObj, [lacObj[0]], lacX, lacZ);
       const site = { x, z, sol, bas: solBas - 1.4, a: f.cap, l, w, h: 5.2, theme: 'montagne', graine: c.graine,

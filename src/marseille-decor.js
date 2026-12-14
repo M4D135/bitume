@@ -834,7 +834,8 @@
       add({ shape: 'box', p: [x - Math.cos(yaw) * longueur * 0.08, yEau + 1.12, z + Math.sin(yaw) * longueur * 0.08], s: [longueur * 0.44, 0.68, larg * 0.72], r: [0, yaw, 0], mat: 1, color: [0.96, 0.96, 0.94] }, false, x, z);
       if (voilier) {
         const hMat = 8.5 + hache(seed, 29) * 5.5;
-        add({ shape: 'cylinder', p: [x, yEau + 0.9 + hMat * 0.5, z], s: [0.14, hMat, 0.14], r: [0, 0, 0], mat: 0, color: [0.86, 0.88, 0.90] }, true, x, z);
+        // Aluminium brossé (.375) pour les mâts anodisés des voiliers amarrés.
+        add({ shape: 'cylinder', p: [x, yEau + 0.9 + hMat * 0.5, z], s: [0.14, hMat, 0.14], r: [0, 0, 0], mat: .375, color: [0.86, 0.88, 0.90] }, true, x, z);
         // Bôme & voile ferlée blanche
         add({ shape: 'box', p: [x - Math.cos(yaw) * 1.4, yEau + 2.4, z + Math.sin(yaw) * 1.4], s: [3.2, 0.26, 0.24], r: [0, yaw, 0], mat: 13.2, color: [0.96, 0.95, 0.90] }, false, x, z);
       }
@@ -850,8 +851,9 @@
       const yTop = pArc.y + 6.4;
       const y1 = Math.min(pArc.y, terr ? terr.sol(p1x, p1z) : pArc.y) - 1.5;
       const y2 = Math.min(pArc.y, terr ? terr.sol(p2x, p2z) : pArc.y) - 1.5;
-      const pil1 = { shape: 'box', p: [p1x, (yTop + y1) * 0.5, p1z], s: [0.85, yTop - y1, 0.85], r: [0, -pArc.cap, 0], mat: 22, color: [0.92, 0.92, 0.90] };
-      const pil2 = { shape: 'box', p: [p2x, (yTop + y2) * 0.5, p2z], s: [0.85, yTop - y2, 0.85], r: [0, -pArc.cap, 0], mat: 22, color: [0.92, 0.92, 0.90] };
+      // Béton banché (22.375) pour les deux piles du portique de départ du Vieux-Port.
+      const pil1 = { shape: 'box', p: [p1x, (yTop + y1) * 0.5, p1z], s: [0.85, yTop - y1, 0.85], r: [0, -pArc.cap, 0], mat: 22.375, color: [0.92, 0.92, 0.90] };
+      const pil2 = { shape: 'box', p: [p2x, (yTop + y2) * 0.5, p2z], s: [0.85, yTop - y2, 0.85], r: [0, -pArc.cap, 0], mat: 22.375, color: [0.92, 0.92, 0.90] };
       const poutre = { shape: 'box', p: [pArc.x, yTop + 0.45, pArc.z], s: [1.05, 1.0, latP * 2 + 1.4], r: [0, -pArc.cap, 0], mat: 1, color: [0.05, 0.56, 0.92] };
       const bande = { shape: 'box', p: [pArc.x - pArc.tx * 0.55, yTop + 0.45, pArc.z - pArc.tz * 0.55], s: [0.06, 0.46, latP * 2 + 0.6], r: [0, -pArc.cap, 0], mat: 16, color: [0.96, 0.98, 1.0], emissive: 0.45 };
       add(pil1, true, p1x, p1z);
@@ -876,7 +878,8 @@
         const p = getPos(s);
         const px = p.x + p.rx * 36, pz = p.z + p.rz * 36;
         if (degage(px, pz, 12)) {
-          add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: 26, color: [0.46, 0.34, 0.22] }, false, px, pz);
+          // Bois gris vieilli (26.125) pour le platelage des pontons flottants du Vieux-Port.
+          add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: 26.125, color: [0.46, 0.34, 0.22] }, false, px, pz);
         }
       }
       // 28 voiliers et yachts du Vieux-Port (strictement dans l'eau d >= 18 m)
@@ -941,8 +944,9 @@
         for (const cote of [-1, 1]) {
           add({ shape: 'bevel', p: [hx + cote * 24, hy + 21.5, hz], s: [16, 3.4, 23], r: [0, 0, 0], mat: 13.2, color: [0.87, 0.82, 0.72] }, true, hx + cote * 24, hz);
         }
-        add({ shape: 'box', p: [hx, hy + 13.5, hz + 11.6], s: [18, 1.2, 1.6], r: [0, 0, 0], mat: 22, color: [0.80, 0.75, 0.66] }, false, hx, hz);
-        add({ shape: 'bevel', p: [hx, hy + 21.2, hz], s: [57, 2.4, 23], r: [0, 0, 0], mat: 22, color: [0.42, 0.44, 0.46] }, true, hx, hz);
+        // Pierre de taille (23.125) pour le balcon central et zinc (24.375) pour la toiture grise de l'Hôtel de Ville.
+        add({ shape: 'box', p: [hx, hy + 13.5, hz + 11.6], s: [18, 1.2, 1.6], r: [0, 0, 0], mat: 23.125, color: [0.80, 0.75, 0.66] }, false, hx, hz);
+        add({ shape: 'bevel', p: [hx, hy + 21.2, hz], s: [57, 2.4, 23], r: [0, 0, 0], mat: 24.375, color: [0.42, 0.44, 0.46] }, true, hx, hz);
       }
       // Le Panier : ruelles et trois buttes — immeubles relevés, ocre/rose/paille
       const pasPan = isLow ? 2 : 1;
@@ -963,7 +967,8 @@
         ) - 2.6 : 20;
         add({ shape: 'box', p: [cx3, cy3 + 9, cz3], s: [8.5, 18, 8.5], r: [0, 0, 0], mat: 23.125, color: [0.84, 0.79, 0.68] }, true, cx3, cz3);
         add({ shape: 'box', p: [cx3, cy3 + 19.2, cz3], s: [9.6, 2.6, 9.6], r: [0, 0, 0], mat: 23.125, color: [0.80, 0.74, 0.62] }, true, cx3, cz3);
-        add({ shape: 'bevel', p: [cx3, cy3 + 21.4, cz3], s: [8.0, 2.2, 8.0], r: [0, PI * 0.25, 0], mat: 23, color: [0.55, 0.50, 0.44] }, true, cx3, cz3);
+        // Pierre de taille (23.125) pour la flèche maçonnée du clocher des Accoules.
+        add({ shape: 'bevel', p: [cx3, cy3 + 21.4, cz3], s: [8.0, 2.2, 8.0], r: [0, PI * 0.25, 0], mat: 23.125, color: [0.55, 0.50, 0.44] }, true, cx3, cz3);
       }
       // Notre-Dame-des-Accoules (église XIXe siècle reprise sur les fondations).
       // Nef ancrée min des coins − 2,6 m (audit marseille-fin : avant, 0,54 m d'arête
@@ -995,7 +1000,8 @@
           terr.sol(jx, jz)
         ) : 4;
         add({ shape: 'box', p: [jx, jy + jh * 0.5 - 1.5, jz], s: [jw, jh + 3, jp], r: [0, 0, 0], mat: 13.2, color: PALETTES_JOLIETTE.fac[j % PALETTES_JOLIETTE.fac.length] }, true, jx, jz);
-        add({ shape: 'bevel', p: [jx, jy + jh + 0.8, jz], s: [jw + 0.6, 2.0, jp + 0.6], r: [0, 0, 0], mat: 22, color: PALETTES_JOLIETTE.toit[j % 2] }, true, jx, jz);
+        // Zinc (24.375) pour les toitures grises des immeubles modernes de la Joliette.
+        add({ shape: 'bevel', p: [jx, jy + jh + 0.8, jz], s: [jw + 0.6, 2.0, jp + 0.6], r: [0, 0, 0], mat: 24.375, color: PALETTES_JOLIETTE.toit[j % 2] }, true, jx, jz);
         add({ shape: 'box', p: [jx, jy + jh * 0.55, jz + jp * 0.5 + 0.1], s: [jw - 2, jh * 0.5, 0.3], r: [0, 0, 0], mat: 7, color: [0.16, 0.22, 0.28] }, false, jx, jz);
       }
       // Ombrière du Vieux-Port (Norman Foster & Partners, Michel Desvigne, 2013) :
@@ -1014,7 +1020,8 @@
           const fx = ox + Math.cos(a) * 17, fz = oz + Math.sin(a) * 7.5;
           const pied = terr ? terr.sol(fx, fz) : oy;
           const haut = oy + 6.0, bas = pied - 0.6;
-          add({ shape: 'cylinder', p: [fx, (haut + bas) * 0.5, fz], s: [0.30, haut - bas, 0.30], r: [0, 0, 0], mat: 0, color: [0.80, 0.82, 0.85] }, false, ox, oz);
+          // Aluminium brossé (.375) pour les huit pilotis métalliques élancés de l'Ombrière.
+          add({ shape: 'cylinder', p: [fx, (haut + bas) * 0.5, fz], s: [0.30, haut - bas, 0.30], r: [0, 0, 0], mat: .375, color: [0.80, 0.82, 0.85] }, false, ox, oz);
         }
       }
       // MuCEM (Rudy Ricciotti + Roland Carta, 2013) : parallélépipède de 72 m de côté,
@@ -1047,7 +1054,8 @@
         }
         // Passerelle sur la darse, du toit du MuCEM à la place d'armes du fort Saint-Jean
         // (relief RGE ALTI : rocher du fort à 18-24 m, de l'autre côté de la darse).
-        add({ shape: 'box', p: [-970, 19.6, 8.5], s: [76, 0.5, 3.5], r: [0, -1.078, 0], mat: 22, color: [0.85, 0.85, 0.83] }, true, -970, 8.5);
+        // Béton banché (22.375) pour le tablier en béton de la passerelle reliant le MuCEM au fort Saint-Jean.
+        add({ shape: 'box', p: [-970, 19.6, 8.5], s: [76, 0.5, 3.5], r: [0, -1.078, 0], mat: 22.375, color: [0.85, 0.85, 0.83] }, true, -970, 8.5);
       }
       // Fort Saint-Jean et tour du Roi René (Clerville ; calcaire rose de La Couronne),
       // sur son rocher au bord de la passe : plateau de 18 à 24 m relevé sur le RGE ALTI autour de
@@ -1065,7 +1073,8 @@
           add({ shape: 'box', p: [fx + b[0], fy + 4, fz + b[1]], s: [14, 8, 14], r: [0, 0.3 + PI * 0.25, 0], mat: 23.125, color: [0.78, 0.66, 0.55] }, true, fx + b[0], fz + b[1]);
         }
         add({ shape: 'box', p: [fx + 18, fy + 11, fz - 14], s: [11, 22, 11], r: [0, 0, 0], mat: 23.125, color: [0.82, 0.70, 0.58] }, true, fx + 18, fz - 14);
-        add({ shape: 'bevel', p: [fx + 18, fy + 23, fz - 14], s: [12.5, 2.4, 12.5], r: [0, 0, 0], mat: 23, color: [0.76, 0.64, 0.53] }, true, fx + 18, fz - 14);
+        // Pierre de taille (23.125) pour le couronnement maçonné de la tour du Roi René.
+        add({ shape: 'bevel', p: [fx + 18, fy + 23, fz - 14], s: [12.5, 2.4, 12.5], r: [0, 0, 0], mat: 23.125, color: [0.76, 0.64, 0.53] }, true, fx + 18, fz - 14);
       }
       // Fort Saint-Nicolas (Clerville, 1660-1664) : haut fort losange à quatre
       // bastions d'angle, bas fort et queue d'hirondelle vers la passe, chapelle —
@@ -1097,15 +1106,16 @@
           terr.sol(px, pz)
         ) - 2.6 : 18;
         const pierre = [0.87, 0.83, 0.74], mans = [0.30, 0.32, 0.36];
+        // Ardoise (23.875) pour les toitures mansardées sombres et dalles calcaires (22.125) pour la terrasse du palais du Pharo.
         add({ shape: 'box', p: [px, py + 8, pz], s: [44, 16, 18], r: [0, 0, 0], mat: 13.2, color: pierre }, true, px, pz);
-        add({ shape: 'bevel', p: [px, py + 17, pz], s: [45, 2.6, 19], r: [0, 0, 0], mat: 22, color: mans }, true, px, pz);
+        add({ shape: 'bevel', p: [px, py + 17, pz], s: [45, 2.6, 19], r: [0, 0, 0], mat: 23.875, color: mans }, true, px, pz);
         for (const cote of [-1, 1]) {
           add({ shape: 'box', p: [px + cote * 34, py + 6.5, pz + 3], s: [24, 13, 15], r: [0, 0, 0], mat: 13.2, color: [0.85, 0.81, 0.72] }, true, px + cote * 34, pz + 3);
-          add({ shape: 'bevel', p: [px + cote * 34, py + 14, pz + 3], s: [25, 2.2, 16], r: [0, 0, 0], mat: 22, color: mans }, true, px + cote * 34, pz + 3);
+          add({ shape: 'bevel', p: [px + cote * 34, py + 14, pz + 3], s: [25, 2.2, 16], r: [0, 0, 0], mat: 23.875, color: mans }, true, px + cote * 34, pz + 3);
         }
         add({ shape: 'box', p: [px, py + 9.5, pz - 8], s: [14, 19, 8], r: [0, 0, 0], mat: 13.2, color: [0.89, 0.85, 0.76] }, true, px, pz - 8);
-        add({ shape: 'bevel', p: [px, py + 20, pz - 8], s: [15, 2.6, 9], r: [0, 0, 0], mat: 22, color: mans }, true, px, pz - 8);
-        add({ shape: 'box', p: [px + 32, py + 0.8, pz - 14], s: [40, 1.6, 10], r: [0, 0, 0], mat: 22, color: [0.84, 0.80, 0.72] }, true, px + 32, pz - 14);
+        add({ shape: 'bevel', p: [px, py + 20, pz - 8], s: [15, 2.6, 9], r: [0, 0, 0], mat: 23.875, color: mans }, true, px, pz - 8);
+        add({ shape: 'box', p: [px + 32, py + 0.8, pz - 14], s: [40, 1.6, 10], r: [0, 0, 0], mat: 22.125, color: [0.84, 0.80, 0.72] }, true, px + 32, pz - 14);
       }
     }
 
@@ -1146,7 +1156,8 @@
         if (!isLow) {
           for (const sens of [-1, 1]) {
             const ax = pos.x + pos.tx * sens * 4.5, az = pos.z + pos.tz * sens * 4.5;
-            add({ shape: 'bevel', p: [ax, topY - 2.6, az], s: [5.5, 4.4, c.largeur + 0.8], r: [0, -pos.cap, 0], mat: 23, color: [0.76, 0.72, 0.63] }, false, ax, az);
+            // Pierre de taille (23.125) pour les retombées d'arches maçonnées du viaduc du Vallon des Auffes.
+            add({ shape: 'bevel', p: [ax, topY - 2.6, az], s: [5.5, 4.4, c.largeur + 0.8], r: [0, -pos.cap, 0], mat: 23.125, color: [0.76, 0.72, 0.63] }, false, ax, az);
           }
         }
       }
@@ -1240,7 +1251,8 @@
           const ang = B.decor && B.decor.angles ? B.decor.angles(...B.decor.base([P.tx, c.pente[P.idx] || 0, P.tz], [0, 1, 0])) : [0, -P.cap, 0];
           for (const cote of [-1, 1]) {
             const dT = cote * (w + 1.15 + (larg - w - 1.15) / 2), tx = P.x + P.rx * dT, tz = P.z + P.rz * dT;
-            add({ shape: 'box', p: [tx, P.y - 0.2, tz], s: [segL + 0.05, 0.6, larg - w - 1.15], r: ang, mat: 22, color: [0.66, 0.65, 0.62] }, false, tx, tz);
+            // Dalles calcaires (22.125) sur les trottoirs des ponts maçonnés de la Corniche.
+            add({ shape: 'box', p: [tx, P.y - 0.2, tz], s: [segL + 0.05, 0.6, larg - w - 1.15], r: ang, mat: 22.125, color: [0.66, 0.65, 0.62] }, false, tx, tz);
             const dC = cote * (larg + 0.12), cx = P.x + P.rx * dC, cz = P.z + P.rz * dC;
             add({ shape: 'box', p: [cx, P.y - 0.62, cz], s: [segL + 0.05, 0.42, 0.34], r: ang, mat: 23.125, color: teinte(k + 90, 1.04) }, true, cx, cz);
             const dP = cote * (larg - 0.22), px = P.x + P.rx * dP, pz = P.z + P.rz * dP;
@@ -1264,7 +1276,8 @@
         const p = getPos(s);
         const bx = p.x + p.rx * (w + 1.95), bz = p.z + p.rz * (w + 1.95);
         if (!degage(bx, bz, 1.3)) continue;
-        add({ shape: 'box', p: [bx, p.y + 0.42, bz], s: [12.1, 0.84, 0.56], r: [0, -p.cap, 0], mat: 22, color: [0.90, 0.89, 0.86] }, false, bx, bz);
+        // Béton banché (22.375) pour le banc-parapet continu en béton armé de la Corniche Kennedy.
+        add({ shape: 'box', p: [bx, p.y + 0.42, bz], s: [12.1, 0.84, 0.56], r: [0, -p.cap, 0], mat: 22.375, color: [0.90, 0.89, 0.86] }, false, bx, bz);
       }
 
       // Lampadaires de la promenade (du Vieux-Port jusqu'au Prado) — globes chauds visibles de nuit !
@@ -1274,9 +1287,10 @@
         const p = getPos(s);
         const lx = p.x + p.rx * (w + 2.45), lz = p.z + p.rz * (w + 2.45);
         if (!degage(lx, lz, 1.8)) continue;
-        add({ shape: 'cylinder', p: [lx, p.y + 3.1, lz], s: [0.14, 6.2, 0.14], r: [0, 0, 0], mat: 0, color: [0.16, 0.19, 0.22] }, false, lx, lz);
+        // Acier galvanisé (.25) pour le fût et la crosse métalliques des lampadaires de la promenade.
+        add({ shape: 'cylinder', p: [lx, p.y + 3.1, lz], s: [0.14, 6.2, 0.14], r: [0, 0, 0], mat: .25, color: [0.16, 0.19, 0.22] }, false, lx, lz);
         const gx = lx - p.rx * 0.75, gz = lz - p.rz * 0.75;
-        add({ shape: 'box', p: [lx - p.rx * 0.35, p.y + 6.1, lz - p.rz * 0.35], s: [0.10, 0.10, 0.9], r: [0, -p.cap, 0], mat: 0, color: [0.16, 0.19, 0.22] }, false, lx, lz);
+        add({ shape: 'box', p: [lx - p.rx * 0.35, p.y + 6.1, lz - p.rz * 0.35], s: [0.10, 0.10, 0.9], r: [0, -p.cap, 0], mat: .25, color: [0.16, 0.19, 0.22] }, false, lx, lz);
         add({ shape: 'sphere', p: [gx, p.y + 6.0, gz], s: [0.46, 0.46, 0.46], r: [0, 0, 0], mat: 5, color: [1.0, 0.88, 0.62], emissive: 1.55 }, false, lx, lz);
       }
 
@@ -1332,7 +1346,8 @@
 
       // Bastion fortifié en pierre calcaire ancré profondément dans le sommet
       add({ shape: 'box', p: pt(0, 2.0, 0), s: [58, 22, 36], r: [0, -yawND, 0], mat: 23.125, color: [0.84, 0.80, 0.72] }, true, nd.x, nd.z);
-      add({ shape: 'box', p: pt(0, 14.2, 0), s: [48, 3.2, 28], r: [0, -yawND, 0], mat: 22, color: [0.88, 0.85, 0.78] }, true, nd.x, nd.z);
+      // Dalles calcaires (22.125) pour le parvis supérieur de Notre-Dame de la Garde.
+      add({ shape: 'box', p: pt(0, 14.2, 0), s: [48, 3.2, 28], r: [0, -yawND, 0], mat: 22.125, color: [0.88, 0.85, 0.78] }, true, nd.x, nd.z);
       // Nef romano-byzantine rayée blanc calcaire & vert/gris sombre
       const yNef = 15.8;
       for (let b = 0; b < 5; b++) {
@@ -1351,7 +1366,8 @@
         add({ shape: 'box', p: pt(-13, yNef + b * 5.125 + 2.5625, 0), s: [10.4, 5.145, 10.4], r: [0, -yawND, 0], mat: 23.125, color: col }, true, nd.x, nd.z);
       }
       // Tourelle-piédestal de 12,5 m sur le clocher (accès octogonal côté sud, fermé au public)
-      add({ shape: 'cylinder', p: pt(-13, yNef + 41 + 6.25, 0), s: [7.0, 12.5, 7.0], r: [0, 0, 0], mat: 23, color: [0.90, 0.88, 0.82] }, true, nd.x, nd.z);
+      // Pierre de taille (23.125) pour la tourelle-piédestal maçonnée qui porte la statue.
+      add({ shape: 'cylinder', p: pt(-13, yNef + 41 + 6.25, 0), s: [7.0, 12.5, 7.0], r: [0, 0, 0], mat: 23.125, color: [0.90, 0.88, 0.82] }, true, nd.x, nd.z);
       // LA BONNE MÈRE : statue monumentale de 11,2 m en cuivre doré à la feuille
       // (Vierge à l'Enfant, bouquet à la main droite ; restauration 2025).
       const yStat = yNef + 41 + 12.5;
@@ -1380,7 +1396,8 @@
           if (!degage(px, pz, 12)) continue;
           const py = terr ? terr.sol(px, pz) : 1.0;
           if (py < 0.2) continue;
-          add({ shape: 'cylinder', p: [px, py + 1.3, pz], s: [0.12, 2.6, 0.12], r: [0, 0, 0], mat: 0, color: [0.86, 0.86, 0.84] }, false, px, pz);
+          // Aluminium brossé (.375) pour les mâts des parasols des plages du Prado.
+          add({ shape: 'cylinder', p: [px, py + 1.3, pz], s: [0.12, 2.6, 0.12], r: [0, 0, 0], mat: .375, color: [0.86, 0.86, 0.84] }, false, px, pz);
           add({ shape: 'bevel', p: [px, py + 2.65, pz], s: [3.2, 0.55, 3.2], r: [0, hache(k, 811) * PI, 0], mat: 16, color: COUL_P[k % COUL_P.length] }, false, px, pz);
         }
       }
@@ -1391,8 +1408,9 @@
       const a1x = pArr.x + pArr.rx * latA, a1z = pArr.z + pArr.rz * latA;
       const a2x = pArr.x - pArr.rx * latA, a2z = pArr.z - pArr.rz * latA;
       const yTopA = pArr.y + 6.5;
-      add({ shape: 'box', p: [a1x, pArr.y + 3.0, a1z], s: [0.85, 7.5, 0.85], r: [0, -pArr.cap, 0], mat: 0, color: [0.22, 0.24, 0.28] }, true, a1x, a1z);
-      add({ shape: 'box', p: [a2x, pArr.y + 3.0, a2z], s: [0.85, 7.5, 0.85], r: [0, -pArr.cap, 0], mat: 0, color: [0.22, 0.24, 0.28] }, true, a2x, a2z);
+      // Aluminium brossé (.375) pour les deux montants métalliques du portique d'arrivée.
+      add({ shape: 'box', p: [a1x, pArr.y + 3.0, a1z], s: [0.85, 7.5, 0.85], r: [0, -pArr.cap, 0], mat: .375, color: [0.22, 0.24, 0.28] }, true, a1x, a1z);
+      add({ shape: 'box', p: [a2x, pArr.y + 3.0, a2z], s: [0.85, 7.5, 0.85], r: [0, -pArr.cap, 0], mat: .375, color: [0.22, 0.24, 0.28] }, true, a2x, a2z);
       add({ shape: 'box', p: [pArr.x, yTopA + 0.45, pArr.z], s: [1.05, 1.05, latA * 2 + 1.4], r: [0, -pArr.cap, 0], mat: 1, color: [0.04, 0.54, 0.90] }, true, pArr.x, pArr.z);
       // Damier d'arrivée peint sur l'asphalte
       for (let k = 0; k < 12; k++) {
@@ -1428,11 +1446,12 @@
         const marbre = [0.95, 0.94, 0.91];
         const socleC = [0.89, 0.87, 0.82];
         // Esplanade circulaire + bassin bleu méditerranéen du rond-point
-        add({ shape: 'cylinder', p: [dx, dy + 0.25, dz], s: [16.5, 1.8, 16.5], r: [0, 0, 0], mat: 22, color: socleC }, true, dx, dz);
+        // Dalles calcaires (22.125) pour l'esplanade circulaire et pierre de taille (23.125) pour le socle du David.
+        add({ shape: 'cylinder', p: [dx, dy + 0.25, dz], s: [16.5, 1.8, 16.5], r: [0, 0, 0], mat: 22.125, color: socleC }, true, dx, dz);
         add({ shape: 'cylinder', p: [dx, dy + 1.18, dz], s: [13.2, 0.24, 13.2], r: [0, 0, 0], mat: 12, color: [0.06, 0.48, 0.66] }, true, dx, dz);
         // Socle de pierre bas : la statue réelle mesure 4 m, sans piédestal monumental
-        add({ shape: 'box', p: [dx, dy + 2.0, dz], s: [3.6, 1.6, 3.6], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
-        add({ shape: 'box', p: [dx, dy + 2.95, dz], s: [4.1, 0.36, 4.1], r: [0, yawD, 0], mat: 22, color: socleC }, true, dx, dz);
+        add({ shape: 'box', p: [dx, dy + 2.0, dz], s: [3.6, 1.6, 3.6], r: [0, yawD, 0], mat: 23.125, color: socleC }, true, dx, dz);
+        add({ shape: 'box', p: [dx, dy + 2.95, dz], s: [4.1, 0.36, 4.1], r: [0, yawD, 0], mat: 23.125, color: socleC }, true, dx, dz);
         // David, 4 m de marbre de Carrare : jambes contrapposto, torse, épaules, bras, tête
         const yS = dy + 3.13;
         const cs = Math.cos(aD), sn = Math.sin(aD);
@@ -1471,7 +1490,8 @@
       const cy4 = terr ? terr.sol(cx4, cz4) : 16;
       // Place ancrée 0,5 m sous le sol du centre (audit marseille-fin : avant, bord
       // d'arête à 0,10 m au-dessus du terrain de la butte) ; le haut reste affleurant.
-      add({ shape: 'box', p: [cx4, cy4, cz4], s: [34, 1.0, 34], r: [0, 0, 0], mat: 22, color: [0.76, 0.72, 0.66] }, false, cx4, cz4);
+      // Pavés de granit (21.25) pour le sol pavé de la place du Cours Julien.
+      add({ shape: 'box', p: [cx4, cy4, cz4], s: [34, 1.0, 34], r: [0, 0, 0], mat: 21.25, color: [0.76, 0.72, 0.66] }, false, cx4, cz4);
       const NB4 = isLow ? 5 : 7;
       for (let k = 0; k < NB4; k++) {
         const a4 = k / NB4 * PI * 2 + 0.35;

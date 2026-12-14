@@ -79,11 +79,12 @@ photo »), librecorsa.org/play, et github.com/Leonxlnx/Strada (« jeu avec sourc
 
 ## 6. Travaux en vol au moment du relais
 
-1. **Agent Antigravity, matières du décor.** Dossier `~/Projects/bitume-wt/agent-matieres` (branche locale
-   `agent/matieres-decor-20261214`), consigne `MISSION-MATIERES.md`, rapport attendu `RAPPORT-MATIERES.md` terminé par
-   la ligne `FIN-RAPPORT-MATIERES`. Il n'enregistre rien. À faire : lire son rapport, relire son diff objet par objet,
-   relancer les contrôles du décor, voir le résultat en course, puis reporter dans la copie fusion. S'il n'a rien
-   rendu, reprendre sa consigne toi-même.
+1. **Agent Antigravity, matières du décor : relu et intégré le 15/12.** Il s'est arrêté sans rapport après avoir changé
+   la matière d'une centaine d'objets dans sept fichiers (stands, panneaux, portiques, passerelles, monuments de
+   Marseille, rochers). Son diff a été relu jeton par jeton (aucune géométrie touchée) et reporté dans la copie fusion,
+   moins deux points : la laine des spectateurs selon la saison (une saison ne change que les couleurs) et le béton et
+   la peinture « pilotes » (restés 22 et 24). Son dossier `~/Projects/bitume-wt/agent-matieres` peut être retiré.
+   Restent sans emploi : laine 18.375, écorces de palmier 25.875 et d'olivier 25.75 (aucun arbre de ce genre).
 2. **Trois missions écrites, non envoyées** (`vague-8/`) : `01-gants.txt` (gants en cuir, plis et coutures, méthode de
    loft de `art/cockpit-hands.py` de Strada, licence MIT, mention en tête de fichier), `02-lettrage-pneus.txt`
    (lettrage en relief du flanc), `03-visserie.txt` (vis, attaches quart de tour et rivets autour du poste). Tu peux
@@ -152,9 +153,9 @@ Lettrage du flanc (mission 02), jante travaillée (rayons, écrou, bord clair), 
   survol) : la mesurer dans une fenêtre visible.
 
 ### E. Matières
-Intégrer le lot de l'agent (§ 6). Sans emploi avant lui : dalles calcaires 22.125, pavés 21.25, bois gris 26.125, acier
-rouillé 23.625, aluminium brossé .375, laine 18.375, ardoise 23.875, tuiles plates 23.75, écorces de palmier 25.875 et
-d'olivier 25.75. `MATIERES_PILOTES.roche` reste 23 ; les encadrements `portail-tunnel` restent en matière 3.
+Le lot de l'agent est intégré (§ 6). Restent sans emploi : acier rouillé 23.625 (à vérifier), laine 18.375, écorces de
+palmier 25.875 et d'olivier 25.75. Voir le rendu des stands et de Marseille en course avant de juger le lot fini.
+`MATIERES_PILOTES` ne change pas ; les encadrements `portail-tunnel` restent en matière 3.
 
 ### F. Finesse en course partout
 - Brancher sur `B.zonesDetail` les familles listées dans `docs/demandes/zones-detail-20261214.md` (arbres, voitures,
@@ -180,6 +181,11 @@ les anciens rétroviseurs) à réécrire pour la nouvelle carrosserie ; empattem
 - Un flanc de pneu court (avant, 62 mm) retourne des facettes si deux points du profil se suivent de trop près :
   `node …/faces-pneu.cjs` doit afficher « formes fautives 0 ».
 - Changer une matière de famille peut casser une logique qui la cible (pierres procédurales sur la matière 23).
+  `MATIERES_PILOTES` reste { asphalte 21, béton 22, roche 23, peinture 24 } : `vegetation.test.mjs` les cherche.
+- Une saison ne change que les couleurs : `saisons.test.mjs` compare les scènes d'été et d'hiver hors `color`.
+- L'appel `rendu.draw(cam, sortie, …)` de la course doit tenir sur une seule ligne : `meteo.test.mjs` l'extrait ainsi
+  et l'exécute dans un bac à sable (d'où la garde `typeof optiqueCourse`). Ce contrôle a échoué de la 0.2.490 à la
+  0.2.496 sans être vu.
 - Les pneus montés aux stands et les pneus lointains sont créés à part : toute matière de pneu se change à trois endroits
   de `src/voiture.js`.
 - zsh : un motif sans correspondance arrête la commande ; pas de PIL ; `sips` pour redimensionner.

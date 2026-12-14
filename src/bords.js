@@ -279,8 +279,9 @@
       const i = Math.round(a.s / c.pas), f = cadre(c, i), Lc = limiteA(f, a.cote) + 3.5, y = hauteur(f, a.cote * w, w) - .02 * (Lc - w - 1.2);
       const p = pointPlan(f, a.cote * Lc, y), ax = f.t, ay = [0, 1, 0], az = f.r, rot = angles(ax, ay, az);
       const centre = [p[0], y + 2.2 + 1.4, p[2]], objets = [], loin = [];
-      for (const sg of [-1, 1]) objets.push({ shape: 'box', p: [p[0] + ax[0] * sg * 2.6, y + 1.8, p[2] + ax[2] * sg * 2.6], s: [.22, 3.6, .22], r: rot, mat: 0, color: [.45, .46, .47] });
-      objets.push({ shape: 'box', p: [centre[0] + az[0] * a.cote * .08, centre[1], centre[2] + az[2] * a.cote * .08], s: [7.3, 3.1, .08], r: rot, mat: 0, color: [.32, .33, .34] });
+      // Aluminium brossé (.375) sur les pieds et le châssis arrière des grands panneaux publicitaires.
+      for (const sg of [-1, 1]) objets.push({ shape: 'box', p: [p[0] + ax[0] * sg * 2.6, y + 1.8, p[2] + ax[2] * sg * 2.6], s: [.22, 3.6, .22], r: rot, mat: .375, color: [.45, .46, .47] });
+      objets.push({ shape: 'box', p: [centre[0] + az[0] * a.cote * .08, centre[1], centre[2] + az[2] * a.cote * .08], s: [7.3, 3.1, .08], r: rot, mat: .375, color: [.32, .33, .34] });
       for (const o of objets) marquer(o, 'support-publicite');
       face(objets, loin, a.marque, centre, ax, ay, az, 7, 2.8, a.cote);
       loin.push(objets[2]);
@@ -290,9 +291,10 @@
     for (const pa of plan.passerelles) {
       const i = Math.round(pa.s / c.pas), f = cadre(c, i), y = hauteur(f, 0, w), LG = limiteA(f, -1) + 1.2, LD = limiteA(f, 1) + 1.2;
       const ax = f.r, ay = [0, 1, 0], az = [-f.t[0], 0, -f.t[2]], rot = angles(ax, ay, az), objets = [], loin = [];
-      for (const d of [-LG, LD]) { const p = pointPlan(f, d, y); objets.push({ shape: 'box', p: [p[0], y + 4.4, p[2]], s: [.6, 8.8, .6], r: rot, mat: 0, color: [.40, .41, .43] }); }
+      // Acier galvanisé (.25) pour les pylônes et la poutre métallique de la passerelle publicitaire.
+      for (const d of [-LG, LD]) { const p = pointPlan(f, d, y); objets.push({ shape: 'box', p: [p[0], y + 4.4, p[2]], s: [.6, 8.8, .6], r: rot, mat: .25, color: [.40, .41, .43] }); }
       const milieu = pointPlan(f, (LD - LG) / 2, y + 8.2), long = LG + LD;
-      objets.push({ shape: 'box', p: milieu, s: [long, 1.8, .5], r: rot, mat: 0, color: [.30, .31, .33] });
+      objets.push({ shape: 'box', p: milieu, s: [long, 1.8, .5], r: rot, mat: .25, color: [.30, .31, .33] });
       for (const o of objets) marquer(o, 'passerelle-publicite');
       for (const sens of [-1, 1]) {
         const axeFace = ax.map(v => v * sens), normaleFace = az.map(v => v * sens);
@@ -311,11 +313,12 @@
       // de triangle rectangle) dos à dos font un triangle isocèle, rouge bordant un triangle blanc, face aux voitures
       {
         const f = cadre(c, i0 - Math.round(120 / c.pas)), Lc = limiteA(f, cote) + 1.4, y = hauteur(f, cote * w, w) - .02 * (Lc - w - 1.2);
-        const p = pointPlan(f, cote * Lc, y), objets = [{ shape: 'cylinder', p: [p[0], y + 1.1, p[2]], s: [.08, 2.2, .08], mat: 0, color: [.55, .56, .57] }];
+        // Aluminium brossé (.375) pour le pied du panneau de danger et tôle peinte écaillée (24.125) pour sa face en mode organique.
+        const p = pointPlan(f, cote * Lc, y), objets = [{ shape: 'cylinder', p: [p[0], y + 1.1, p[2]], s: [.08, 2.2, .08], mat: .375, color: [.55, .56, .57] }];
         marquer(objets[0], 'panneau-danger');
         for (const [haut, demi, couleur, avance] of [[1.0, .58, [.86, .12, .08], 0], [.62, .36, ivoire, .03]]) for (const sg of [-1, 1]) {
           const x = f.r.map(v => v * sg), z = croix(x, [0, 1, 0]), cy = y + 2.35 + (1 - haut) * .25;
-          objets.push({ shape: 'wedge', p: [p[0] + x[0] * demi / 2 - f.t[0] * avance, cy + haut / 2 - .5 + .5 * (1 - haut), p[2] + x[2] * demi / 2 - f.t[2] * avance], s: [demi, haut, .05], r: angles(x, [0, 1, 0], z), mat: peint ? 24 : 16, color: couleur });
+          objets.push({ shape: 'wedge', p: [p[0] + x[0] * demi / 2 - f.t[0] * avance, cy + haut / 2 - .5 + .5 * (1 - haut), p[2] + x[2] * demi / 2 - f.t[2] * avance], s: [demi, haut, .05], r: angles(x, [0, 1, 0], z), mat: peint ? 24.125 : 16, color: couleur });
           if (haut === 1) marquer(objets[objets.length - 1], 'panneau-danger');
         }
         ajouter(objets, [objets[1], objets[2]], p);
@@ -328,10 +331,11 @@
           const f1 = cadre(c, i + 4), L1 = limiteA(f1, cote), p0 = pointPlan(f, cote * (Lc + .25), y), p1 = pointPlan(f1, cote * (L1 + .25), hauteur(f1, cote * w, w));
           const dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], [ax, ay, az] = base(dir, [0, 1, 0]), long = Math.hypot(...dir) + .05;
           const h = d.type === 'vide' ? .75 : .9, m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + h / 2, (p0[2] + p1[2]) / 2];
-          const mur = marquer({ shape: 'box', p: m, s: [long, h, .5], r: angles(ax, ay, az), mat: 3, color: d.type === 'vide' ? [.56, .54, .5] : [.9, .9, .88] }, d.type === 'vide' ? 'parapet' : 'muret');
+          // Pierre de taille (23.125) sur le parapet maçonné d'un vide, béton banché (22.375) sur le muret et tôle peinte écaillée (24.125) sur les balises.
+          const mur = marquer({ shape: 'box', p: m, s: [long, h, .5], r: angles(ax, ay, az), mat: d.type === 'vide' ? 23.125 : 22.375, color: d.type === 'vide' ? [.56, .54, .5] : [.9, .9, .88] }, d.type === 'vide' ? 'parapet' : 'muret');
           objets.push(mur); loin.push(mur);
           // balise rouge et blanche tous les 8 m sur le parapet, bande peinte sur le muret
-          if (!legere) objets.push({ shape: 'box', p: [m[0], m[1] + h / 2 + .25, m[2]], s: [.12, .5, .12], r: angles(ax, ay, az), mat: peint ? 24 : 16, color: k % 2 ? [.86, .12, .08] : ivoire });
+          if (!legere) objets.push({ shape: 'box', p: [m[0], m[1] + h / 2 + .25, m[2]], s: [.12, .5, .12], r: angles(ax, ay, az), mat: peint ? 24.125 : 16, color: k % 2 ? [.86, .12, .08] : ivoire });
         } else if (d.type === 'arbres' && k % 2 === 0) {
           // un tronc tous les 16 m environ, à 2,6 à 6 m du bord : on le touche dès qu'on élargit. Résineux en montagne,
           // en Islande et sur le Pacifique (sapins, séquoias), grands feuillus ailleurs (l'allée de platanes) ; le
@@ -380,7 +384,8 @@
           const p = pointPlan(f, dd, sol - .3);
           const formeRoc = outils.organique && B.lieux ? B.lieux.rocherPour(c.theme, (c.graine || 1) ^ Math.imul(i, 73856093)) : 'bevel';
           const taille = t * e;
-          const roc = { shape: formeRoc, collision: 'roche', p: [p[0], p[1] + taille * .3, p[2]], s: [taille * 1.5, taille, taille * 1.15], r: [0, a, 0], mat: peint ? 23 : 9, color: roche.map(v => Math.min(1, v * e)) };
+          // Roche calcaire (23.25) pour les blocs rocheux affleurant l'accotement en mode organique.
+          const roc = { shape: formeRoc, collision: 'roche', p: [p[0], p[1] + taille * .3, p[2]], s: [taille * 1.5, taille, taille * 1.15], r: [0, a, 0], mat: peint ? 23.25 : 9, color: roche.map(v => Math.min(1, v * e)) };
           objets.push(roc); loin.push(roc);
         } else if (d.type === 'fosse') {
           // fossé d'eau juste au-delà de la limite (w + 2,5) : on ne creuse pas le terrain ; une eau sombre affleure le
@@ -397,7 +402,8 @@
           objets.push(eau, marquer(bande(2.7, .2, 1, -.46, 9, [.26, .2, .13]), 'berge-fosse', 1, 'herbe'),
             marquer(bande(4.5, .2, 1, -.46, 9, [.26, .2, .13]), 'berge-fosse', 1, 'herbe')); loin.push(eau);
           const pb = pointPlan(f, cote * (w + 2.6), y);
-          objets.push({ shape: 'box', p: [pb[0], y + .5, pb[2]], s: [.12, 1.0, .12], mat: peint ? 24 : 16, color: ivoire }, { shape: 'box', p: [pb[0], y + .85, pb[2]], s: [.13, .12, .13], mat: peint ? 24 : 16, color: [.86, .12, .08] });
+          // Tôle peinte écaillée (24.125) sur les balises métalliques plantées devant le fossé en mode organique.
+          objets.push({ shape: 'box', p: [pb[0], y + .5, pb[2]], s: [.12, 1.0, .12], mat: peint ? 24.125 : 16, color: ivoire }, { shape: 'box', p: [pb[0], y + .85, pb[2]], s: [.13, .12, .13], mat: peint ? 24.125 : 16, color: [.86, .12, .08] });
           marquer(objets[objets.length - 2], 'balise-fosse');
         }
         if (objets.length) ajouter(objets, loin, objets[0].p);
@@ -405,10 +411,11 @@
       // chevrons à l'extérieur, au début de la portion, sur les vides et les murets
       if (!B.signalisationCourse && (d.type === 'vide' || d.type === 'muret')) for (let k = 0; k < 3; k++) {
         const f = cadre(c, i0 + k * 6), Lc = limiteA(f, cote) + .9, y = hauteur(f, cote * w, w), p = pointPlan(f, cote * Lc, y);
-        const ax = f.t, rot = angles(ax, [0, 1, 0], f.r), objets = [{ shape: 'box', p: [p[0], y + 1.4, p[2]], s: [1.2, .8, .05], r: rot, mat: peint ? 24 : 16, color: [.08, .08, .09] }];
+        // Tôle peinte écaillée (24.125) pour les panneaux de chevrons de virage en mode organique.
+        const ax = f.t, rot = angles(ax, [0, 1, 0], f.r), objets = [{ shape: 'box', p: [p[0], y + 1.4, p[2]], s: [1.2, .8, .05], r: rot, mat: peint ? 24.125 : 16, color: [.08, .08, .09] }];
         marquer(objets[0], 'chevron-bord');
         // un chevron blanc (deux bandes inclinées) pointé dans le sens du virage
-        for (const sg of [-1, 1]) { const ca = Math.cos(.8), sa = Math.sin(.8) * sg; objets.push({ shape: 'box', p: [p[0] - f.r[0] * cote * .04, y + 1.4 + sg * .14, p[2] - f.r[2] * cote * .04], s: [.46, .1, .03], r: angles([ca * ax[0], sa, ca * ax[2]], [-sa * ax[0], ca, -sa * ax[2]], f.r), mat: peint ? 24 : 16, color: ivoire }); }
+        for (const sg of [-1, 1]) { const ca = Math.cos(.8), sa = Math.sin(.8) * sg; objets.push({ shape: 'box', p: [p[0] - f.r[0] * cote * .04, y + 1.4 + sg * .14, p[2] - f.r[2] * cote * .04], s: [.46, .1, .03], r: angles([ca * ax[0], sa, ca * ax[2]], [-sa * ax[0], ca, -sa * ax[2]], f.r), mat: peint ? 24.125 : 16, color: ivoire }); }
         ajouter(objets, [objets[0]], p);
       }
     }

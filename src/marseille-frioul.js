@@ -178,7 +178,8 @@
       }
     }
     for (const [cle, triangles] of lots) {
-      const matiere = cle.endsWith('-pierre') ? 23.375 : cle.endsWith('-toits') ? 22 : 22.25;
+      // Béton banché (22.375) pour les dalles de toits-terrasses des ouvrages et bâtiments de l'archipel.
+      const matiere = cle.endsWith('-pierre') ? 23.375 : cle.endsWith('-toits') ? 22.375 : 22.25;
       enregistrer(cle, triangles, cle.endsWith('-pierre') ? PIERRE : cle.endsWith('-toits') ? TOIT : FACADE, matiere);
     }
   }
