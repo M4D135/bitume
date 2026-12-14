@@ -265,9 +265,9 @@
   // Lumière photographique (David, 13/12/2026 : la qualité des maquettes FerroView en course). Le soleil ne valait que quatre
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
-  const SOIR = { soleil: [4.4, 2.45, 1.02], ambiante: [.235, .235, .262], zenith: [.115, .150, .265], horizon: [.98, .48, .20], brume: [.215, .150, .098] };
+  const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.086, .094, .132], horizon: [.78, .41, .165], brume: [.140, .108, .082] };
   // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
-  const SOIR_COUVERT = { zenith: [.105, .088, .128], horizon: [.60, .262, .118], brume: [.190, .118, .088] };
+  const SOIR_COUVERT = { zenith: [.100, .094, .112], horizon: [.56, .325, .170], brume: [.130, .105, .088] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;

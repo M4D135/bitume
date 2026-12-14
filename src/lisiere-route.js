@@ -8,6 +8,9 @@
   const THEMES = { foret: { automne: 1, ete: 1, printemps: 1 }, montagne: { automne: .6, ete: .6, printemps: .6 } };
   const DENSITES = { low: .30, medium: .55, high: .85, ultra: 1 };
   const FEUILLE = 27;
+  // Futaie des maquettes : les deux premiers rangs, de 20 à 28 m, referment le ciel au-dessus de la piste. À nombre d'arbres
+  // égal, donc à triangles égaux ; les rangs du fond restent plus bas et laissent passer le soleil.
+  const GRANDEUR = [1.34, 1.26, 1.10, 1];
   // Une feuille plate tournée pile vers le soleil s'allumait d'un coup en blanc. Sa normale penche donc vers l'extérieur du
   // houppier : la couronne s'éclaire comme un volume. Le côté de la face est gardé, sinon le moteur la verrait à l'envers.
   function gonfler(tri) {
@@ -254,7 +257,7 @@
       const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 44, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
-        const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle, nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
+        const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle * GRANDEUR[a.rang], nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
         [1, 2].forEach(niveau => {
           for (const f of formes.get(a.essence + v + niveau) || []) {
             let color = f.couleur.map(t => t * nuance);

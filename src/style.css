@@ -36,7 +36,7 @@ button, input, select { font: inherit; color: inherit; }
 /* Glaces des rétroviseurs en vue cockpit : image réelle de la scène arrière, posée sur la glace par une
    transformation projective (matrix3d) ; la toile de rendu reste hors de l'écran, à taille fixe. */
 /* Étalonnage photographique de la course (maquettes FerroView) ; les menus posent le leur en ligne. */
-#scene, #scene2, #scene3, #scene4 { filter: contrast(1.16) saturate(1.10) brightness(1.03); }
+#scene, #scene2, #scene3, #scene4 { filter: contrast(1.05) saturate(1.02) brightness(1.05); }
 .glace { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; border-radius: 14px / 22%; filter: brightness(.9) contrast(1.04); }
 #jeu[data-poste="oui"] .glace { border-radius: 27% / 42%; filter: brightness(.82) contrast(1.10); }
 .glace-centrale { border-radius: 5% / 17%; }
