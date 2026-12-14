@@ -1250,14 +1250,16 @@
     // La peau lisse est découpée finement dans sa largeur pour porter des traces courbes. Les subdivisions
     // restent sur le même cylindre : aucune bosse, aucune surépaisseur, aucun pavé ajouté au slick neuf.
     const bande = [-1, -.78, -.43, -.16, .11, .39, .67, 1].map(f => [f * b, r - profondeur]);
-    // Flanc des maquettes : ventre à la cote, trois nervures circulaires, bourrelet rentré contre la jante.
-    const q0 = JANTE_R + .009, dq = r - .060 - q0;
-    const flanc = [[h - .011, q0], [h - .008, q0 + .010], [h - .0095, q0 + .014], [h - .004, q0 + dq * .34], [h - .0058, q0 + dq * .39],
-      [h - .0022, q0 + dq * .45], [h - .0002, q0 + dq * .68], [h - .0019, q0 + dq * .73], [h, q0 + dq * .80]];
-    const profil = segments >= 64 ? [...flanc.map(([y, q]) => [-y, q]), [-h, r - .060], [-h + .007, r - .036], [-h + .021, r - .014],
-      [-h + .035, r - .003], [-b - .006, r], ...bande, [b + .006, r],
-      [h - .035, r - .003], [h - .021, r - .014], [h - .007, r - .036], [h, r - .060], ...flanc.slice().reverse(),
-      [h - .020, JANTE_R + .005], [-h + .020, JANTE_R + .005]]
+    // Flanc des maquettes : ventre à la cote, trois nervures circulaires, bourrelet rentré contre la jante. Le relief d'origine,
+    // deux à quatre millimètres, ne se lisait pas (David, 14/12/2026 : « les pneus aussi, on n'a pas le flanc ») : le bourrelet
+    // rentre de trois centimètres, les nervures se creusent jusqu'à trois millimètres et l'épaule s'arrondit sur 74 mm.
+    const q0 = JANTE_R + .009, dq = r - .074 - q0;
+    const flanc = [[h - .030, q0], [h - .027, q0 + .006], [h - .028, q0 + .009], [h - .013, q0 + dq * .38], [h - .0145, q0 + dq * .44],
+      [h - .004, q0 + dq * .56], [h, q0 + dq * .70], [h - .003, q0 + dq * .78], [h - .001, q0 + dq * .87]];
+    const profil = segments >= 64 ? [...flanc.map(([y, q]) => [-y, q]), [-h + .006, r - .074], [-h + .012, r - .046], [-h + .024, r - .020],
+      [-h + .037, r - .005], [-b - .006, r], ...bande, [b + .006, r],
+      [h - .037, r - .005], [h - .024, r - .020], [h - .012, r - .046], [h - .006, r - .074], ...flanc.slice().reverse(),
+      [h - .036, JANTE_R + .005], [-h + .036, JANTE_R + .005]]
       : [[-h, JANTE_R + .009], [-h, r - .060], [-h + .013, r - .026], [-b, r], [b, r], [h - .013, r - .026],
         [h, r - .060], [h, JANTE_R + .009], [h - .009, JANTE_R + .005], [-h + .009, JANTE_R + .005]];
     const faces = revolutionRoue(profil, segments);
@@ -1766,7 +1768,7 @@
       piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
     ROUES.forEach((w, i) => {
       const formes = ROUES_FORMES[w.avant ? 'av' : 'ar'][typePneus], f = formes[3];
-      simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, GOMME, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
+      simples.push(piece(f.nom, [w.x, w.r, w.z], f.taille, GOMME_PNEU, PNEU, { m: ROUE_AXE, roue: i, tourne: phasesRoues[i], formesRoues: formes, usureRoue: 1 }));
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
     const epave = corps.filter(p => p.pilote || ['cuve', 'goutte', 'goutte-dedans', 'robe-goutte-claire', 'robe-goutte-vive', 'robe-goutte-dedans', 'robe-poste', 'robe-jonc', 'robe-appui', 'robe-arceau', 'arceau', 'arceau-renforts', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
@@ -1801,7 +1803,7 @@
       if (mod.corps.some(p => p.roue === i && p.usureRoue === 5)) continue;
       const w = ROUES[i], surfaces = MATIERES_PNEUS[w.avant ? 'av' : 'ar'].slicks[0];
       const pneu = mod.corps.find(p => p.roue === i && p.usureRoue === 1);
-      const support = piece(surfaces[0].nom, [w.x, w.r, w.z], surfaces[0].taille, GOMME, PNEU,
+      const support = piece(surfaces[0].nom, [w.x, w.r, w.z], surfaces[0].taille, GOMME_PNEU, PNEU,
         { roue: i, m: ROUE_AXE, arriere: !w.avant, tourne: pneu.tourne, formesRoues: surfaces,
           pneu: 'slicks', usureRoue: 5, profondeur: 0, detailRoueMax: -1 });
       for (const liste of [mod.corps, mod.moyens]) {
