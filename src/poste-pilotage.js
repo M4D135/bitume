@@ -72,9 +72,11 @@
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
       const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [1.9, 2.1, 2.4][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
       const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
-      const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), p.emissif || 0].join('|');
+      // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
+      const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .30 : 0);
+      const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), emissif].join('|');
       let l = lots.get(cle);
-      if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif: p.emissif, livree: p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });
+      if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur: /aiguille$/.test(p.nom) ? [.95, .26, .035] : couleur, emissif, livree: p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });
       for (const t of p.tri) l.tri.push(t);
     }
     return [...lots.values()];
@@ -85,7 +87,9 @@
   // Perles et coulures attachées aux surfaces exposées : même groupe que leur support, donc même mouvement.
   if (actif && P.gouttes) {
     const exposees = brutes.filter(p => /^poste-(coque|retroviseurs|pneus)/.test(p.nom) && !/^glace/.test(p.groupe));
-    gouttes = P.gouttes.creer({ surfaces: exposees, graine: 5, oeil: OEIL }).filter(p => p.tri.length).map((p, i) => enregistrer({ ...p, nom: 'poste-perles-' + i }));
+    gouttes = P.gouttes.creer({ surfaces: exposees, graine: 5, oeil: OEIL, echelle: 1.7, densite: 26000, budget: 60000, visibles: true, niveau: 12 }).filter(p => p.tri.length).map((p, i) => enregistrer({ ...p,
+      // L'éclat de chaque perle est une lentille vers le soleil bas : une pointe d'or sur la maquette, pas un miroir gris.
+      ...(/-eclats$/.test(p.nom) ? { couleur: [1, .80, .52], emissif: .30 } : {}), nom: 'poste-perles-' + i }));
   }
 
   // ---- glaces : gabarit lu par voiture.js (glacesCockpit), avec une optique réglée pour la route derrière

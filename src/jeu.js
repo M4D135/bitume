@@ -4601,7 +4601,7 @@
     // L'œil des glaces suit leur propre caméra (lot A4) : sans ceci, la vue principale s'adaptait au tunnel
     // pendant que les glaces restaient à 1 — les portails se lisaient dans les rétroviseurs comme une coupure.
     // Même cible (la lecture du couvert) et même lissage que la vue principale (oeilGlace, plus haut).
-    const effetsGlace = { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0, brightness: oeilGlace(G, scene.c, camR.pos, dtGlace, scene.index), fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic };
+    const effetsGlace = { masqueLots:masquePrairie, time: horlogeReelle, surfaceGPU: verrePourVue(retro.rendu, S), shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: S.lumiereGlaces ?? 0, brightness: oeilGlace(G, scene.c, camR.pos, dtGlace, scene.index), fovea: foveaRetro, weather: ambiance, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: null, lights: lampesTunnel(G, i === 2 ? 'lampes2' : i ? 'lampes1' : 'lampes0', scene.decor.tunnelLampes, camR, dtGlace, scene.index), foule: retro.foulePublic };
     const surface = G.surfaces[i];
     if (surface.draw) surface.draw(camR, objets, effetsGlace);
     else { retro.rendu.draw(camR, objets, effetsGlace); surface.present(); }
@@ -5530,6 +5530,7 @@
     const lampes = lampesFeu(S, co, poses, cam.pos, lampesTunnel(S, 'lampesTunnel', LT, cam, dtImage, scene.index));
     // Halo/bloom : ouverts ou fermés par le profil résolu (menu, gouverneur et capacités du moteur)
     const haloInt = avecHalo(P);
+    S.lumiereGlaces = haloInt ? 1 + couvertArbres(scene) : 0;   // les rétroviseurs partagent le couchant et la route mouillée
     // Le public : excitation et regard par section d'après les voitures, abris d'après la pluie et la neige, fête au
     // départ et au drapeau à damier. Le temps fait l'animation (même mouvement à toute cadence) ; aucune allocation
     // (l'ambiance est créée par prechargerSeance).
@@ -5614,7 +5615,7 @@
       const taa = reglages.anticrenelage === 'taa';
       const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
         renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
-      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: haloInt ? 1 + couvertArbres(scene) : 0, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
       if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
@@ -8421,7 +8422,7 @@
         retro.ambianceSource = S.nature.ambiance; retro.ambianceRevision = S.nature.ambiance.revision;
       }
       const objets = listeChauffe(S, camR, S.sortie.filter(o => !o.overlay), false);
-      const fxR = v => ({ time: horlogeReelle, shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: 0,
+      const fxR = v => ({ time: horlogeReelle, shadows: false, bloom: false, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: 0, flash: 0, photo: S.lumiereGlaces ?? 0,
         weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: v.windStrength, groundCover: null, lights: v.lampes ? lampeTemoin(camR) : null,
         foule: publicVisible && retro.vuePublic ? retro.vuePublic.fx : null });
       if (retro.rendu.prewarm && !synchrone) await retro.rendu.prewarm(camR, objets, fxR(manqueR[manqueR.length - 1][1]), { variants: manqueR.map(m => fxR(m[1])), allShapes: true, reserve: reserveFlux(S, objets) });

@@ -58,10 +58,10 @@ function distanceTriangle(p, [a, b, c]) {
   return Math.min(distanceSegment(p, a, b), distanceSegment(p, b, c), distanceSegment(p, c, a));
 }
 
-test('Suspension : maillages finis, normales unitaires, faces extérieures et budget de 16 000 triangles', t => {
+test('Suspension : maillages finis, normales unitaires, faces extérieures et budget de 12 000 triangles', t => {
   assert.ok(Array.isArray(pieces) && pieces.length > 0);
   const noms = new Set();
-  const matieres = new Set([16, 1.125, 1.25, 7.25, 7.375, 28.125, 29.125, 7]);
+  const matieres = new Set([17.125, 16, 1.125, 1.25, 7.25, 7.375, 28.125, 29.125, 7]);
   for (const piece of pieces) {
     assert.equal(typeof piece.nom, 'string');
     assert.ok(piece.nom.length > 0 && !noms.has(piece.nom), `Nom unique : ${piece.nom}`);
@@ -103,49 +103,65 @@ test('Suspension : maillages finis, normales unitaires, faces extérieures et bu
     }
     assert.ok(volume > 0, `${piece.nom} : volume signé positif, faces tournées vers l'extérieur`);
   }
-  assert.ok(nombre() <= 16000, `${nombre()} triangles pour 16 000 autorisés`);
+  assert.ok(nombre() <= 12000, `${nombre()} triangles pour 12 000 autorisés`);
   t.diagnostic(`${pieces.length} pièces ; ${nombre()} triangles`);
 });
 
 test('Suspension : composants mécaniques présents de chaque côté', () => {
   for (const cote of ['gauche', 'droite']) {
     for (const nom of ['bras-haut', 'bras-bas', 'troisieme-bras', 'porte-moyeu', 'ressort',
-      'amortisseur-corps', 'direction', 'disque', 'etrier']) trouver(cote, nom);
+      'amortisseur-corps', 'direction', 'disque', 'etrier', 'conduite-frein',
+      'raccord-frein-coque', 'raccord-frein-etrier']) trouver(cote, nom);
   }
 });
 
-test('Suspension : les quatorze repères sont à moins de 3 px dans la caméra demandée', t => {
-  const reperes = [
-    ['bras-haut', [[400, 755], [600, 733]]],
-    ['bras-bas', [[383, 762], [533, 787]]],
-    ['troisieme-bras', [[423, 793], [507, 810]]],
-    ['porte-moyeu', [[383, 757]]],
-  ];
-  const erreurs = [];
-  for (const cote of ['gauche', 'droite']) {
-    for (const [nom, pixels] of reperes) {
-      const piece = trouver(cote, nom);
-      const cibles = pixels.map(([x, y]) => [cote === 'gauche' ? x : 1680 - x, y]);
-      const points = sommets(piece).map(projeter);
-      const triangles = piece.tri.map(triangle => triangle.slice(0, 3).map(projeter));
-      for (const cible of cibles) {
-        const ecart = Math.min(...points.map(p => Math.hypot(p[0] - cible[0], p[1] - cible[1])));
-        assert.ok(ecart <= 3, `${piece.nom} vers (${cible}) : ${ecart.toFixed(5)} px`);
-        erreurs.push(ecart);
-      }
-      if (cibles.length === 2) {
-        for (const fraction of [0.25, 0.5, 0.75]) {
-          const point = cibles[0].map((v, i) => v + (cibles[1][i] - v) * fraction);
-          const ecart = Math.min(...triangles.map(triangle => distanceTriangle(point, triangle)));
-          assert.ok(ecart <= 3, `${piece.nom} : continuité visible du bras à ${fraction}, écart ${ecart} px`);
-        }
-      }
+// Pixels relevés indépendamment dans 05-pause.png, agrandi ×4 (incertitude ≈ 1 px).
+// Ce sont les bords sombres extérieurs, pas les axes ni les reflets intérieurs.
+// L'image de référence n'est pas nécessaire à l'exécution de ce test autonome.
+const contours = [
+  ['gauche', 'bras-haut', 450, 746.5, 763.7],
+  ['gauche', 'bras-haut', 550, 734.5, 751.8],
+  ['gauche', 'bras-bas', 450, 765.7, 785.5],
+  ['gauche', 'bras-bas', 500, 773.7, 794.7],
+  ['gauche', 'troisieme-bras', 470, 797.7, 808.7],
+  ['droite', 'bras-haut', 1130, 738.8, 756.5],
+  ['droite', 'bras-haut', 1190, 745.5, 762.7],
+  ['droite', 'bras-bas', 1160, 778.3, 798.6],
+  ['droite', 'bras-bas', 1210, 770.4, 789.7],
+  ['droite', 'troisieme-bras', 1220, 795.5, 806.3],
+];
+
+function bords(piece, x) {
+  const y = [];
+  for (const triangle of piece.tri) {
+    const p = triangle.slice(0, 3).map(projeter);
+    for (let i = 0; i < 3; i++) {
+      const a = p[i], b = p[(i + 1) % 3];
+      if (x < Math.min(a[0], b[0]) || x > Math.max(a[0], b[0]) || Math.abs(b[0] - a[0]) < 1e-10) continue;
+      const t = (x - a[0]) / (b[0] - a[0]);
+      y.push(a[1] + t * (b[1] - a[1]));
     }
   }
-  t.diagnostic(`Écart maximal des 14 repères : ${Math.max(...erreurs).toFixed(6)} px`);
+  assert.ok(y.length > 0, 'Le profil traverse la colonne relevée');
+  return [Math.min(...y), Math.max(...y)];
+}
+
+test('Suspension : vingt bords de silhouette à moins de 2 px, caméra imposée', t => {
+  const erreurs = [];
+  for (const [cote, nom, x, haut, bas] of contours) {
+    const limites = bords(trouver(cote, nom), x);
+    for (const [i, attendu] of [haut, bas].entries()) {
+      const ecart = Math.abs(limites[i] - attendu);
+      assert.ok(ecart <= 2, cote + '/' + nom + ' x=' + x + ', bord ' + i + ' : ' + ecart.toFixed(5) + ' px');
+      erreurs.push(ecart);
+    }
+    assert.ok(limites[1] - limites[0] >= (nom === 'troisieme-bras' ? 9 : 15), 'Épaisseur réelle du bras');
+  }
+  assert.equal(erreurs.length, 20);
+  t.diagnostic('Écart maximal des 20 contours : ' + Math.max(...erreurs).toFixed(6) + ' px');
 });
 
-test('Suspension : symétrie des positions, normales, matières et enroulements', () => {
+test('Suspension : fixations en miroir, peau supérieure suivant les deux contours', () => {
   const coderVecteur = vecteur => vecteur.map(v => Math.abs(v) < 5e-12 ? '0' : v.toFixed(11)).join(',');
   function coderTriangle(triangle, miroir) {
     const ordre = miroir ? [0, 2, 1] : [0, 1, 2];
@@ -162,6 +178,8 @@ test('Suspension : symétrie des positions, normales, matières et enroulements'
     assert.ok(gauche, droite.nom);
     assert.equal(gauche.mat, droite.mat, droite.nom);
     assert.equal(JSON.stringify(gauche.couleur), JSON.stringify(droite.couleur), droite.nom);
+    // Seuls les deux tronçons de peau supérieure ont un décalage de section de 6,6 mm.
+    if (/suspension-droite-bras-haut(?:-prolongement)?$/.test(droite.nom)) continue;
     assert.deepEqual(
       Array.from(gauche.tri, tr => coderTriangle(tr, false)).sort(),
       Array.from(droite.tri, tr => coderTriangle(tr, true)).sort(),
@@ -205,6 +223,123 @@ test('Suspension : les vis de fixation touchent réellement le bol du disque', (
         faceAvant.some(triangle => distanceTriangle([p[0], p[1]], triangle) < 1e-8)),
       `${fixation.nom} : au moins un sommet dans le volume du bol, sans jeu flottant`);
     }
+  }
+});
+
+
+function centre(piece) {
+  const points = sommets(piece);
+  return [0, 1, 2].map(k => (Math.min(...points.map(p => p[k])) + Math.max(...points.map(p => p[k]))) / 2);
+}
+
+function proche(a, b, message, tolerance = 1e-9) {
+  assert.ok(Math.hypot(...soustraire(a, b)) <= tolerance, message);
+}
+
+test('Suspension : centres des huit ancrages, rotules et moyeux inchangés', () => {
+  // Coordonnées du commit parent 7ea4962 ; aucune reconstruction depuis les nouvelles cotes.
+  const ancrages = [
+    ['bras-haut-ancrage', [1.736492222536615, .39511365388922204, .15], [1, 0, 0]],
+    ['bras-bas-ancrage', [.8417807173538733, .43256212579093906, .15], [1, 0, 0]],
+    ['troisieme-bras-ancrage', [.6787423001500221, .4415764710483072, .15], [1, 0, 0]],
+    ['triangle-inferieur-avant-ancrage', [1.63, .245, .15], [1, 0, 0]],
+    ['triangle-inferieur-arriere-ancrage', [.91, .235, .15], [1, 0, 0]],
+    ['amortisseur-oeil-bas', [1.34, .265, .630], [1, 0, 0]],
+    ['amortisseur-oeil-haut', [1.58, .480, .175], [1, 0, 0]],
+    ['direction-raccord', [1.02, .315, .15], [0, 1, 0]],
+  ];
+  const articulations = [
+    ['bras-haut-rotule', [1.35, .400481246969, .653305927761]],
+    ['bras-bas-rotule', [1.29, .402040632204, .657697146262]],
+    ['troisieme-bras-rotule', [1.29, .357659935658, .599814490798]],
+    ['rotule-inferieure', [1.35, .205, .685]],
+    ['direction-rotule', [1.205, .315, .663]],
+    ['disque', [1.35, .29, .755]],
+    ['bol-disque', [1.35, .29, .738]],
+    ['roulement', [1.35, .29, .784]],
+  ];
+  for (const cote of ['gauche', 'droite']) {
+    const miroir = p => [p[0], p[1], cote === 'droite' ? p[2] : -p[2]];
+    for (const [nom, p, axe] of ancrages) {
+      const pin = trouver(cote, nom + '-axe'), points = sommets(pin);
+      proche(centre(pin), miroir(p), nom + ' : centre');
+      for (const sens of [-1, 1]) {
+        const bout = miroir(p.map((v, k) => v + sens * .016 * axe[k]));
+        assert.ok(points.some(v => Math.hypot(...soustraire(v, bout)) < 1e-9), nom + ' : bout du pivot');
+      }
+    }
+    for (const [nom, p] of articulations) proche(centre(trouver(cote, nom)), miroir(p), nom);
+    const fusee = sommets(trouver(cote, 'fusee'));
+    for (const z of [.685, .85]) {
+      const p = miroir([1.35, .29, z]);
+      assert.ok(fusee.some(v => Math.hypot(...soustraire(v, p)) < 1e-9), 'Centre de fusée inchangé');
+    }
+  }
+  for (const piece of pieces) for (const [x, y, z] of sommets(piece)) {
+    assert.ok(x >= .62 && x <= 1.78 && y >= .10 && y <= .51 && Math.abs(z) <= .85 + 1e-9,
+      piece.nom + ' : enveloppe métrique');
+  }
+});
+
+test('Suspension : goutte fermée, bord de fuite aminci, laque noire et acier sombre', () => {
+  const sections = [
+    ['bras-haut', [1.35, .400481246969, .653305927761], [1.55, .397703652613, .392857774648]],
+    ['bras-bas', [1.29, .402040632204, .657697146262], [1.05, .418383433026, .385849593467]],
+    ['troisieme-bras', [1.29, .357659935658, .599814490798], [1.04, .391981194683, .415843601389]],
+  ];
+  const unit = a => a.map(v => v / Math.hypot(...a));
+  for (const cote of ['gauche', 'droite']) for (const [nom, a, b] of sections) {
+    const piece = trouver(cote, nom), axe = unit(soustraire(b, a));
+    const u = unit(croix(axe, [0, 1, 0])), v = croix(axe, u);
+    const anneau = sommets(piece).map(p => [p[0], p[1], Math.abs(p[2])])
+      .map(p => soustraire(p, b)).filter(p => Math.abs(produit(p, axe)) < 1e-9);
+    const q = anneau.map(p => [produit(p, u), produit(p, v)]);
+    const largeur = Math.max(...q.map(p => p[0]));
+    const epaisseur = liste => Math.max(...liste.map(p => p[1])) - Math.min(...liste.map(p => p[1]));
+    const nez = epaisseur(q.filter(p => p[0] > .2 * largeur));
+    const queue = epaisseur(q.filter(p => p[0] < -.4 * largeur));
+    assert.ok(nez > queue * 1.2, nom + ' : goutte, sans ellipse ni tube circulaire');
+    for (const suffixe of ['', '-prolongement']) {
+      const peau = trouver(cote, nom + suffixe);
+      assert.equal(peau.mat, 17.125, 'Vernis diélectrique FERRO');
+      assert.ok(peau.couleur.every(c => c >= .005 && c < .02), 'Peinture noire linéaire');
+    }
+    for (const suffixe of ['-rotule', '-contre-ecrou']) {
+      assert.ok(trouver(cote, nom + suffixe).couleur.every(c => c < .10), 'Acier sombre');
+    }
+  }
+
+  for (const piece of pieces.filter(p => /-(bras-haut|bras-bas|troisieme-bras)(-prolongement)?$/.test(p.nom))) {
+    const aretes = new Map(), cle = p => p.map(v => v.toFixed(10)).join(',');
+    for (const tr of piece.tri) for (let i = 0; i < 3; i++) {
+      const k = [cle(tr[i]), cle(tr[(i + 1) % 3])].sort().join('/');
+      aretes.set(k, (aretes.get(k) || 0) + 1);
+    }
+    assert.ok([...aretes.values()].every(n => n === 2), piece.nom + ' : peau fermée');
+  }
+});
+
+test('Suspension : durite noire souple, fermée et raccordée à la coque et à l’étrier', () => {
+  for (const cote of ['gauche', 'droite']) {
+    const piece = trouver(cote, 'conduite-frein'), p = sommets(piece);
+    const miroir = a => [a[0], a[1], cote === 'droite' ? a[2] : -a[2]];
+    const debut = miroir([1.58, .480, .15]), fin = miroir([1.207, .331, .714]);
+    for (const cible of [debut, fin]) assert.ok(p.some(a => Math.hypot(...soustraire(a, cible)) < 1e-9),
+      'La conduite atteint le centre du raccord');
+    const d = soustraire(fin, debut);
+    const distance = a => {
+      const q = soustraire(a, debut), fraction = produit(q, d) / produit(d, d);
+      return Math.hypot(...q.map((v, i) => v - fraction * d[i]));
+    };
+    assert.ok(Math.max(...p.map(distance)) > .025, 'Conduite courbe, pas une tige rigide');
+    assert.equal(piece.mat, 7.25);
+    assert.ok(piece.couleur.every(c => c < .012));
+    const aretes = new Map(), cle = a => a.map(v => v.toFixed(10)).join(',');
+    for (const tr of piece.tri) for (let i = 0; i < 3; i++) {
+      const k = [cle(tr[i]), cle(tr[(i + 1) % 3])].sort().join('/');
+      aretes.set(k, (aretes.get(k) || 0) + 1);
+    }
+    assert.ok([...aretes.values()].every(n => n === 2), 'Durite fermée, sans fente entre segments');
   }
 });
 
