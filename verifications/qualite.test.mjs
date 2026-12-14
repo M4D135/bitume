@@ -217,6 +217,7 @@ function bloc(debut, fin) {
   return source.slice(a, b);
 }
 const integration = new Function('B', `
+  const menusFerroview = false; let ferroviewUi = null, ferroviewScene = null;   // menus FerroView éteints, comme par défaut dans jeu.js
   const reglages = { qualite: 'auto' }, redimensions = [], ecouteurs = new Map(), elements = new Map();
   const $ = id => {
     if (!elements.has(id)) elements.set(id, { ownerDocument: document, hidden: false, dataset: {}, attributes: {},

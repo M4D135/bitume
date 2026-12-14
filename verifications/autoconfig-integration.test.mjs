@@ -45,6 +45,7 @@ const orchestration = new Function('base', 'scenario', `
   const console = { warn() {}, error(e) { erreurs.push(e.message); } }, addEventListener = (t, f) => touches.set(t, f);
   const location = { search: '' }; let canvas = { width: 1200, height: 800, style: { cssText: 'width: 390px; height: 844px' }, addEventListener() {} };
   const jeu = { dataset: { ecran: scenario.demarrage ? 'chargement' : 'reglages', partage: 'haut-bas' } };
+  const menusFerroview = false; let ferroviewUi = null, ferroviewScene = null;   // menus FerroView éteints, comme par défaut dans jeu.js
   let ecran = jeu.dataset.ecran, detectionGraphiqueActive = false, annulerDetection = false, contexteRenduPerdu = false;
   let contexteFragile = false, restaurerDecorApresContexte = false, derniereDetection = null, gpuModeste = false;
   let materielRendu = scenario.materiel || 'GPU-A|16384|16';

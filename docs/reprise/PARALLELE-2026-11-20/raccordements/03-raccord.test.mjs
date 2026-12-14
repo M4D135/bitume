@@ -66,6 +66,7 @@ test('bilan : mode chrono et confirmation en ligne, pneus et Troll individuels',
   a.mode('enligne');a.majBilanArcade();assert.equal(a.$('b-depart').textContent,'Confirmer la course');
 });
 const image = new Function('ecranInitial','temps','cache',`
+  const menusFerroview = false; let ferroviewUi = null, ferroviewScene = null;   // menus FerroView éteints, comme par défaut dans jeu.js
   let ecran=ecranInitial, dernierGeste=0, tPrec=77, detectionGraphiqueActive=false, captureManette=null;
   const garage={image:(t,visible)=>appels.garage=visible};
   const elements=new Map(), $=id=>{if(!elements.has(id))elements.set(id,{hidden:false,closest:()=>null,textContent:''});return elements.get(id);};

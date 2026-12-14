@@ -72,6 +72,7 @@ for (const panne of ['modele', 'prechauffage']) test('PhysX : une exception de '
       } }
     }
   };
+  Object.assign(environnement, { menusFerroview: false, ferroviewUi: null, ferroviewScene: null });   // éteints par défaut dans jeu.js
   contexte = vm.createContext(environnement);
   try {
     assert.equal(X.status().worlds, 1);

@@ -103,7 +103,7 @@ vm.runInNewContext(passageMiroirs,contexte);
 const appelVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)?.[0];
 const debutOmbre=source.indexOf('      const profilOmbrePluie = ');
 const dessinerVue='{'+source.slice(debutOmbre,source.indexOf(appelVue)+appelVue.length)+'}';
-Object.assign(contexte,{session:contexte.S,reglages:{ombres:'profil',anticrenelage:'profil'},precipitationsNeige:()=>false});
+Object.assign(contexte,{ferroviewScene:null,session:contexte.S,reglages:{ombres:'profil',anticrenelage:'profil'},precipitationsNeige:()=>false});
 rendu.stats={backend:'webgpu'};
 const debutGlace=source.indexOf('    const effetsGlace = ');
 const finGlace=source.indexOf('    if (B.mesures.actif)',debutGlace);
