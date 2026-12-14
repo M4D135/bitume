@@ -1,5 +1,31 @@
 # BITUME — reprise courte
 
+## 14 décembre 2026 (nuit) — BITUME 0.2.492 en ligne : menu rapproché des maquettes, qualité « Maximale »
+
+Mise en ligne sur « go » de David, par `./deposer.sh` depuis le Mac : commit `25963c3` de `claude/fusion-menus-20261213`,
+sha256 `702205a8470f4dee`. Contrôlé sur le site lui-même, fenêtre de 1672 × 941 sans paramètre : la démo démarre, un clic
+amène le titre, Solo déployé, « FERRO · V0.2.492 » en bas à droite, aucune erreur. La 0.2.490 (`2abf373`) avait été mise
+en ligne une heure plus tôt ; la 0.2.491 n'a jamais été servie.
+
+Depuis la 0.2.489 :
+- menu : il ne se dessine au double de la définition qu'immobile (il ramait), le titre arrive sur Solo déployé comme la
+  maquette, une commande déjà en avant se retire quand on survole sa voisine, lames pleines au biseau arrondi éclairées
+  par la scène, lettres en demi-gras cisaillées, numéro de version après « FERRO » ;
+- voiture : gomme de slick usée du catalogue FERRO (7.25) sur les pneus, grains de poussière retirés, pilote et volant
+  abaissés de 10 cm en vue extérieure ;
+- course : flou de distance à partir de 120 m en Fine, piste épargnée par une zone de regard (FERRO 0.3.79, poussé sur
+  `claude/roche-parois-20261214`), zones de détail (`src/zones-detail.js`) réglées par « Distance d'affichage » ;
+- qualité « Maximale » : la Fine, toutes les options au maximum, aucun flou de distance, zones étirées de 2,5 fois.
+
+Contrôles : jeux de la voiture, du pilote et des menus sans nouvel échec (les échecs connus sur les bras du pilote
+restent) ; la suite complète n'a pas été relancée. Trois contrôles de coïncidence entre vue extérieure et vue pilote sont
+suspendus avec leur raison. Côté FERRO, 290 sur 291 : le contrôle WebGL 2 de `renderer-camera-relative` n'a pas abouti
+sur ce Mac avec la 0.3.79 et passe avec la 0.3.78 ; non éclairci (David : « webgpu ! pas webgl ! »).
+
+Reste demandé par David et non fait : réalisme de la voiture (reflets du décor dans la laque, ombres dans les creux,
+contre-jour), flanc et grains des pneus, gants et carrosserie détaillés, un seul poste pour les deux vues, même finesse en
+course partout. Jeux donnés en exemple : formula.mindblown.ai et librecorsa.org/play.
+
 ## 14 décembre 2026 (soir) — BITUME 0.2.488 en ligne : menus FerroView par défaut
 
 Mise en ligne demandée par David (« encore cette vieille version en live aussi, maj un peu »), par `./deposer.sh` depuis
