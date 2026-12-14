@@ -658,8 +658,26 @@
     forme('robe-jonc', C.tube(tour, .007, { cotes: 8, ferme: true, pas: 3 }));
     forme('robe-appui', C.carene([{ x: .470, y0: .68, y1: .800, l: .070, n: 3.2 }, { x: .455, y0: .64, y1: .848, l: .098, n: 3.4 },
       { x: .410, y0: .62, y1: .866, l: .108, n: 3.6 }, { x: .350, y0: .62, y1: .870, l: .108, n: 3.6 }], { cotes: 24, pas: 4 }));
-    const demi = [[.104, .83], [.099, .91], [.089, .965], [.069, 1.010], [.038, 1.036]], cintre = [...demi.map(([z, y]) => [.33 - .06 * (y - .83), y, -z]), [.318, 1.044, 0], ...demi.slice().reverse().map(([z, y]) => [.33 - .06 * (y - .83), y, z])];
-    forme('robe-arceau', C.tube(cintre, .0175, { cotes: 14, pas: 4 }).concat(...[-1, 1].map(k => C.tube([[.318, .985, k * .080], [.11, .915, k * .092], [-.10, .835, k * .104]], .0085, { cotes: 10, pas: 3 }))));
+    const demi = [[.104, .83], [.099, .91], [.089, .965], [.069, 1.010], [.038, 1.036]], cintre = [...demi.map(([z, y]) => [.08 - .06 * (y - .83), y, -z]), [.068, 1.044, 0], ...demi.slice().reverse().map(([z, y]) => [.08 - .06 * (y - .83), y, z])];
+    forme('robe-arceau', C.tube(cintre, .0175, { cotes: 14, pas: 4 }).concat(...[-1, 1].map(k => C.tube([[.068, .985, k * .080], [-.10, .915, k * .092], [-.28, .835, k * .104]], .0085, { cotes: 10, pas: 3 }))));
+    // Train avant de la maquette : bras noirs polis, épais comme un pouce, pris dans la coque par de vraies rotules, et fond de
+    // roue fermé par son tambour. Le triangle du modèle de course, plus fin, n'est pas posé sur la voiture d'exposition.
+    {
+      const bras = [], rotules = [], fonds = [];
+      for (const k of [-1, 1]) {
+        const tube = (a, b, r) => bras.push(...C.tube([[a[0], a[1], a[2] * k], [b[0], b[1], b[2] * k]], r, { cotes: 14, pas: 1 }));
+        const noeud = (p, r, l) => rotules.push(...C.tube([[p[0], p[1], (p[2] - l) * k], [p[0], p[1], (p[2] + l) * k]], r, { cotes: 16, pas: 1 }));
+        tube([1.40, .455, .70], [1.607, .363, .235], .0165); tube([1.33, .452, .70], [1.500, .398, .238], .0150);
+        tube([1.36, .245, .68], [1.455, .372, .245], .0135); tube([1.38, .205, .70], [1.600, .205, .225], .0150);
+        tube([1.32, .200, .70], [1.210, .225, .26], .0140); tube([1.47, .315, .70], [1.560, .300, .225], .0095);
+        for (const p of [[1.607, .363, .238], [1.500, .398, .240], [1.600, .205, .228], [1.455, .372, .247]]) { noeud(p, .030, .016); noeud(p, .019, .036); }
+        for (const p of [[1.40, .455, .70], [1.33, .452, .70], [1.38, .205, .70], [1.32, .200, .70]]) noeud(p, .024, .020);
+        const anneau = (r0, z0, r1, z1) => { for (let i = 0; i < 48; i++) { const a = i / 48 * 2 * Math.PI, b = (i + 1) / 48 * 2 * Math.PI, q = (r, z, w) => [1.35 + r * Math.cos(w), .345 + r * Math.sin(w), z * k];
+          const f = [q(r0, z0, a), q(r0, z0, b), q(r1, z1, b), q(r1, z1, a)]; if (k > 0) f.reverse(); if (r0 > 0) fonds.push([f[0], f[1], f[2]]); fonds.push([f[0], f[2], f[3]]); } };
+        anneau(.001, .735, .060, .735); anneau(.060, .735, .064, .715); anneau(.064, .715, .128, .715); anneau(.128, .715, .134, .735); anneau(.134, .735, .176, .745); anneau(.176, .745, .212, .800);
+      }
+      forme('robe-bras', bras); forme('robe-rotules', rotules); forme('robe-fonds', [...C.lisser(fonds, 30), ...C.lisser(fonds.map(f => [f[0], f[2], f[1]]), 30)]);
+    }
     forme('jonc', C.tube(bord, .012, { cotes: 8, ferme: true, pas: 3 })
       .concat(C.tube(sauteVent.embase, .0045, { cotes: 8, pas: 2 })));
   }
@@ -1505,11 +1523,12 @@
     else Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
     if (!robe) L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
     if (robe) Moy(L('robe-arceau', INOX_POLI, [.11, .105, .095], AR()));
+    if (robe) { L('robe-bras', 17, [.050, .046, .043]); L('robe-rotules', 17, [.070, .064, .058]); L('robe-fonds', MAT, [.020, .018, .017]); }
     else { Moy(L('arceau', INOX_POLI, TEINTE_POLI, AR())); Moy(L('arceau-renforts', INOX_POLI, TEINTE_POLI, AR())); }
     if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); L('robe-appui', MAT, [.030, .028, .026]); L('robe-jonc-bulle', 1.125, [.10, .09, .08]); }
-    L('basculeurs', MAT, NOIR);
+    if (!robe) L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
-    L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
+    if (!robe) L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
     // Aile avant bi-plan en carbone verni entrant dans les flancs, dérives vernies de la caisse et
     // liseré d'arête haute en inox poli (détail de quelques millimètres, niveau complet seul).
     if (robe) { Moy(L('robe-avant-lames', EMAIL_CAISSE, email2)); Moy(L('robe-avant-derives', EMAIL_CAISSE, email2)); L('robe-avant-fente', MAT, [.030, .024, .020]); L('robe-deflecteur', MAT, [.040, .035, .031]); }

@@ -12,7 +12,13 @@
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
   const LUMIERE = Object.freeze({ sunDirection: [-.75, .25, -.65], sunColor: [3.9, 2.15, .86], ambient: [.255, .245, .255],
-    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.30, .200, .115], fogDensity: .0005, night: 0 });
+    skyTop: [.34, .36, .43], skyBottom: [1.45, .86, .42], fog: [.23, .172, .118], fogDensity: .0005, night: 0 });
+  // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
+  // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
+  const OPTIQUE = Object.freeze({
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0062, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.12, grain: .012 }),
+    conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0070, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
+    ile: null });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
   // francs et des ors saturés. Le filtre vit sur le canvas tant que le menu tient le rendu, et disparaît avec lui.
   const ETALONNAGE = 'brightness(1.28) contrast(1.13) saturate(1.04)';
@@ -656,7 +662,11 @@
       return true;
     }
     const mondeDe = (vallee, accueil) => decor.filter(o => vallee ? !o.horsAccueil && !o.horsConditions : !o.conditionsSeul && (accueil ? !o.horsAccueil : !o.accueilSeul))
-      .map(o => { if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
+      .map(o => {
+        // Accueil : la futaie de la maquette est dense, verte et à l'ombre ; seule la cime prend l'or. Les feuillages du décor, réglés
+        // pour la lumière rasante de la course, y perdent un tiers de leur clarté et leur dominante brune.
+        if (accueil && o.mat >= 27 && o.mat < 28) return { ...o, color: o.color.map((c, k) => c * [.60, .72, .50][k]) };
+        if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
         const v = { ...o }; if (o.voileConditions) v.color = o.color.map((c, k) => c * o.voileConditions[k]);
         // Arbres de la trouée : rabaissés sous le rideau de la maquette, autour de leur pied.
         if (o.pivotConditions) { const [x, z, f] = o.pivotConditions; v.p = [x + (o.p[0] - x) * f, o.p[1] * f, z + (o.p[2] - z) * f]; v.s = o.s.map(c => c * f); }
@@ -674,7 +684,7 @@
       const monde = mondeDe(vallee, accueil);
       solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
-      renderer.resize(etat.profil?.rendu?.resolution || 'high');
+      { const finesse = etat.profil?.rendu?.resolution || 'high'; renderer.resize(finesse, finesse === 'high' ? { minimum: 2 } : undefined); }
       moteur = renderer; proprietaire = true;
     }
     function precipitations(camera, temps, liste) {
@@ -715,7 +725,7 @@
         const a = -(.5 + tirage() * 4.6), b = -(tirage() * 4.2 - 1.0), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
         const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
         liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
-          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .004 + tirage() * .009, color: [1, .64, .32], emissive: 1.7, fog: 0, outdoor: true });
+          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .006 + tirage() * .015, color: [1, .66, .36], emissive: 1.9, fog: 0, outdoor: true });
       }
     }
     function liberer(renderer, restaurer) {
@@ -823,7 +833,7 @@
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.105, .095, .088]; }   // chrome sombre
                 if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; o.s = [o.s[0], o.s[1], o.s[2] * .945]; }   // plancher sombre, il ne dépasse que de deux doigts
                 if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.78, .066, .022];
-                if (/robe-aile-claire/.test(nom)) o.color = [.27, .205, .175];   // volets inclinés vers la caméra : le blanc de caisse y brûlait
+                if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.40, .315, .285]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
                 if (/robe-trappes$/.test(nom)) o.color = [.48, .49, .47];
                   // face au soleil rasant, le rouge de caisse virait au rose
                 // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
@@ -838,9 +848,9 @@
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) o.color = pluvieux ? [.050, .083, .090] : [.064, .063, .064];
+              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) o.color = pluvieux ? [.058, .086, .092] : [.112, .122, .140];
               if (o.vernisFerroview) {
-                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.88, .74, .68] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
+                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.72, .62, .60] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? .45 : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
                 else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 17 : 16.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? (/robe-avant-lames/.test(o.shape) ? .84 : 1.5) * [1, 1.16, 1.10][k] : 1.04)); }
@@ -863,7 +873,8 @@
             reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
             torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false,
             // Voûte d'arbres : au sec, les vernis renvoient la lisière et ses trouées, pas un ciel uni. Mouillée, la route garde son horizon dégagé.
-            photo: meteo?.mouille || meteo?.pluie > 0 ? 1 : 1.94 });
+            photo: meteo?.mouille || meteo?.pluie > 0 ? 1.5 : 1.94,
+            optique: OPTIQUE[etat.ecran === 'titre' ? 'accueil' : etat.ecran === 'preparation' && Number(etat.etape) === 1 ? 'conditions' : 'ile'] });
           etalonner(etat.canvas || options.canvas); confirmer(renderer, { mode: 'menu' });
           cleImage = cle;
         }

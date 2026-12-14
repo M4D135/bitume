@@ -246,11 +246,11 @@ verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maqu
   assert.ok(objets.every(o => !(o.accueilSeul && o.horsAccueil)));
   assert.ok(objets.every(o => [...o.p, ...o.s, ...o.color].every(Number.isFinite)));
   const autres = D.nappes(false, false, true), accueil = D.nappes(false, false, true, true);
-  // Deux bas-côtés, la colline, le bitume entier, les deux îlots et le talus du fond ; la route ordinaire n'y est plus.
-  assert.equal(accueil.length, 7); assert.ok(autres.length < accueil.length);
+  // Deux bas-côtés, la futaie et la vallée peintes (couchant seul), la colline, le bitume entier, les deux îlots et le talus.
+  assert.equal(accueil.length, 9); assert.equal(D.nappes(false, false, false, true).length, 7, 'de jour, pas de fond peint pour le couchant'); assert.ok(autres.length < accueil.length);
   // La voiture d'exposition (voie 1,7 m, empattement 2,7 m) tient tout entière sur le bitume, à plat.
   for (const [x, z] of [[1.35, .95], [1.35, -.95], [-1.35, .95], [-1.35, -.95], [2.24, 0], [-2.27, 0]]) assert.ok(D.surChaussee(x, z), `roue ou bout de caisse hors du bitume : ${x} ${z}`);
-  const bitume = accueil[3].sommets; let sous = 0;
+  const bitume = accueil[5].sommets; let sous = 0;
   for (let i = 0; i < bitume.length; i += 13) if (Math.abs(bitume[i]) < 2.3 && Math.abs(bitume[i + 2]) < 1) { assert.ok(Math.abs(bitume[i + 1]) < 1e-6, 'bitume plat sous la voiture'); sous++; }
   assert.ok(sous > 1000, sous + ' points de bitume sous la voiture');
   // Ce que l'Accueil montre : aucun tronc, aucune touffe ni aucun carreau d'herbe au milieu de la chaussée.
