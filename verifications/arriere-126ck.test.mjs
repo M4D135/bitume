@@ -61,17 +61,25 @@ test('arceau et renforts sont implantés, le plateau et le dedans moteur ont dis
  const haut=Math.max(...pres.map(p=>p[1]));
  assert(bas>haut-.012&&bas<haut+.006,`renforts non posés sur le capot : bas ${bas}, peau du capot ${haut}`);
 });
-test('détails lointains : arceau, renforts, tubes et aile gardent leurs vrais sommets ; capot posé à part',()=>{
- // Mission, lot 4 : le plateau a quitté le lot lointain ; le capot (moteur) est posé à part aux trois
- // niveaux pour que la silhouette arrière tienne même de loin, le liseré du bord en complet seulement.
- const agregat=new Set(mesh('arriere-metal-simple').flat().map(p=>p.map(x=>x.toFixed(6)).join(',')));
- for(const nom of ['arceau','arceau-renforts','echappements-hauts','echappements-bas','aileron-arriere','derives-arriere'])
-  for(const p of mesh(nom).flat())assert(agregat.has(p.map(x=>x.toFixed(6)).join(',')),`sommet perdu ${nom}: ${p}`);
+test('détails lointains : l\'arrière réparti en trois lots matière garde ses vrais sommets ; capot posé à part',()=>{
+ // Mission, lot 5 : le lot lointain de l'arrière est réparti par famille (métal / inox poli, ailes et mât
+ // / carbone verni, plaques / rouge de livrée — les matières de la variante fusee lues de près) ; le capot
+ // (moteur) reste posé à part aux trois niveaux pour que la silhouette arrière tienne même de loin, le
+ // liseré du bord en complet seulement (lot 4).
+ const dans=nomLot=>{const agregat=new Set(mesh(nomLot).flat().map(p=>p.map(x=>x.toFixed(6)).join(',')));
+  return nom=>{for(const p of mesh(nom).flat())assert(agregat.has(p.map(x=>x.toFixed(6)).join(',')),`sommet perdu ${nom} (lot ${nomLot}): ${p}`);};};
+ const metal=dans('arriere-metal-simple'),ailes=dans('arriere-ailes-simple'),plaques=dans('arriere-plaques-simple');
+ for(const nom of ['arceau','arceau-renforts','echappements-hauts','echappements-bas'])metal(nom);
+ ailes('aileron-arriere');ailes('mat-aileron');plaques('derives-arriere');
  const mod=V.modele({couleur:[.8,.1,.1],numero:27}),ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   assert(out.some(o=>o.shape==='bitume-moteur'),`capot absent ${detail}`);
   assert.equal(out.some(o=>o.shape==='bitume-arriere-metal-simple'),detail==='simple',`lot arrière au détail ${detail}`);
+  if(detail==='simple'){
+   assert(out.some(o=>o.shape==='bitume-arriere-ailes-simple'),'lot ailes absent en simple');
+   assert(out.some(o=>o.shape==='bitume-arriere-plaques-simple'),'lot plaques absent en simple');
+  }
   if(detail==='complet')assert(out.some(o=>o.shape==='bitume-capot-bord'),'liseré du capot absent en complet');
   for(const o of out)for(const k of ['p','s','r'])assert(o[k].every(Number.isFinite),`${detail}: ${o.shape}.${k}`);
  }

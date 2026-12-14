@@ -52,9 +52,12 @@ verifier('pièces et version lointaine bien formées', () => {
     assert.ok(['box', 'bevel', 'sphere', 'cylinder', 'ring', 'wedge'].includes(p.shape) || Object.values(V.FORMES).some(f => f.nom === p.shape), p.shape);
     assert.ok(p.o.concat(p.s).every(Number.isFinite) && p.s.every(v => v > 0), JSON.stringify(p));
   }
-  // 126 CK : 16 volumes au loin (assise et dossier gardés distincts pour le contrôle thorax/siège aux trois LOD).
+  // 126 CK : 18 volumes au loin après le lot 5 — l'arrière est splité en trois familles par matière
+  // (métal INOX_POLI, ailes carbone verni, plaques email1 de livrée ; mission, lots 3 et 5 : le niveau
+  // le plus lointain suit la silhouette ET les matières), contre un lot unique avant mission ; assise
+  // et dossier gardés distincts pour le contrôle thorax/siège aux trois LOD.
   assert.equal(mod.simples.filter(p => p.feuStop).length, 1, 'un feu stop au loin');
-  assert.ok(mod.simples.filter(p => !p.feuStop).length <= 16, 'seize volumes au plus pour la voiture lointaine hors feu stop');
+  assert.ok(mod.simples.filter(p => !p.feuStop).length <= 18, 'dix-huit volumes au plus pour la voiture lointaine hors feu stop');
 });
 
 // Pièces dessinées en vue extérieure, à l'arrêt : leur rang est celui des instances rendues par poser.

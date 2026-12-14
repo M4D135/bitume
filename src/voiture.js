@@ -898,23 +898,26 @@
     forme('aileron-arriere', ailes);
     // Plaques latérales presque rectangulaires : x −2,270 → −1,665, y .560 → 1,045, coins à rayon .03
     // en 4 segments (helper arrondi du lot 2). Remplacent les anciennes dérives en flèche.
-    const derives = deuxCotes(plaque(arrondi([[-2.270, .560], [-2.270, 1.045], [-1.665, 1.045], [-1.665, .560]], .03, 4), .700, .716));
+    // Le coin bas avant est coupé : les roues agrandies (rayon .41) y entraient.
+    const derives = deuxCotes(plaque(arrondi([[-2.270, .560], [-2.270, 1.045], [-1.665, 1.045], [-1.665, .800], [-1.800, .560]], .03, 4), .700, .716));
     forme('derives-arriere', derives);
     // Liseré d'arête en inox poli fin (r .004) sur les plaques : bord avant, arête haute, bord arrière ;
     // chemin deniché suivant les coins arrondis (le lissage du tube ne doit pas déborder — lot 2).
     const levresAiles = [];
-    for (let k = 0; k <= 3; k++) levresAiles.push([-1.665, .780 + .235 * k / 3, .716]);
+    for (let k = 0; k <= 3; k++) levresAiles.push([-1.665, .815 + .200 * k / 3, .716]);
     for (let k = 1; k <= 3; k++) { const a = Math.PI / 2 * k / 3; levresAiles.push([-1.695 + .03 * Math.cos(a), 1.015 + .03 * Math.sin(a), .716]); }
     for (let k = 1; k <= 5; k++) levresAiles.push([-1.695 - .545 * k / 5, 1.045, .716]);
     for (let k = 1; k <= 3; k++) { const a = Math.PI / 2 + Math.PI / 2 * k / 3; levresAiles.push([-2.240 + .03 * Math.cos(a), 1.015 + .03 * Math.sin(a), .716]); }
     for (let k = 1; k <= 3; k++) levresAiles.push([-2.270, 1.015 - .235 * k / 3, .716]);
     forme('ailerons-levres', deuxCotes(C.tube(levresAiles, .004, { cotes: 6, pas: 2 })));
     // Fond plat carbone + jupes latérales sous les pontons et diffuseur arrière à 4 dérives verticales.
-    const fondPlat = plaque([[-1.04, .092], [.98, .092], [.98, .106], [-1.04, .106]], -.735, .735)
-      .concat(deuxCotes(plaque([[-1.02, .082], [.96, .082], [.96, .112], [-1.02, .112]], .725, .740)));
+    // Il se resserre entre les roues arrière : pleine largeur, il entrait dans les pneus agrandis.
+    const fondPlat = plaque([[-.96, .092], [.98, .092], [.98, .106], [-.96, .106]], -.735, .735)
+      .concat(plaque([[-1.15, .092], [-.96, .092], [-.96, .106], [-1.15, .106]], -.42, .42))
+      .concat(deuxCotes(plaque([[-.96, .082], [.96, .082], [.96, .112], [-.96, .112]], .725, .740)));
     forme('fond-plat', fondPlat);
-    const diffuseur = plaque([[-1.82, .195], [-1.14, .102], [-1.14, .122], [-1.82, .218]], -.46, .46);
-    for (const z of [-.44, -.22, -.07, .07, .22, .44]) {
+    const diffuseur = plaque([[-1.82, .195], [-1.14, .102], [-1.14, .122], [-1.82, .218]], -.42, .42);
+    for (const z of [-.405, -.22, -.07, .07, .22, .405]) {
       diffuseur.push(...plaque([[-1.82, .102], [-1.20, .102], [-1.20, .130], [-1.82, .215]], z - .007, z + .007));
     }
     forme('diffuseur', diffuseur);
@@ -944,9 +947,13 @@
       forme('cardans-arriere', prendre(ar, p => /-soufflets$|-demi-arbre$/.test(p.nom)));
       forme('freins-arriere', prendre(ar, p => p.mat !== 7 && !etrier(p) && !/-demi-arbre$/.test(p.nom)));
     }
-    // Un lot métallique lointain conserve arceau/renforts, mécanique et aile ; le capot (moteur) est posé à part.
-    // Il n'ajoute aucune instance selon le nombre de petits boulons ou de spires.
-    forme('arriere-metal-simple', arceau.concat(renforts, bloc, boite, carterTri, sorties, mat, ailes, derives));
+    // Lots lointains par famille (mission, lot 5) : le lot métallique conserve arceau, renforts, mécanique
+    // et échappements ; ailes et mât partent en carbone verni, plaques en rouge de livrée — les matières
+    // de la variante fusee lues de près. Le capot (moteur) est posé à part. Rien n'ajoute d'instance
+    // selon le nombre de petits boulons ou de spires : trois lots, pas un par pièce.
+    forme('arriere-metal-simple', arceau.concat(renforts, bloc, boite, carterTri, sorties));
+    forme('arriere-ailes-simple', ailes.concat(mat));
+    forme('arriere-plaques-simple', derives);
   }
   // Version lointaine : mêmes sections, un seul lot. Les douze côtés des pontons préservent les lèvres des ouïes.
   // La bascule de détail ne rétablit pas l'ancienne flèche pleine entre les roues avant.
@@ -1396,7 +1403,11 @@
       // hauteur du dessus d'une section en z, et largeur d'une section à la hauteur y (superellipse)
       const dessus = (sc, z) => { const c = Math.min(1, Math.abs(z - (sc.z || 0)) / sc.l) ** (sc.n / 2); return (sc.y0 + sc.y1) / 2 + (sc.y1 - sc.y0) / 2 * Math.sqrt(1 - c * c) ** (2 / sc.n); };
       const flanc = (sc, y) => { const h = (sc.y1 - sc.y0) / 2, t = Math.min(1, Math.abs(y - (sc.y0 + sc.y1) / 2) / h) ** (sc.n / 2); return sc.l * Math.sqrt(1 - t * t) ** (2 / sc.n); };
-      const f = C.profil(S_FLECHE), xN = 1.62, s0 = f(xN + .1), s1 = f(xN - .1), ey = norme([-.2, s1.y1 - s0.y1, 0]);
+      // Numéro du nez collé à la peau visible (tranché au lot 5) : depuis le lot 1 la flèche est enfouie
+      // dans le nez — à x 1,62 son haut (y .514) passe 66 mm sous la goutte (y .580) ; collé à la flèche,
+      // le chiffre était masqué. Il suit maintenant la goutte (inox poli clair), 4 mm au-dessus de la peau,
+      // le haut vers l'habitacle ; le saute-vent s'achève en x 1,500, le chiffre en x 1,62 est dégagé.
+      const f = C.profil(S_GOUTTE), xN = 1.62, s0 = f(xN + .1), s1 = f(xN - .1), ey = norme([-.2, s1.y1 - s0.y1, 0]);
       chiffres([xN, f(xN).y1, 0], [0, 0, -1], ey, .18, c => [c[0], dessus(f(c[0]), c[2]) + .004, c[2]], { numeroNez:true });
       const p = C.profil(S_PONTONS);
       // voi-3 : numéro de flanc calé entre la bande basse (haut y 0,17) et le filet (bas y 0,357)
@@ -1458,18 +1469,23 @@
         Object.assign({}, base, { decale: [.145, k * (w.l / 2 - .016), 0], detailRoueMax: 1 }));
     });
 
-    // Version lointaine : trois carènes à huit côtés, les ailerons, le casque et les quatre roues
-    const loin = nom => piece(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, EMAIL_CAISSE, email1);
+    // Version lointaine : trois carènes à huit côtés, les ailerons, le casque et les quatre roues. Les
+    // panneaux portent la peinture de l'équipe, comme de près : une caisse en inox changeait de couleur avec la distance.
+    const loin = (nom, mat, color) => piece(FORMES[nom].nom, FORMES[nom].centre, FORMES[nom].taille, mat, color);
     const casqueSimple = FORMES['pilote-casque'] || { centre: [.018, .914, 0], taille: [.272, .33, .276] };
-    simples.push(loin('loin-caisse'), loin('loin-dessus'), loin('loin-quille'),
+    simples.push(loin('loin-caisse', EMAIL_CAISSE, email1), loin('loin-dessus', EMAIL_CAISSE, email1), loin('loin-quille', EMAIL_CAISSE, email1),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
       piece(FORMES.cuve.nom, FORMES.cuve.centre, FORMES.cuve.taille, METAL_MAT, [.27, .28, .29]),
       piece(FORMES['assise-pilote'].nom, FORMES['assise-pilote'].centre, FORMES['assise-pilote'].taille, ALCANTARA, [.23, .035, .027]),
       piece(FORMES['siege-dossier'].nom, FORMES['siege-dossier'].centre, FORMES['siege-dossier'].taille, ALCANTARA, [.23, .035, .027]),
       piece(FORMES['siege-supports'].nom, FORMES['siege-supports'].centre, FORMES['siege-supports'].taille, METAL_MAT, [.12, .125, .13]),
-      piece(FORMES['aileron-avant-simple'].nom, FORMES['aileron-avant-simple'].centre, FORMES['aileron-avant-simple'].taille, METAL_MAT, ARGENT),
+      // Aile avant lointaine : carbone verni comme l'aile réelle ; pas de liseré en lointain (tube de
+      // 5 mm, invisible au niveau le plus lointain, le lot garde ses 600 triangles).
+      piece(FORMES['aileron-avant-simple'].nom, FORMES['aileron-avant-simple'].centre, FORMES['aileron-avant-simple'].taille, CARBONE_VERNI, CARBONE),
       piece(FORMES.moteur.nom, FORMES.moteur.centre, FORMES.moteur.taille, EMAIL_CAISSE, email1, AR()),
-      piece(FORMES['arriere-metal-simple'].nom, FORMES['arriere-metal-simple'].centre, FORMES['arriere-metal-simple'].taille, METAL_MAT, ARGENT, AR()),
+      piece(FORMES['arriere-metal-simple'].nom, FORMES['arriere-metal-simple'].centre, FORMES['arriere-metal-simple'].taille, INOX_POLI, TEINTE_POLI, AR()),
+      piece(FORMES['arriere-ailes-simple'].nom, FORMES['arriere-ailes-simple'].centre, FORMES['arriere-ailes-simple'].taille, CARBONE_VERNI, CARBONE, AR()),
+      piece(FORMES['arriere-plaques-simple'].nom, FORMES['arriere-plaques-simple'].centre, FORMES['arriere-plaques-simple'].taille, EMAIL_CAISSE, email1, AR()),
       piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
     ROUES.forEach((w, i) => {
       const formes = ROUES_FORMES[w.avant ? 'av' : 'ar'][typePneus], f = formes[3];
