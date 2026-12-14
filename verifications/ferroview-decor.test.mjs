@@ -202,6 +202,11 @@ verifier('Conditions : miroir de pluie, route élargie et forêt de vallée, san
   D.elargirObjets(objets, true); D.elargirObjets(objets, false); assert.equal(JSON.stringify(objets.map(o => o.p)), avant, 'retour exact');
   const foret = D.foretVallee(); assert.ok(foret.length > 400 && foret.length < 900, foret.length + ' objets');
   assert.equal(JSON.stringify(foret), JSON.stringify(D.foretVallee()), 'forêt déterministe');
+  vm.runInContext(readFileSync(new URL('../src/poste/branche.js', import.meta.url), 'utf8'), c, { filename: 'poste/branche.js' });
+  vm.runInContext(readFileSync(new URL('../src/ferroview-decor.js', import.meta.url), 'utf8'), c, { filename: 'ferroview-decor.js' });
+  const E = c.BITUME.ferroviewDecor; E.enregistrer(c.FRender);
+  for (const ecran of ['accueil', 'conditions']) { const b = E.branches(ecran); assert.equal(b.length, 12); assert.ok(b.every(o => o.p.every(Number.isFinite) && o.s.every(v => v > 0))); }
+  assert.equal(E.branches('reglages').length + E.branches('conditions', 'hiver').length, 0, 'ni branche aux Réglages, ni feuille en hiver');
   assert.ok(foret.filter(o => o.mat === 27 || o.pigmentFerroview).every(o => D.teinte(o, o.color, 'automne') === o.pigmentFerroview));
 });
 

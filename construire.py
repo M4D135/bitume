@@ -111,7 +111,7 @@ MODULES = [
     'poste/roue.js', 'poste/train.js',  # avant la voiture : jante et suspensions des maquettes
     'voiture.js',
     'poste/coque.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',
-    'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/lisiere.js', 'poste/sousbois.js', 'poste/glissiere.js', 'poste/bord-piste.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/flaques.js', 'poste/lointains.js', 'lisiere-route.js',  # pièces du poste de pilotage (maquette FerroView 05)
+    'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/lisiere.js', 'poste/sousbois.js', 'poste/glissiere.js', 'poste/bord-piste.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'poste/flaques.js', 'poste/lointains.js', 'lisiere-route.js',  # pièces du poste de pilotage (maquette FerroView 05)
     'poste-pilotage.js',  # assemblage du poste pour la vue cockpit, caméra de la maquette
     'garage.js',
     'eau-carrosserie.js',  # perles attachées aux surfaces peintes, préparées avant la séance

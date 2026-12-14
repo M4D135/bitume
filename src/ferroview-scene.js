@@ -153,7 +153,7 @@
     let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
-    let foret = null;
+    let foret = null, rameaux = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
     let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
     const cacheIles = new Map();
@@ -705,6 +705,11 @@
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
           if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
           liste.length = 0;
+          if (!circuitVisible && etat.ecran !== 'reglages') {
+            const cadre = conditionsVisibles ? 'conditions' : 'accueil', cleBranches = cadre + '|' + saisonPresentee;
+            if (rameaux?.cle !== cleBranches) rameaux = { cle: cleBranches, objets: B.ferroviewDecor?.branches?.(cadre, saisonPresentee || 'automne') || [] };
+            liste.push(...rameaux.objets);
+          }
           if (!circuitVisible) {
             if (!modele && B.voiture) {
               // La carrosserie et ses matériaux restent ceux de Fusée. La

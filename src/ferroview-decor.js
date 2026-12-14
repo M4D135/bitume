@@ -148,6 +148,40 @@
     }
     return faces;
   }
+  // Branches d'érable du premier plan (src/poste/branche.js) : trois sujets, quatre matières chacun.
+  let rameaux = null;
+  function facesBranches() {
+    rameaux = []; const faces = {};
+    if (!B.poste?.branche) return faces;
+    [[3, 2.7], [8, 3.2], [21, 2.3]].forEach(([graine, longueur], k) => {
+      rameaux.push(B.poste.branche.creer({ graine, niveau: 0, longueur }).filter(p => p.tri.length).map((p, j) => {
+        const nom = 'branche-' + k + '-' + j; faces[nom] = p.tri; return { nom, mat: p.mat, couleur: p.couleur };
+      }));
+    });
+    return faces;
+  }
+  // Pose à l'image (repère 1672×941) : [abscisse, ordonnée de l'attache, distance, sujet, taille, cap en plus]. Elles partent
+  // vers la gauche et retombent dans le haut du cadre, comme sur les maquettes Accueil et Conditions.
+  const POSES_BRANCHES = {
+    accueil: { oeil: [5.50711, .72017, 2.07289], cap: -1.30062185, poses: [[1800, 70, 5.8, 0, .85, -.45], [1800, 215, 6.6, 1, .72, -.35], [1395, -100, 6.9, 0, .9, -.1]] },
+    conditions: { oeil: [7.72, 1.02, 2.906], cap: -1.4665, poses: [[1770, 95, 5.6, 1, .9, .1], [1780, 235, 7.0, 0, 1, -.2], [1640, 60, 7.6, 2, 1, .3]] }
+  };
+  function branches(ecran, saison = 'automne') {
+    const plan = POSES_BRANCHES[ecran], sortie = [];
+    if (!plan || !rameaux?.length || saison === 'hiver') return sortie;
+    const av = [Math.sin(plan.cap), -Math.cos(plan.cap)], dr = [Math.cos(plan.cap), Math.sin(plan.cap)], horizon = 470.5 - (ecran === 'conditions' ? 1492 * .030 : 0);
+    for (const [px, py, d, sujet, taille, tourne] of plan.poses) {
+      const u = (px - 836) / 1492, o = [plan.oeil[0] + d * (av[0] + u * dr[0]), plan.oeil[1] + d * (horizon - py) / 1492, plan.oeil[2] + d * (av[1] + u * dr[1])];
+      const cap = -Math.atan2(-dr[1], -dr[0]) + tourne, co = Math.cos(cap), si = Math.sin(cap);
+      for (const p of rameaux[sujet]) {
+        const m = maillages[p.nom], q = m.p.map(v => v * taille), bois = p.mat < 27;
+        const couleur = bois ? p.couleur : saison === 'automne' ? p.couleur.map((v, k) => v * [1.35, 1.10, .80][k]) : [.075, .125, .026].map(v => v * (.6 + p.couleur[0] * 2));
+        sortie.push({ shape: PREFIXE + p.nom, p: [o[0] + q[0] * co + q[2] * si, o[1] + q[1], o[2] - q[0] * si + q[2] * co], s: m.s.map(v => v * taille), r: [0, cap, 0],
+          color: couleur, mat: p.mat, outdoor: true, surface: 'object' });
+      }
+    }
+    return sortie;
+  }
   function construireMaillages() {
     const glissiere = [];
     const sections = Array.from({ length: SEGMENTS + 1 }, (_, i) => section(DEBUT + i * PAS));
@@ -167,7 +201,7 @@
     }
     if (B.poste) pieces = construirePieces();
     if (pieces) glissiere.length = 0;
-    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), feuille: limbeTombe(), touffe: touffe(), sapin: sapin(), 'arbre-ile': arbreIle(), rocher: rocher() })
+    return Object.fromEntries(Object.entries({ ...(pieces ? pieces.faces : { glissiere }), ...facesBranches(), feuille: limbeTombe(), touffe: touffe(), sapin: sapin(), 'arbre-ile': arbreIle(), rocher: rocher() })
       .map(([nom, faces]) => [nom, normaliser(faces)]));
   }
   // Pièces des maquettes (src/poste) : glissière à trois lames, vibreur usé sur béton, tapis d'herbe et feuilles mortes.
@@ -588,5 +622,5 @@
       outdoorZones: [{ x: 0, z: -30, w: 340, d: 340 }]
     };
   }
-  B.ferroviewDecor = { construire, nappes, elargirObjets, foretVallee, boiser, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
+  B.ferroviewDecor = { construire, nappes, elargirObjets, foretVallee, branches, boiser, get sapin() { return maillages?.sapin; }, maillage: nom => maillages?.[nom], enregistrer, teinte, ambiance, BUDGET };
 })(globalThis.BITUME = globalThis.BITUME || {});
