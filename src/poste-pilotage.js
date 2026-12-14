@@ -122,7 +122,7 @@
     const exposees = brutes.filter(p => /^poste-(coque|retroviseurs|pneus)/.test(p.nom) && !/^glace/.test(p.groupe));
     gouttes = P.gouttes.creer({ surfaces: exposees, graine: 5, oeil: OEIL, echelle: 1.7, densite: 26000, budget: 60000, visibles: true, niveau: 12 }).filter(p => p.tri.length).map((p, i) => enregistrer({ ...p,
       // L'éclat de chaque perle est une lentille vers le soleil bas : une pointe d'or sur la maquette, pas un miroir gris.
-      ...(/-eclats$/.test(p.nom) ? { couleur: [1, .80, .52], emissif: .30 } : {}), nom: 'poste-perles-' + i }));
+      ...(/-eclats$/.test(p.nom) ? { couleur: [1, .86, .65], emissif: .64 } : {}), nom: 'poste-perles-' + i }));
   }
 
   // ---- glaces : gabarit lu par voiture.js (glacesCockpit), avec une optique réglée pour la route derrière
@@ -133,12 +133,14 @@
     const w = norme(moins(coins[1], coins[0])), u = norme(moins(coins[0], coins[3]));
     let n = norme([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
     if (n[0] > 0) n = n.map(v => -v);
-    const vue = norme(moins(milieu, OEIL)), renvoi = norme([-1, .03, k * -.05]);
+    // Champ horizontal de 32° par miroir. Une ouverture de 7° de chaque côté
+    // laisse 18° de recouvrement sur l'axe arrière. Le tiers supérieur garde le ciel.
+    const vue = norme(moins(milieu, OEIL)), renvoi = norme([-1, -.043, k * .125]);
     return { k, coins: coins.map(q => q.map((v, j) => v + n[j] * .0015)), c: milieu, n, w, garantie: true, optique: norme(moins(renvoi, vue)) };
   }) : null;
 
   // Laque profonde : la teinte de la livrée, assombrie et plus saturée, tient sous le soleil rasant sans virer au rose.
-  const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .67 * m * Math.pow(v / m, 2.4)); };
+  const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .76 * m * Math.pow(v / m, 2.4)); };
   const pivots = P.cadrans && P.cadrans.pivots || {};
   // Prise de chaque main : le milieu des doigts refermés sur la jante. Passé trente-cinq degrés, la main laisse filer la jante
   // au lieu de tourner avec elle, et l'avant-bras ne suit qu'à moitié : sinon le gant finissait coupé en haut du volant.
@@ -174,11 +176,43 @@
   const BRAS = { haut: .44, avant: .40, epaule: [-.50, .50, .25], poignet: { 'main-g': [.161, .475, -.145], 'main-d': [.161, .476, .137] } };
   // Manche de combinaison : surface de révolution le long de x, galbée, fermée par une calotte à chaque bout pour que le coude
   // et le poignet se rejoignent sans jour. profil : [x, rayon, teinte] ; la teinte vaut pour le tronçon qui suit.
-  function manche(profil, cotes = 22) {
-    const lots = new Map(), pt = (x, r, i) => { const a = i / cotes * 2 * Math.PI; return [x, r * Math.cos(a), r * Math.sin(a)]; };
-    const nrm = (pente, i) => { const a = i / cotes * 2 * Math.PI, l = Math.hypot(1, pente); return [-pente / l, Math.cos(a) / l, Math.sin(a) / l]; };
-    for (let k = 0; k < profil.length - 1; k++) { const [x0, r0, teinte] = profil[k], [x1, r1] = profil[k + 1], pente = (r1 - r0) / Math.max(1e-6, x1 - x0); let tri = lots.get(teinte); if (!tri) lots.set(teinte, tri = []);
-      for (let i = 0; i < cotes; i++) { const A = pt(x0, r0, i), Bq = pt(x0, r0, i + 1), Cq = pt(x1, r1, i + 1), D = pt(x1, r1, i), na = nrm(pente, i), nb = nrm(pente, i + 1); if (r0 > 1e-5) tri.push([A, Bq, Cq, na, nb, nb]); if (r1 > 1e-5) tri.push([A, Cq, D, na, nb, na]); } }
+  function manche(profil, cotes = 28) {
+    // Les plis appartiennent à la manche et suivent le coude. Les anneaux
+    // de changement de teinte sont partagés pour ne pas fendre les bandes.
+    const lots = new Map(), lignes = [];
+    for (let k = 1; k < profil.length; k++) {
+      const [x0, r0, teinte] = profil[k - 1], [x1, r1] = profil[k];
+      const n = Math.max(1, Math.ceil((x1 - x0) / (x1 > .225 ? .007 : .017)));
+      for (let i = 0; i < n; i++) lignes.push([x0 + (x1 - x0) * i / n, r0 + (r1 - r0) * i / n, teinte]);
+    }
+    lignes.push(profil.at(-1));
+    const anneaux = lignes.map(([x, r]) => Array.from({ length: cotes }, (_, i) => {
+      const a = i * 2 * Math.PI / cotes, enveloppe = Math.min(1, r * 42);
+      const pli = Math.sin(134 * x + 1.65 * Math.sin(a + 11 * x) + .58 * Math.cos(3 * a));
+      const couture = .00095 * Math.pow(Math.cos(a + .33), 46);
+      const rayon = r + enveloppe * (.00158 * pli + .00075 * Math.cos(a * 4 + x * 22) + couture);
+      return [x, rayon * Math.cos(a), rayon * Math.sin(a)];
+    }));
+    const normales = anneaux.map((anneau, k) => anneau.map((p, i) => {
+      if (k === 0 || k === anneaux.length - 1) return [k ? 1 : -1, 0, 0];
+      const voisin = anneau[(i + 1) % cotes], oppose = anneau[(i + cotes - 1) % cotes];
+      const dy = voisin[1] - oppose[1], dz = voisin[2] - oppose[2];
+      const u = anneaux[k - 1][i], v = anneaux[k + 1][i], dx = v[0] - u[0];
+      const n = [dy * (v[2] - u[2]) - dz * (v[1] - u[1]), dz * dx, -dy * dx];
+      const l = Math.hypot(...n) || 1;
+      return n.map(t => t / l);
+    }));
+    for (let k = 0; k < lignes.length - 1; k++) {
+      const teinte = lignes[k][2];
+      let tri = lots.get(teinte);
+      if (!tri) lots.set(teinte, tri = []);
+      const p = anneaux[k], q = anneaux[k + 1], u = normales[k], v = normales[k + 1];
+      for (let i = 0; i < cotes; i++) {
+        const j = (i + 1) % cotes;
+        if (lignes[k][1] > 1e-5) tri.push([p[i], p[j], q[j], u[i], u[j], v[j]]);
+        if (lignes[k + 1][1] > 1e-5) tri.push([p[i], q[j], q[i], u[i], v[j], v[i]]);
+      }
+    }
     return lots;
   }
   const calotte = (x, r, sens, teinte) => [0, .35, .65, .87, 1].map(u => [x + sens * r * .9 * u, r * Math.sqrt(Math.max(0, 1 - u * u)), teinte]);

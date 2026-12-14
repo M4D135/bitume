@@ -1,6 +1,6 @@
 /* BITUME — la forêt serre la route (maquettes FerroView 01 et 05). Les arbres de src/poste/arbres.js sont plantés
    par src/poste/lisiere.js juste derrière les limites de piste : aucun tronc n'est atteignable par une voiture,
-   aucun solide n'est donc ajouté. Lots de 40 m de piste, deux niveaux de détail, instances partagées. */
+   aucun solide n'est donc ajouté. Lots de 40 m de piste, trois niveaux de détail, instances partagées. */
 (function (B) {
   'use strict';
   const PIECES = ['tronc', 'or', 'orange', 'olive'], GRAINES = [3, 11], MARGE = 1.6, RAYON = 9;
@@ -277,6 +277,18 @@
     construire.taillis = nombre;
     return sortie;
   }
+  // Le port varie par bouquet et par arbre. La graine de plantation suffit, sans
+  // consommer de tirage dans la construction du circuit ni déplacer les racines.
+  function port(a, k) {
+    const g = a.graine >>> 0, u = (g & 255) / 255, v = (g >>> 16 & 255) / 255, w = (g >>> 24) / 255;
+    const groupe = Math.sin(.093 * a.x + .042 * a.z) * Math.cos(.051 * a.z - .029 * a.x);
+    const bas = v < .21, h = k * ((bas ? .60 : .82) + .29 * w + .105 * groupe);
+    const large = k * (1.01 + .23 * u + (bas ? .10 : 0));
+    const s = [large, h, k * (.89 + .34 * v)], r = [(u - .5) * .17, a.cap, (v - .5) * .22];
+    const ton = (.69 + .35 * ((g >>> 8 & 255) / 255)) * (.96 + .14 * groupe);
+    const cuivre = .52 * groupe + .48 * (w * 2 - 1);
+    return { s, r, ton, cuivre };
+  }
   // Rend des lots prêts pour decor.lots ; vide hors des thèmes boisés ou sans les modules de la maquette.
   function construire(c, terrain, lots, interroger, limites, saison, qualite) {
     const L = B.poste && B.poste.lisiere, theme = THEMES[c.theme];
@@ -316,15 +328,21 @@
       const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 44, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080, observe: { seuils: OBSERVATION, niveaux: [] } }, fond = [];
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
-        const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle * GRANDEUR[a.rang], nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
+        const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle * GRANDEUR[a.rang];
+        const { s, r, ton, cuivre } = port(a, k);
         [1, 2, 3].forEach(niveau => {
           for (const f of formes.get(a.essence + v + niveau) || []) {
-            let color = f.couleur.map(t => t * nuance);
-            if (!f.bois && saison && saison.id !== 'automne') color = B.saisons.teinte(saison, 'feuillage-caduque', [.10 * nuance, .19 * nuance, .05 * nuance], a.x, a.z);
-            (niveau === 1 ? lot.objets : niveau === 2 ? lot.loin : fond).push({ shape: f.shape, p: [a.x, a.y - .12, a.z], r: [0, a.cap, 0], s: [k, k, k], color, mat: f.mat, partieArbre: f.bois ? 'bois' : 'feuillage', boisArbre: f.bois });
+            let color;
+            if (f.bois) color = f.couleur.map(t => t * (.30 + .76 * ton));
+            else if (saison && saison.id !== 'automne') color = B.saisons.teinte(saison, 'feuillage-caduque', [.10 * ton, .19 * ton, .05 * ton], a.x, a.z);
+            else color = [f.couleur[0] * ton * (.93 + .22 * cuivre), f.couleur[1] * ton * (.84 - .20 * cuivre), f.couleur[2] * ton * .89];
+            (niveau === 1 ? lot.objets : niveau === 2 ? lot.loin : fond).push({ shape: f.shape, p: [a.x, a.y - .12, a.z], r: r.slice(), s: s.slice(), color, mat: f.mat, partieArbre: f.bois ? 'bois' : 'feuillage', boisArbre: f.bois });
           }
         });
-        lot.rayon = Math.max(lot.rayon, Math.hypot(a.x - lot.centre[0], a.z - lot.centre[2]) + RAYON * k + 4);
+        // Tenir compte du dénivelé et du déport de la cime des sujets penchés.
+        const sommet = 16 * s[1], pied = a.y - .12 - lot.centre[1];
+        const bord = Math.hypot(a.x - lot.centre[0], a.z - lot.centre[2]) + RAYON * Math.max(s[0], s[2]) + sommet * Math.hypot(r[0], r[2]);
+        lot.rayon = Math.max(lot.rayon, Math.hypot(bord, Math.max(Math.abs(pied - 1), Math.abs(pied + sommet))));
       }
       lot.observe.niveaux.push(lot.loin, fond); sortie.push(lot);
     }

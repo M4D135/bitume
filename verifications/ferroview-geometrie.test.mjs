@@ -110,7 +110,23 @@ verifier('les deux aperçus voisins conservent leurs tracés respectifs et leurs
         assert(ruban[i + 4] > .99, 'normale dirigée vers la caméra');
       }
     }
-    assert(lot.arbres.length > 10);
+    assert(lot.sol.every(Number.isFinite));
+    const ancrages = [];
+    let bas = Infinity, haut = -Infinity;
+    for (let i = 0; i < lot.sol.length; i += 18) {
+      const centre = [0, 1, 2].map(k => (lot.sol[i + k] + lot.sol[i + k + 6] + lot.sol[i + k + 12]) / 3);
+      ancrages.push(centre);
+      bas = Math.min(bas, centre[1]); haut = Math.max(haut, centre[1]);
+      for (let j = 0; j < 18; j += 6) {
+        proche(Math.hypot(...lot.sol.slice(i + j + 3, i + j + 6)), 1, 1e-6);
+        assert(lot.sol[i + j + 4] > 0);
+      }
+    }
+    assert(haut - bas > .04);
+    assert(lot.arbres.length > 10 && lot.arbres.length < 320);
+    for (const { x, y, z } of lot.arbres) {
+      assert(ancrages.some(p => Math.abs(p[0] - x) < 1e-6 && Math.abs(p[1] - y) < 1e-6 && Math.abs(p[2] - z) < 1e-6), 'racine dans le vide');
+    }
     for (const { x, z, h } of lot.arbres) {
       assert(h > 0 && Math.hypot(x, z) <= .461);
       for (let i = 0; i < lot.route.length; i += 36) {
@@ -148,8 +164,14 @@ verifier('un parcours ouvert conserve son arrivée et le même budget de sommets
 verifier('enregistrement idempotent et nombre de sommets compatible avec updateShape', () => {
   const formes = new Map(), registre = { forme(nom, triangles) { assert.ok(!formes.has(nom)); formes.set(nom, triangles); } };
   assert.equal(G.enregistrer(registre), true); assert.equal(G.enregistrer(registre), false);
-  assert.equal(formes.size, G.PANNEAUX * 2 + 9);
-  const t = G.traceCircuit(B.circuit.creer(11, { theme: 'foret', longueur: 4200 }));
+  assert.equal(formes.size, G.PANNEAUX * 2 + 12);
+  const c = B.circuit.creer(11, { theme: 'foret', longueur: 4200 }), t = G.traceCircuit(c);
+  const sol = G.apercuVoisin(c).sol;
+  for (const cote of [-1, 1]) assert.equal(formes.get(G.PREFIXE + 'voisin-' + cote + '-sol').length * 18, sol.length);
+  const rails = G.glissieresIle(t.points, t.demiRoute);
+  assert(rails.every(Number.isFinite));
+  assert.equal(rails.length, formes.get(G.PREFIXE + 'glissieres').length * 18);
+  assert.deepEqual(t.points, G.traceCircuit(c).points);
   for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
 });
 

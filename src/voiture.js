@@ -1036,9 +1036,15 @@
     // Aileron de la robe d'exposition, relevé sur les maquettes 01 et 04 : plus avancé, plus bas et plus étroit que celui de
     // course, deux volets clairs, une lèvre rouge au bord d'attaque, un ventre sombre, des dérives longues et deux mâts noirs.
     {
-      const bandeZ = (ligne, l, de = -l) => { const f = []; for (let i = 0; i < ligne.length - 1; i++) for (let k = 0; k < 8; k++) {
-        const [a, b] = [ligne[i], ligne[i + 1]], z0 = de + (l - de) * k / 8, z1 = z0 + (l - de) / 8, A = [...a, z0], B1 = [...b, z0], C1 = [...b, z1], D1 = [...a, z1];
-        f.push([A, C1, D1], [A, B1, C1]); } return C.lisser(f, 40); };
+      const bandeZ = (ligne, l, de = -l, pas = 8, hauteur = z => 0) => {
+        const f = [], point = ([x, y], z) => [x, y + hauteur(z), z];
+        for (let i = 0; i < ligne.length - 1; i++) for (let k = 0; k < pas; k++) {
+          const a = ligne[i], b = ligne[i + 1], z0 = de + (l - de) * k / pas, z1 = de + (l - de) * (k + 1) / pas;
+          const A = point(a, z0), B1 = point(b, z0), C1 = point(b, z1), D1 = point(a, z1);
+          f.push([A, C1, D1], [A, B1, C1]);
+        }
+        return C.lisser(f, 40);
+      };
       const L_AILE = .512, levre = [], centre = [-1.520, .900];
       for (let i = 0; i <= 10; i++) { const t = -Math.PI * .56 + Math.PI * 1.08 * i / 10; levre.push([centre[0] + .024 * Math.cos(t), centre[1] + .0215 * Math.sin(t)]); }
       const bas = levre[0], haut = levre[10];
@@ -1050,11 +1056,16 @@
           deuxCotes(plaque([[-1.50, .30], [-1.33, .34], [-1.54, .862], [-1.73, .862]], .047, .063))));
       // Aileron avant : deux lames droites à 45° qui entrent dans le nez, dérives en voile entre la pointe et les roues.
       // Comme sur la maquette, une fente sombre les sépare et la moitié droite, vue de plus loin, va jusqu'au bord de l'image.
-      const lame = [[2.094, .121], [2.093, .129], [2.083, .137], [2.055, .152], [2.015, .181], [2.004, .184], [1.990, .172]], dessousLame = [[1.990, .172], [2.030, .140], [2.078, .108], [2.091, .112], [2.094, .121]];
-      const volet = [[2.028, .196], [2.027, .202], [2.018, .209], [1.990, .222], [1.955, .250], [1.943, .255], [1.930, .246]], dessousVolet = [[1.930, .246], [1.972, .210], [2.010, .187], [2.024, .189], [2.028, .196]];
-      const BORD_D = .835, poserLame = (ligne, dedans) => bandeZ(ligne, .760, dedans).concat(C.miroir(bandeZ(ligne, BORD_D, dedans)));
+      const lame = [[2.094, .121], [2.0945, .126], [2.092, .130], [2.084, .136], [2.059, .151], [2.019, .181], [2.007, .186], [1.997, .183], [1.990, .172]], dessousLame = [[1.990, .172], [2.030, .140], [2.078, .108], [2.086, .1084], [2.091, .112], [2.094, .121]];
+      const volet = [[2.028, .196], [2.0284, .199], [2.027, .202], [2.018, .209], [1.994, .222], [1.959, .249], [1.944, .255], [1.936, .253], [1.930, .246]], dessousVolet = [[1.930, .246], [1.972, .210], [2.010, .187], [2.019, .1865], [2.024, .189], [2.028, .196]];
+      // Chaque profil reçoit deux facettes supplémentaires sur son galbe.
+      // Six intervalles en largeur suffisent pour la flèche de 14 mm. La gorge
+      // et les deux peaux suivent la même courbe jusqu'aux dérives.
+      const BORD_D = .835, fleche = z => .021 - .014 * (z / BORD_D) ** 2;
+      const poserLame = (ligne, dedans) => bandeZ(ligne, .760, dedans, 6, fleche)
+        .concat(C.miroir(bandeZ(ligne, BORD_D, dedans, 6, fleche)));
       forme('robe-avant-lames', poserLame(lame, .080).concat(poserLame(volet, .110)));
-      forme('robe-avant-fente', poserLame([[1.990, .172], [1.972, .205]], .100).concat(poserLame(dessousLame, .080), poserLame(dessousVolet, .110)));
+      forme('robe-avant-fente', poserLame([[1.990, .172], [1.979, .188], [1.972, .205]], .100).concat(poserLame(dessousLame, .080), poserLame(dessousVolet, .110)));
       // Déflecteur noir entre la roue et la coque.
       forme('robe-deflecteur', deuxCotes(plaque([[.95, .125], [1.47, .125], [1.47, .400], [1.42, .436], [1.35, .452], [.95, .446]], .302, .310)));
       const voile = (z0, z1) => plaque([[1.606, .075], [2.098, .073], [2.088, .168], [2.030, .186], [1.961, .212], [1.905, .238], [1.849, .266], [1.775, .303], [1.712, .326], [1.696, .320]], z0, z1);

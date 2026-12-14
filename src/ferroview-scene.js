@@ -19,7 +19,7 @@
   const OPTIQUE = Object.freeze({
     accueil: Object.freeze({ net: [3.2, 9.2], lointain: .00125, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0026, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
-    conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0019, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
+    conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0019, avant: .004, contact: { force: 1, court: .064, ample: .45, limite: 14 }, halo: .024, courbe: .085, saturation: 1.06, grain: .015 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
     ile: Object.freeze({ net: [.4, .8], lointain: .0040, avant: 0, contact: { force: .8, court: .06, ample: .42, limite: 40 }, halo: .01, courbe: .15, saturation: 1.03, grain: .010 }) });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
@@ -31,7 +31,7 @@
   const LUMIERE_PLUIE = Object.freeze({ sunDirection: [-1.44, .12, -.852], sunColor: [3.4, 1.30, .34], ambient: [.270, .262, .285],
     skyTop: [.105, .078, .105], skyBottom: [.62, .225, .085], fog: [.120, .082, .070], fogDensity: .0019, night: 0 });
   // Conditions : soleil posé sur la crête à (1505, 272) dans la maquette 04, nuages mauves au-dessus d'un horizon abricot.
-  const LUMIERE_CONDITIONS = Object.freeze({ ...LUMIERE_PLUIE, sunDirection: [-1.4419, .176, -.8207], skyTop: [.105, .080, .140], skyBottom: [1.40, .43, .17], fog: [.084, .052, .040], fogDensity: .0024 });
+  const LUMIERE_CONDITIONS = Object.freeze({ ...LUMIERE_PLUIE, sunDirection: [-1.4419, .176, -.8207], skyTop: [.105, .080, .140], skyBottom: [1.40, .43, .17], fog: [.084, .052, .040], fogDensity: .0018 });
   // Île de l'écran Circuit : soleil du fond à droite et ombres denses, qui détachent chaque houppier comme sur la maquette.
   const LUMIERE_ILE = Object.freeze({ ...LUMIERE, sunDirection: [-.36, .44, -.80], sunColor: [4.1, 2.81, 1.75], ambient: [.212, .197, .195] });
   const CONDITIONS_FIXES = Object.freeze({ saison: 'automne', moment: 'crepuscule', meteo: 'soleil' });
@@ -176,7 +176,8 @@
     let erreur = null, enAttente = false, compteUploads = 0, fauteSignalee = false, cleImage = null;
     let rameaux = null, talusCharge = null;
     let cleConditions = null, saisonPresentee = null, conditionsPresentees = null, environnement = AMBIANCE, meteo = null, effetMeteo = null;
-    let rotationTrace = -.24, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
+    const ANGLE_ILE = .66, autoIle = [];
+    let rotationTrace = ANGLE_ILE, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
     const cacheIles = new Map();
     let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
     let etatIle = { statut: 'attente', cache: 0 };
@@ -462,7 +463,7 @@
       if (presentation) {
         const pigments = { flanc: [.260, .185, .145], talon: [.300, .210, .165],
           roulement: [.560, .400, .310], paroi: [.230, .165, .130], fond: [.060, .043, .034] };
-        if (type === 'neige') Object.assign(pigments, { roulement: [1.25, 1.02, .90], paroi: [.42, .33, .28] });   // pavés poudrés de neige, comme sur la maquette
+        if (type === 'neige') Object.assign(pigments, { roulement: [.91, .78, .68], paroi: [.36, .31, .27] });   // pavés poudrés de neige, comme sur la maquette
         // gomme chaude et grise des maquettes, éclairée comme un objet de vitrine
         for (const partie of presentation.parties) liste.push({ ...rendu, shape: partie.nom,
           color: pigments[partie.role], fvPneu: type, fvPartie: partie.role });
@@ -499,25 +500,25 @@
         let voisin = voisins.get(cote);
         if (voisin?.index !== index) {
           const apercu = geometrie.apercuVoisin(options.circuit(index));
-          for (const nom of ['route', 'bordures']) { renderer.updateShape(prefixe + nom, apercu[nom]); compteUploads++; }
-          voisins.set(cote, voisin = { index, arbres: apercu.arbres });
+          for (const nom of ['route', 'bordures', 'sol']) { renderer.updateShape(prefixe + nom, apercu[nom]); compteUploads++; }
+          voisins.set(cote, voisin = { index, arbres: apercu.arbres, cap: apercu.cap + (cote === 1 ? Math.PI : 0) });
         }
         // Les plateaux dépassent du cadre, derrière les flèches du carrousel.
-        const d = v.width * .37, f = geometrie.cadre({ x: (v.x || 0) + v.width * (.5 + cote * .565) - d / 2,
-          y: (v.y || 0) + v.height * .496 - d / 2, width: d, height: d }, camera, v, 9);
-        const rot = matriceFois(f.matrice, euler(.29, cote * .27, 0)), r = geometrie.angles(rot);
+        const d = v.width * .375, f = geometrie.cadre({ x: (v.x || 0) + v.width * (.5 + cote * .556) - d / 2,
+          y: (v.y || 0) + v.height * .486 - d / 2, width: d, height: d }, camera, v, 9);
+        const rot = matriceFois(f.matrice, matriceFois(euler(.31, 0, 0), euler(0, voisin.cap, 0))), r = geometrie.angles(rot);
         const poser = (shape, local, taille, mat, color) => {
           const a = appliquer(rot, local);
           liste.push({ shape, p: f.p.map((x, i) => x + a[i] * f.s[0]), s: taille.map(x => x * f.s[0]), r,
-            mat, color, overlay: true, outdoor: true, surface: 'object' });
+            mat, color, emissive: mat === 7 ? .16 : mat === 17 ? .40 : .095, overlay: true, outdoor: true, surface: 'object' });
         };
-        poser('cylinder', [0, -.048, 0], [1, .035, 1], 17, [.066, .047, .034]);
-        poser('cylinder', [0, -.016, 0], [.99, .032, .99], 7, [.052, .042, .019]);
+        poser('cylinder', [0, -.057, 0], [1, .026, 1], 7, [.049, .036, .026]);
+        poser(prefixe + 'sol', [0, 0, 0], [1, 1, 1], 25, [.125, .097, .049]);
         poser(prefixe + 'bordures', [0, 0, 0], [1, 1, 1], 17, [.50, .235, .086]);
-        poser(prefixe + 'route', [0, 0, 0], [1, 1, 1], 7, [.105, .093, .085]);
+        poser(prefixe + 'route', [0, 0, 0], [1, 1, 1], 7, [.235, .179, .129]);
         const m = B.ferroviewDecor?.maillage?.('arbre-ile');
-        if (m) for (const { x, z, h } of voisin.arbres) {
-          poser('ferroview-decor-arbre-ile', [x + h * m.p[0], h * m.p[1], z + h * m.p[2]], m.s.map(s => s * h),
+        if (m) for (const { x, y, z, h } of voisin.arbres) {
+          poser('ferroview-decor-arbre-ile', [x + h * m.p[0], y + h * m.p[1], z + h * m.p[2]], m.s.map(s => s * h),
             27, h > .06 ? [.043, .035, .010] : [.079, .053, .016]);
         }
       }
@@ -540,11 +541,17 @@
         if (sourceMiniature.presentation) for (const partie of ['route', 'bordures', 'socle']) {
           renderer.updateShape(geometrie.PREFIXE + 'trace-' + partie, miniature[partie]); compteUploads++;
         }
+        if (sourceMiniature.presentation) {
+          renderer.updateShape(geometrie.PREFIXE + 'glissieres', geometrie.glissieresIle(miniature.points, miniature.stats.largeurChaussee * .5));
+          compteUploads++;
+        }
         ileChargee = sourceMiniature; compteUploads += 2;
       }
       // Six mètres et non deux : à cette échelle, la carte d'ombre du soleil dessine chaque arbre sans rayer la route.
-      p = { ...p, y: p.y + p.height * .082, height: p.height * .90 };
-      const inclinaison = .45, f = geometrie.cadre(p, camera, v, 6.5), local = euler(inclinaison, rotationTrace, -.04), rotation = matriceFois(f.matrice, local);
+      p = { ...p, y: p.y + p.height * .081, height: p.height * .902 };
+      // D’abord le lacet dans le plan du plateau, ensuite l’inclinaison de la
+      // vue. Inverser les deux couchait les arbres lors de la rotation.
+      const inclinaison = .303, f = geometrie.cadre(p, camera, v, 6.5), local = matriceFois(euler(inclinaison, 0, .038), euler(0, rotationTrace, 0)), rotation = matriceFois(f.matrice, local);
       const reduction = sourceMiniature?.presentation ? 1 : sourceMiniature?.reductionTrace || 1;
       const points = (miniature?.pointsCadrage || miniature?.points || trace.points).map(pt => appliquer(local, pt.map(v => v * reduction)));
       if (miniature && !miniature.pointsCadrage) {
@@ -562,18 +569,27 @@
       const { echelle, position, largeurPixels, hauteurPixels } = cadrerMiniature(points, f, p);
       if (sourceMiniature) sourceMiniature.cadragePresentation = { largeurPixels, hauteurPixels, inclinaison };
       const axesVoile = geometrie.axes(camera);
+      // Ombre de contact sur le fond, sous le bord du plateau. Les ellipses
+      // se resserrent au pied de la maquette et suivent le cadrage projeté.
+      if (miniature) for (let i = 0; i < 7; i++) {
+        const largeur = largeurPixels * (.89 + .032 * i), hauteur = hauteurPixels * (.29 + .052 * i);
+        const plan = geometrie.cadre({ x: p.x + (p.width - largeur) * .5, y: p.y + p.height * .996 - hauteur * .72,
+          width: largeur, height: hauteur }, camera, v, .85 + i * .003);
+        liste.push({ shape: 'sphere', p: plan.p, s: [plan.s[0], plan.s[1], .001], r: plan.r, fx: true,
+          alpha: .19 - i * .022, color: [.002, .001, .001], emissive: 0, fog: 0, outdoor: true });
+      }
       liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axesVoile.forward[k] * .9), s: [3, 2, .01], r: geometrie.angles([axesVoile.right, axesVoile.up, axesVoile.forward.map(v => -v)]),
         fx: true, alpha: .965, color: [.044, .033, .025], emissive: .4, fog: 0, outdoor: true });
       if (miniature) {
-        for (const [partie, mat, color] of [['sol', 25, [.175, .148, .062]], ...(B.ferroviewDecor?.sapin && B.ferroviewDecor.boiser ? [] : [['tranche', 23, [.205, .172, .130]]])])
-          liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, overlay: true, outdoor: true, surface: 'object' });
+        for (const [partie, mat, color] of [['sol', 25, [.061, .050, .015]], ...(B.ferroviewDecor?.sapin && B.ferroviewDecor.boiser ? [] : [['tranche', 23, [.205, .172, .130]]])])
+          liste.push({ shape: geometrie.PREFIXE + 'ile-' + partie, p: position, s: [echelle, echelle, echelle], r: geometrie.angles(rotation), mat, color, emissive: .105, overlay: true, outdoor: true, surface: 'object' });
         const sapin = B.ferroviewDecor?.sapin;
         if (sapin && B.ferroviewDecor.boiser) {
           const l = Math.max(miniature.bornes[1][0] - miniature.bornes[0][0], miniature.bornes[1][2] - miniature.bornes[0][2]);
           const foret = sourceMiniature.foretFerroview ??= B.ferroviewDecor.boiser(miniature.sol, miniature.points || trace.points, l);
           const angles = geometrie.angles(rotation), place = q => { const d = appliquer(rotation, q); return position.map((x, k) => x + d[k] * echelle); };
           if (foret.talus && talusCharge !== foret) { renderer.updateShape('ferroview-decor-talus', foret.talus); talusCharge = foret; }
-          liste.push(foret.talus ? { shape: 'ferroview-decor-talus', p: position, s: [echelle, echelle, echelle], r: angles, mat: 25, color: [.175, .148, .062], overlay: true, outdoor: true, surface: 'object' }
+          liste.push(foret.talus ? { shape: 'ferroview-decor-talus', p: position, s: [echelle, echelle, echelle], r: angles, mat: 25, color: [.061, .050, .015], emissive: .105, overlay: true, outdoor: true, surface: 'object' }
             : { shape: geometrie.PREFIXE + 'ile-tranche', p: position, s: [echelle, echelle, echelle], r: angles, mat: 23, color: [.205, .172, .130], overlay: true, outdoor: true, surface: 'object' });
           const poser = (nom, a, taille, mat, color) => {
             const m = B.ferroviewDecor.maillage?.(nom); if (!m) return;
@@ -587,6 +603,8 @@
           for (const a of foret.pierres || []) for (const p of B.ferroviewDecor.affleurements[a.type] || []) poser(p.nom, a, [a.e * p.echelle, a.e * p.echelle, a.e * p.echelle], p.mat, p.mat > 26 ? [.085, .085, .026] : [.118, .104, .088].map(v => v * a.f));
           // Vibreurs rouge et blanc à l'extérieur des virages, et la monoplace rouge en piste, comme sur la maquette.
           const trajet = miniature.points || trace.points, demi = (sourceMiniature.presentation?.stats?.largeurChaussee || l * .033) / 2;
+          if (sourceMiniature.presentation) liste.push({ shape: geometrie.PREFIXE + 'glissieres', p: position,
+            s: [echelle, echelle, echelle], r: angles, mat: .25, color: [.125, .095, .070], overlay: true, outdoor: true, surface: 'object' });
           const bloc = (centre, axe, taille, color, mat = 17, shape = 'box') => {
             const n = Math.hypot(...axe) || 1, x = axe.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
             const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
@@ -604,21 +622,48 @@
                 [longueur / morceaux, l * .0016, demi * .26], (i + j) % 2 ? [.50, .045, .028] : [.62, .56, .48]);
             }
           }
-          const n0 = Math.floor(trajet.length * .62), a0 = trajet[n0], b0 = trajet[n0 + 1];
-          if (a0 && b0) {
-            const axe = b0.map((v, k) => v - a0[k]), n = Math.hypot(...axe) || 1, x = axe.map(v => v / n), m = Math.hypot(x[0], x[2]) || 1, z = [x[2] / m, 0, -x[0] / m], k = demi * 1.9;
-            const ici = (av, h, cote) => a0.map((v, i) => v + (x[i] * av + z[i] * cote) * k + (i === 1 ? h * k + l * .0012 : 0)), rouge = [.62, .035, .020], blanc = [.60, .56, .50], noir = [.030, .028, .027];
-            bloc(ici(0, .16, 0), x, [k * .95, k * .18, k * .22], rouge); bloc(ici(.52, .12, 0), x, [k * .34, k * .10, k * .13], blanc);
-            bloc(ici(.68, .07, 0), x, [k * .10, k * .025, k * .62], blanc); bloc(ici(-.56, .34, 0), x, [k * .14, k * .05, k * .52], rouge); bloc(ici(-.10, .27, 0), x, [k * .16, k * .12, k * .12], noir);
-            for (const [av, cote, r] of [[.40, -.26, .20], [.40, .26, .20], [-.40, -.27, .25], [-.40, .27, .25]]) bloc(ici(av, r * .5, cote), x, [k * r, k * .17, k * r], noir, 7, 'cylinder');
+          // Le même modèle que sur la piste, dans son niveau de détail lointain.
+          // L'emplacement est choisi une fois dans le repère du circuit pour que
+          // la voiture reste immobile sur le bitume quand la maquette pivote.
+          if (B.voiture?.modele && B.voiture.poser && trajet.length >= 3) {
+            if (!autoIle.length) {
+              const miniature = B.voiture.modele({ couleur: [.86, .034, .012], seconde: [.73, .67, .57],
+                casque: [.98, .93, .78], combinaison: [.85, .042, .021], pneus: 'slicks', robe: 'exposition' });
+              B.voiture.poser(miniature, { ...etatVoiture, braquage: 0 }, autoIle, { detail: 'simple', rouesDetail: 2 });
+            }
+            if (!foret.voiture) {
+              const vue = euler(0, ANGLE_ILE, 0);
+              let score = -Infinity;
+              for (let i = 1; i < trajet.length - 1; i++) {
+                const a = trajet[i - 1], b = trajet[i], c = trajet[i + 1], sens = c.map((v, k) => v - a[k]);
+                const n = Math.hypot(...sens), m = Math.hypot(sens[0], sens[2]);
+                if (m < 1e-8) continue;
+                const x = sens.map(v => v / n), z = [-sens[2] / m, 0, sens[0] / m];
+                const y = [-x[1] * z[2], m / n, x[1] * z[0]];
+                const q = appliquer(vue, b), note = q[2] - 1.15 * Math.abs(q[0] + .035 * l) + .11 * l * Math.abs(appliquer(vue, x)[0]);
+                if (note > score) { score = note; foret.voiture = { axe: [x, y, z], centre: [b[0], b[1] + .0009, b[2]] }; }
+              }
+            }
+            if (foret.voiture) {
+              const { axe, centre } = foret.voiture, pose = matriceFois(rotation, axe), taille = demi * .51;
+              const appui = appliquer(axe, [.20 * taille, .0001, 0]);
+              liste.push({ shape: 'sphere', mat: 7, color: [.015, .009, .005], overlay: true, outdoor: true, surface: 'object',
+                p: place(centre.map((v, k) => v + appui[k])), s: [4.1, .06, 1.93].map(v => v * taille * echelle), r: geometrie.angles(pose) });
+              for (const o of autoIle) {
+                const d = appliquer(axe, o.p);
+                liste.push({ shape: o.shape, mat: o.mat, color: o.color, overlay: true, outdoor: true, surface: 'object',
+                  p: place(centre.map((v, k) => v + d[k] * taille)), s: o.s.map(v => v * taille * echelle),
+                  r: geometrie.angles(matriceFois(pose, euler(...o.r))) });
+              }
+            }
           }
           // Plateau de métal sombre, lisse, sous la falaise ; un filet doré en souligne l'arête haute.
           const socleY = foret.socle !== null && foret.socle !== undefined ? foret.socle - l * .006 : miniature.bornes[0][1], bord = foret.plateau || [], centreBord = [0, 1].map(k => bord.reduce((s, p) => s + p[k], 0) / (bord.length || 1));
           for (let i = 0; i < bord.length; i++) {
             const a = bord[i], b = bord[(i + 1) % bord.length], axe = [b[0] - a[0], 0, b[1] - a[1]], n = Math.hypot(...axe) || 1, milieu = [(a[0] + b[0]) / 2, socleY, (a[1] + b[1]) / 2];
-            bloc(milieu, axe, [n * 1.16, l * .027, l * .022], [.068, .052, .041], 17);
+            bloc(milieu, axe, [n * 1.16, l * .022, l * .011], [.035, .028, .023], 7);
             const dehors = [axe[2] / n, -axe[0] / n], cote = Math.sign((milieu[0] - centreBord[0]) * dehors[0] + (milieu[2] - centreBord[1]) * dehors[1]) || 1;
-            bloc([milieu[0] + dehors[0] * cote * l * .0104, socleY + l * .0132, milieu[2] + dehors[1] * cote * l * .0104], axe, [n * 1.12, l * .0016, l * .0016], [.62, .36, .16]);
+            bloc([milieu[0] + dehors[0] * cote * l * .0052, socleY + l * .0111, milieu[2] + dehors[1] * cote * l * .0052], axe, [n * 1.12, l * .0016, l * .0016], [.62, .36, .16]);
           }
           if (!foret.talus) for (const [a, b] of foret.pourtour) {
             const d = b.map((v, k) => v - a[k]), n = Math.hypot(...d) || 1, x = d.map(v => v / n), m = Math.hypot(x[2], x[0]) || 1, z = [x[2] / m, 0, -x[0] / m];
@@ -632,9 +677,9 @@
             mat: arbre.mat, color: arbre.color, overlay: true, outdoor: true, surface: 'object' });
         }
       }
-      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 0, COULEURS.ambre], ['route', 21, [.094, .078, .064]]]) {
+      for (const [partie, mat, color] of [['socle', 23, [.18, .13, .067]], ['bordures', 0, COULEURS.ambre], ['route', 21, [.097, .088, .078]]]) {
         liste.push({ shape: geometrie.PREFIXE + 'trace-' + partie, p: position, s: [echelle * reduction, echelle * reduction, echelle * reduction], r: geometrie.angles(rotation), mat, color,
-          emissive: partie === 'bordures' ? .44 : 0, overlay: true, outdoor: true, surface: 'object' });   // fil de lumière au bord de la route
+          emissive: partie === 'bordures' ? .8 : 0, overlay: true, outdoor: true, surface: 'object' });   // fil de lumière au bord de la route
       }
     }
     // Verre liquide : créé au premier dessin, dans la page réelle seulement. Sans lui, les panneaux restent des volumes.
@@ -737,7 +782,7 @@
         // pour la lumière rasante de la course, y perdent un tiers de leur clarté et leur dominante brune.
         if (accueil && !o.pilotageSeul && o.mat >= 27 && o.mat < 28) {
           // L'herbe du premier plan, elle, est rase et claire au bord du vibreur.
-          const teinte = /touffe|gazon|bosquet-(bord|haute)/.test(o.shape) ? [2.2, 2.0, 3.6] : /^lisiere|arbre/.test(o.shape.replace('ferroview-', '')) ? [.42, .56, .50] : [.60, .72, .60];
+          const teinte = /touffe|gazon|bosquet-(bord|haute)/.test(o.shape) ? [1.35, 1.28, 2.1] : /^lisiere|arbre/.test(o.shape.replace('ferroview-', '')) ? [.51, .58, .54] : [.60, .72, .60];
           return { ...o, color: o.color.map((c, k) => c * teinte[k]) };
         }
         if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
@@ -913,28 +958,27 @@
                 // Le volant et la planche de bord se trouvent sous le capot prolongé de la robe : on ne les pose pas.
                 if (!/robe-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && (o.mat === 7 || o.mat === 7.25)) o.color = o.mat === 7.25 ? [.150, .136, .126] : [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
-                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.090, .081, .074]; }
+                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.155, .130, .113]; }
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17.375; o.color = [.081, .074, .067]; }
-                if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17.375; o.color = [.049, .044, .040]; }
+                if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17.375; o.color = [.106, .090, .072]; }
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.040, .035, .031]; }   // chrome sombre
                 if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; }   // plancher sombre
-                if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.78, .066, .022];
-                if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.40, .315, .285]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
-                if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.64, .525, .485]; }   // dessus de ponton à plat sous le soleil : même raison
+                if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.97, .050, .022];
+                if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [1.00, .79, .84]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
+                if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [1.64, 1.62, 1.84]; }   // dessus de ponton à plat sous le soleil : même raison
                 if (/robe-appui$/.test(nom)) o.color = [.175, .155, .145];
                 if (/robe-(deflecteur|caisson-bouche|fonds|goutte-dedans)$|^bitume-pontons-conduits/.test(nom)) { o.mat = 7; o.color = [.085, .068, .056]; }   // l'intérieur des pontons se lit dans l'ombre
                 if (/robe-bras$/.test(nom)) o.color = [.030, .027, .026];   // tubes noirs : seul le reflet les dessine
                 if (/robe-rotules$/.test(nom)) o.color = [.024, .022, .021];
-                if (/robe-(goutte-claire|capot-clair)$/.test(nom)) o.color = o.color.map((v, k) => v * [1.05, .97, 1.17][k]);   // blanc crème rosé de la maquette
+                if (/robe-(goutte-claire|capot-clair)$/.test(nom)) o.color = o.color.map((v, k) => v * [1.13, 1.04, 1.31][k]);   // blanc crème rosé de la maquette
                 if (/robe-trappes$/.test(nom)) o.color = [.48, .49, .47];
                   // face au soleil rasant, le rouge de caisse virait au rose
                 // Saute-vent bas et tendu de la maquette : le verre et son jonc s'abaissent ensemble, le pied reste posé sur la coque.
-                if (/jonc-bulle$/.test(nom)) { o.mat = 17; o.color = [.30, .25, .21]; }
+                if (/jonc-bulle$/.test(nom)) { o.mat = 17; o.color = [.19, .15, .12]; }
                 if (/robe-retro$/.test(nom)) { o.mat = 17; o.vernisFerroview = false; o.color = [.62, .030, .016]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
-                if (/robe-bulle(-fond)?$/.test(nom)) { o.surfaceVerre = undefined; o.fx = false; o.alpha = 1; const fond = /fond$/.test(nom); o.mat = fond ? 7 : 17; o.color = fond ? [.075, .062, .050] : [.112, .093, .085]; }
+                if (/robe-bulle(-fond)?$/.test(nom)) { o.surfaceVerre = undefined; o.fx = false; o.alpha = 1; const fond = /fond$/.test(nom); o.mat = fond ? 7 : 17.125; o.color = fond ? [.075, .062, .050] : [.075, .079, .092]; }
               }
             }
             // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas. Son cockpit est vide.
@@ -942,10 +986,13 @@
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && (o.mat === 7 || o.mat === 7.25)) { const k = o.mat === 7.25 ? 2.35 : 1; o.color = (pluvieux ? [.040, .052, .059] : [.176, .160, .150]).map(v => v * k); }
+              if (/pneu|roue-gomme/.test(o.shape) && (o.mat === 7 || o.mat === 7.25)) {
+                const k = o.mat === 7.25 ? (pluvieux ? 2.35 : 1.94) : 1;
+                o.color = (pluvieux ? [.029, .040, .048] : [.198, .212, .211]).map(v => v * k);
+              }
               if (o.vernisFerroview) {
-                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.66, .57, .555] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? (!pluvieux && /goutte-vive/.test(o.shape) ? 1.05 : .45) : 1)); }
+                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.70, .585, .60] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
+                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .71 : .84) * (k ? (!pluvieux && /goutte-vive/.test(o.shape) ? 1.05 : .45) : 1)); }
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
                 else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 7 : 16.125; o.color = !pluvieux && /robe-avant-derives/.test(o.shape) ? [1.05, .86, .78] : o.pigmentSec.map((c, k) => c * (pluvieux ? (/robe-avant-lames/.test(o.shape) ? .84 : 1.5) * [1, 1.16, 1.10][k] : 1.04)); }
               }

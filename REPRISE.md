@@ -1,5 +1,24 @@
 # BITUME — reprise courte
 
+## 15 décembre 2026 — BITUME 0.2.499 et FERRO 0.3.83 en local
+
+Deux constructions identiques, SHA-256 `255c4e27962de5a0`. Base BITUME `a605d3f7`, moteur `01df256`.
+Les quatre pneus de la pause ont un éclairage de présentation. Les lames de la monoplace ont un profil
+plus arrondi à nombre de triangles constant. Les glaces couvrent deux angles avec recouvrement sur l’axe.
+Le circuit miniature montre la voiture de course, ses glissières et le relief des deux circuits voisins.
+Les arbres en piste gardent leur port et leur pigment aux trois niveaux de détail.
+
+Sur Mac, WebGPU Apple Metal, 86 contrôles réussis à 1672 × 941 et autant à 3840 × 2160. Ouverture du jeu hors
+ligne, deux vues de course dans le cockpit (pluie et jour) et poursuite en 4K. Sur 32 fichiers de tests ciblés,
+131 réussites, 6 TODO de contour des pneus à rayon fixe et aucun échec actif. FERRO, 291 réussites sur 291.
+Qualification externe EMPRISE toujours en échec sur renderer-overlay et webgpu-renderer. Les deux journaux
+normalisés sont identiques entre 0.3.82 et 0.3.83, leurs signatures diffèrent de celles admises par le banc.
+
+L’écart absolu RVB moyen descend de 29,26 à 27,21 sur 255. Accueil 26,89, circuit 31,83, pilotage 24,21,
+conditions 24,79 et pause 28,33. Les cinq comparaisons strictes échouent encore. Le tracé miniature en particulier
+suit le circuit réel et l’arrière-plan de pause dépend de la position de la voiture. Pas de modification chez
+Antigravity, pas de rapport livré à cette étape, pas de publication.
+
 ## 15 décembre 2026 — BITUME 0.2.498 en local, cockpit en 4K
 
 Deux constructions identiques, SHA-256 `e736d58cc1dbbc2c`. Version précédente locale `0a923b32`.

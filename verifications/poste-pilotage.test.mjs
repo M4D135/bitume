@@ -54,3 +54,14 @@ test('le cuir mat, la patine et le lustre du volant restent distincts sans lumi�
   assert.equal(niveaux.size, 3);
   assert(volant.every(p => !p.emissive && p.color.every(c => c > 0 && c < .25)));
 });
+
+test('chaque glace renvoie son côté de piste et les deux couvrent le poursuivant', () => {
+  for (const glace of Object.values(P.glaces)) {
+    const d = glace.c.map((q, i) => q - P.OEIL[i]), l = Math.hypot(...d);
+    const n = glace.optique, dot = d.reduce((t, v, i) => t + v * n[i], 0);
+    const [x, y, z] = d.map((q, i) => (q - 2 * dot * n[i]) / l);
+    assert.ok(x < -.95 && y < 0 && y > -.11, 'angle de la piste derrière');
+    assert.ok(z * Math.sign(glace.c[2]) > .10, 'ouvrir la vue côté extérieur');
+    assert.ok(Math.abs(Math.atan2(z, -x)) < 12 * Math.PI / 180, 'garder la voie centrale');
+  }
+});

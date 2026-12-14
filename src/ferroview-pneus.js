@@ -56,8 +56,8 @@
   // chevrons Pluie dessinent des courbes et leurs moitiés se décalent légèrement.
   function decalage(type, y) {
     const u = borner(y / DEMI_BANDE, -1, 1);
-    if (type === 'pluie') return (.128 * (Math.sqrt(u * u + .03) - Math.sqrt(.03))
-      + .025 * u * u + .004 * Math.sign(u) * doux(0, .16, Math.abs(u))) / RAYON;
+    if (type === 'pluie') return (.180 * (Math.sqrt(u * u + .12) - Math.sqrt(.12))
+      + .036 * u * u - .029 * u ** 4 + .005 * Math.sign(u) * doux(0, .16, Math.abs(u))) / RAYON;
     if (type === 'neige') {
       const q = borner((u + 1) * 3, 0, 6 - 1e-9), j = Math.floor(q), t = q - j;
       const centre = (j % 2) * .5;

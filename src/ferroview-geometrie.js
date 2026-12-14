@@ -298,39 +298,123 @@
     }
     return { route, bordures, socle, points, source: t, facteur, demiRoute };
   }
-  // Les deux plateaux latéraux gardent le vrai tracé de leurs circuits. À cette taille
-  // on aplatit le relief et on élargit la piste, sans construire deux décors de course.
+  // Les deux îlots voisins sont préparés à partir du profil de leur propre tracé.
+  // Une petite grille polaire suffit aux pentes, sans lancer deux Workers de plus.
+  const SECTEURS = 72, COURONNES = 20, SOL_VOISIN = SECTEURS * (COURONNES * 2 - 1);
   function apercuVoisin(c) {
     const trace = traceCircuit(c), rayon = Math.max(.001, ...trace.points.map(p => Math.hypot(p[0], p[2])));
-    const points = trace.points.map(p => [p[0] * .417 / rayon, p[2] * .417 / rayon]);
-    const lignes = points.map(([x, z], i) => {
+    const echelle = .417 / rayon, crete = Math.max(...trace.points.map(p => Math.abs(p[1]))) || 1;
+    const points = trace.points.map(p => [p[0] * echelle, p[2] * echelle, p[1] * Math.min(.022 / crete, echelle * 2.5)]);
+    // Les deux îlots sont vus de côté : présenter le virage le plus éloigné du centre.
+    const pointe = points.reduce((a, b) => a[0] ** 2 + a[1] ** 2 > b[0] ** 2 + b[1] ** 2 ? a : b);
+    const cap = Math.atan2(pointe[1], pointe[0]);
+    const lignes = points.map(([x, z, y], i) => {
       const a = points[i ? i - 1 : c.ouvert ? 0 : SEGMENTS_TRACE - 1];
       const b = points[i < SEGMENTS_TRACE ? i + 1 : c.ouvert ? i : 1];
       const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
-      return (d, h) => [x - d * dz / l, h, z + d * dx / l];
+      return (d, h) => [x - d * dz / l, y + h, z + d * dx / l];
     });
+    const dessus = (a, b, c) => {
+      const t = face(a, b, c);
+      return t[3][1] < 0 ? face(a, c, b) : t;
+    };
     const bande = (d, h) => {
       const triangles = [];
-      // La largeur minimale lisible dépasse parfois le rayon d'une épingle.
-      // Les coins intérieurs se recouvrent alors sur le même plan.
-      const dessus = (a, b, c) => {
-        const t = face(a, b, c);
-        return t[3][1] < 0 ? face(a, c, b) : t;
-      };
       for (let i = 0; i < SEGMENTS_TRACE; i++) {
-        const a = lignes[i], b = lignes[i + 1];
-        triangles.push(dessus(a(d, h), b(d, h), b(-d, h)), dessus(a(d, h), b(-d, h), a(-d, h)));
+        const a = lignes[i], b = lignes[i + 1], p = points[i], q = points[i + 1];
+        // Prendre la pente de l'axe. Au bord intérieur d'une épingle très
+        // serrée, le même dénivelé sur un côté écrasé donnerait une paroi.
+        const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1;
+        const pente = borne((q[2] - p[2]) / l, -.13, .13);
+        const n = [-pente * dx / l, 1, -pente * dz / l].map(k => k / Math.hypot(1, pente));
+        for (const t of [dessus(a(d, h), b(d, h), b(-d, h)), dessus(a(d, h), b(-d, h), a(-d, h))]) {
+          triangles.push([t[0], t[1], t[2], n, n, n]);
+        }
       }
       return aplatir(triangles);
     };
-    // Répartition en spirale, en laissant les accotements dégagés.
-    const arbres = [];
-    for (let i = 1; i <= 195; i++) {
-      const r = .46 * Math.sqrt(i / 195), x = r * Math.cos(i * 2.4), z = r * Math.sin(i * 2.4);
-      if (points.every(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 > .049 ** 2))
-        arbres.push({ x, z, h: .060 + .020 * Math.sin(i * 17) });
+    // Écart à la polyligne, et plancher sous les chaussées proches. Le seuil
+    // inclut la diagonale maximale d'une maille, y compris au bord du plateau.
+    function profil(x, z) {
+      let d2 = Infinity, plancher = Infinity, proche = 0;
+      for (let i = 0; i < SEGMENTS_TRACE; i++) {
+        const a = points[i], b = points[i + 1], dx = b[0] - a[0], dz = b[1] - a[1];
+        const t = borne(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+        const q = (x - a[0] - dx * t) ** 2 + (z - a[1] - dz * t) ** 2;
+        if (q < d2) { d2 = q; proche = a[2] + t * (b[2] - a[2]); }
+        if (q < .074 ** 2) plancher = Math.min(plancher, a[2], b[2]);
+      }
+      return { d: Math.sqrt(d2), proche, plancher };
     }
-    return { route: bande(.019, .003), bordures: bande(.024, .0015), arbres };
+    const sommet = (x, z, r) => {
+      const { d, proche, plancher } = profil(x, z);
+      const bosse = .023 + .012 * Math.sin(x * 29 + z * 6) + .008 * Math.cos(z * 32 - x * 12) + .005 * Math.sin(x * 71 - z * 58);
+      const y = Math.min(plancher, proche + bosse * borne((d - .035) * 11, 0, 1)) - .001;
+      return [x, y + (-.045 - y) * borne((r - .445) / .045, 0, 1), z];
+    };
+    const racine = sommet(0, 0, 0), sol = [], arbres = [];
+    let precedent = Array(SECTEURS).fill(racine);
+    for (let j = 1; j <= COURONNES; j++) {
+      const r = .49 * j / COURONNES;
+      const anneau = precedent.map((_, i) => {
+        const a = i / SECTEURS * 2 * Math.PI;
+        return sommet(r * Math.cos(a), r * Math.sin(a), r);
+      });
+      for (let i = 0; i < SECTEURS; i++) {
+        const k = (i + 1) % SECTEURS;
+        sol.push(dessus(precedent[i], anneau[k], anneau[i]));
+        if (j > 1) sol.push(dessus(precedent[i], precedent[k], anneau[k]));
+      }
+      precedent = anneau;
+    }
+    // Une normale commune aux sommets des versants, pondérée par l'aire.
+    const sommes = new Map();
+    for (const [a, b, c] of sol) {
+      const n = croix(b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k]));
+      for (const p of [a, b, c]) {
+        const s = sommes.get(p) || [0, 0, 0];
+        for (let k = 0; k < 3; k++) s[k] += n[k];
+        sommes.set(p, s);
+      }
+    }
+    for (const [p, n] of sommes) {
+      const l = Math.hypot(...n) || 1;
+      sommes.set(p, n.map(v => v / l));
+    }
+    for (const t of sol) for (let j = 0; j < 3; j++) t[j + 3] = sommes.get(t[j]);
+    // Pied au barycentre d'une vraie face du sol. Le houppier laisse le passage libre.
+    for (let i = 0; i < sol.length; i++) {
+      const t = sol[i * 673 % sol.length];
+      const [x, y, z] = t[0].map((v, k) => (v + t[1][k] + t[2][k]) / 3);
+      if (Math.hypot(x, z) > .46 || profil(x, z).d < .05) continue;
+      const h = .056 + .024 * Math.sin(i * 17);
+      if (!arbres.some(a => (x - a.x) ** 2 + (z - a.z) ** 2 < (.43 * (a.h + h)) ** 2)) arbres.push({ x, y, z, h });
+    }
+    return { cap, route: bande(.022, .003), bordures: bande(.024, .0015), sol: aplatir(sol), arbres };
+  }
+  // Deux lisses et des piquets sur la maquette. La hauteur et la section
+  // suivent la largeur de présentation, sans toucher aux données de course.
+  const GLISSIERES_ILE = SEGMENTS_TRACE * 2 * 16;
+  function glissieresIle(points, demiRoute) {
+    const tri = [], boucle = Math.hypot(...points[0].map((v, k) => v - points.at(-1)[k])) < demiRoute * .2;
+    const supports = points.map((p, i) => {
+      const a = points[i ? i - 1 : boucle ? points.length - 2 : 0], b = points[i + 1] || points[boucle ? 1 : i];
+      const dx = b[0] - a[0], dz = b[2] - a[2], f = demiRoute / (Math.hypot(dx, dz) || 1);
+      return (cote, y, d = 0, e = 0) => {
+        const ecart = (1.14 + e) * cote;
+        return [p[0] + (d * dx - ecart * dz) * f, p[1] + y * demiRoute, p[2] + (d * dz + ecart * dx) * f];
+      };
+    });
+    function pan(a, b, c, d) {
+      tri.push(face(a, b, c), face(a, c, d), face(c, b, a), face(d, c, a));
+    }
+    for (let i = 0; i + 1 < supports.length; i++) for (const k of [-1, 1]) {
+      const a = supports[i], b = supports[i + 1];
+      for (const y of [.12, .23]) pan(a(k, y), b(k, y), b(k, y + .048), a(k, y + .048));
+      pan(a(k, .278), b(k, .278), b(k, .278, 0, .048), a(k, .278, 0, .048));
+      pan(a(k, -.12, -.024, .012), a(k, -.12, .024, .012), a(k, .27, .024, .012), a(k, .27, -.024, .012));
+    }
+    return rembourrer(tri, GLISSIERES_ILE);
   }
   function traceInitiale() {
     const p = (a, r, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
@@ -740,6 +824,8 @@
     for (const type of ['route', 'bordures', 'socle']) renderer.forme(PREFIXE + 'trace-' + type, t[type]);
     for (const cote of [-1, 1]) for (const type of ['route', 'bordures']) renderer.forme(PREFIXE + 'voisin-' + cote + '-' + type, t[type]);
     const initiale = face([-.5, 0, -.5], [0, 0, .5], [.5, 0, -.5]);
+    for (const cote of [-1, 1]) renderer.forme(PREFIXE + 'voisin-' + cote + '-sol', Array(SOL_VOISIN).fill(initiale));
+    renderer.forme(PREFIXE + 'glissieres', Array(GLISSIERES_ILE).fill(initiale));
     renderer.forme(PREFIXE + 'ile-sol', Array(ILE_SOL).fill(initiale));
     renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
     B.ferroviewPneus?.enregistrer(renderer);
@@ -749,5 +835,5 @@
     return true;
   }
   B.ferroviewGeometrie = { enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
-    traceCircuit, apercuVoisin, ileCircuit, presentationCircuit, echantillonnerContour };
+    traceCircuit, apercuVoisin, glissieresIle, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});
