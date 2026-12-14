@@ -27,6 +27,9 @@
     });
   }
   const formes = new Map();
+  // Observation (FERRO 0.3.71, WebGPU) : chaque arbre est mesuré seul, à chaque image, et ne naît qu'au niveau que méritent
+  // ses pixels visibles. Distances en mètres pour 60° et 1080 lignes. Sans WebGPU, les lots gardent leur bascule ordinaire.
+  const OBSERVATION = [62, 150];
   // Allègement mesuré (14/12/2026, gouverneur figé : la lisière ajoutait 6 ms par image en Fine) : un arbre sur trois en moins
   // sauf en Extra. Réduire aussi le feuillage lointain a été essayé et refusé : de gros triangles à mi-distance.
   const ECLAIRCIE = { medium: 3 };
@@ -48,6 +51,16 @@
       }
       formes.set(essence + v + niveau, pieces);
     }));
+    // Troisième niveau, au-delà de 140 m : les grandes feuilles de l'arbre lointain, que la matière découpe en grappes.
+    for (const essence of ['chene', 'hetre', 'erable']) GRAINES.forEach((graine, v) => {
+      const pieces = [];
+      for (const p of A.creer({ essence, graine, niveau: 2 })) {
+        if (!p.tri.length) continue;
+        const nom = 'lisiere-' + essence + '-' + v + '-3-' + p.nom.split('-').pop(), bois = /tronc/.test(p.nom);
+        R.forme(nom, bois ? p.tri : gonfler(p.tri)); pieces.push({ shape: nom, mat: bois ? p.mat : FEUILLE, couleur: p.couleur, bois });
+      }
+      formes.set(essence + v + 3, pieces);
+    });
     // Taillis : houppiers lointains ramenés au sol. Ils ferment l'horizon entre les troncs, comme derrière la voiture des maquettes.
     if (B.poste.feuillage) ['hetre', 'erable'].forEach((essence, v) => [0, 1].forEach(niveau => {
       const pieces = [];
@@ -250,7 +263,7 @@
     }
     const sortie = [];
     for (const g of lots.values()) {
-      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 420, bascule: 60, ombre: false, arbres: true, hauteurArbres: 5, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
+      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 420, bascule: 60, ombre: false, arbres: true, hauteurArbres: 5, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080, observe: { seuils: [72] } };
       for (const b of g) { lot.centre[0] += b.x / g.length; lot.centre[1] += (b.y + 2) / g.length; lot.centre[2] += b.z / g.length; }
       for (const b of g) {
         [0, 1].forEach(niveau => { for (const p of formes.get('taillis' + b.v + niveau) || []) {
@@ -300,20 +313,20 @@
     }
     const sortie = [];
     for (const groupe of cases.values()) {
-      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 44, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080 };
+      const lot = { objets: [], loin: [], centre: [0, 0, 0], rayon: 0, portee: 900, bascule: 44, arbres: true, hauteurArbres: 16, lodBlend: true, lodReferenceFov: 60, lodReferenceHeight: 1080, observe: { seuils: OBSERVATION, niveaux: [] } }, fond = [];
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
         const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle * GRANDEUR[a.rang], nuance = .78 + .44 * (((a.graine >>> 8) & 255) / 255);
-        [1, 2].forEach(niveau => {
+        [1, 2, 3].forEach(niveau => {
           for (const f of formes.get(a.essence + v + niveau) || []) {
             let color = f.couleur.map(t => t * nuance);
             if (!f.bois && saison && saison.id !== 'automne') color = B.saisons.teinte(saison, 'feuillage-caduque', [.10 * nuance, .19 * nuance, .05 * nuance], a.x, a.z);
-            (niveau === 1 ? lot.objets : lot.loin).push({ shape: f.shape, p: [a.x, a.y - .12, a.z], r: [0, a.cap, 0], s: [k, k, k], color, mat: f.mat, partieArbre: f.bois ? 'bois' : 'feuillage', boisArbre: f.bois });
+            (niveau === 1 ? lot.objets : niveau === 2 ? lot.loin : fond).push({ shape: f.shape, p: [a.x, a.y - .12, a.z], r: [0, a.cap, 0], s: [k, k, k], color, mat: f.mat, partieArbre: f.bois ? 'bois' : 'feuillage', boisArbre: f.bois });
           }
         });
         lot.rayon = Math.max(lot.rayon, Math.hypot(a.x - lot.centre[0], a.z - lot.centre[2]) + RAYON * k + 4);
       }
-      sortie.push(lot);
+      lot.observe.niveaux.push(lot.loin, fond); sortie.push(lot);
     }
     if (B.poste.feuillage && DENSITES[qualite] >= .55) sortie.push(...taillis(c, terrain, limites, interdits, saison, DENSITES[qualite]));
     if (B.poste.sousbois && DENSITES[qualite] >= .55 && saison && saison.id === 'automne') sortie.push(...sousBois(c, terrain, limites, occupe, saison));

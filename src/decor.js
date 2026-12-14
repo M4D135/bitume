@@ -2361,7 +2361,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (let modele=0; modele<2; modele++) for (const o of (modele ? c.loin : c.objets))
         rayon = etendreRayon(rayon,o.p,o.s,mx,my,mz);
       sortie.push({ objets: c.objets, loin: c.loin, centre: [mx, my, mz], rayon, portee: Infinity, bascule: basculeCase(hauteur),
-        lodReferenceFov: 60, lodReferenceHeight: 1080, arbres: true, lodBlend: true, hauteurArbres: hauteur });
+        lodReferenceFov: 60, lodReferenceHeight: 1080, arbres: true, lodBlend: true, hauteurArbres: hauteur,
+        // FERRO 0.3.71 : chaque arbre de la case est mesuré seul. La bascule de case part du bord de sa sphère ; celle d'un
+        // arbre part de lui-même, d'où le recul d'une demi-case.
+        observe: { seuils: [basculeCase(hauteur) + CASE_ARBRES / 2] } });
     }
     return sortie;
   }
