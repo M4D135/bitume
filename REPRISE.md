@@ -1,5 +1,26 @@
 # BITUME — reprise courte
 
+## 15 décembre 2026 — BITUME 0.2.500 et FERRO 0.3.84 en local
+
+Le grain de la gomme suit le volume de la roue. Les stries en diagonale visibles au roulage sur la 0.2.499
+ont disparu sur la capture de pause en forêt. La gomme de jour a été assombrie. Les fonds des trois cadrans
+sont séparés et la lunette porte une ombre sur chacun d’eux. Révisions précédentes BITUME `b5eed0d8` et
+FERRO `01df256`. Nouveau moteur `240579b`, installé avec les 35 modules verrouillés.
+
+Deux constructions identiques, SHA-256 `4ecdd43ea8b332d8`. En WebGPU Apple Metal, 86 contrôles réussis
+à 1672 × 941 et autant à 3840 × 2160. Ouverture autonome hors ligne vérifiée. Captures 4K de course en
+poursuite sur le sec, dans le cockpit de jour et sous la pluie, puis au chrono en forêt. Pour ce dernier essai
+seul, la piste était déjà mouillée au départ (0,8). La pause officielle reste prise sur la grille de départ.
+Sur 32 fichiers ciblés du jeu, 132 tests réussis, 6 TODO de contour des pneus à rayon fixe et aucun échec actif.
+FERRO passe 291 tests. Le banc EMPRISE échoue sur les deux mêmes tests avec les mêmes journaux normalisés
+entre 0.3.83 et 0.3.84. Ne pas considérer la qualification externe comme acquise.
+
+L’écart absolu RVB moyen sur les cinq écrans est de 27,20 sur 255 contre 29,26 en 0.2.498. Les cinq comparaisons
+pixel par pixel échouent encore. Le circuit présente le plus grand écart (31,83). Le centre du plateau et certaines
+zones de la forêt d’accueil s’écartent localement davantage du modèle. La gomme mouillée près du pilote et
+la régularité des reflets sur la chaussée restent à travailler. Rapport d’Antigravity absent à cette étape.
+Versions locales uniquement, rien de poussé ni de déployé.
+
 ## 15 décembre 2026 — BITUME 0.2.499 et FERRO 0.3.83 en local
 
 Deux constructions identiques, SHA-256 `255c4e27962de5a0`. Base BITUME `a605d3f7`, moteur `01df256`.

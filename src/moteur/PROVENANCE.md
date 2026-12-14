@@ -1,5 +1,7 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.500 intègre les 35 modules verrouillés de FERRO 0.3.84, révision locale `240579b`. Le grain de la gomme suit les trois axes de la roue. Les fonds des cadrans reçoivent un reflet indépendant et une ombre au bord de la lunette.
+
 BITUME 0.2.499 intègre les 35 modules verrouillés de FERRO 0.3.83, révision locale `01df256`. Les pneus reflètent la voûte sur la gomme usée ou mouillée, les pièces métalliques gardent leur sens d’usinage au braquage et le relief du bitume s’atténue avec la distance.
 
 BITUME 0.2.497 intègre les 35 modules verrouillés de FERRO 0.3.82, révision locale `951c6e8`. La carrosserie, les roues et le poste emploient des finitions distinctes. Les reflets des arbres suivent le déplacement de la voiture et les aspérités du bitume.

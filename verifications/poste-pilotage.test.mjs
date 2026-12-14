@@ -65,3 +65,13 @@ test('chaque glace renvoie son côté de piste et les deux couvrent le poursuiva
     assert.ok(Math.abs(Math.atan2(z, -x)) < 12 * Math.PI / 180, 'garder la voie centrale');
   }
 });
+
+test('les trois fonds de cadran gardent chacun leur propre centre de réflexion', () => {
+  const fonds = P.creer({}).pieces.map(p => p.objet).filter(p => p.mat === 18.0625);
+  assert.equal(fonds.length, 3);
+  assert.equal(new Set(fonds.map(p => p.shape)).size, 3);
+  for (const p of fonds) {
+    assert.ok(p.shape.startsWith('bitume-poste-cadrans-'));
+    assert.ok(!p.emissive && p.s[1] > .035 && p.s[1] < .11);
+  }
+});

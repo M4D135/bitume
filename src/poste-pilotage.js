@@ -87,11 +87,13 @@
       const poli = nom === 'cadrans' && /lunette$/.test(p.nom) || nom === 'volant' && /-vis-/.test(p.nom);
       const moyeu = nom === 'volant' && /-bouchon$/.test(p.nom);
       const brosse = nom === 'volant' && metal || nom === 'coque' && /rivets|vis-creuses/.test(p.nom);
-      const mat = moyeu ? 1.4375 : bras || poli ? 17.375 : brosse ? 1.375 : cuir ? 28.25 : laque ? 17 : p.mat === 28.125 ? 28 :
+      // Chaque cadran a son propre repère radial pour la glace et l'ombre du rehaut.
+      const cadran = nom === 'cadrans' && /^(tours|eau|huile)-fond$/.test(p.nom);
+      const mat = cadran ? 18.0625 : moyeu ? 1.4375 : bras || poli ? 17.375 : brosse ? 1.375 : cuir ? 28.25 : laque ? 17 : p.mat === 28.125 ? 28 :
         nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
       const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .32 : 0);
-      const cle = [p.groupe || 'caisse', mat, couleur.map(v => v.toFixed(3)), emissif].join('|');
+      const cle = [p.groupe || 'caisse', cadran ? p.nom : '', mat, couleur.map(v => v.toFixed(3)), emissif].join('|');
       let l = lots.get(cle);
       if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur: /aiguille$/.test(p.nom) ? [.95, .26, .035] : couleur, emissif, livree: p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });
       for (const t of p.tri) l.tri.push(t);
