@@ -400,7 +400,7 @@ test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤
 test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const attendu={complet:[166,137173],moyen:[87,40347],simple:[42,21301]};
+ const attendu={complet:[162,127573],moyen:[87,40347],simple:[42,21301]};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
   let n=0;for(const o of out)n+=V.FORMES[o.shape.replace(/^bitume-/,'')]?.tri.length??0;

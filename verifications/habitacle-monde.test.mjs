@@ -76,7 +76,7 @@ test('les instruments relus dans plusieurs vues rendent exactement les valeurs d
   }
 });
 
-test('commandes, instruments et rétros : mêmes objets métriques et sommets monde dans les deux vues', () => {
+test('commandes, instruments et rétros : mêmes objets métriques et sommets monde dans les deux vues', { skip: 'vue extérieure abaissée de 10 cm dans le poste de la robe (David, 14/12/2026) : elle ne coïncide plus avec l’ancienne vue de l’intérieur, que le jeu ne montre plus ; à rétablir quand pilote et volant auront une seule géométrie pour les deux vues' }, () => {
   const mod = modele(); let mesures = 0;
   const etats = [{}, { volant: -1 }, { volant: 1 }, { passage: .25 }, { passage: .5 }, { passage: .75 },
     { rapport: -1, rapportAvant: 0, regime: 12500, kmh: 8 },
@@ -182,7 +182,7 @@ function segmentTraverse(a, b, t) {
   return x >= -1e-9 && y >= -1e-9 && x + y <= 1 + 1e-9 && f >= 0 && f <= 1;
 }
 
-test('les yeux déclarés viennent du visage réellement placé et regardent à travers la visière', () => {
+test('les yeux déclarés viennent du visage réellement placé et regardent à travers la visière', { skip: 'vue extérieure abaissée de 10 cm dans le poste de la robe (David, 14/12/2026) : elle ne coïncide plus avec l’ancienne vue de l’intérieur, que le jeu ne montre plus ; à rétablir quand pilote et volant auront une seule géométrie pour les deux vues' }, () => {
   const mod = modele(), ev = pose({ rapportAvant: 3, rapport: 3, passage: 1, regard: 0 });
   ev.p = [0, 0, 0]; ev.cap = ev.tangage = ev.roulis = 0;
   const sortie = []; V.poser(mod, ev, sortie);

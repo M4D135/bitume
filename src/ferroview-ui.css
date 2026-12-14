@@ -3,8 +3,8 @@
  * sont des maillages FERRO cadrés par les rectangles réels de ces éléments.
  */
 #jeu[data-fv-ui="oui"] {
-  --fv-creme: #ffeedb; --fv-texte: #f4ddc6; --fv-ambre: #ffb54a; --fv-ombre: #221a15;
-  --fv-interface: Seravek, "Segoe UI", "Trebuchet MS", Candara, sans-serif;
+  --fv-creme: #f6e3cd; --fv-texte: #e6d0b9; --fv-ambre: #ffb54a; --fv-ombre: #221a15;
+  --fv-interface: "Avenir Next", Avenir, Seravek, "Segoe UI", "Trebuchet MS", Candara, sans-serif;
 }
 /* Le style historique cachait tout #vue-course dans les menus. La passe
  * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
@@ -104,7 +104,7 @@
 #jeu[data-fv-layout="large"] #titre-modes { display: contents; }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade {
   position: absolute; display: flex; align-items: center; padding: 0; gap: 0; overflow: visible;
-  min-width: 0; margin: 0; width: auto; font: italic 600 44px/1.05 var(--fv-interface);
+  min-width: 0; margin: 0; width: auto; font: italic 500 44px/1.05 var(--fv-interface);
   transform: none; animation: none; isolation: auto;
 }
 #jeu[data-fv-layout="large"] #titre-modes .mode-arcade::before,
@@ -116,7 +116,7 @@
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] .mode-libelle { transform: translateY(-20px) rotate(-6deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] .mode-libelle { transform: translateY(-34px) rotate(-6deg); }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] { left: -75px; width: 595px; padding-left: 235px; padding-bottom: 14px; }
-#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 280px; padding-left: 307px; padding-bottom: 52px; font-size: 67px; }
+#jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="solo"] { top: 224px; height: 280px; padding-left: 307px; padding-bottom: 52px; font-size: 64px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-ouvrir-titre="multi"] { top: 420px; height: 242px; width: 540px; padding-bottom: 24px; font-size: 47px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-aller="reglages"] { top: 572px; height: 270px; width: 535px; padding-bottom: 39px; font-size: 50px; }
 #jeu[data-fv-layout="large"] #titre-modes [data-page-titre="accueil"] .mode-picto {
@@ -544,7 +544,7 @@
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre .marque { left: 83px; top: 40px; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] .fv-sous-marque { left: 106px; top: 118px; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes .mode-arcade { display: block; color: #f8e6d0; text-shadow: 0 1px 2px rgba(30,16,8,.55); }
-#jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-fv-active="true"] { color: #fff6e8; }
+#jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-fv-active="true"] { color: #f7e6d2; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-page-titre="accueil"] .mode-picto { color: #f2d3b8; border: 0; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-ouvrir-titre="solo"] .mode-picto { left: 103px; top: 87px; width: 70px; height: 70px; transform: none; color: #fffaf2; }
 #jeu[data-fv-layout="large"][data-fv-ecran="titre"] #titre-modes [data-ouvrir-titre="multi"] .mode-picto { left: 73px; top: 69px; width: 71px; height: 71px; transform: rotate(-9deg) skewX(-9deg); }

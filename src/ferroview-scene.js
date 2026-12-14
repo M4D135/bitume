@@ -17,7 +17,7 @@
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
-    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0022, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0046, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0030, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
@@ -281,14 +281,18 @@
     const avancees = new Map(); let tourAvance = 0;
     const avance = p => avancees.get(p.element)?.valeur || 0;
     function poserAvance(e, a) {
-      const texte = a.valeur > .004 ? a.valeur.toFixed(2) : ''; if (a.ecrit === texte) return; a.ecrit = texte;
+      const texte = Math.abs(a.valeur) > .004 ? a.valeur.toFixed(2) : ''; if (a.ecrit === texte) return; a.ecrit = texte;
       if (texte) { e.setAttribute?.('data-fv-avance', a.genre); e.style?.setProperty?.('--fv-avance', texte); } else { e.removeAttribute?.('data-fv-avance'); e.style?.removeProperty?.('--fv-avance'); }
     }
     function avancer(elements) {
       const t = globalThis.performance?.now?.() || 0; tourAvance++;
+      // Une commande que la maquette dessine déjà en avant (Solo, Course…) se retire quand on en survole une voisine, qui prend sa
+      // place devant (David, 14/12/2026 : « le bouton Solo ne bouge pas si on survole un autre, il devrait réduire »).
+      const famille = p => p.lame ? 'lame' : p.groupe || p.element?.parentElement || p.id, survolees = new Set();
+      for (const p of elements) if (p.element && !support(p) && !p.state?.disabled && survol(p)) survolees.add(famille(p));
       for (const p of elements) {
         const e = p.element; if (!e || support(p) || p.allume || ['slider', 'curseur', 'tyre', 'pneu', 'circuit'].includes(p.type)) continue;
-        const but = p.state?.disabled || B.ferroviewReleves?.dejaDevant?.(e) ? 0 : selection(p) ? 1 : survol(p) ? .5 : 0; let a = avancees.get(e);
+        const deja = B.ferroviewReleves?.dejaDevant?.(e), but = p.state?.disabled ? 0 : deja ? (survolees.has(famille(p)) && !survol(p) ? -1.6 : 0) : selection(p) ? 1 : survol(p) ? (p.lame ? 1 : .5) : 0; let a = avancees.get(e);
         if (!a) avancees.set(e, a = { de: but, vers: but, debut: -1e9, valeur: but, genre: p.lame ? 'lame' : 'bouton' });
         if (a.vers !== but) { a.de = a.valeur; a.vers = but; a.debut = t; }
         const u = mouvementReduit?.matches ? 1 : Math.max(0, Math.min(1, (t - a.debut) / 170));
@@ -612,7 +616,7 @@
       if (!verre || !aVitrer) return;
       const a = aVitrer; aVitrer = null;
       const releve = B.ferroviewReleves?.ECRANS[a.cle] || null;
-      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : [1.28, 1.13, 1.04] });
+      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), rapide: a.rapide, selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : [1.28, 1.13, 1.04] });
     }
     function volumes(renderer, camera, v, liste, circuit, pause, elements) {
       const presents = new Set(elements.map(p => p.id));
@@ -715,7 +719,7 @@
       const monde = mondeDe(vallee, accueil, pilotage);
       solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil, pilotage) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
       renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
-      { const finesse = etat.profil?.rendu?.resolution || 'high'; renderer.resize(finesse, finesse === 'high' || finesse === 'auto' && etat.profil?.rendu?.msaa === 4 ? { minimum: 2 } : undefined); }
+      finesseReglee = null; reglerFinesse(renderer, etat, true);
       moteur = renderer; proprietaire = true;
     }
     function precipitations(camera, temps, liste) {
@@ -770,6 +774,14 @@
       return true;
     }
     let toileEtalonnee = null, solPresente = null;
+    // Fluidité (David, 14/12/2026 : « l'interface rame énormément »). Le suréchantillonnage ×2 coûtait une image entière à la
+    // définition Retina à chaque survol, à chaque pas de l'île et à chaque image de pluie. Tant que l'écran change, le menu se
+    // dessine à la définition courante du jeu ; il ne reprend le ×2 qu'une fois immobile depuis 300 ms, pour une image nette.
+    let dernierDessin = -1e9, dessinFin = true, finesseReglee = null;
+    function reglerFinesse(renderer, etat, fin) {
+      const finesse = etat.profil?.rendu?.resolution || 'high', double = fin && (finesse === 'high' || finesse === 'auto' && etat.profil?.rendu?.msaa === 4), cle = finesse + '|' + double;
+      if (finesseReglee !== cle) { finesseReglee = cle; renderer.resize(finesse, double ? { minimum: 2 } : undefined); }
+    }
     function etalonner(toile) {
       if (toileEtalonnee && toileEtalonnee !== toile) toileEtalonnee.style.filter = '';
       if (toile?.style && toile.style.filter !== ETALONNAGE) toile.style.filter = ETALONNAGE;
@@ -804,15 +816,20 @@
         if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
         const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
         const depart = pause ? liste.length : 0;
-        let cle = null;
+        let cle = null, fin = true;
         if (!pause) {
           prendre(renderer, etat);
-          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v, etat.canvas?.width, etat.canvas?.height,
+          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v,
             etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
             elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), avance(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
-          if (cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit)) return false;
+          const maintenant = globalThis.performance?.now?.() || 0, immobile = cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit);
+          // Immobile : rien à redessiner, sauf une dernière image nette 300 ms après une image rapide.
+          if (immobile && (dessinFin || maintenant - dernierDessin < 300)) return false;
+          const anime = traceVisible && !etat.traceFigee || meteo?.pluie > 0 && !mouvementReduit?.matches || elements.some(p => { const a = avancees.get(p.element); return a && a.valeur !== a.vers; });
+          fin = immobile || !anime && maintenant - dernierDessin > 300;
+          reglerFinesse(renderer, etat, fin); dernierDessin = maintenant; dessinFin = fin;
           liste.length = 0;
           if (!circuitVisible) {
             const cadre = conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'reglages' : 'accueil', cleBranches = cadre + '|' + saisonPresentee;
@@ -857,7 +874,7 @@
                 // Le volant et la planche de bord se trouvent sous le capot prolongé de la robe : on ne les pose pas.
                 if (!/robe-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
-                if (/pneu|roue-gomme/.test(nom) && o.mat === 7) o.color = [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
+                if (/pneu|roue-gomme/.test(nom) && (o.mat === 7 || o.mat === 7.25)) o.color = o.mat === 7.25 ? [.150, .136, .126] : [.064, .063, .064];   // gomme charbon de la maquette, neutre sous le soleil du soir
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
                 if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.115, .104, .098]; }
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17; o.color = [.052, .046, .042]; }
@@ -886,7 +903,7 @@
             // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
             const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
             for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && o.mat === 7) { o.color = pluvieux ? [.058, .086, .092] : [.176, .166, .164]; }
+              if (/pneu|roue-gomme/.test(o.shape) && (o.mat === 7 || o.mat === 7.25)) { const k = o.mat === 7.25 ? 2.6 : 1; o.color = (pluvieux ? [.058, .086, .092] : [.176, .160, .150]).map(v => v * k); }
               if (o.vernisFerroview) {
                 o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.66, .57, .555] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
                 if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .62 : .80) * (k ? (!pluvieux && /goutte-vive/.test(o.shape) ? 1.05 : .45) : 1)); }
@@ -902,7 +919,7 @@
         if (!pause) precipitations(camera, temps, liste);
         verreDe(etat.canvas);
         volumes(renderer, camera, v, liste, etat.circuit, pause, elements);
-        aVitrer = verre ? { elements, v, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
+        aVitrer = verre ? { elements, v, rapide: !pause && !fin, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
         meshes = liste.length - depart;
         enAttente = meshes > 0;
         if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom && !circuitVisible && ecran === 'reglages') rayons(camera, liste);

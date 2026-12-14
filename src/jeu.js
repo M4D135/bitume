@@ -9,6 +9,19 @@
   const angle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   const ramener = (s, L) => ((s % L) + L) % L;
   // Essai isolé : hors de ce paramètre, aucun volume ni buffer FerroView n'est enregistré.
+  // Flou de distance en course (David, 14/12/2026 : « au loin c'est flou et low resolution pour éviter de surcharger pour rien », le détail
+  // revient « au fur et à mesure qu'on approche », selon la vitesse). Au-delà d'une distance nette, le lointain se fond de plus en plus ;
+  // cette distance se rapproche quand on roule vite. La même passe pose l'ombre de contact du moteur, qui assoit voitures et décor
+  // les uns sur les autres. Qualités fine et plus, une seule vue ; l'habitacle, dessiné après, reste net.
+  const OPTIQUE_COURSE = { net: [0, 50], lointain: .0034, avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
+  function optiqueCourse(profil, vitesse, vues) {
+    if (vues > 1 || !profil || profil.palier === 'low' || profil.palier === 'medium') return null;
+    const f = Math.min(1, Math.abs(vitesse || 0) / 80);
+    // La netteté tient jusqu'aux six dixièmes de la zone la plus fine (src/zones-detail.js), moins quand on roule vite.
+    const fine = B.zonesDetail ? B.zonesDetail.rayons(profil.palier)[0] : 80;
+    OPTIQUE_COURSE.net[1] = fine * (.62 - .27 * f); OPTIQUE_COURSE.lointain = .0034 + .0018 * f;
+    return OPTIQUE_COURSE;
+  }
   // Menus FerroView : par défaut sur un écran large (David, 14/12/2026 : ils doivent se voir en ligne sans rien ajouter à l'adresse),
   // au même seuil que leur disposition large. ?menus=classique garde les anciens menus, ?menus=ferroview force les nouveaux.
   const demandeMenus = new URLSearchParams(globalThis.location?.search || '').get('menus');
@@ -613,6 +626,8 @@
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
+      // La distance d'affichage choisie étire ou resserre les zones de détail (src/zones-detail.js).
+      if (B.zonesDetail) B.zonesDetail.regler(v.horizon === 'couloir' ? .6 : v.horizon === 'complet' ? 1.6 : 1);
       scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
@@ -5658,7 +5673,8 @@
       const taa = reglages.anticrenelage === 'taa';
       const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
         renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
-      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre });
+      rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre,
+        optique: optiqueCourse(P, suivie.etat ? suivie.etat.v : 0, S.vueJ2 ? 2 : 1) });
       if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }
@@ -6999,8 +7015,8 @@
   const menuArcade = B.menuArcade.installer($('preparation'), { retour, actualiser: () => { majBilanArcade(); majChoixTroll(); },
     changerCircuit: sens => { const barre = $('p-categories'); if (barre && barre._circuit) barre._circuit(sens); } });
 
-  let pageTitre = 'accueil', dernierModeTitre = null;
-  function ouvrirPageTitre(page) {
+  let pageTitre = 'accueil', dernierModeTitre = null, soloDeployeAuTitre = false;
+  function ouvrirPageTitre(page, muet = false) {
     const precedente = pageTitre;
     pageTitre = page;
     const nav = $('titre-modes');
@@ -7013,7 +7029,7 @@
       nav.querySelector('button:not([hidden])');
     dernierModeTitre.focus({ preventScroll: true });
     dernierGeste = performance.now();
-    if (son) son.evenement('clic');
+    if (son && !muet) son.evenement('clic');
   }
   // Route sans fin, la carte à part : le reflet suit le pointeur et la carte s'incline un peu (pas en mouvement réduit)
   {
@@ -7188,6 +7204,9 @@
     ecran = nom;
     compteurVisites?.titre(nom === 'titre');
     if (nom === 'titre') dernierGeste = performance.now();
+    // Menus FerroView : la première arrivée sur le titre montre Solo déployé et Course choisi, l'état que dessine la maquette
+    // (David, 14/12/2026 : « on est loin du modèle »). Échap replie comme avant.
+    if (nom === 'titre' && menusFerroview && !soloDeployeAuTitre && pageTitre === 'accueil') { soloDeployeAuTitre = true; ouvrirPageTitre('solo', true); }
     // Les menus opaques ne préparent pas une course invisible. La scène change au vrai départ.
     // en ligne, la pause n'arrête pas la course : pas de « Recommencer »
     if (nom === 'pause') {
@@ -7273,7 +7292,7 @@
     return dernierTirage;
   }
   function majAttente() {
-    const z = $('titre-attente'), actif = ecran === 'titre' && pageTitre === 'accueil' && reglages.demo !== 'non' && !!rendu && !prepa.enCours && !erreurPhysique;
+    const z = $('titre-attente'), actif = ecran === 'titre' && (pageTitre === 'accueil' || menusFerroview && pageTitre === 'solo') && reglages.demo !== 'non' && !!rendu && !prepa.enCours && !erreurPhysique;
     if (z.hidden === actif) z.hidden = !actif;
     if (!actif) return;
     if (document.hidden || contexteRenduPerdu) { dernierGeste = performance.now(); return; }

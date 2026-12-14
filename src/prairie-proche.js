@@ -144,17 +144,17 @@
       const lot=decor.lots[parent];if(!lot.vegetation)continue;
       for(const o of lot.objets){
         if(especes.has(o.shape)){
-          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:55});continue;
+          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:69});continue;
         }
         if(!brins[o.shape])continue;
         const g=base(o);
-        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:70});
+        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:88});
         for(let b=0;b<4;b++){
           let [u,v,signe]=blocs[b];
           if(!g.tri&&b===3){u=.25;v=.25;signe=1;}
           const a=g.tri?u-signe/12:u,c=g.tri?v-signe/12:v;
           const centre=g.origine.map((x,k)=>x+a*g.dx[k]+c*g.dz[k]);
-          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:42});   // dix mètres avant le 14/12/2026 : David voyait les touffes s'afficher en roulant
+          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:52});   // dix mètres avant le 14/12/2026 : David voyait les touffes s'afficher en roulant
         }
       }
     }
@@ -229,6 +229,7 @@
     // Finesse ×10 (mission du 6 décembre) : en Fine et Extra, beaucoup plus de sous-parcelles ouvertes et un
     // plafond de charge dix fois plus grand ; Moyenne et Légère gardent leurs nombres, le Mac en Moyenne doit
     // rester à soixante images.
+    const zoneFine=globalThis.BITUME.zonesDetail?globalThis.BITUME.zonesDetail.rayons(qualite)[0]:80;
     const budget=glace?[1,2,1]:qualite==='ultra'?[48,28,26]:qualite==='high'?[36,22,20]:qualite==='medium'?[8,10,8]:[1,2,1];
     // Insertion dans trois listes de taille bornée. Aucun balayage des autres secteurs.
     for(const i of voisins){
@@ -236,7 +237,9 @@
       if(occlus?.[p.parent])continue;
       if(seulsSousBois&&p.type!==2)continue;
       const x=p.centre[0]-eye[0],y=p.centre[1]-eye[1],z=p.centre[2]-eye[2],d2=x*x+y*y+z*z;
-      const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):p.portee;
+      // Portées lues dans les zones de détail (src/zones-detail.js) : brins à la moitié de la zone la plus fine, semis aux deux tiers,
+      // parcelles presque jusqu'à son bord. Les portées des lots sont celles de la qualité la plus haute.
+      const r=p.rayon,portee=glace?Math.min(p.portee,p.type===0?5:17):Math.min(p.portee,zoneFine*(p.type===0?.52:p.type===1?.88:.69));
       if(d2>(portee+r)**2)continue;
       const avant=x*axes.forward[0]+y*axes.forward[1]+z*axes.forward[2];
       if(avant < -r||Math.abs(x*axes.right[0]+y*axes.right[1]+z*axes.right[2])>avant*h+r*radii.horizontal

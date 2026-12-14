@@ -71,6 +71,7 @@ MODULES = [
     'saisons.js',
     'soleil.js',
     'vegetation.js',
+    'zones-detail.js',
     'prairie-proche.js',
     'bosquets.js',
     'forets.js',

@@ -62,7 +62,7 @@ export function optionsCapture(argv) {
     // Le catalogue du jeu valide ensuite l'indice exact ; l'outil accompagne son extension par petits lots.
     referenceJeu: { graine: nombre('graine', 17017, 0, 0xffffffff, true), circuit: nombre('circuit', scenario === 'tunnel' ? catalogueJeu.findIndex(c => c.id === 'route-des-cimes') : 0, 0, 255, true),
       qualite: choix('qualite', 'high', ['low', 'medium', 'high']), mode: scenario === 'duo' ? 'duo' : 'solo',
-      vue: choix('vue', 'cockpit', ['cockpit', 'poursuite']),
+      vue: choix('vue', 'cockpit', ['cockpit', 'poursuite', 'poursuite-proche', 'arceau', 'nez', 'aileron-avant']),
       vue2: choix('vue2', 'cockpit', ['cockpit', 'poursuite']),
       meteo: choix('meteo', scenario === 'pluie' ? 'pluie' : 'sec', ['sec', 'pluie']),
       forcePluie: choix('force-pluie', 'forte', ['fine', 'moderee', 'forte', 'tres_forte', 'deluge']),

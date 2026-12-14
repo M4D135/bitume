@@ -100,11 +100,11 @@
       [690,103],[645,112.6],[600,122.4],[550,131.5],[500,140.2],[450,149],[400,157.3],[345,165.6],[300,169.8],[250,174.2],[200,180],[175,184],[150,189.4],[125,198],[100,208.6],[75,225],[50,250],[38,270],[32,290],[28,330],[-40,360]]),
       feux: [[430,151,110,.95], [340,164,46,.8], [560,128,90,.85], [190,177,70,.28]] },
     ...(arche ? [ARCHE] : []),
-    { couche: .2, ton: [.30, 1.22], commande: REGLER, dessous: 18, ombre: 18,
+    { couche: .2, ton: [.30, 1.06], commande: REGLER, dessous: 18, ombre: 18,
       entier: lisser([[-40,706],[0,668],[25,650.5],[50,636],[75,625],[100,616],[150,602],[200,591],[250,581],[300,572.6],[350,564.6],[385,559.2],[410,561],[430,568.5],[446,578.5],[453,588],[454.8,600],[451.7,620],[443,666],[437.5,675],[427,681.6],[400,687],[350,696.7],[300,706.7],[250,716.7],[200,727.3],[150,741.8],[100,760],[75,771],[50,783.3],[25,797],[0,815],[-40,850]]),
       corps: lisser([[-40,742],[0,696.7],[25,675],[50,658.4],[75,646.6],[100,636.8],[150,621.6],[200,610],[250,600.6],[300,592.6],[350,586],[400,581],[433,579.8],[446.5,583],[452.8,591],[454.6,601],[451.7,620],[443,666],[437.5,675],[427,681.6],[400,687],[350,696.7],[300,706.7],[250,716.7],[200,727.3],[150,741.8],[100,760],[75,771],[50,783.3],[25,797],[0,815],[-40,850]]),
       feux: [[430,581,70,.20], [100,760,80,.10]], vifs: [[60,652,70,1], [170,616,90,.8], [300,592,90,.75], [425,581,70,1], [450,625,60,1], [410,685,80,1], [290,708,100,.75], [170,735,80,.5]] },
-    { couche: .4, ton: [.30, 1.22], commande: MULTI, dessous: 13, ombre: 18,
+    { couche: .4, ton: [.30, 1.06], commande: MULTI, dessous: 13, ombre: 18,
       entier: lisser([[-40,536],[0,505],[25,491.5],[50,480],[100,464],[150,452.4],[200,443.2],[250,435.4],[300,428.4],[350,421.4],[378,418.6],[405,421],[430,429.6],[447,440],[457,451],[460,461],[457.5,470],[446.7,520],[442.5,528],[436.5,537],[426.5,542.4],[400,546],[350,554],[300,562.8],[250,571.8],[200,581.8],[150,593.4],[100,607],[75,615.8],[50,626.6],[25,640.4],[0,660],[-40,696]]),
       corps: lisser([[-40,576],[0,537],[25,518.4],[50,505],[75,494.8],[100,486],[125,479],[150,473],[200,465],[250,458],[300,451.6],[350,446.6],[400,442.6],[440,441.6],[452,445],[458.6,452],[460.2,460],[457.5,470],[446.7,520],[442.5,528],[436.5,537],[426.5,542.4],[400,546],[350,554],[300,562.8],[250,571.8],[200,581.8],[150,593.4],[100,607],[75,615.8],[50,626.6],[25,640.4],[0,660],[-40,696]]),
       feux: [[432,443,70,.24], [420,543,70,.10]], vifs: [[60,500,70,1], [170,470,90,.8], [300,452,90,.75], [432,442,70,1], [455,490,60,1], [410,545,80,1], [290,564,100,.75], [170,589,80,.5]] },
@@ -117,17 +117,17 @@
       feux: [[185,846,95,1.05], [300,854,60,.45], [70,855,60,.40]] }
   ];
   const LAMES = [[SOLO, [[0,262],[505,246],[478,372],[0,495]], 0, 700, 'lame'], [MULTI, [[0,500],[460,441],[437,540],[0,660]], 0, 700, 'lame'], [REGLER, [[0,664],[455,580],[436,678],[0,815]], 0, 700, 'lame']];
-  const TITRES = [[SOLO + ' .mode-libelle', 229, 371.5, 77, 700, -9.3, SOLO], [MULTI + ' .mode-libelle', 169, 546, 46.5, 700, -9.7, MULTI], [REGLER + ' .mode-libelle', 168, 692, 52.5, 700, -11.6, REGLER]];
+  const TITRES = [[SOLO + ' .mode-libelle', 229, 370, 72, 600, -9.3, SOLO], [MULTI + ' .mode-libelle', 167, 545, 44, 600, -9.7, MULTI], [REGLER + ' .mode-libelle', 166, 690, 47.5, 600, -11.6, REGLER]];
   const PIED = [[48, 'Entrée · Choisir'], [246, 'Échap · Retour']];
   const modes = liste => liste.map(([nom, coins, x, base, corps, graisse, angle, rayons = [5, 13, 13, 4]]) => ({ c: ['[data-aller="' + nom + '"]', coins, 0, graisse, false, rayons], t: ['[data-aller="' + nom + '"] .mode-libelle', x, base, corps, graisse, angle, '[data-aller="' + nom + '"]'] }));
-  const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 40.9, 700, -7.5, [24, 13, 14, 4]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 32.4, 500, -2.5],
+  const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 40.9, 600, -7.5, [24, 13, 14, 4]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 32.4, 500, -2.5],
     ['chrono', [[1093,172.5],[1312,190.5],[1289,255],[1071,244]], 1143, 218.6, 31.2, 500, 4.2], ['sans-fin', [[1314,193],[1530,237],[1511,296.5],[1292,256]], 1337, 239, 26.8, 500, 10.8, [5, 18, 9, 4]]]);
-  const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 700, -6.3, [24, 13, 14, 4]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
+  const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 600, -6.3, [24, 13, 14, 4]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
   const accueil = (groupe, arche) => ({ separees: true, eclats: [[1546, 64, 470, .55]], tonPlaques: [1, 1.34], lames: lamesAccueil(arche), traits: [[201.7, 318, 185, 388, 1.7]], commandes: [...groupe.map(g => g.c), ...LAMES], textes: [...groupe.map(g => g.t), ...TITRES], pied: PIED });
   // Circuit : la liane du logo devient l'arche des étapes ; en bas, une pente de verre porte le retour, les jauges et la suite.
   const DESSUS_ARCHE = [[550,96.7],[626.7,84.3],[700,78.3],[751.7,74.4],[826.7,70.1],[900,68],[960,67.4],[1010,68],[1093,71],[1150,74],[1200,77.7],[1250,83],[1300,89.2],[1350,95.8],[1400,102.6],[1450,110.4],[1500,120],[1566,134.8],[1577.5,140],[1581.5,148],[1576.7,161.7],[1560,188],[1549,199],[1536,205],[1523,206.6],[1500,202.4],[1450,193.6],[1400,185.8],[1350,178.4],[1286,172.6],[1200,167],[1100,161.7],[1040,160.2],[983,160],[893,161.7],[826.7,164.2],[760,168],[700,173.4],[626.7,181.8],[560,190.8],[533,196],[483,204],[463,201.4],[449,192.4],[441.6,181]];
   const CIRCUIT = {
-    separees: true, tonPlaques: [1, 1.05], tonChoisi: [1, 1.95],
+    separees: true, tonPlaques: [1, 1.05], tonChoisi: [1, 1.45],
     lames: [
       { couche: 0, liane: true, dessous: 0, entier: lisser([[-40,250],[0,213],[25,196.5],[50,182.2],[75,171.6],[100,163.2],[125,156.6],[150,151.6],[175,147.6],[200,144.8],[250,141.6],[300,139.2],[337,135.8],[375,128.8],[425,119],[475,109.8],[520,101.6],[560,95],
         [560,98.4],[520,105],[475,113],[425,122.4],[375,132.2],[337,139],[300,142.4],[275,144.2],[250,146.4],[225,149.6],[200,153.4],[175,158.8],[150,166],[125,174.6],[100,185.6],[75,200],[50,219],[25,243],[10,262],[0,280],[-12,310],[-40,360]]),
@@ -187,7 +187,7 @@
   const FILET_TETE = [.2, lisser([[498,183.4],[525,182.6],[600,179.3],[725,176.7],[813,175.7],[947,175.7],[1100,178.3],[1125,180],[1156.7,182],[1170,187],[1178,194],[1182,204]])];
   const ONGLETS_REGLAGES = [['#onglet-r-image', [[545,84.5],[747,69.5],[721,142.5],[513,158.8]], 34.4, 500, false, [32, 8, 15, 9]], ['#onglet-r-pilotage', [[752,68.6],[984,60.4],[951,135.6],[719,144.6]], 36.4, 700, false, [24, 12, 22, 9]],
     ['#onglet-r-audio', [[987,64],[1179,70.5],[1148,142.4],[954,135.4]], 36.4, 500, false, [6, 15, 20, 4]], ['#onglet-r-commandes-panel', [[1181,72.4],[1407,95.4],[1377,167.4],[1150,141.4]], 31.2, 500, false, [7, 30, 15, 4]]];
-  const COMMUN_REGLAGES = { separees: true, ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.95], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
+  const COMMUN_REGLAGES = { separees: true, ombrePlaques: 12, tonPlaques: [1, 1.36], tonChoisi: [1, 1.38], traits: [[304, 866, 292.7, 903, .8]], textes: [['#r-retour::after', 129, 894.6, 40.2, 700, -1.6, '#r-retour'], ['#reglages .entete .sous', 343, 894.4, 20.5, 500, 0, , 'normal']] };
   const RETOUR_REGLAGES = ['#r-retour', [[0,846],[300,824],[286,941],[0,941]], 0, 700, 'lame'];
   const reglage = (zone, n, coins, corps, graisse, rayons) => ['.' + zone + ' label:nth-of-type(' + n + ')', coins, corps, graisse, false, rayons];
   const PILOTAGE = { ...COMMUN_REGLAGES, lames: [LIANE_REGLAGES, TETE_REGLAGES, LAME_CAMERA, CREUX_CAMERA, PIED_REGLAGES],
@@ -267,9 +267,12 @@
         if (choix.includes('label')) regles.push(zone + choix + ' span{' + texte + 'transform:rotate(' + a.toFixed(2) + 'deg)}');
       }
       for (const [choix, x, y, l, h, hote] of e.boites || []) regles.push(zone + choix + '{position:absolute!important;left:' + (x - (boites[hote]?.[0] || 0)).toFixed(1) + 'px!important;top:' + (y - (boites[hote]?.[1] || 0)).toFixed(1) + 'px!important;width:' + l + 'px!important;height:' + h + 'px!important}');
+      // Lettres des maquettes : la ligne d'écriture monte avec la lame, les fûts gardent leur penchant vers la droite. Une rotation
+      // seule redresse l'italique ; le texte reçoit donc un cisaillement égal à la montée de sa ligne, plus deux degrés.
+      const couche = (angle, style) => style === 'italic' && angle < -.5 ? ' skewX(' + (angle - 2).toFixed(1) + 'deg)' : '';
       // Un texte placé dans une commande se repère depuis le coin de celle-ci.
       for (const [choix, x, base, corps, graisse, angle, hote, style = 'italic'] of e.textes) regles.push(zone + choix + '{position:absolute!important;left:' + (x - (boites[hote]?.[0] || 0)).toFixed(1) + 'px!important;top:' + (base - corps * .80 - (boites[hote]?.[1] || 0)).toFixed(1) + 'px!important;width:auto!important;padding:0!important;margin:0!important;font:' + style + ' ' +
-        graisse + ' ' + corps + 'px/1 var(--fv-interface)!important;letter-spacing:0;white-space:nowrap;transform-origin:0 80%!important;transform:rotate(' + angle + 'deg)!important}');
+        graisse + ' ' + corps + 'px/1 var(--fv-interface)!important;letter-spacing:0;white-space:nowrap;transform-origin:0 80%!important;transform:rotate(' + angle + 'deg)' + couche(angle, style) + '!important}');
     }
     return regles.join('\n');
   }

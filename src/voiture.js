@@ -110,6 +110,9 @@
   // Catalogue de matières FERRO (0.3.62) : variantes fractionnaires de la famille mat, cuites en relief. Sans le
   // catalogue, elles retombent sur leur famille : gomme, carbone et plastique restent des mats.
   const GOMME = 7, PLASTIQUE = 7.375, CARBONE_TISSE = 7.125;
+  // Gomme de slick usée du catalogue FERRO (grain moulé, boulettes arrachées, bandes polies, dépôts) : la matière des pneus
+  // des maquettes, à la place de la gomme lisse (David, 14/12/2026 : « c'est la matière pneu usé qu'on n'a pas »).
+  const GOMME_PNEU = 7.25;
   // Baquet en alcantara et harnais en sangle tissée (famille 29, tissu tissé ; sans le catalogue, tissu tissé uni).
   const ALCANTARA = 29.25, SANGLE = 29.375;
   // Émail uni : le reflet du ciel suit la courbure des panneaux dans la passe de peinture FERRO.
@@ -1529,6 +1532,9 @@
     }
   }
 
+  // Dehors, le pilote, son volant et ses bras descendent de dix centimètres dans le poste de la robe, plus bas que l'ancienne coque :
+  // la jante passe sous la lèvre du saute-vent et le casque contre l'appuie-tête, comme on les voit de l'intérieur (David, 14/12/2026).
+  const ABAISSE_ROBE = .10;
   const AVANCE_ROBE = .33;   // l'essieu arrière vu et la mécanique avancent d'autant sous le capot court de la robe
   const MECANIQUE_AVANCEE = new Set(['suspension-arriere', 'cardans-arriere', 'freins-arriere', 'ressorts-arriere', 'amortisseurs-arriere', 'boite-transversale', 'carter-arriere', 'nervures-boite',
     'platines-arriere', 'echappements-hauts', 'echappements-bas', 'echappements-interieurs', 'echappements-levres', 'diffuseur', 'feu-stop-boitier', 'feu-stop-lentille']);
@@ -1543,7 +1549,8 @@
     const email1 = pigment(c1), email2 = pigment(c2);
     const corps = [], simples = [], moyennes = new Set();
     const P = (shape, o, s, mat, color, extra) => {
-      const origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
+      let origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
+      if (robeVoulue && extra && (extra.pilote || extra.tetePilote)) origine = [origine[0], origine[1] - ABAISSE_ROBE, origine[2]];
       const p = piece(shape, origine, s, mat, color, extra); corps.push(p); return p;
     };
     // Version moyenne (voir detailPour) : la silhouette sans ses détails de quelques centimètres. Carènes de la caisse,
@@ -1712,17 +1719,17 @@
       const pieceRoue = (formes, mat, couleur, extra) => P(formes[0].nom, [w.x, w.r, w.z], formes[0].taille, mat, couleur,
         Object.assign({ formesRoues: formes }, base, extra));
       const surfaces = MATIERES_PNEUS[essieu][typePneus];
-      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], GOMME, PNEU,
+      Moy(pieceRoue(ROUES_FORMES[essieu][typePneus], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: 1, formesUsees: surfaces[0] }));
-      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], GOMME, PNEU,
+      for (let j = 1; j < 4; j++) Moy(pieceRoue(surfaces[j], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: j + 1, detailRoueMax: 1 }));
-      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME, PNEU,
+      if (typePneus !== 'slicks') Moy(pieceRoue(surfaces[4], GOMME_PNEU, PNEU,
         { pneu: typePneus, usureRoue: 5, profondeur: typePneus === 'neige' ? .009 : typePneus === 'pluie' ? .007 : .004, detailRoueMax: 1 }));
       // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
       Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
-      if (robe) { const boue = FORMES[(livree.robe === 'exposition' ? 'robe-poussiere-' : 'robe-poussiere-course-') + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.42, .31, .21], { detailRoueMax: 0 }); }
+      // Les grains de poussière semés sur la gomme ne sont plus posés (David, 14/12/2026 : « ces petits points sur les pneus, c'est pas trop réaliste »).
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
@@ -1741,7 +1748,7 @@
         ['robe-capot-clair', EMAIL_CAISSE, email2, AR()], ['robe-capot-vif', EMAIL_CAISSE, email1, AR()], ['robe-aile-claire', EMAIL_CAISSE, email2, AR()], ['robe-aile-vive', EMAIL_CAISSE, email1, AR()],
         ['robe-avant-lames', EMAIL_CAISSE, email2], ['robe-avant-derives', EMAIL_CAISSE, email2], ['robe-poste', MAT, [.030, .028, .026]], ['pontons-conduits', MAT, [.025, .027, .030]],
         ['cuve', METAL_MAT, [.27, .28, .29]], ['assise-pilote', ALCANTARA, [.030, .028, .026]], ['siege-dossier', ALCANTARA, [.030, .028, .026]], ['siege-supports', METAL_MAT, [.12, .125, .13]]]) { const f = FORMES[nom]; simples.push(piece(f.nom, f.centre, f.taille, mat, couleur, extra)); }
-      simples.push(piece('sphere', originePilote(casqueSimple.centre, true), casqueSimple.taille, LAQUE, casque, { tetePilote: true }));
+      { const o = originePilote(casqueSimple.centre, true); simples.push(piece('sphere', [o[0], o[1] - ABAISSE_ROBE, o[2]], casqueSimple.taille, LAQUE, casque, { tetePilote: true })); }
     } else
     simples.push(loin('loin-caisse', EMAIL_CAISSE, email1), loin('loin-dessus', EMAIL_CAISSE, email1), loin('loin-quille', EMAIL_CAISSE, email1),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
@@ -2695,7 +2702,7 @@
   function construirePiloteExterieur(mod, H) {
     const liv = mod.livree, combi = liv.combinaison || liv.couleur.map(v => v * .7);
     const tissuPilote = B.cockpitMatieres ? B.cockpitMatieres.tissu : TISSU;
-    const R = { habitacle: H, tete: new Float64Array(9), articulations: H.articulations, variantes: [], cockpit: null };
+    const R = { habitacle: H, tete: new Float64Array(9), articulations: H.articulations, variantes: [], cockpit: null, abaisse: mod.robe ? ABAISSE_ROBE : 0 };
     // Une réserve par LOD/overlay et par rétroviseur : aucune place, rotation ou taille ne passe d'une vue à l'autre.
     for (let variante = 0; variante < 11; variante++) {
       const li = variante < 8 ? variante >> 1 : (variante === 8 || variante === 10) ? CORPS : EPAVE;
@@ -2921,6 +2928,7 @@
       } else if (e.joint !== undefined) {
         const j = e.joint; x = A[j]; y = A[j + 1]; z = A[j + 2];
       } else { x = e.fixe[0]; y = e.fixe[1]; z = e.fixe[2]; }
+      if (e.role !== 'console-levier' && e.role !== 'levier' && e.role !== 'pommeau') y -= R.abaisse;   // le levier et sa console restent ancrés à la cuve
       const X = px + (M[0] * x + M[3] * y + M[6] * z), Y = py + (M[1] * x + M[4] * y + M[7] * z), Z = pz + (M[2] * x + M[5] * y + M[8] * z);
       if (retro) {
         const dx = X - px, dz = Z - pz, xc = dx * ca + dz * sa, zc = dz * ca - dx * sa;

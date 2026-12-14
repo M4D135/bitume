@@ -123,9 +123,9 @@ void main() {
     // Tranche : le verre y est nu. La scène y passe réfractée, puis la matière prend la lumière des points relevés.
     float dans = dedans / s, f = feux(p, 1.5); vec2 deviation = -n * (14. + 22. * exp(-dans / 9.)) * s;
     vec3 fond = vec3(scene(p + deviation * 1.12, .45).r, scene(p + deviation, .45).g, scene(p + deviation * .86, .45).b);
-    vec3 teinte = mix(vec3(.185, .155, .146), vec3(.330, .272, .250), .30 + .70 * haut) * (uGenre == ${GENRES.liane} ? .86 : 1.) * uTon.w;
-    c = mix(fond * .8, teinte, .80) + vec3(.50, .275, .135) * min(feux(p, 1.10), 2.2) * .36 + vec3(.22, .13, .07) * min(f, 1.1) * .40;
-    c += vec3(.95, .84, .77) * (1. - smoothstep(.3, 1.6, dans)) * (.10 + .48 * haut);
+    vec3 teinte = mix(vec3(.165, .142, .134), vec3(.300, .252, .234), .30 + .70 * haut) * (uGenre == ${GENRES.liane} ? .86 : 1.) * uTon.w;
+    c = mix(fond * .8, teinte, .92) + vec3(.50, .275, .135) * min(feux(p, 1.10), 2.2) * .36 + vec3(.22, .13, .07) * min(f, 1.1) * .40;
+    c *= mix(.52, 1., smoothstep(0., 5.5, dans)); c += vec3(.60, .52, .46) * exp(-pow((dans - 7.) / 3.6, 2.)) * haut * .16;
     c += vec3(.55, .46, .42) * exp(-pow((dans - 3.6) / 1.4, 2.)) * haut * .12;
     if (uGenre == ${GENRES.liane}) {
       float g = feux(p, 1.), bord = 1. - smoothstep(.2, 3.1, dans);
@@ -138,16 +138,16 @@ void main() {
     vec2 deviation = -n * pow(1. - clamp(dans / 16., 0., 1.), 1.7) * 18. * s;
     vec3 fond = vec3(scene(p + deviation * 1.1, 1.).r, scene(p + deviation, 1.).g, scene(p + deviation * .9, 1.).b);
     float x = p.x / (uEcran.x * uTon.x);
-    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .246, .205), smoothstep(.10, 1., x));
+    vec3 teinte = mix(vec3(.176, .150, .136), vec3(.262, .218, .194), smoothstep(.10, 1., x));
     teinte *= mix(1.04, .94, u.y); if (uGenre == ${GENRES.cartouche}) teinte = mix(vec3(.215, .176, .156), vec3(.305, .250, .222), smoothstep(0., 1., uTon.x < 0. ? 1. - u.x : u.x)); else teinte *= mix(vec3(1.), vec3(1.10, .82, .52), clamp(uTon.w - 1., 0., 1.));
     teinte *= uTon.y * mix(1., uTon.z, smoothstep(.66, .80, u.y));
     // Lame active : corps sombre, lumière serrée contre l'arête, puis une chaleur qui entre par le bout droit (profils mesurés sur 01 et 05).
     float elue = uGenre == ${GENRES.corps} ? step(1.005, uTon.w) : 0., chaude = clamp(uTon.w - 1.02, 0., 1.), bout = (1. - u.x) * uCadre.z / s;
-    c = mix(fond, mix(teinte, mix(vec3(.235, .174, .135), vec3(.350, .230, .140), chaude), elue), .84 + .06 * elue);
+    c = mix(fond, mix(teinte, mix(vec3(.198, .152, .122), vec3(.330, .220, .135), chaude), elue), .93 + .03 * elue);
     c += mix(vec3(1., .50, .09) * (exp(-dans / 4.4) * .58 + exp(-dans / 15.) * .20) * f + vec3(1., .52, .20) * exp(-dans / 40.) * large * .085,
       vec3(1., .50, .09) * exp(-dans / 4.6) * .62 * f + mix(vec3(.56, .34, .15) * exp(-bout / 75.), vec3(.32, .14, .005) * exp(-bout / 100.), chaude), elue);
     float filet = 1. - smoothstep(.35, 1.65, dans), gaine = exp(-pow(max(dans - 1.2, 0.) / 3.1, 2.)), vif = feux(p, 1.35);
-    c += vec3(.90, .80, .73) * filet * (.10 + .62 * haut) + vec3(.82, .45, .19) * filet * bas * .46;
+    c += vec3(.90, .80, .73) * exp(-pow(dans / 2.4, 2.)) * (.04 + .36 * haut) + vec3(.82, .45, .19) * filet * bas * .30;
     c += vec3(.62, .50, .42) * exp(-pow((dans - 3.4) / 1.4, 2.)) * haut * .12;
     c = mix(c, vec3(1., .69, .17), clamp(gaine * vif * 1.25, 0., 1.)); c = mix(c, vec3(1., .96, .84), clamp((1. - smoothstep(1.0, 3.6, dans)) * f * 1.5, 0., 1.));
     c -= vec3(.045) * exp(-pow((dans - 6.) / 3.6, 2.)) * bas;
@@ -156,7 +156,7 @@ void main() {
     c = mix(vec3(1., .80, .30), vec3(1., .66, .16), smoothstep(0., 1., u.y)) + vec3(.0, .10, .20) * exp(-dans / 2.2) * haut;
   } else if (uGenre == ${GENRES.creux}) {   // panneau en creux : l'ombre tombe du bord haut, la lumière se pose sur le bord bas
     float dans = dedans / s, f = feux(p, 1.4);
-    vec3 teinte = mix(vec3(.150, .121, .106), vec3(.318, .256, .218), smoothstep(.02, .72, u.x)) * uTon.y * mix(.90, 1.22, u.y);
+    vec3 teinte = mix(vec3(.192, .152, .130), vec3(.268, .214, .184), smoothstep(.02, .80, u.x)) * uTon.y * mix(.92, 1.16, u.y);
     c = mix(scene(p, 1.), teinte, .86);
     c -= vec3(.060, .050, .044) * exp(-dans / 13.) * haut;
     float filet = 1. - smoothstep(.3, 1.5, dans);
@@ -183,7 +183,7 @@ void main() {
     // Corps : graphite chaud translucide, sombre à gauche et plus clair vers la pointe droite.
     vec3 teinte = mix(vec3(.098, .078, .069), vec3(.262, .213, .186), smoothstep(.05, .92, u.x));
     teinte *= mix(1.07, .80, smoothstep(0., 1., u.y));
-    float densite = mix(.86, .78, smoothstep(.15, .95, u.x)) - .22 * pente;
+    float densite = mix(.93, .88, smoothstep(.15, .95, u.x)) - .16 * pente;
     c = mix(fond * .92, teinte, densite);
     // Le bombé de la tranche prend la lumière jusqu'à l'arête intérieure.
     float large = smoothstep(5., 16., w / s);
@@ -198,7 +198,7 @@ void main() {
     c += vec3(1., .93, .78) * exp(-ecart * ecart * 1.3) * (face * .55 + pointe * .9) * vie;
     // Filet du bord : clair en haut, chaud et discret en bas ; deux traits donnent l'épaisseur du verre.
     float filet = 1. - smoothstep(.4 * s, 1.7 * s, dedans), second = exp(-pow((dedans - 3.1 * s) / (1.1 * s), 2.));
-    c += vec3(.86, .74, .66) * filet * (.10 + .62 * haut) + vec3(.80, .42, .16) * filet * bas * .62;
+    c += vec3(.86, .74, .66) * exp(-pow(dedans / (2.4 * s), 2.)) * (.04 + .36 * haut) + vec3(.80, .42, .16) * filet * bas * .40;
     c += vec3(.52, .42, .36) * second * (.05 + .22 * haut) * (1. - large);
     c -= vec3(.085) * exp(-pow((dedans - 5.5 * s) / (3.2 * s), 2.)) * bas;
     c += vec3(.62, .34, .15) * exp(-dedans / (9. * s)) * bas * smoothstep(.35, 1., u.x) * .34;
@@ -223,9 +223,9 @@ void main() {
     float dans = dedans / s;
     vec2 deviation = -n * pow(1. - clamp(dans / 9., 0., 1.), 1.8) * 9. * s;
     vec3 fond = scene(p + deviation, .9), voile = mix(vec3(.335, .276, .244), vec3(.245, .200, .172), smoothstep(0., 1., u.y)) * uTon.y;
-    c = mix(fond, voile, .80); a *= .74 + .16 * exp(-dans / 5.);
+    c = mix(fond, voile, .88); a *= .82 + .12 * exp(-dans / 5.);
     float filet = 1. - smoothstep(.35, 1.55, dans);
-    c += vec3(.88, .77, .69) * filet * (.17 + .50 * haut) + vec3(.70, .42, .22) * filet * bas * .30;
+    c += vec3(.88, .77, .69) * exp(-pow(dans / 2.2, 2.)) * (.08 + .32 * haut) + vec3(.70, .42, .22) * filet * bas * .22;
     c += vec3(.60, .50, .44) * exp(-pow((dans - 3.) / 1.2, 2.)) * haut * .13;
     c -= vec3(.06) * exp(-pow((dans - 3.6) / 2.2, 2.)) * bas;
     for (int i = 0; i < uNbSeparateurs; i++) {
@@ -234,9 +234,17 @@ void main() {
       c += vec3(.62, .52, .45) * (1. - smoothstep(.1, 1.1, g)) * .30;
     }
   }
+  // La scène éclaire le menu (David, 14/12/2026) : ce qui borde une pièce, pris flou au-delà de son arête, vient se poser sur
+  // son chant. Un bout de lame tourné vers la route au couchant prend son or ; côté sous-bois, il reste sombre.
+  if (uGenre == ${GENRES.corps} || uGenre == ${GENRES.cartouche} || uGenre == ${GENRES.tranche} || uGenre == ${GENRES.liane} || uGenre == ${GENRES.ruban} || uGenre == ${GENRES.pied} || uGenre == ${GENRES.plein} || uGenre == ${GENRES.barre} || uGenre == ${GENRES.dessous}) {
+    vec3 dehors = scene(p + n * 44. * s, 1.), loin = scene(p + n * 110. * s, 1.);
+    float chant = exp(-dedans / (6.5 * s)), nappe = exp(-dedans / (26. * s));
+    bool biseau = uGenre == ${GENRES.tranche} || uGenre == ${GENRES.liane};
+    c += (dehors * dehors * 1.9 * (biseau ? exp(-pow((dedans / s - 9.) / 9., 2.)) * .55 : uGenre == ${GENRES.dessous} ? exp(-dedans / (12. * s)) * .6 : chant) + loin * loin * .55 * nappe) * (uGenre == ${GENRES.dessous} ? .55 : .40);
+  }
   c += vec3(1., .62, .30) * uSurvol * (.055 + .20 * exp(-dedans / (6. * s)));
   c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * .62, uEteint);
-  c += grain(p) * .010;
+  c *= 1. + grain(p / max(s * .62, 1.)) * .085; c += grain(p) * .006;
   a *= 1. - trou;
   sortie = vec4(clamp(c, 0., 1.) * a, a);
 }`;
@@ -279,7 +287,7 @@ void main() {
   // son centre, monte d'un cran, montre sa paroi du dessous et allonge son ombre. Gain, décalages et paroi, en pixels du relevé ;
   // ferroview-ui.css porte les mêmes valeurs pour le texte et la zone de clic.
   const AVANCE = Object.freeze({ bouton: [.07, -1.5, -5, 8], lame: [.032, 3, -4, 7] });
-  const devant = (points, c, k, [gain, dx, dy], e) => k > 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
+  const devant = (points, c, k, [gain, dx, dy], e) => k !== 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
   const milieuDe = points => { const x = points.map(p => p[0]), y = points.map(p => p[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
 
   // Les commandes voisines d'un même groupe deviennent une barre continue ; le choix actif se pose dessus.
@@ -290,11 +298,11 @@ void main() {
       for (const l of releve.lames) {
         // Une lame peut être elle-même une commande : choisie, toute son arête s'allume.
         const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte), k = porte && etats.avance?.(porte) || 0;
-        const pivot = k > 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
+        const pivot = k !== 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
         const poser = liste => devant(posees(liste), pivot, k, AVANCE.lame, repere.e), bruts = liste => devant(brutes(liste), pivot, k, AVANCE.lame, repere.e);
         const base = { couche: l.couche + .3 * k, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
         if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
-        if (l.dessous || k > 0) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: (l.ombre || 15) + 12 * k, contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + (l.dessous || 0) + AVANCE.lame[3] * k])) });
+        if (l.dessous || k > 0) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: Math.max(3, (l.ombre || 15) + 12 * k), contour: poser(l.entier.map(([x, y]) => [x - 2.5, y + (l.dessous || 0) + AVANCE.lame[3] * k])) });
         pieces.push({ ...base, ...(l.feuxTranche && !vive ? { feux: bruts(l.feuxTranche) } : {}), genre: l.creux ? GENRES.creux : l.liane ? GENRES.liane : l.cartouche ? GENRES.cartouche : GENRES.tranche, ombre: l.dessous || k > 0 || l.liane || l.creux ? 0 : l.ombre ?? 15, contour: poser(l.entier), lueur: !!l.liane || !!l.cartouche && !l.corps && !!l.commande });
         if (l.corps) pieces.push({ ...base, ton: [l.ton?.[0] ?? .64, l.ton?.[1] ?? 1, l.ton?.[2] ?? 1, vive ? 1.02 + (l.ambre || 0) : 1], genre: GENRES.corps, ombre: 0, contour: poser(l.corps), lueur: true });
       }
@@ -439,7 +447,8 @@ void main() {
     // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
     function dessiner(elements, vue, etat) {
       if (gl.isContextLost()) return false;
-      const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1))), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
+      // Pendant qu'un écran s'anime, le verre se dessine aux trois quarts de la définition ; l'image immobile reprend la pleine.
+      const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1)) * (etat.rapide ? .75 : 1)), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
       if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
