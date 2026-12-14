@@ -13,13 +13,18 @@
   // revient « au fur et à mesure qu'on approche », selon la vitesse). Au-delà d'une distance nette, le lointain se fond de plus en plus ;
   // cette distance se rapproche quand on roule vite. La même passe pose l'ombre de contact du moteur, qui assoit voitures et décor
   // les uns sur les autres. Qualités fine et plus, une seule vue ; l'habitacle, dessiné après, reste net.
-  const OPTIQUE_COURSE = { net: [0, 50], lointain: .0034, avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
-  function optiqueCourse(profil, vitesse, vues) {
+  const OPTIQUE_COURSE = { net: [0, 65], lointain: .0034, regard: [.5, .5, .34, .11], avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
+  function optiqueCourse(profil, vitesse, vues, cam) {
     if (vues > 1 || !profil || profil.palier === 'low' || profil.palier === 'medium') return null;
     const f = Math.min(1, Math.abs(vitesse || 0) / 80);
-    // La netteté tient jusqu'aux six dixièmes de la zone la plus fine (src/zones-detail.js), moins quand on roule vite.
+    // La netteté tient jusqu'aux huit dixièmes de la zone la plus fine (src/zones-detail.js), moins quand on roule vite.
     const fine = B.zonesDetail ? B.zonesDetail.rayons(profil.palier)[0] : 80;
-    OPTIQUE_COURSE.net[1] = fine * (.62 - .27 * f); OPTIQUE_COURSE.lointain = .0034 + .0018 * f;
+    // Le flou commence 30 % plus loin qu'à la 0.2.490, et il épargne la piste devant : c'est elle que le pilote regarde (David,
+    // 14/12/2026 : « évite le flou niveau de la piste au loin vu qu'on focus dessus », « fais-le un peu plus loin genre 30 % »).
+    // La zone épargnée est une ellipse posée sur l'horizon de la caméra, dans l'axe de la vue (effects.optique.regard, FERRO 0.3.79).
+    OPTIQUE_COURSE.net[1] = fine * (.62 - .27 * f) * 1.3; OPTIQUE_COURSE.lointain = .0034 + .0018 * f;
+    const g = OPTIQUE_COURSE.regard;
+    g[1] = cam ? Math.max(.2, Math.min(.8, .5 + Math.tan(cam.pitch || 0) / (2 * Math.tan((cam.fov || 60) * Math.PI / 360)) + .03)) : .5;
     return OPTIQUE_COURSE;
   }
   // Menus FerroView : par défaut sur un écran large (David, 14/12/2026 : ils doivent se voir en ligne sans rien ajouter à l'adresse),
@@ -5674,7 +5679,7 @@
       const ferroviewPause = ferroviewScene && ecran === 'pause' && ferroviewScene.frame({ ...etatFerroview(horlogeReelle * 1000),
         renderer: rendu, canvas: indexVue(S) ? $('scene' + (indexVue(S) + 1)) : canvas, camera: cam, objets: sortie, mode: 'overlay' });
       rendu.draw(cam, sortie, { taa, taaReset: taa && changementPlan(S, vue), time: horlogeReelle, sunShadowInterval: ombreEspacee ? .048 : 0, prepassOpaqueOverlay: vue === 'cockpit' && !cam.regardArriere, surfaceGPU: verrePourVue(rendu, S), msaa, shadowMapScale: ombreSimplifiee ? 1 : P.rendu.shadowMapScale, shadows: ombreDynamique, bloom: haloInt, brightness: S.lumiere, lights: lampes, torch: false, sunOnly: true, adaptive: false, frameMs: dureeImage, damage: eclair, flash: eclair, photo: S.lumiereGlaces, fovea, masqueLots: masquePrairie, masqueNappes: opt.raycast ? vis?.masqueNappes : null, reflections: optionsVisibilite.reflections, weather: S.ambianceImage, windSources: S.sillage && S.sillage.sources, windStrength: P.windStrength, groundCover: couverture, foule: S.foulePublic, lots: S.foulePublic?.lotsTransition, contacts: ombresVue.contacts, ombreProche: ombresVue.ombreProche, penombre: ombresVue.penombre,
-        optique: optiqueCourse(P, suivie.etat ? suivie.etat.v : 0, S.vueJ2 ? 2 : 1) });
+        optique: optiqueCourse(P, suivie.etat ? suivie.etat.v : 0, S.vueJ2 ? 2 : 1, cam) });
       if (ferroviewPause) ferroviewScene.confirmer(rendu, { mode: 'overlay' });
       if (S.banc && S === session) S.banc.dessins.push(tPrec);
     } finally { B.detailPeripherique.restaurer(detail); }

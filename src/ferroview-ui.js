@@ -305,7 +305,10 @@
     const sousPrepa = ajouter(preparation, 'p', 'fv-sous-marque', 'CHOISIR LE CIRCUIT');
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
-    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', 'FERRO');
+    // Le numéro de version reste lisible sur le titre (David, 14/12/2026 : « on ne voit plus la version sur l'écran d'accueil ») :
+    // la pastille de l'ancien menu est masquée ici, il s'écrit donc à la place du « CONCEPT » des maquettes, après FERRO.
+    const version = (doc.querySelector?.('.version-jeu')?.textContent || '').trim();
+    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', parent === titre && version ? 'FERRO · ' + version : 'FERRO');
     decor(titre, 'titre-arche', [-100, 148, 1640, 360], archeAccueil);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
