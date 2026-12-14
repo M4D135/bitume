@@ -360,11 +360,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     },
     desert: {
       herbe: [.42, .24, .10], herbeClaire: [.56, .37, .17], terre: [.38, .18, .08], roche: [.30, .13, .06], sable: [.58, .42, .23],
-      atmosphere: { skyTop: [.07, .23, .54], skyBottom: [.72, .60, .42], fog: [.60, .47, .31], sunColor: [1.72, 1.38, .96], ambient: [.24, .21, .18], fogDensity: .00046 }
+      atmosphere: { skyTop: [.045, .205, .60], skyBottom: [.66, .68, .66], fog: [.60, .54, .44], sunColor: [1.72, 1.38, .96], ambient: [.24, .21, .18], fogDensity: .00046 }
     },
     sierra: {
       herbe: [.34, .22, .095], herbeClaire: [.48, .33, .15], terre: [.36, .17, .085], roche: [.32, .14, .075], sable: [.54, .39, .22],
-      atmosphere: { skyTop: [.07, .23, .52], skyBottom: [.70, .59, .43], fog: [.58, .47, .33], sunColor: [1.70, 1.38, .98], ambient: [.23, .20, .18], fogDensity: .00046 }
+      atmosphere: { skyTop: [.045, .205, .58], skyBottom: [.64, .67, .66], fog: [.58, .53, .45], sunColor: [1.70, 1.38, .98], ambient: [.23, .20, .18], fogDensity: .00046 }
     },
     fjord: {
       herbe: [.09, .18, .065], herbeClaire: [.155, .245, .095], terre: [.14, .135, .105], roche: [.19, .205, .225],
