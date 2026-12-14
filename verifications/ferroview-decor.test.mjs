@@ -174,6 +174,37 @@ verifier('les arbres modélisés gardent leur pigment en automne : verts sombres
   assert.ok(verts.length > nobles.length * .4, verts.length + ' houppiers verts sur ' + nobles.length);
 });
 
+verifier('Conditions : miroir de pluie, route élargie et forêt de vallée, sans rien changer à l’Accueil', () => {
+  const c = vm.createContext({ FRender: { forme() {} } });
+  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'lisiere-route.js', 'ferroview-decor.js'])
+    vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
+  const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
+  const sec = D.nappes(), vallee = D.nappes(true), pluie = D.nappes(true, true), jour = D.nappes(true, true, false);
+  assert.equal(pluie.length, vallee.length + 3, 'le miroir et ses deux traits ne vivent que sous la pluie');
+  const miroir = pluie[vallee.length], gris = jour[vallee.length];
+  assert.ok(miroir.indices.length / 3 < 140000, miroir.indices.length / 3 + ' triangles');
+  assert.equal(miroir.vertexTint, 'smooth');
+  let or = 0, nu = 0, teinte = 0;
+  for (let i = 0; i < miroir.sommets.length; i += 13) {
+    const s = miroir.sommets.slice(i, i + 13), g = gris.sommets.slice(i, i + 13);
+    assert.ok(s.every(Number.isFinite)); assert.ok(Math.abs(s[1] - .0018) < 1e-6);
+    if (s[10] > 1) or++; else if (s[10] < .12) nu++;
+    teinte = Math.max(teinte, Math.abs(g[10] - g[12]));
+  }
+  assert.ok(or > 500 && or < nu * .25, or + ' éclats pour ' + nu + ' points de bitume nu');
+  assert.ok(teinte < .2, 'hors crépuscule, les éclats restent blancs');
+  // Le bord gauche recule d'un mètre, le droit ne bouge pas.
+  const bords = n => { const t = []; for (let i = 0; i < n.sommets.length; i += 13) if (Math.abs(n.sommets[i]) < .2) t.push(n.sommets[i + 2]); return [Math.min(...t), Math.max(...t)]; };
+  const [gs, ds] = bords(sec[0]), [gv, dv] = bords(vallee[0]);
+  assert.ok(Math.abs(dv - ds - 1) < .01 && Math.abs(gv - gs) < 1e-5, 'bords ' + [gs, ds, gv, dv].join(' '));
+  const objets = D.construire(), avant = JSON.stringify(objets.map(o => o.p));
+  D.elargirObjets(objets, true); assert.ok(JSON.stringify(objets.map(o => o.p)) !== avant);
+  D.elargirObjets(objets, true); D.elargirObjets(objets, false); assert.equal(JSON.stringify(objets.map(o => o.p)), avant, 'retour exact');
+  const foret = D.foretVallee(); assert.ok(foret.length > 400 && foret.length < 900, foret.length + ' objets');
+  assert.equal(JSON.stringify(foret), JSON.stringify(D.foretVallee()), 'forêt déterministe');
+  assert.ok(foret.filter(o => o.mat === 27 || o.pigmentFerroview).every(o => D.teinte(o, o.color, 'automne') === o.pigmentFerroview));
+});
+
 verifier('palette et ambiance restent des valeurs privées sans mutation ni remplacement des autres saisons', () => {
   const source = [.68, .30, .075], arbres = objets.filter(o => o.ombreFerroview);
   assert.ok(arbres.length > 0);

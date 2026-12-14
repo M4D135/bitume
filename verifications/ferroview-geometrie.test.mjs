@@ -396,7 +396,7 @@ verifier('conditions réelles : saison, nuit, mouillage et précipitations déte
     etat.conditions = { saison: 'automne', moment: 'crepuscule', meteo: 'pluie', forcePluie: 'moderee' };
     scene.frame(etat); assert.equal(scene.stats().conditions.pluie, .45); assert.ok(images.at(-1).fx.weather.mouille > .4);
     assert.notDeepEqual(mondes.at(-1).ambiance, jour.ambiance); assert.notDeepEqual(mondes.at(-1).sol, jour.sol);
-    const fixe = images.at(-1); assert.ok(fixe.pluie.length > 0 && fixe.pluie.length <= 192);
+    const fixe = images.at(-1); assert.ok(fixe.pluie.length > 0 && fixe.pluie.length <= 640);
     etat.temps = 200000; assert.equal(scene.frame(etat), false, 'repos réel sous reduced-motion');
     scene.invalider(); scene.frame(etat); assert.deepEqual(images.at(-1).pluie, fixe.pluie); assert.equal(images.at(-1).fx.time, 0);
     etat.conditions = { saison: 'hiver', moment: 'nuit', meteo: 'pluie', forcePluie: 'fine' };
