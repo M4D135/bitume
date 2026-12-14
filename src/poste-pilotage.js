@@ -70,7 +70,7 @@
       const r = REGLAGES[nom], metal = p.mat >= 1 && p.mat < 2, noir = p.couleur[0] < .05, gomme = nom === 'pneus' && p.mat === 7.25;
       // Acier laqué noir des bras : le métal brossé renvoyait tout le ciel et les sortait gris clair.
       const laque = metal && (nom === 'pneus' || nom === 'suspension' && p.couleur[0] < .12);
-      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [3.3, 3.5, 3.9][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
+      const couleur = laque ? [.016, .0145, .013] : p.couleur.map((v, k) => gomme ? v * [2.7, 2.6, 2.5][k] : noir && r.noir ? Math.max(v, r.noir[k]) : v * (metal ? r.metal : r.clair || 1));
       const mat = laque ? 17 : p.mat === 28.125 ? 28 : gomme ? 7 : nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;   // cuir fin : le grain du cuir épais faisait des galets sur les gants
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
       const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|aiguille$/.test(p.nom) ? .30 : 0);
@@ -107,6 +107,14 @@
   // Laque profonde : la teinte de la livrée, assombrie et plus saturée, tient sous le soleil rasant sans virer au rose.
   const peindre = c => { const m = Math.max(...c) || 1; return c.map(v => .52 * m * Math.pow(v / m, 2.4)); };
   const pivots = P.cadrans && P.cadrans.pivots || {};
+  // Prise de chaque main : le milieu des doigts refermés sur la jante. Passé trente-cinq degrés, la main laisse filer la jante
+  // au lieu de tourner avec elle, et l'avant-bras ne suit qu'à moitié : sinon le gant finissait coupé en haut du volant.
+  const PRISES = new Map(), PRISE_MAX = .62;
+  for (const p of brutes) if (p.groupe && p.groupe.startsWith('main-')) {
+    let q = PRISES.get(p.groupe); if (!q) PRISES.set(p.groupe, q = [0, 0, 0, 0]);
+    for (const t of p.tri) for (let i = 0; i < 3; i++) if (t[i][0] > .30) { for (let k = 0; k < 3; k++) q[k] += t[i][k]; q[3]++; }
+  }
+  for (const q of PRISES.values()) if (q[3]) for (let k = 0; k < 3; k++) q[k] /= q[3];
   function creer(livree) {
     const groupes = new Map(), groupe = nom => {
       let g = groupes.get(nom);
@@ -133,8 +141,14 @@
     pivot[0] = pivot[1] = pivot[2] = place[0] = place[1] = place[2] = 0; g.visible = true;
     if (nom === 'volant' || nom.startsWith('main-')) {
       const x = Math.max(-1, Math.min(1, etat.volant || 0));
-      autour(g.m, VOLANT.axe, -x * VOLANT.course);
+      const prise = PRISES.get(nom), tour = -x * VOLANT.course, glisse = prise ? PRISE_MAX * Math.tanh(tour / PRISE_MAX) : tour;
+      autour(g.m, VOLANT.axe, glisse);
       for (let k = 0; k < 3; k++) { pivot[k] = VOLANT.centre[k]; place[k] = VOLANT.centre[k]; }
+      if (prise) {
+        const a = prise[0] - pivot[0], b = prise[1] - pivot[1], c = prise[2] - pivot[2], m = g.m;
+        for (let k = 0; k < 3; k++) { place[k] += m[k] * a + m[3 + k] * b + m[6 + k] * c; pivot[k] = prise[k]; }
+        autour(g.m, VOLANT.axe, glisse * .5);
+      }
       if (nom !== 'volant' && ev.pilote && ev.pilote.dehors) g.visible = false;
       // Passage de rapport : la main droite quitte la jante vers le levier, sous le cadre, puis revient.
       const t = etat.passageVisuel !== undefined ? etat.passageVisuel : etat.passage;
