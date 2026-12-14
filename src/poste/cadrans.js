@@ -17,8 +17,9 @@
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const unit = a => mul(a, 1 / Math.hypot(...a));
   const OEIL = [-.61, .779, 0];
-  const NOIR = [.009, .008, .0065], IVOIRE = [.66, .55, .38];
-  const CHROME = [.54, .52, .47], ROUGE = [.46, .018, .008];
+  const NOIR = [.014, .012, .010], IVOIRE = [.60, .51, .37];
+  const PEINTURE = [.022, .020, .018], ALU = [.14, .127, .106];
+  const ORANGE = [.95, .115, .008], ROUGE = [.46, .018, .008];
 
   function repere(centre) {
     const face = unit(sub(OEIL, centre));
@@ -32,9 +33,9 @@
   }
 
   const CADRANS = [
-    { id: 'tours', centre: [.596, .516, .004], r: .0539, pas: 112, min: 0, max: 13, divisions: 65 },
-    { id: 'eau', centre: [.596, .514285, -.0804], r: .0247, pas: 72, min: 40, max: 120, divisions: 16 },
-    { id: 'huile', centre: [.596, .515193, .084], r: .0228, pas: 72, min: 0, max: 8, divisions: 16 }
+    { id: 'tours', centre: [.596, .51599075, .00364001], r: .05344985, pas: 96, min: 0, max: 13, divisions: 65 },
+    { id: 'eau', centre: [.596, .51422708, -.07995784], r: .02419615, pas: 64, min: 40, max: 120, divisions: 16 },
+    { id: 'huile', centre: [.596, .51568363, .08292891], r: .022924, pas: 64, min: 0, max: 8, divisions: 16 }
   ].map(c => ({ ...c, f: repere(c.centre) }));
 
   const pivots = {};
@@ -79,7 +80,9 @@
     if (dot(normal, add(add(na, nb), nc)) < 0) {
       [b, c] = [c, b]; [nb, nc] = [nc, nb];
     }
-    piece.tri.push([a, b, c, na, nb, nc]);
+    // L'assemblage peut transformer les normales reçues : aucun alias vers
+    // les repères persistants des cadrans ne doit altérer la création suivante.
+    piece.tri.push([a, b, c, na.slice(), nb.slice(), nc.slice()]);
   }
 
   // Révolution d'un profil fermé. Normales analytiques lissées sur les deux axes,
@@ -169,59 +172,93 @@
       const p = { nom, tri: [], mat, couleur: couleur.slice(), groupe }; pieces.push(p); return p;
     };
 
-    // Plaque cintrée, arête chanfreinée et épaisseur réelle. Les cadrans recouvrent
-    // la plaque de 9 mm ; leur fond creux reste entièrement devant elle.
+    // Tôle peinte : le tablier continue derrière le moyeu. Le bord est roulé
+    // sur 3,2 mm, sans la coupe horizontale de l'ancienne planche à y = .43.
     const plan = repere([.608, .516, 0]), contour = [];
     for (let i = 0; i <= 48; i++) {
       const a = PI * i / 48;
-      contour.push([.16 * Math.cos(a), (.439 + .161 * Math.sin(a) - .516) / plan.haut[1]]);
+      contour.push([.16 * Math.cos(a), (.439 + .136 * Math.sin(a) - .516) / plan.haut[1]]);
     }
-    contour.push([-.153, (.43 - .516) / plan.haut[1]], [.153, (.43 - .516) / plan.haut[1]]);
+    for (const [h, y] of [[-.157, .414], [-.145, .386], [-.122, .368], [-.078, .361],
+      [0, .36075], [.078, .361], [.122, .368], [.145, .386], [.157, .414]]) {
+      contour.push([h, (y - .516) / plan.haut[1]]);
+    }
     const normalesContour = contour.map((p, i) => {
       const a = contour[(i + contour.length - 1) % contour.length], b = contour[(i + 1) % contour.length];
       const avant = unit([p[1] - a[1], a[0] - p[0], 0]);
       const apres = unit([b[1] - p[1], p[0] - b[0], 0]);
       const n = unit(add(avant, apres)); return plan.n(n[0], n[1], 0);
     });
-    const plaque = piece('planche-grain', 7.375, [.0085, .0067, .0048]);
-    const centrePlan = plan.p(0, -.018, 0), centreDos = plan.p(0, -.018, -.007);
+    const plaque = piece('planche-grain', 7.375, PEINTURE);
+    const centrePlan = plan.p(0, -.018, 0), centreDos = plan.p(0, -.018, -.0064);
+    const profilBord = Array.from({ length: 7 }, (_, j) => {
+      const a = PI * j / 6;
+      return [.0032 * (1 - Math.sin(a)), -.0032 * (1 - Math.cos(a))];
+    });
+    const bord = (p, n, j) => add(plan.p(p[0], p[1], profilBord[j][1]), mul(n, -profilBord[j][0]));
     for (let i = 0; i < contour.length; i++) {
       const p = contour[i], q = contour[(i + 1) % contour.length];
-      const a = plan.p(p[0] * .992, p[1] * .992, 0), b = plan.p(q[0] * .992, q[1] * .992, 0);
-      const c = plan.p(p[0], p[1], -.0015), d = plan.p(q[0], q[1], -.0015);
-      const e = plan.p(p[0], p[1], -.007), g = plan.p(q[0], q[1], -.007);
-      triangle(plaque, centrePlan, a, b, plan.face);
-      triangle(plaque, centreDos, g, e, mul(plan.face, -1));
       const n = normalesContour[i], nq = normalesContour[(i + 1) % contour.length];
-      const bis = unit(add(n, plan.face)), bisq = unit(add(nq, plan.face));
-      triangle(plaque, a, c, d, bis, bis, bisq); triangle(plaque, a, d, b, bis, bisq, bisq);
-      triangle(plaque, c, e, g, n, n, nq); triangle(plaque, c, g, d, n, nq, nq);
+      triangle(plaque, centrePlan, bord(p, n, 0), bord(q, nq, 0), plan.face);
+      triangle(plaque, centreDos, bord(q, nq, 6), bord(p, n, 6), mul(plan.face, -1));
+      for (let j = 0; j < 6; j++) {
+        const normale = (c, k) => unit(add(mul(c, Math.sin(PI * k / 6)), mul(plan.face, Math.cos(PI * k / 6))));
+        const a = bord(p, n, j), b = bord(q, nq, j), c = bord(q, nq, j + 1), d = bord(p, n, j + 1);
+        triangle(plaque, a, d, c, normale(n, j), normale(n, j + 1), normale(nq, j + 1));
+        triangle(plaque, a, c, b, normale(n, j), normale(nq, j + 1), normale(nq, j));
+      }
     }
 
-    // Quatre vis fendues, fraisées dans des cuvettes noires ; pas de décor plaqué.
-    const attaches = [[-.058, .5458], [.064, .5458], [-.075, .474], [.076, .474]];
-    attaches.forEach(([z, y], i) => {
+    // Grain géométrique très bas, dans la peinture : positions et relief stables.
+    // Le grain reste lisible même dans un rendu simple sans les matières FERRO.
+    const grain = piece('planche-grain-relief', 7.375, PEINTURE.map(v => v * 1.45));
+    const hash = i => {
+      let n = Math.imul(i ^ 0x135c0de, 1597334677);
+      n = Math.imul(n ^ (n >>> 16), 2246822519);
+      return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
+    };
+    const dedans = (h, v) => contour.every((p, i) => {
+      const q = contour[(i + 1) % contour.length];
+      return (q[0] - p[0]) * (v - p[1]) - (q[1] - p[1]) * (h - p[0]) > .00008;
+    });
+    let grains = 0;
+    for (let i = 0; i < 2400 && grains < 480; i++) {
+      const h = (hash(i * 5) * 2 - 1) * .155, v = (hash(i * 5 + 1) * .23 - .155) / plan.haut[1];
+      if (!dedans(h, v)) continue;
+      const p = plan.p(h, v, .000025);
+      if (CADRANS.some(c => Math.hypot(p[1] - c.centre[1], p[2] - c.centre[2]) < c.r + .003)) continue;
+      const r = .0004 + hash(i * 5 + 2) * .0005, a = TAU * hash(i * 5 + 3);
+      const sommet = plan.p(h, v, .00012 + hash(i * 5 + 4) * .00008), base = [];
+      for (let j = 0; j < 3; j++) base.push(plan.p(h + r * Math.cos(a + j * TAU / 3), v + r * Math.sin(a + j * TAU / 3), .000025));
+      for (let j = 0; j < 3; j++) triangle(grain, sommet, base[j], base[(j + 1) % 3]);
+      triangle(grain, base[2], base[1], base[0], mul(plan.face, -1));
+      grains++;
+    }
+
+    // Cinq vis creuses, dont la fixation latérale gauche visible sur la référence.
+    const attaches = [[-.0598115, .5453176, .94], [.0644368, .5444311, .75],
+      [-.0745162, .4736384, 1.12], [.073151, .4740694, 1.12], [-.1206719, .5114111, .70]];
+    attaches.forEach(([z, y, taille], i) => {
       const f = { ...plan, centre: plan.p(z, (y - .516) / plan.haut[1], .0003) };
-      f.p = (h, v, t) => add(f.centre, add(mul(f.droite, h), add(mul(f.haut, v), mul(f.face, t))));
+      f.p = (h, v, t) => add(f.centre, mul(add(mul(f.droite, h), add(mul(f.haut, v), mul(f.face, t))), taille));
       const bague = piece('vis-' + (i + 1) + '-cuvette', 7.375, NOIR);
-      tourner(bague, f, [[.003, -.0006], [.0062, -.0006], [.0065, .0001], [.0059, .0007], [.0034, .0004]], 32);
+      tourner(bague, f, [[.003, 0], [.0059, 0], [.0062, .0004], [.0056, .0011], [.0032, .0008]], 24);
       const tete = piece('vis-' + (i + 1) + '-tete', 1.125, [.055, .048, .035]);
-      tourner(tete, f, [[0, -.0003], [.0028, -.0003], [.0031, .00025], [.0028, .00065], [0, .00065]], 24);
-      const fente = piece('vis-' + (i + 1) + '-fente', 7, [.002, .002, .0015]);
-      const a = .45 + i * .83;
-      trait(fente, f, [-.0023 * Math.cos(a), -.0023 * Math.sin(a)], [.0023 * Math.cos(a), .0023 * Math.sin(a)], .00065, .0007);
+      tourner(tete, f, [[.00125, .00015], [.0028, .00015], [.0031, .0007], [.0028, .00125], [.00125, .00125], [.00125, .00035]], 24);
+      const creux = piece('vis-' + (i + 1) + '-fente', 7, [.004, .0035, .003]);
+      disque(creux, f, .00125, .0002, 24);
     });
 
     for (const c of CADRANS) {
       const { id, f, r, pas } = c, grand = id === 'tours';
-      const bord = grand ? .00205 : .00135, fond = -.0032;
+      const bord = grand ? .0015 : .00105, fond = -.0032;
       const boitier = piece(id + '-boitier', 7, NOIR);
       tourner(boitier, f, [[r - .001, -.012], [r, -.010], [r, -.0008], [r - bord, -.0004], [r - bord - .0003, fond], [r - .003, -.011]], pas);
 
-      const lunette = piece(id + '-lunette', 1.25, CHROME);
+      const lunette = piece(id + '-lunette', 1.25, ALU);
       tourner(lunette, f, [[r - .0004, -.0010], [r, -.0003], [r, .0003], [r - .00028, .0011],
         [r - bord * .5, .0015], [r - bord + .0002, .0011], [r - bord, .00035], [r - bord, -.0010]], pas);
-      const face = piece(id + '-fond', 7, [.008, .0075, .006]);
+      const face = piece(id + '-fond', 7, [.016, .014, .011]);
       disque(face, f, r - bord + .00005, fond, pas);
       const rehaut = piece(id + '-rehaut', 7, [.012, .010, .0075]);
       tourner(rehaut, f, [[r - bord, -.0011], [r - bord, fond], [r - bord - .0012, fond], [r - bord - .0008, -.0015]], pas);
@@ -264,10 +301,11 @@
       }
 
       const groupe = 'aiguille-' + id;
-      const aiguille = piece(id + '-aiguille', 16, grand ? [1, .105, .004] : [.83, .72, .52], groupe);
+      const aiguille = piece(id + '-aiguille', 16, ORANGE, groupe);
       const longueur = grand ? .0435 : r * .77, largeur = grand ? .00135 : .00075;
       volume(aiguille, f, [[-largeur, -(grand ? .017 : .0054)], [largeur, -(grand ? .017 : .0054)],
-        [largeur * .72, .006 * (grand ? 1 : .5)], [0, longueur], [-largeur * .72, .006 * (grand ? 1 : .5)]], -.00015, .0011);
+        [largeur * .72, .006 * (grand ? 1 : .5)], [largeur * .25, longueur * .88], [0, longueur],
+        [-largeur * .25, longueur * .88], [-largeur * .72, .006 * (grand ? 1 : .5)]], -.00015, .0011);
       const moyeu = piece(id + '-moyeu', 7, [.005, .005, .0045], groupe);
       const rm = grand ? .0055 : .0025;
       // Le bras orange passe devant le moyeu, comme sur l'instrument de référence.
