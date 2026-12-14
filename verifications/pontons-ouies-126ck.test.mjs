@@ -72,8 +72,9 @@ test('LOD : conduits partagés, grilles proches/moyennes et joints proches seule
   const out=[];V.poser(mod,ev,out,{detail});
   const o=out.find(o=>o.shape==='bitume-pontons-conduits');assert(o);
   const valeur=JSON.stringify([o.p,o.s,o.r]);if(conduit)assert.equal(valeur,conduit);conduit=valeur;
-  assert.equal(out.some(o=>o.shape==='bitume-pontons-grilles'),detail!=='simple');
-  assert.equal(out.some(o=>o.shape==='bitume-pontons-joints'),detail==='complet');
+  // Carrosserie des maquettes (14/12/2026) : pontons en caisson fermé, ni grille ni joint d'ouïe apparents.
+  assert.equal(out.some(o=>/^bitume-pontons-(grilles|joints)$/.test(o.shape)),false);
+  assert.equal(out.some(o=>o.shape==='bitume-robe-caisson-claire'),true,`caisson ${detail}`);
  }
 });
 test('les ajouts de pontons préservent la marge réelle de 15 mm aux pneus braqués',()=>{

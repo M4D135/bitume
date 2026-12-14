@@ -19,7 +19,7 @@
   const OPTIQUE = Object.freeze({
     accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0046, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
-    conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0070, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
+    conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0030, avant: .004, contact: { force: 1, court: .06, ample: .42, limite: 14 }, halo: .03, courbe: 0, saturation: 1, grain: .012 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
     ile: Object.freeze({ net: [.4, .8], lointain: .0105, avant: 0, contact: { force: .8, court: .06, ample: .42, limite: 40 }, halo: .01, courbe: .15, saturation: 1.03, grain: .010 }) });
   // Étalonnage des menus. La courbe AgX du moteur est volontairement douce, pour la course ; les maquettes ont des noirs
@@ -686,8 +686,8 @@
       conditionsPresentees = { saison, moment, meteo: k.meteo || 'aleatoire', forcePluie: k.forcePluie || 'forte', vent: k.vent || 'naturel', pluie: meteo.pluie, mouille: meteo.mouille, neige: meteo.precipitationsNeige };
       return true;
     }
-    // La forêt peinte de l'Accueil (ferroview-decor.js, foret01) remplace les arbres modelés au couchant.
-    const foretPeinte = (vallee, accueil, pilotage) => accueil && !vallee && !pilotage && conditionsPresentees?.moment === 'crepuscule';
+    // Les forêts peintes de l'Accueil et de Conditions (ferroview-decor.js, foret01 et foret04) remplacent les arbres modelés au couchant.
+    const foretPeinte = (vallee, accueil, pilotage) => (vallee || accueil && !pilotage) && conditionsPresentees?.moment === 'crepuscule';
     const mondeDe = (vallee, accueil, pilotage) => decor.filter(o => !(o.foretFerroview && foretPeinte(vallee, accueil, pilotage)) && (pilotage ? !/ilot-(vibreur|joint)/.test(o.shape) : !o.pilotageSeul) && (vallee ? !o.horsAccueil && !o.horsConditions : !o.conditionsSeul && (accueil ? !o.horsAccueil : !o.accueilSeul)))
       .map(o => {
         // Accueil : la futaie de la maquette est dense, verte et à l'ombre ; seule la cime prend l'or. Les feuillages du décor, réglés
@@ -893,6 +893,7 @@
                 // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
                 else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 7 : 16.125; o.color = !pluvieux && /robe-avant-derives/.test(o.shape) ? [1.05, .86, .78] : o.pigmentSec.map((c, k) => c * (pluvieux ? (/robe-avant-lames/.test(o.shape) ? .84 : 1.5) * [1, 1.16, 1.10][k] : 1.04)); }
               }
+              if (pluvieux && /poussiere/.test(String(o.shape))) continue;   // sous la pluie, la gomme est lavée
               if (!o.sousCapot && !/^bitume-(bague-pneu|pilote-|siege-(stries|coutures)|harnais)/.test(String(o.shape))) liste.push(o);
             }
           }

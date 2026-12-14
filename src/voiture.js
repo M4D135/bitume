@@ -1529,6 +1529,7 @@
     }
   }
 
+  const AVANCE_ROBE = .33;   // l'essieu arrière vu et la mécanique avancent d'autant sous le capot court de la robe
   const MECANIQUE_AVANCEE = new Set(['suspension-arriere', 'cardans-arriere', 'freins-arriere', 'ressorts-arriere', 'amortisseurs-arriere', 'boite-transversale', 'carter-arriere', 'nervures-boite',
     'platines-arriere', 'echappements-hauts', 'echappements-bas', 'echappements-interieurs', 'echappements-levres', 'diffuseur', 'feu-stop-boitier', 'feu-stop-lentille']);
   // Sous le capot prolongé de la robe : planche, cadrans et anciens rétroviseurs ne se posent pas de dehors. Le volant reste dans les
@@ -1558,7 +1559,7 @@
     // caisse ne sert plus qu'à la demande (livree.robe === 'ancienne'). Sous le capot court, la mécanique arrière avance de 33 cm
     // avec l'essieu (ROUES) ; l'aileron et le capot de la robe sont déjà modelés à leur place.
     const robeVoulue = livree.robe !== 'ancienne' && !!FORMES['robe-goutte-claire'];
-    const L = (nom, mat, color, extra) => { const f = FORMES[nom], c = robeVoulue && MECANIQUE_AVANCEE.has(nom) ? [f.centre[0] + .33, f.centre[1], f.centre[2]] : f.centre; return P(f.nom, c, f.taille, mat, color, extra); };
+    const L = (nom, mat, color, extra) => { const f = FORMES[nom], c = robeVoulue && MECANIQUE_AVANCEE.has(nom) ? [f.centre[0] + AVANCE_ROBE, f.centre[1], f.centre[2]] : f.centre; return P(f.nom, c, f.taille, mat, color, extra); };
     const robe = robeVoulue && FORMES['robe-goutte-claire'], E1 = robe ? email2 : email1, E2 = robe ? email1 : email2;
     Moy(L('quille', EMAIL_CAISSE, E1));
     Moy(L('fleche', EMAIL_CAISSE, E1));
@@ -3382,5 +3383,5 @@
     for (let i = 0; i < F.objets.length; i++) { monde(F.objets[i].p, M, F.o[i], P); sortie.push(F.objets[i]); }
   }
 
-  B.voiture = { modele, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, PILOTE_LEVIER, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
+  B.voiture = { AVANCE_ROBE, modele, glacesDe, profilImpact, pointSurNez, preparerPneusService, preparerExpressions, changerPneus, poser, poserRetro, cockpit, fantome, objetsFantome, detailPour, detailRouesPour, distanceRoues2, hypotDans, visible, attitude, angles, mul, mulM, euler, braquages, glacesCockpit, cadreGlace, RETRO, OEIL, POSTE_126CK, ORIGINE_HABITACLE, PILOTE_ASSISE, PILOTE_EPAULES, PILOTE_LEVIER, K, VOLANT, PLANCHE, PENTE_PLANCHE, COUDE, LEVIER, ROUES, EMPATTEMENT, FORMES, SEGMENTS_ROUE, ROUES_FORMES, JANTES_FORMES, ARRIERE_126CK };
 })(globalThis.BITUME = globalThis.BITUME || {});

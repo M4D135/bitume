@@ -1,4 +1,4 @@
-/* FERROVIEW — disposition des vrais contrôles de BITUME, réservée à ?menus=ferroview.
+/* FERROVIEW — disposition des vrais contrôles de BITUME : par défaut sur écran large, ?menus=classique pour les anciens menus.
  * Les maquettes restent des références documentaires : aucun pixel importé ici.
  * Les faces et les volumes sont confiés à ferroview-scene ; le DOM garde la saisie.
  */

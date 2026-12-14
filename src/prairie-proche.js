@@ -144,17 +144,17 @@
       const lot=decor.lots[parent];if(!lot.vegetation)continue;
       for(const o of lot.objets){
         if(especes.has(o.shape)){
-          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:22});continue;
+          ajouter({type:2,o,parent,centre:o.p,rayon:Math.max(...o.s),portee:36});continue;
         }
         if(!brins[o.shape])continue;
         const g=base(o);
-        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:32});
+        if(g.tri)ajouter({type:1,o,g,parent,centre:g.origine,rayon:g.rayon+g.h,portee:48});
         for(let b=0;b<4;b++){
           let [u,v,signe]=blocs[b];
           if(!g.tri&&b===3){u=.25;v=.25;signe=1;}
           const a=g.tri?u-signe/12:u,c=g.tri?v-signe/12:v;
           const centre=g.origine.map((x,k)=>x+a*g.dx[k]+c*g.dz[k]);
-          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:10});
+          ajouter({type:0,o,g,parent,u,v,signe,centre,rayon:g.rayon*(g.tri?.67:.5)+g.h,portee:24});   // dix mètres avant le 14/12/2026 : l'herbe surgissait au pied de la voiture
         }
       }
     }
@@ -196,7 +196,7 @@
     const src=sources(decor),lots=originaux.slice(),debut=lots.length;
     for(const plan of src.plans){
       const l={prairieProche:true,objets:[],loin:[],detailLointain:true,ombre:false,
-        centre:plan.centre,rayon:plan.rayon,portee:plan.portee,bascule:plan.type===0?1.8:12,
+        centre:plan.centre,rayon:plan.rayon,portee:plan.portee,bascule:plan.type===0?4:16,
         lodReferenceFov:60,lodReferenceHeight:1080};
       l.preparerDetail=()=>{if(!l.objets.length)l.objets=plan.plans.flatMap(p=>ouvrir(p,false,glace));l.preparerLoin();return l;};
       l.preparerLoin=()=>{if(!l.loin.length)l.loin=plan.plans.flatMap(p=>ouvrir(p,true,glace));return l.loin;};
@@ -229,7 +229,7 @@
     // Finesse ×10 (mission du 6 décembre) : en Fine et Extra, beaucoup plus de sous-parcelles ouvertes et un
     // plafond de charge dix fois plus grand ; Moyenne et Légère gardent leurs nombres, le Mac en Moyenne doit
     // rester à soixante images.
-    const budget=glace?[1,2,1]:qualite==='ultra'?[8,10,8]:qualite==='high'?[6,8,6]:qualite==='medium'?[2,4,2]:[1,2,1];
+    const budget=glace?[1,2,1]:qualite==='ultra'?[22,18,16]:qualite==='high'?[16,14,12]:qualite==='medium'?[4,6,4]:[1,2,1];
     // Insertion dans trois listes de taille bornée. Aucun balayage des autres secteurs.
     for(const i of voisins){
       const p=src.plans[i];
@@ -251,7 +251,7 @@
     }
     for(let type=0;type<3;type++){
       let total=0;
-      const plafond=type===0?(glace?12000:qualite==='ultra'?400000:qualite==='high'?200000:qualite==='medium'?30000:8000):Infinity;
+      const plafond=type===0?(glace?12000:qualite==='ultra'?700000:qualite==='high'?420000:qualite==='medium'?50000:8000):Infinity;
       for(const e of vue.candidats[type]){
         const charge=src.plans[e.i].charge;
         if(total&&total+charge>plafond)continue;

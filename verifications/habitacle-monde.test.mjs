@@ -90,8 +90,11 @@ test('commandes, instruments et rétros : mêmes objets métriques et sommets mo
     const dedans = []; V.cockpit(mod, ev, dedans, { ...ev.pilote, glaceVive: true });
     const sources = [...H.planche, ...H.volant, ...H.supportVolant, ...H.rapport, H.diagonale, ...H.vitesse.flat(),
       ...H.glaces.flatMap(g => [g.boitier, g.patte, g.vive])];
+    // Carrosserie des maquettes (14/12/2026) : planche, cadrans et anciens rétroviseurs ne sont plus posés de dehors.
+    const horsRobe = new Set([...H.planche, ...H.rapport, H.diagonale, ...H.vitesse.flat(), ...H.glaces.flatMap(g => [g.boitier, g.patte, g.vive])]);
     for (const source of sources) {
       if (source.visible === false) { assert.ok(!dedans.includes(source.objet)); continue; }
+      if (mod.robe && horsRobe.has(source)) { assert.ok(!avant.has(source), 'pièce cachée par la robe : ' + source.objet.shape); assert.ok(dedans.includes(source.objet), 'pièce réellement présente depuis le siège'); continue; }
       assert.ok(avant.has(source), 'pièce commune réellement présente dehors : ' + source.objet.shape);
       assert.ok(dedans.includes(source.objet), 'pièce commune réellement présente depuis le siège');
       const a = avant.get(source), b = copie(source.objet);

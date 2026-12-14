@@ -9,7 +9,10 @@
   const angle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   const ramener = (s, L) => ((s % L) + L) % L;
   // Essai isolé : hors de ce paramètre, aucun volume ni buffer FerroView n'est enregistré.
-  const menusFerroview = new URLSearchParams(globalThis.location?.search || '').get('menus') === 'ferroview';
+  // Menus FerroView : par défaut sur un écran large (David, 14/12/2026 : ils doivent se voir en ligne sans rien ajouter à l'adresse),
+  // au même seuil que leur disposition large. ?menus=classique garde les anciens menus, ?menus=ferroview force les nouveaux.
+  const demandeMenus = new URLSearchParams(globalThis.location?.search || '').get('menus');
+  const menusFerroview = demandeMenus === 'ferroview' || demandeMenus !== 'classique' && (() => { const w = globalThis.innerWidth || 0, h = globalThis.innerHeight || 0; return w >= 1000 && h >= 580 && w / h >= 1.3; })();
 
   // L'identité du parcours complet sépare ses résultats et ses fantômes de ceux de chaque ancien tronçon.
   const CATALOGUE = [

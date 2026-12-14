@@ -154,19 +154,48 @@
   }
   const lisse = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
   const T1 = unite(), T2 = unite(), Z = [0, 0, 1], Y = [0, 1, 0];
+  // Bras du pilote en vue pilote : un bras et un avant-bras par côté, posés de l'épaule au poignet à chaque image (deux os, coude
+  // vers le bas et l'extérieur). Tubes le long de x, dans le repère de leur groupe ; l'épaule est hors champ, sous l'œil.
+  const BRAS = { haut: .44, avant: .40, epaule: [-.50, .50, .25], poignet: { 'main-g': [.161, .475, -.145], 'main-d': [.161, .476, .137] } };
+  function tube(longueur, r0, r1, cotes = 14) {
+    const tri = [], p = (i, x, r) => { const a = i / cotes * 2 * Math.PI; return [x, r * Math.cos(a), r * Math.sin(a)]; }, nrm = i => { const a = i / cotes * 2 * Math.PI; return [0, Math.cos(a), Math.sin(a)]; };
+    for (let i = 0; i < cotes; i++) { const A = p(i, 0, r0), Bq = p(i + 1, 0, r0), Cq = p(i + 1, longueur, r1), D = p(i, longueur, r1), na = nrm(i), nb = nrm(i + 1); tri.push([A, Bq, Cq, na, nb, nb], [A, Cq, D, na, nb, na]); }
+    return tri;
+  }
+  if (actif && P.gants) for (const cote of ['g', 'd']) {
+    PIECES.push(enregistrer({ nom: 'poste-bras-' + cote, tri: tube(BRAS.haut, .060, .052), mat: 29.125, couleur: [.62, .57, .50], groupe: 'bras-' + cote }));
+    PIECES.push(enregistrer({ nom: 'poste-avant-bras-' + cote, tri: tube(BRAS.avant, .052, .027), mat: 29.125, couleur: [.62, .57, .50], groupe: 'avant-bras-' + cote }));
+  }
+  const versAxe = (m, u, appui) => {   // repère dont l'axe x suit u ; appui fixe le plan des deux autres axes
+    const l = Math.hypot(...u) || 1, a = u.map(v => v / l); let b = [a[1] * appui[2] - a[2] * appui[1], a[2] * appui[0] - a[0] * appui[2], a[0] * appui[1] - a[1] * appui[0]]; const lb = Math.hypot(...b) || 1; b = b.map(v => v / lb);
+    const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; for (let k = 0; k < 3; k++) { m[k] = a[k]; m[3 + k] = b[k]; m[6 + k] = c[k]; } };
+  const COUDE = [0, 0, 0], POIGNET = [0, 0, 0];
+  function poserBras(g, groupes) {
+    const droit = !GAUCHE.test(g.nom), main = groupes.get(droit ? 'main-d' : 'main-g'); if (!main || !main.visible) { g.visible = false; return; }
+    const q = BRAS.poignet[main.nom], S = [BRAS.epaule[0], BRAS.epaule[1], droit ? BRAS.epaule[2] : -BRAS.epaule[2]], m = main.m;
+    const a = q[0] - main.pivot[0], b = q[1] - main.pivot[1], c = q[2] - main.pivot[2];
+    for (let k = 0; k < 3; k++) POIGNET[k] = main.place[k] + m[k] * a + m[3 + k] * b + m[6 + k] * c;
+    const d = [POIGNET[0] - S[0], POIGNET[1] - S[1], POIGNET[2] - S[2]], L = Math.min(Math.hypot(...d), BRAS.haut + BRAS.avant - .004), u = d.map(v => v / (Math.hypot(...d) || 1));
+    const le = (BRAS.haut * BRAS.haut - BRAS.avant * BRAS.avant + L * L) / (2 * L), h = Math.sqrt(Math.max(0, BRAS.haut * BRAS.haut - le * le));
+    // Le coude plie vers le bas et vers l'extérieur.
+    const pole = [0, -1, droit ? .22 : -.22], s = pole[0] * u[0] + pole[1] * u[1] + pole[2] * u[2]; let w = pole.map((v, k) => v - s * u[k]); const lw = Math.hypot(...w) || 1; w = w.map(v => v / lw);
+    for (let k = 0; k < 3; k++) COUDE[k] = S[k] + u[k] * le + w[k] * h;
+    if (g.nom.startsWith('avant-bras-')) { versAxe(g.m, [POIGNET[0] - COUDE[0], POIGNET[1] - COUDE[1], POIGNET[2] - COUDE[2]], w); for (let k = 0; k < 3; k++) { g.place[k] = COUDE[k]; g.pivot[k] = 0; } }
+    else { versAxe(g.m, [COUDE[0] - S[0], COUDE[1] - S[1], COUDE[2] - S[2]], w); for (let k = 0; k < 3; k++) { g.place[k] = S[k]; g.pivot[k] = 0; } }
+  }
   const MONTE = /^roue-(inter|pluie|neige)-/;
-  function poserGroupe(g, ev, etat, pneus) {
+  function poserGroupe(g, ev, etat, pneus, groupes) {
     const nom = g.nom, pivot = g.pivot, place = g.place;
     pivot[0] = pivot[1] = pivot[2] = place[0] = place[1] = place[2] = 0; g.visible = true;
     if (nom === 'volant' || nom.startsWith('main-')) {
       const x = Math.max(-1, Math.min(1, etat.volant || 0));
-      const prise = PRISES.get(nom), tour = -x * VOLANT.course, glisse = prise ? PRISE_MAX * Math.tanh(tour / PRISE_MAX) : tour;
+      // Les mains tiennent la jante : elles tournent avec elle, d'un bloc, jusqu'en butée (David, 14/12/2026). Les bras suivent.
+      const prise = PRISES.get(nom), tour = -x * VOLANT.course, glisse = tour;
       autour(g.m, VOLANT.axe, glisse);
       for (let k = 0; k < 3; k++) { pivot[k] = VOLANT.centre[k]; place[k] = VOLANT.centre[k]; }
       if (prise) {
         const a = prise[0] - pivot[0], b = prise[1] - pivot[1], c = prise[2] - pivot[2], m = g.m;
         for (let k = 0; k < 3; k++) { place[k] += m[k] * a + m[3 + k] * b + m[6 + k] * c; pivot[k] = prise[k]; }
-        autour(g.m, VOLANT.axe, glisse * .5);
       }
       if (nom !== 'volant' && ev.pilote && ev.pilote.dehors) g.visible = false;
       // Passage de rapport : la main droite quitte la jante vers le levier, sous le cadre, puis revient.
@@ -175,6 +204,8 @@
         const f = lisse((t - .08) / .26) * (1 - lisse((t - .66) / .28));
         place[0] -= .035 * f; place[1] -= .125 * f; place[2] += .055 * f;
       }
+    } else if (nom.startsWith('bras-') || nom.startsWith('avant-bras-')) {
+      poserBras(g, groupes);
     } else if (nom.startsWith('roue-')) {
       const i = GAUCHE.test(nom) ? 0 : 1, rebond = ev.rebond ? ev.rebond[i] || 0 : 0;
       if (etat.roues && etat.roues[i]) g.visible = false;
@@ -203,7 +234,7 @@
   // M : attitude de la voiture, à plat. Les pièces du poste restent des objets ordinaires : elles reçoivent et portent
   // les ombres de la tuile proche, comme la caisse qu'elles remplacent.
   function poser(H, M, ev, sortie, etat, pneus) {
-    for (const g of H.liste) { poserGroupe(g, ev, etat, pneus); angles(g.r, produit(g.produit, M, g.m)); }
+    for (const g of H.liste) { poserGroupe(g, ev, etat, pneus, H.groupes); angles(g.r, produit(g.produit, M, g.m)); }
     ajouter(H.pieces, M, ev, sortie);
     if (etat.mouille > .05) ajouter(H.perles, M, ev, sortie);
   }

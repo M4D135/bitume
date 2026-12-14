@@ -89,7 +89,8 @@ verifier('embouchures : le bout des quatre tubes de voiture.js', () => {
       const y = bout.reduce((a, p) => a + p[1], 0) / bout.length, z = bout.reduce((a, p) => a + p[2], 0) / bout.length;
       const r = Math.max(...bout.map(p => Math.hypot(p[1] - y, p[2] - z)));
       const S = X.SORTIES.find(s => s.haut === haut && Math.sign(s.z) === cote);
-      assert.ok(Math.abs(S.x - xmin) < .003 && Math.abs(S.y - y) < .003 && Math.abs(S.z - z) < .003, `${nom} ${cote} : ${xmin.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`);
+      // Les tubes sont posés 33 cm plus en avant sous la carrosserie des maquettes : la sortie suit le tube posé, pas sa forme d'origine.
+      assert.ok(Math.abs(S.x - (V.AVANCE_ROBE || 0) - xmin) < .003 && Math.abs(S.y - y) < .003 && Math.abs(S.z - z) < .003, `${nom} ${cote} : ${xmin.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`);
       assert.ok(Math.abs(S.r - r) < .003, `rayon ${r.toFixed(4)} contre ${S.r}`);
     }
   }

@@ -29,7 +29,8 @@
   // tubes finissent dans l'axe : la flamme part vers −x. Banc 0 : côté gauche (z < 0).
   const arriere = B.voiture.ARRIERE_126CK;
   function sortie(x, y, z, r, banc, haut) {
-    return Object.freeze({ x, y, z: banc === 0 ? -z : z, r, banc, haut });
+    // Les échappements avancent avec la mécanique sous la carrosserie des maquettes : flammes et bouffées partent de leurs embouchures posées.
+    return Object.freeze({ x: x + (B.voiture.AVANCE_ROBE || 0), y, z: banc === 0 ? -z : z, r, banc, haut });
   }
   const SORTIES = Object.freeze([
     ...[0, 1].map(banc => sortie(arriere.sortieHauteX, arriere.sortieHauteY, arriere.sortieHauteZ, arriere.sortieHauteRayon, banc, true)),

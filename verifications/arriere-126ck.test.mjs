@@ -74,20 +74,18 @@ test('détails lointains : l\'arrière réparti en trois lots matière garde ses
  const mod=V.modele({couleur:[.8,.1,.1],numero:27}),ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
-  assert(out.some(o=>o.shape==='bitume-moteur'),`capot absent ${detail}`);
-  assert.equal(out.some(o=>o.shape==='bitume-arriere-metal-simple'),detail==='simple',`lot arrière au détail ${detail}`);
-  if(detail==='simple'){
-   assert(out.some(o=>o.shape==='bitume-arriere-ailes-simple'),'lot ailes absent en simple');
-   assert(out.some(o=>o.shape==='bitume-arriere-plaques-simple'),'lot plaques absent en simple');
-  }
-  if(detail==='complet')assert(out.some(o=>o.shape==='bitume-capot-bord'),'liseré du capot absent en complet');
+  // Carrosserie des maquettes (14/12/2026) : capot et aileron de la robe aux trois niveaux, plus d'ancien lot lointain.
+  assert(out.some(o=>o.shape==='bitume-robe-capot-clair')&&out.some(o=>o.shape==='bitume-robe-capot-vif'),`capot absent ${detail}`);
+  assert(out.some(o=>o.shape==='bitume-robe-aile-claire'),`aileron arrière absent ${detail}`);
+  assert.equal(out.some(o=>/^bitume-(moteur|arriere-(metal|ailes|plaques)-simple)$/.test(o.shape)),false,`ancienne caisse posée au détail ${detail}`);
+  if(detail==='complet')assert(out.some(o=>o.shape==='bitume-robe-jonc-capot'),'jonc du capot absent en complet');
   for(const o of out)for(const k of ['p','s','r'])assert(o[k].every(Number.isFinite),`${detail}: ${o.shape}.${k}`);
  }
 });
 test('les quatre flammes partent des embouchures ouvertes, supérieures plus grosses que les inférieures',()=>{
  for(const S of X.SORTIES){
   const nom=S.haut?'echappements-hauts':'echappements-bas',triangles=mesh(nom);
-  const bord=triangles.flat().filter(p=>Math.abs(p[0]-S.x)<1e-8&&Math.sign(p[2])===Math.sign(S.z));
+  const bord=triangles.flat().filter(p=>Math.abs(p[0]-(S.x-(V.AVANCE_ROBE||0)))<1e-8&&Math.sign(p[2])===Math.sign(S.z));
   assert(bord.length>0,'embouchure absente');
   assert(bord.every(p=>Math.abs(Math.hypot(p[1]-S.y,p[2]-S.z)-S.r)<1e-8));
   assert(!triangles.some(t=>hit([S.x-.02,S.y,S.z],[S.x+.03,S.y,S.z],t)),'tube bouché');
@@ -105,5 +103,5 @@ test('aile avant et arrière ont des profils de volume fini dans les bornes phys
   assert(p.every(v=>v.every(Number.isFinite)&&v[0]>=-2.271&&v[0]<=2.301&&v[1]>=.04&&v[1]<1.05));
   assert(Math.max(...p.map(v=>v[2]))>0.6&&Math.min(...p.map(v=>v[2]))<-.6);
  }
- assert.deepEqual(V.ROUES.map(w=>w.x),[1.35,1.35,-1.35,-1.35]);
+ assert.deepEqual(V.ROUES.map(w=>w.x),[1.35,1.35,-1.02,-1.02]);   // essieu arrière vu de la robe
 });

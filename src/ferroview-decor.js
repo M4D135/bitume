@@ -132,8 +132,57 @@
     '5e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b05e5b4582571b02a271167624c0201d077467510201d0728210b059553f6e5a440615e4847392306b6852342d170302d17655842069634d62533d069634d62533d0504d37685a44053503a5b503a043402a5c5640057543d71654f0595640634e380635f494b3d27066624c51432d066624c51432d06a614b59503a0514e386c594306f6c568d776105a57416d57410716c563e3a24074715b6b5d47076725c856c56078715b6f634d074705a47422c074715b53452f074715b634d37067644e42382205a56403e321c066634d5a452f05e5b453a2f190',
     '231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e27100231c062e271003c38224a3c1701c18022b240e044412b4235190423e2828210b048452f39311b0615c463e321c03e3b25332d17075715b4c3b25075715b4c3b25075715b4c3b25067634d544731043402a5c5640057543d71654f0595640634e38064614b4e402a066624c51432d066624c51432d06a614b59503a0514e386c594306f6c568d776105a57416d57410716c563e3a24074715b6b5d47076725c856c56078715b6f634d076725c4d442e077745e544630076735d634d37067644e5c47310595640332c160605d47473a2405e5b453a2f190',
   ].map(l => Array.from({ length: 44 }, (_, c) => [0, 2, 4, 6, 8, 10, 12].map(k => k < 12 ? .004 * 1.032 ** parseInt(l.slice(c * 13 + k, c * 13 + k + 2), 16) : parseInt(l[c * 13 + 12], 16)))));
-  const teinteForet = (px, py) => { const u = Math.max(0, Math.min(42.999, px / 38 - .5)), v = Math.max(0, Math.min(14.999, py / 28 - .5)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, T = TEINTES_FORET;
+  // Lecture d'une table de forêt : cases de 38 sur 28 pixels à partir de l'abscisse x0, interpolées.
+  const teinteDans = (T, x0 = 0) => (px, py) => { const u = Math.max(0, Math.min(T[0].length - 1.001, (px - x0) / 38 - .5)), v = Math.max(0, Math.min(T.length - 1.001, py / 28 - .5)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
     return T[j][i].map((a, k) => (a * (1 - f) + T[j][i + 1][k] * f) * (1 - g) + (T[j + 1][i][k] * (1 - f) + T[j + 1][i + 1][k] * f) * g); };
+  const decoderForet = lignes => lignes.map(l => Array.from({ length: l.length / 13 }, (_, c) => [0, 2, 4, 6, 8, 10, 12].map(k => k < 12 ? .004 * 1.032 ** parseInt(l.slice(c * 13 + k, c * 13 + k + 2), 16) : parseInt(l[c * 13 + 12], 16))));
+  // Conditions : forêt, versant et ciel de la maquette 04, de l'abscisse 988 au bord droit (dix-huit cases par rang), calés de même.
+  const TEINTES_FORET_04 = Object.freeze(decoderForet([
+    '372510795d1a0422e148d898d06b4133abaab51402e1a837aa403123129a7c28032230e643f2e0322410804d350503d30c7b4ae056381ec6a89d07f3610c1b1b008f483cc0b1b20aa4c24beb0b10622b0cc39a2f08f7656b897810947b5bc7a4670323a64c297060302452ac8e1a078582ea16c160',
+    '372510795d1a0422e148d898d06b4133abaab50402e1a837aa403123129a7c2803e2f1fb49f8d048372cc7b0a70332414a6867a0a28375bda9a808d6445aba3ad060341cbbabab05c351ebfa8a30905004c394320492409b59a8c089745eb09e9a0847261b0791e0887663b6921507d6f639c8b7e0',
+    '5b504493761d0664f309d8a720593c24ac998f03a2b1b8f818c035291bad99690413124bba69c048372cc7b0a70332414a6867a0a28375bda9a808d6445aba3ad060341cbbabab05c351ebfa8a30905004c394320492409b59a8c089745eb09e9a0847261b0791e0847363a5841b02f26208260420',
+    '645c4f785c1a0615e4a9d8a73032342d98865d033271c9782710392d21bca7a103b2d206a534a0735a4ba6887c0b2a29e895b540ad9c9b6d514d0b09e9bb7a39d0b49e96b88c9104f341ab38d7c04a311ab28359047301ebea49b0452b0fa3764e043464a9e610d0283c457f5d120291c2d8d66130',
+    '4e421c50360e0352b1b7b797302d2319675e47033271c9782710392d21bca7a103b2d206a534a0735a4ba6887c0b2a29e895b540ad9c9b6d514d0b09e9bb7a39d0b49e99b0828704f341aae8e7e04a311aa58072047301ebe9c900432b0f845033034231492590d0465a5463371103429429d83110',
+    '402c0c9b690003d2c14ac770902f232d645e3f032261b8b5e2003b2a18a384730644e38af979607566619f817208e8e9b74524e0ae9c9a66514c0b39f9b80564d088716b7a534d0593f33a28a870683f30a8847b0523a2ac2a79d040290c6f43310392714894c1d02a42494730160352414b15a120',
+    '2d312b3f2e18037291698806e02d221890775f033261bac896704e472b9d7a6804b3722ae989206b4f3f97848107368687f534c0786a67684c4907969667e504b0786664896e6408c6f6483797c09c7c709573670583b26a78882056371ac38b6e07d3d1cc7ab980322144c19a5d08a6651c7a77c0',
+    '32372a57390502d24264531160302e34966e17034353e76541c03b322394703903f2e1b856c60042301f92898c06c503e706c790856f67634e59076625b814f4a07766618459460735d529758470976e59b5674707d4a36c681490c7957ec7814a0452e16c799580897561b9852c0847962b846240',
+    '3f2c0cab7b000322623a980010272619362b560505140774a1a0362a3083621b041392566463304c3721b89685085665fb1968408b6665b998730935648b5b083098655fa98a4e0c79191af70490c7907fb9924a1c78341be8c484883b13c7aa581462d1ac68d2a037252d82411e0783113c7b8980',
+    '3f2c0cab7b0002e232a94721302a20317c631f058544a79471f0392e347b5d1905458458f55190414642573e260473f376c68680493d36bb977d068597ac1a5650ae784ea99f4f0c7b095b8a94e3c7b269b29f495c77936b79c43b8f440ebd973a64b3015c794311372647c7a84903b2e3492401d0',
+    '3729177e6116041403e4b422b041403e4b422b0464947543a2203a31368c7122038364e9c6f1b0463c3846595303c373783694b04c463d493c33070696b554642068788d5a463f0675c608d5040074574ca35c3c0a85533b0723526f4024b6563004b3430c7a24c0676051a3681e0362934aa750d0',
+    '34423f7b4a19034423f7b4a19034423f7b4a19063594f67432303e312e9063200464d4c4a4a3e0413e3c7160500363333594e4203e3d39795a3904f3c2f7f6e5e0827d87824f4506f5e5c7d5a42061504199745a07257419b6b4208872648c66470403827674c2a07c6c6187694b0312f34474c2f0',
+    '65605a4f3927045423e574c3b045423e574c3b0484d5046332603b3031896b3503b3e44825f280383a363f3942039333c856a4603f404281542f052473b81746f0574c4a6b573e0554a408b715d05e4d466f584705d5350886958061502f845f350554e45805c2106f635457382604139313e3d440',
+    '7c766d46312503d3f3d65472c04847436e4f2b0645e5766372b0414442594d3e0393e44735c400403e3d69584804946427b634a03f40437d5d390544a417c67550504a47705d4c05a514b79604f05e524d69594c061544e6e5e52069605486632e0534936886424074706b5935230302c2e3f321d0',
+    '7c766d46312503537375b3f2c03d3f3d65472c0645e5766372b0414442594d3e0393e44735c400403e3d695848047474773563b047484b6c4439050514c69463e04c514d7c494005f5a535e49400605953654d4205d5550644d4306a6a5f9e5b3706b5f4f6a5b400395b646643200362116485b710',
+    '39303059422b0484945755a3d0484945755a3d057544f6e492d0414442594d3e0393e44735c40069707977543608a938985493d08a938985493d0818c8ba55a45094958ba16f5a0a9978db16e520b59c90c7b16b0bb9f93c7b4721a7988cc48c4306b5f4f6a5b400395b646643200362116485b710',
+  ]));
+  // Chaussée trempée de Conditions au couchant : gains par case (38 sur 28 pixels depuis 912, 476) qui calent sa peinture sur la
+  // maquette 04. Trois gains par case, 0,1 × 1,02^n sur deux caractères ; même boucle de calage que les forêts.
+  const GAINS_MOUILLE = Object.freeze([
+    '73729e73729e73729e73729e73729e73729e73729e6a6c86565657454d5129343e5459482d435a4e5f5c405f57405f57405f57405f57405f57405f57',
+    '9e9ab09e9ab09e9ab09e9ab09e9ab09e9ab07b798a5f6060565657454d5129343e5459482d435a595c5d9ea0a2dddddddddddddddddddddddddddddd',
+    '87796e87796e87796e87796e87796e71675d47494d5f6060565657454d5129343e5459482d435a595c5d2e353d989092b6aaabb6aaabb6aaabb6aaab',
+    '4f4f4d4f4f4d4f4f4d4f4f4d515852554d4747494d5f6060565657454d5129343e5459482d435a595c5d2e353d716d6c716e70716662716662716662',
+    '67696b4747474747473f4348536156554d4747494d5f6060565657454d5129343e5459482d435a595c5d2e353d716d6c71757b736d6a82746b82746b',
+    '81838740404059534a374049536156554d4747494d5f6060565657454d5129343e5459482d435a595c5d2e353d716d6c71757b5e63656c67647f746d',
+    '5150503e3f436e6354374049536156554d4747494d5f6060565657454d5129343e5459482d435a595c5d2e353d716d6c71757b5e6365555658786f69',
+    '5048485955526b5c4c51575b58605f635d523c3f455e544d665f5a68676b5b59566a5b49635b4e6264635b57516a73664544475e5c58605750847871',
+    '5252545d564f8c85754f5355585a5840413946484b665b50504e50333736383d3d625b45403b38434f54624f35463e2e36444f5152556b6a5a84766b',
+    '55504f3d3d3c5b4c455758585a5f5f5b52473a424b776651474e585560612e2c2f5d63444c5951585f5c634a2b574f34404953605652736b647b716b',
+    '665c545b5756655e574a4d4f6664615a595d434547665b575858595957585042436f4b2f46413f67675d5355495b5d5676706c8a7a638275677f746d',
+    '47494c58554d625a55545254614f395b58594e4d4d5755555d5a59615941403d3a67452c67554160615c746e606863583e373b5956577469606b6560',
+    '47494c58554d625a55545254614f395b58594e4d4d5f565066584c564c504c5353685a354449455c59567e746b87786d7167624c474383756c6e6968',
+    '47494c58554d625a55545254614f395b585952505154525354525330353451524a69624a6b665e69666c5c595b5852506f67656b6663786d65645e58',
+    '47494c58554d625a55545254614f39504d4f453f41453f41453f4156545c8b78675e5a575e5858746b68716b6968645f535250514d495f5d5c625f5f',
+    '47494c58554d625a55545254614f394b4648453f41453f41453f4156545c8b78675e5a57615c5b64605e736b656e6862535250514d495f5d5c625f5f',
+    '47494c58554d625a55545254614f39484245453f41453f41453f4156545c8b78676d67657a72717a7271776f6b726b67535250514d495f5d5c625f5f',
+  ].map(l => Array.from({ length: l.length / 6 }, (_, c) => [0, 2, 4].map(k => .1 * 1.02 ** parseInt(l.slice(c * 6 + k, c * 6 + k + 2), 16)))));
+  const gainMouille = (px, py) => { const T = GAINS_MOUILLE; if (!T.length) return [1, 1, 1]; const u = Math.max(0, Math.min(T[0].length - 1.001, (px - 912) / 38 - .5)), v = Math.max(0, Math.min(T.length - 1.001, (py - 476) / 28 - .5)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
+    return [0, 1, 2].map(k => (T[j][i][k] * (1 - f) + T[j][i + 1][k] * f) * (1 - g) + (T[j + 1][i][k] * (1 - f) + T[j + 1][i + 1][k] * f) * g); };
+  // Valeur affichée → radiance d'une toile peinte (matière 18,875), mesurée sur une mire.
+  const RADIANCE_PEINTE = [[0, .009], [4, .0125], [12, .020], [35, .040], [69, .080], [117, .158], [168, .315], [215, .60], [240, 1.3], [255, 2.6]];
+  const radiancePeinte = v => { const t = RADIANCE_PEINTE; let i = 1; while (i < t.length - 1 && t[i][0] < v) i++; const [a, x] = t[i - 1], [b, y] = t[i]; return x + (y - x) * Math.max(0, Math.min(1, (v - a) / (b - a))); };
+  const FUTS_FORET_04 = Object.freeze([[[1146, 100, 11], [1140, 200, 13], [1128, 300, 15], [1112, 430, 18]], [[1082, 140, 6], [1076, 250, 8], [1066, 410, 10]], [[1215, 120, 5], [1205, 220, 7], [1190, 330, 8]], [[1140, 190, 7], [1182, 150, 5], [1232, 122, 3]],
+    [[1606, 30, 22], [1612, 150, 25], [1618, 280, 28], [1628, 440, 32]], [[1570, 190, 9], [1578, 300, 12], [1588, 440, 15]], [[1530, 250, 5], [1536, 340, 7], [1544, 440, 9]], [[1606, 60, 9], [1540, 30, 7], [1470, 10, 5]], [[1612, 140, 8], [1560, 112, 6], [1500, 100, 4]]]);
   // Fûts et branches relevés sur la même image : suites de [abscisse, ordonnée, largeur].
   const FUTS_FORET = Object.freeze([[[646, -10, 30], [632, 40, 27], [612, 110, 27], [600, 190, 30], [588, 320, 32], [576, 450, 36]], [[716, -10, 20], [692, 60, 20], [664, 105, 24], [642, 180, 25], [640, 310, 26], [616, 450, 32]], [[772, -6, 8], [742, 30, 12], [702, 78, 13], [664, 110, 14]],
     [[742, 30, 9], [738, 100, 13], [732, 190, 16], [698, 310, 22], [664, 450, 30]], [[848, -10, 17], [838, 60, 18], [822, 130, 19], [808, 200, 20], [768, 300, 22], [726, 450, 28]], [[838, 66, 8], [880, 30, 7], [930, 0, 5]], [[836, 70, 9], [900, 46, 7], [980, 22, 5], [1040, 12, 3]],
@@ -703,7 +752,7 @@
     if (B.lisiereRoute) ARBRES_CONDITIONS.forEach(([px, d, hauteur, cap, eclat], i) => {
       const [x, , z] = pointConditions(px, 440, d), k = hauteur / 15.5, teintes = TEINTES_ACCUEIL;
       for (const f of B.lisiereRoute.pieces(['chene', 'hetre', 'erable'][i % 3], i, 0)) {
-        const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat, color: f.bois ? [.052, .040, .030] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * eclat * 2.6), conditionsSeul: true };
+        const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat, color: f.bois ? [.052, .040, .030] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * eclat * 2.6), conditionsSeul: true, foretFerroview: true };
         if (!f.bois) o.pigmentFerroview = o.color; objets.push(o);
       }
     });
@@ -1025,10 +1074,10 @@
       return Math.max(0, 1 - (x * x + y * y) / (t * t)) ** .7 * (.35 + .95 * c * c);
     };
     const bosse = (c, l, v) => Math.exp(-(((v - c) / l) ** 2));
-    const maille = (pigment, hors, y, x0, x1, pas, y0, y1, pasY) => {
+    const maille = (pigment, hors, y, x0, x1, pas, y0, y1, pasY, mat = 18.125) => {
       const n = lot(), l = Math.round((x1 - x0) / pas) + 1, lignes = [], dehors = [];
       for (let py = y0; py < y1; py += pasY(py)) lignes.push(py);
-      for (const py of lignes) for (let i = 0; i < l; i++) { const px = x0 + i * pas, p = solConditions(px, py, y); dehors.push(hors(px, py, p)); sommet(n, p, 18.125, pigment(px, py)); }
+      for (const py of lignes) for (let i = 0; i < l; i++) { const px = x0 + i * pas, p = solConditions(px, py, y); dehors.push(hors(px, py, p)); sommet(n, p, mat, pigment(px, py)); }
       for (let r = 0; r < lignes.length - 1; r++) for (let i = 0; i < l - 1; i++) { const a = r * l + i, b = a + 1, c = a + l, d = c + 1; if (!(dehors[a] && dehors[b] && dehors[c] && dehors[d])) n.i.push(a, d, b, a, c, d); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
@@ -1061,11 +1110,11 @@
     const amas = (px, py, e, g) => lisser(.60, .74, bruit(px * e + g, py * e * 1.25) * .62 + bruit(px * e * 2.7 + 4, py * e * 3.1 + g) * .38);
     // La forêt entière de l'Accueil, feuille par feuille : fond aux teintes relevées, houppiers lointains dans la brume, fûts, branches,
     // limbes éclairés en bouquets et trouées de ciel. Elle remplace plusieurs centaines d'arbres modelés que la mise au point effaçait.
-    const foret01 = () => {
-      const n = lot(), SOLEIL = [1551, 58]; let g = 20261214; const alea = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const lieu = (px, py, d) => versMonde([d, (px - 836) * d / FOCALE], HAUT_OEIL + d * (HORIZON - py) / FOCALE), CIEL = [2.9, 2.15, 1.35];
-      const rayon = (px, py) => { const dx = px - SOLEIL[0], dy = py - SOLEIL[1], a = Math.atan2(dy, dx), l = Math.hypot(dx, dy); return (lisser(.50, .72, bruit(a * 17, 4.2) * .65 + bruit(a * 46, 8.8) * .35) - .30) * lisser(70, 190, l) * (1 - lisser(430, 700, l)) * lisser(1.75, 2.05, a) * (1 - lisser(2.75, 3.0, a)); };
-      const peindre = (c, px, py) => { const r = rayon(px, py); return c.map((v, k) => Math.max(0, v * (1 + .25 * r) + r * [.075, .050, .024][k])); };
+    const foretPeinte = E => {
+      const n = lot(), SOLEIL = E.soleil, teinteForet = teinteDans(E.T, E.x0 || 0), TEINTES_FORET = E.T; let g = E.graine; const alea = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const lieu = (px, py, d) => E.lieu(px, py, d > 50 ? d + E.d - 112 : d), CIEL = E.ciel || [2.9, 2.15, 1.35];
+      const rayon = (px, py) => { const dx = px - SOLEIL[0], dy = py - SOLEIL[1], a = Math.atan2(dy, dx), l = Math.hypot(dx, dy); return (lisser(.50, .72, bruit(a * 17, 4.2) * .65 + bruit(a * 46, 8.8) * .35) - .30) * lisser(70, 190, l) * (1 - lisser(430, 700, l)) * (E.rayons ? lisser(E.rayons[0], E.rayons[1], a) * (1 - lisser(E.rayons[2], E.rayons[3], a)) : 0); };
+      const peindre = (c, px, py) => { const r = rayon(px, py), e = E.voile ? E.voile(px, py) : 1; return c.map((v, k) => Math.max(0, v * (1 + .25 * r) + r * [.075, .050, .024][k]) * e); };
       const polygone = (px, py, d, l, h, angle, cotes, creux, coeur, bord) => {
         const a = n.s.length / 13, ca = Math.cos(angle), sa = Math.sin(angle); sommet(n, lieu(px, py, d), 18.875, coeur);
         for (let k = 0; k < cotes; k++) { const w = 2 * Math.PI * k / cotes, e = k % 2 ? creux : 1, x = Math.cos(w) * l * e, y = Math.sin(w) * h * e; sommet(n, lieu(px + x * ca - y * sa, py + x * sa + y * ca, d), 18.875, typeof bord === 'function' ? bord(x * sa + y * ca, h) : bord); }
@@ -1076,28 +1125,38 @@
           sommet(n, lieu(px, py, 112), 18.875, peindre([0, 1, 2].map(k => c[k] * f + (c[k + 3] - c[k]) * .22), px, py).map((v, k) => v * (1 - ciel) + CIEL[k] * ciel)); }
         for (let i = 0; i < colonnes; i++) for (let j = 0; j < etages; j++) { const a = i * (etages + 1) + j, b = a + etages + 1; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); } }
       // Houppiers du versant, du fond vers l'avant : ronds, clairs du côté du soleil, éteints dessous.
-      for (let j = 0; j < 17; j++) for (let i = 0; i < 26; i++) { const py = 88 + j * 11 + 5 * alea(), px = 1150 + i * 11 + (j % 2) * 5 + 6 * alea(), crete = suivre([[1150, 60], [1235, 84], [1288, 80], [1345, 92], [1440, 118]], px); if (py < crete + 7) continue;
+      if (E.versant) for (let j = 0; j < 17; j++) for (let i = 0; i < 26; i++) { const py = 88 + j * 11 + 5 * alea(), px = 1150 + i * 11 + (j % 2) * 5 + 6 * alea(), crete = suivre([[1150, 60], [1235, 84], [1288, 80], [1345, 92], [1440, 118]], px); if (py < crete + 7) continue;
         const c = teinteForet(px, py), r = 9 + 5 * alea(), haut = [0, 1, 2].map(k => c[k] + (c[k + 3] - c[k]) * .85), bas = [0, 1, 2].map(k => c[k] * .90); polygone(px, py, 111.6 - j * .12, r, r * .86, 0, 11, 1, peindre(haut.map((v, k) => (v + bas[k]) / 2), px, py), (y, h) => peindre(haut.map((v, k) => v + (bas[k] - v) * lisser(-1, .8, y / h)), px, py)); }
       // Fûts et branches.
-      FUTS_FORET.forEach((suite, rang) => { const base = n.s.length / 13, pas = 8, total = (suite.length - 1) * pas;
+      E.futs.forEach((suite, rang) => { const base = n.s.length / 13, pas = 8, total = (suite.length - 1) * pas;
         for (let i = 0; i <= total; i++) { const k = Math.min(suite.length - 2, Math.floor(i / pas)), f = i / pas - k, [x, y, w] = suite[k].map((v, m) => v + (suite[k + 1][m] - v) * f), [dx, dy] = [suite[k + 1][0] - suite[k][0], suite[k + 1][1] - suite[k][1]], l = Math.hypot(dx, dy) || 1, c = teinteForet(x, y);
           for (const [e, m] of [[-.5, .62], [-.1, .74], [.32, .92], [.5, 1.18]]) { const X = x - dy / l * w * e * (dy < 0 ? -1 : 1) * -1, Y = y + dx / l * w * e * (dy < 0 ? -1 : 1) * -1; const lisere = e > .4 ? lisser(.25, .7, bruit(X * .02 + rang, Y * .035)) : 0; sommet(n, lieu(X, Y, 106.3 - rang * .01), 18.875, peindre([0, 1, 2].map(k => (c[k] * .34 * m + [.004, .003, .0025][k] + lisere * c[k + 3] * .42) * (.82 + .36 * bruit(X * .5, Y * .09))), X, Y)); } }
         for (let i = 0; i < total; i++) for (let j = 0; j < 3; j++) { const a = base + i * 4 + j, b = a + 4; n.i.push(a, a + 1, b + 1, a, b + 1, b, a, b + 1, a + 1, a, b, b + 1); } });
       // Limbes : bouquets éclairés, ombres entre eux. À droite, un sur quatre passe devant les grands fûts.
-      for (let i = 0; i < 64000; i++) {
-        const px = -40 + 1750 * alea(), py = -20 + 468 * alea(); if (px < 440 && py > 235 || alea() < .62 && px < 430) continue;
+      for (let i = 0; i < E.feuilles; i++) {
+        const px = E.semis[0] + E.semis[1] * alea(), py = -20 + 468 * alea(); if (E.libre(px, py, alea)) continue;
         const c = teinteForet(px, py), vide = c[6] / 15, amasse = bruit(px * .030 + 3, py * .036) * .55 + bruit(px * .095, py * .11 + 9) * .45; if (amasse < .40 + .30 * vide + .10 * alea()) continue;
-        if (px > 1228 && px < 1395 && py > 62 && py < 190 && alea() < .86) continue;
+        if (E.trouee(px, py) && alea() < .86) continue;
         const eclat = alea() ** 1.6 * (.25 + 1.25 * lisser(.44, .70, amasse)), s = (1.7 + 2.5 * alea() ** 1.5) * (px > 1290 && py < 190 ? 1.2 : 1), ombre = .55 + .60 * alea();
         let q = [0, 1, 2].map(k => c[k] * ombre + (c[k + 3] - c[k] * ombre) * Math.min(1.25, eclat));
-        const devant = px > 1462 && alea() < .10 && vide < .5, d = devant ? 12.9 - .5 * alea() : py > 150 && alea() < .8 ? 108.9 - 2.4 * alea() : 106 - 2.4 * alea(), p = peindre(q, px, py); polygone(px, py, d, s, s * (.62 + .36 * alea()), alea() * Math.PI, 7, .88, p, p.map(v => v * .88));
+        const devant = E.devant(px) && alea() < .10 && vide < .5, d = devant ? 12.9 - .5 * alea() : py > 150 && alea() < .8 ? 108.9 - 2.4 * alea() : 106 - 2.4 * alea(), p = peindre(q, px, py); polygone(px, py, d, s, s * (.62 + .36 * alea()), alea() * Math.PI, 7, .88, p, p.map(v => v * .88));
       }
       // Trouées de ciel : pastilles rondes, d'autant plus vives que le soleil est près.
-      for (let j = 0; j < TEINTES_FORET.length; j++) for (let i = 0; i < 44; i++) { const part = TEINTES_FORET[j][i][6] / 15; if (!part || part > .74) continue;
-        for (let k = 0, m = Math.round(part * 20); k < m; k++) { const px = (i + alea()) * 38, py = (j + alea()) * 28, pres = Math.exp(-Math.hypot(px - SOLEIL[0], py - SOLEIL[1]) / 110), ouvert = Math.max(pres, lisser(1225, 1260, px) * (1 - lisser(1330, 1390, px)) * (1 - lisser(90, 130, py))), r = 1.3 + 3.2 * alea() ** 1.6, T = TEINTES_FORET[j][i], v = CIEL.map((q, w) => T[w + 3] * (1.5 + alea()) * (1 - ouvert) + q * (.55 + .4 * alea() + .9 * pres) * ouvert); polygone(px, py, 103 - alea(), r, r * (.8 + .2 * alea()), alea() * 3, 8, 1, v, v.map(q => q * .85)); } }
-      polygone(SOLEIL[0], SOLEIL[1], 101.5, 13, 12, .3, 12, .72, [7, 4.6, 2.2], [3.2, 2.0, .8]);
+      for (let j = 0; j < TEINTES_FORET.length; j++) for (let i = 0; i < TEINTES_FORET[0].length; i++) { const part = TEINTES_FORET[j][i][6] / 15; if (!part || part > .74) continue;
+        for (let k = 0, m = Math.round(part * 20); k < m; k++) { const px = (E.x0 || 0) + (i + alea()) * 38, py = (j + alea()) * 28, pres = Math.exp(-Math.hypot(px - SOLEIL[0], py - SOLEIL[1]) / 110), ouvert = Math.max(pres, E.ouvert(px, py)), r = 1.3 + 3.2 * alea() ** 1.6, T = TEINTES_FORET[j][i], v = CIEL.map((q, w) => T[w + 3] * (1.5 + alea()) * (1 - ouvert) + q * (.55 + .4 * alea() + .9 * pres) * ouvert); polygone(px, py, 103 - alea(), r, r * (.8 + .2 * alea()), alea() * 3, 8, 1, v, v.map(q => q * .85)); } }
+      polygone(SOLEIL[0], SOLEIL[1], 101.5, 13, 12, .3, 12, .72, E.astre || [7, 4.6, 2.2], (E.astre || [7, 4.6, 2.2]).map(v => v * .44));
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
+    const foret01 = () => foretPeinte({ T: TEINTES_FORET, soleil: [1551, 58], graine: 20261214, d: 112, futs: FUTS_FORET, feuilles: 64000, semis: [-40, 1750], versant: true, rayons: [1.75, 2.05, 2.75, 3.0],
+      lieu: (px, py, d) => versMonde([d, (px - 836) * d / FOCALE], HAUT_OEIL + d * (HORIZON - py) / FOCALE), libre: (px, py, alea) => px < 440 && py > 235 || alea() < .62 && px < 430,
+      trouee: (px, py) => px > 1228 && px < 1395 && py > 62 && py < 190, devant: px => px > 1462, ouvert: (px, py) => lisser(1225, 1260, px) * (1 - lisser(1330, 1390, px)) * (1 - lisser(90, 130, py)) });
+    // Conditions au couchant : la forêt, le versant embrumé et le ciel de la maquette 04. Le ciel et la crête restent lisses, sans limbes.
+    const foret04 = () => { const crete = px => suivre([[1180, 252], [1240, 250], [1300, 258], [1400, 282], [1500, 296], [1560, 300]], px);
+      return foretPeinte({ T: TEINTES_FORET_04, x0: 988, soleil: [1505, 275], graine: 20261215, d: 150, futs: FUTS_FORET_04, feuilles: 26000, semis: [960, 760], versant: false, rayons: null, astre: [9, 5.2, 2.0], ciel: [2.6, 1.5, .8], lieu: pointConditions,
+        libre: (px, py) => px > 1255 - .25 * Math.max(0, py - 150) && px < 1400 + 1.1 * Math.max(0, py - 190) && px < 1500 && py > 100 && py < crete(px) + 4, trouee: (px, py) => px > 1230 && px < 1530 && py > crete(px) && py < 425,
+        devant: () => false, ouvert: () => 0,
+        // À gauche de la zone relevée, derrière les panneaux, la forêt reste dans l'ombre.
+        voile: px => .07 + .93 * lisser(900, 1040, px) }); };
     const versant = () => ecranBoise(CRETE_CONDITIONS, 160, 880, 1720, 2.6, 16, 9, (px, py, t) => {
       const f = .88 + .24 * bruit(px * .09, py * .16), or = Math.exp(-(((px - 1505) / 95) ** 2)) * (1 - lisser(.05, .55, t));
       return [[92, 118, 92], [58, 76, 66], [44, 60, 54]].map((c, k) => (c[0] + (c[1] - c[0]) * lisser(0, .34, t) + (c[2] - c[1]) * lisser(.42, .95, t)) * f + or * [85, 45, 4][k]);
@@ -1122,8 +1181,11 @@
       const g = Math.max(goutte(px + py * .3, py, 6.2, 4.2, 3) * (1 - loin * .7), goutte(px - py * .2, py, 10.5, 7.2, 11) * loin) * (.45 + .55 * net);
       const raie = lisser(.70, .86, strie * .55 + bruit(px * .012 + 8, oblique * .55) * .45) * .55, e = c[3] * (.35 + .65 * lisser(25, 80, c[3])) * (1.5 * g + raie);
       const bas = 1 + .40 * lisser(800, 900, py) * lisser(1440, 1600, px);
-      return ton([0, 1, 2].map(k => c[k] * grain * bas + e * [1.12, .92, .62][k] + soleil * (1.25 * lisser(.36, .70, strie * .5 + fin * .5) + .9 * g) * [50, 58, 40][k]));
-    }, (px, py, p) => { if (px < 905 && py < 716 || px < 762 + 1.555 * (py - 731) && py < 846) return true; const q = versCamera(p[0], p[2]); return dansDroite(q) > -.02 || q[0] > profondeur(BORDURE, 836 + FOCALE * q[1] / q[0]) - .05; }, .0018, 690, 1790, 2.7, 500, 960, py => py < 560 ? 1 : 1.8);
+      const affiche = [0, 1, 2].map(k => c[k] * grain * bas + e * [1.12, .92, .62][k] + soleil * (1.25 * lisser(.36, .70, strie * .5 + fin * .5) + .9 * g) * [50, 58, 40][k]);
+      // Au couchant, la chaussée est une toile peinte : radiance directe, calée case par case sur la maquette.
+      if (dore) { const gain = gainMouille(px, py); return affiche.map((v, k) => radiancePeinte(Math.max(0, Math.min(255, v))) * gain[k]); }
+      return ton(affiche);
+    }, (px, py, p) => { if (px < 905 && py < 716 || px < 762 + 1.555 * (py - 731) && py < 846) return true; const q = versCamera(p[0], p[2]); return dansDroite(q) > -.02 || q[0] > profondeur(BORDURE, 836 + FOCALE * q[1] / q[0]) - .05; }, .0018, 690, 1790, 2.7, 500, 960, py => py < 560 ? 1 : 1.8, dore ? 18.875 : 18.125);
     // Bord gauche de Conditions : ligne blanche, bitume, vibreur à bandes larges, terre et herbe, relevés sur la maquette 04.
     const bordConditions = () => maille((px, py) => {
       const t = py - 731, b = py - .04 * (px - 620) + (bruit(px * .11, 3.3) - .5) * 1.6, tr = (bruit(px * .16, py * .16) - .5) * 2.4;
@@ -1139,7 +1201,7 @@
       const e = mouillee ? goutte(px, py, 10, 6.4, 5) * (1 - terre) * (peint > .5 ? .30 + .9 * bosse(26, 9, px - 705 - 1.33 * t + 40) : .5) : 0;
       return ton(c.map((v, k) => v + e * [150, 105, 66][k]));
     }, (px, py) => px > 782 + 1.555 * (py - 731), .0030, 330, 926, 1.75, 712, 842, () => 1.2);
-    if (vallee && pieces) return [bord(-1), bord(1), versant(), rideau(), ouverte(), droite(), talusFond(), bordConditions(), ...(mouillee ? [miroir()] : [])];
+    if (vallee && pieces) return [bord(-1), bord(1), ...(dore ? [foret04()] : [versant(), rideau()]), ouverte(), droite(), talusFond(), bordConditions(), ...(mouillee ? [miroir()] : [])];
     if (accueil && pilotage && pieces) return [...(dore ? [fondPilotage()] : []), colline(), ouverte(), bordPilotage(), droite(), talusFond()];
     if (accueil && pieces) return [bord(-1), bord(1), ...(dore ? [foret01()] : [colline()]), ouverte(), ilot(), droite(), talusFond()];
     return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir()] : [])];
