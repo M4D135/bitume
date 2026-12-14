@@ -1,8 +1,8 @@
 {
-  "version": "0.2.488",
-  "raw": 22640799,
-  "gzip": 6090083,
-  "sha256": "11dd94218c21ef8d2a3ea4b860e702e5f86fae90889ea643f49d4e7c664e11a1",
+  "version": "0.2.489",
+  "raw": 22640807,
+  "gzip": 6090087,
+  "sha256": "0fd24c0ffce616185da5d147a8baf81998ee9de97a67ad45d93ff48d68043d82",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 434191,
@@ -58,7 +58,7 @@
     "saisons.js": 8629,
     "soleil.js": 4857,
     "vegetation.js": 46868,
-    "prairie-proche.js": 13945,
+    "prairie-proche.js": 13953,
     "bosquets.js": 22266,
     "forets.js": 36009,
     "forets-octa.js": 39724,
