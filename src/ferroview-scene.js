@@ -789,7 +789,7 @@
                 const pied = Math.min(...pieces.map(o => o.p[1]));
                 for (const o of pieces) {
                   if (/cylinder|box/.test(o.shape)) { o.mat = 17; o.color = o.shape === 'box' ? [.16, .13, .11] : [.10, .09, .08]; }
-                  o.p = [o.p[0] - .15, pied - .015 + (o.p[1] - pied) * .78, etatVoiture.p[2] + cote * (.262 + (loin(o) - .32) * .78)]; o.s = o.s.map(v => v * .78);
+                  o.p = [o.p[0] - .07, pied - .010 + (o.p[1] - pied) * .78, etatVoiture.p[2] + cote * (.305 + (loin(o) - .32) * .78)]; o.s = o.s.map(v => v * .78);
                 }
               }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.

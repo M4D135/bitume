@@ -112,6 +112,7 @@ MODULES = [
     'main.js',
     'cockpit-matieres.js',
     'poste/aileron-avant-a.js', 'poste/derive-avant-a.js', 'poste/aileron-arriere-a.js',  # ailerons des maquettes
+    'poste/jeune-arbre-b.js', 'poste/bouquet-feuilles-or-b.js', 'poste/fougere-rousse-b.js',  # feuillages dorés de l'Accueil
     'poste/roue.js', 'poste/train.js',  # avant la voiture : jante et suspensions des maquettes
     'voiture.js',
     'poste/coque.js', 'poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',

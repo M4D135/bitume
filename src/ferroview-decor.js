@@ -327,6 +327,13 @@
   // Pièces des maquettes (src/poste) : glissière à trois lames, vibreur usé sur béton, tapis d'herbe et feuilles mortes.
   // Une forme par matière et par tronçon ; proche des caméras, le détail entier, ailleurs la version moyenne.
   const VIBREUR = [-76, -16, 14, 34], GLISSIERE = [-108, -46, 10, 88];
+  const BOSQUETS = Object.freeze({ arbre: 'jeune-arbre-b', bouquet: 'bouquet-feuilles-or-b', fougere: 'fougere-rousse-b' });
+  // [genre, abscisse à l'image, profondeur, taille, éclat]
+  const PLANTS = Object.freeze([
+    ['arbre', 1432, 33, .62, 1.5], ['arbre', 1476, 30, .74, 1.7], ['arbre', 1522, 27, .66, 1.4], ['arbre', 1588, 25, .60, 1.2], ['arbre', 1640, 23, .70, 1.1], ['arbre', 1700, 21, .66, 1.1],
+    ['arbre', 470, 43, .50, .7], ['arbre', 548, 47, .62, .8], ['arbre', 612, 49, .48, .7], ['arbre', 706, 55, .70, .9], ['arbre', 1086, 79, .80, 1.1], ['arbre', 1150, 81, .66, 1.0], ['arbre', 1236, 86, .60, 1.0],
+    ['bouquet', 1500, 15.6, .62, 1.6], ['bouquet', 1556, 14.6, .70, 1.8], ['bouquet', 1606, 13.7, .66, 1.7], ['bouquet', 1650, 12.9, .60, 1.5], ['bouquet', 1440, 25, .8, 1.4], ['bouquet', 1474, 23, .9, 1.6],
+    ['fougere', 1532, 13.4, .42, 1.1], ['fougere', 1630, 12.1, .46, 1.0], ['fougere', 1322, 27.5, .55, 1.1], ['fougere', 1384, 24, .5, 1.0], ['fougere', 1712, 11.6, .5, 1.0]]);
   let pieces = null;
   function construirePieces() {
     const P = B.poste;
@@ -355,6 +362,8 @@
     ranger('ilot-fond', P.vibreur.creer({ points: courbe(BORDURE.filter(q => q[0] <= 760).map(auLoin), 1).map(q => auDecor(q, .004)), cote: 1, niveau: 1, graine: 17, ...peint }), use);
     ranger('ilot-rail-droit', P.glissiere.creer({ points: courbe(RAIL_DROIT, 1.2).map(q => auDecor(q, -.05)), cote: -1, niveau: 0, graine: 8 }), acier);
     ranger('ilot-rail-fond', P.glissiere.creer({ points: courbe(RAIL_FOND.map(auLoin), 2).map(q => auDecor(q, -.05)), cote: 1, niveau: 1, graine: 9 }), acier);
+    // Feuillages dorés de la maquette : jeunes arbres derrière les glissières, bouquets et fougères à leur pied.
+    for (const [genre, module] of Object.entries(BOSQUETS)) if (P[module]) for (const graine of [3, 8]) ranger('bosquet-' + genre + '-' + (graine > 5 ? 1 : 0), P[module].creer({ graine, niveau: genre === 'arbre' ? 1 : 0, saison: 'automne' }));
     for (const niveau of [0, 1]) {
       ranger('gazon-' + niveau, P.herbe.creer({ type: 'gazon', niveau, graine: 5 }));
       faces['feuilles-' + niveau] = P.herbe.creer({ type: 'feuilles', niveau, graine: 9 }).flatMap(p => p.tri);
@@ -374,7 +383,7 @@
   }
 
   function poserPieces(objet, nappe) {
-    for (const q of pieces.poses) if (!/^gazon/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; if (/rail/.test(q.nom)) o.mat = 14.25; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
+    for (const q of pieces.poses) if (!/^(gazon|bosquet)/.test(q.nom)) { const o = nappe(q.nom, q.couleur, q.mat); if (/^ilot-/.test(q.nom)) { o.accueilSeul = true; if (/rail/.test(q.nom)) o.mat = 14.25; } else if (/^(vibreur|rail)-/.test(q.nom)) o.horsAccueil = true; }
     // Carreaux de gazon de 1,5 m sur la bande qui sépare le vibreur du talus, puis des feuilles au pied du vibreur.
     const r = hasard(0x9A50), oeil = OEIL_ACCUEIL;
     const ecart = (x, z) => { let d = Infinity; for (let t = -24; t <= 12; t += .5) { const s = section(x + t * .5); d = Math.min(d, Math.hypot(x - s.x, z - s.z)); } return d; };
@@ -396,6 +405,14 @@
         const o = objet(PREFIXE + q.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), q.couleur.map(v => v * f), q.mat); o.herbeFerroview = o.color; o.accueilSeul = true;
       }
     }
+    PLANTS.forEach(([genre, px, d, taille, eclat], i) => {
+      const [x, , z] = versMonde(auLoin([px, d])), cap = i * 2.4, c = Math.cos(cap), n = Math.sin(cap); if (surChaussee(x, z, .3)) return;
+      for (const q of pieces.poses) if (q.nom.startsWith('bosquet-' + genre + '-' + i % 2 + '-')) {
+        const m = maillages[q.nom], p = m.p.map(v => v * taille), feuille = q.mat >= 27;
+        const o = objet(PREFIXE + q.nom, [x + p[0] * c + p[2] * n, solAccueil(d) + p[1] - .02, z + p[2] * c - p[0] * n], m.s.map(v => v * taille), q.couleur.map(v => v * (feuille ? eclat : 1)), q.mat, [0, cap, 0]);
+        if (feuille) o.herbeFerroview = o.color; o.accueilSeul = true;
+      }
+    });
     // Herbe du second îlot : trois rangs de carreaux, de la rive droite au pied de la glissière.
     riveDroite().forEach((q, i, bord) => {
       if (i % 3 || q[0] > 48 || q[0] < 5 || i > bord.length - 2) return;
@@ -404,7 +421,7 @@
         const [x, , z] = versMonde([q[0] + (b[1] - q[1]) / l * e, q[1] - (b[0] - q[0]) / l * e]), niveau = q[0] > 20 ? 1 : 0; if (surChaussee(x, z, .7)) continue;
         for (const g of pieces.poses) if (g.nom.startsWith('gazon-' + niveau)) {
           const m = maillages[g.nom], f = .95 + .50 * bruit(x * .7, z * .7);
-          const o = objet(PREFIXE + g.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), g.couleur.map((v, k) => v * f * [1.5, 1.25, .9][k]), g.mat); o.herbeFerroview = o.color; o.accueilSeul = true;
+          const o = objet(PREFIXE + g.nom, [m.p[0] + x, m.p[1] - .004, m.p[2] + z], m.s.slice(), g.couleur.map((v, k) => v * f * [1.25, 1.45, .9][k]), g.mat); o.herbeFerroview = o.color; o.accueilSeul = true;
         }
       }
     });
@@ -785,13 +802,13 @@
         for (let j = 0; j <= rangs; j++) {
           const d = 1.15 * (fin / 1.15) ** (j / rangs), q = [d, d * (px - 836) / FOCALE], p = versMonde(q, solAccueil(d)), t = tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4);
           const trait = q[1] > 2 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
-          sommet(n, p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.172, .152, .150].map((v, k) => (v + t * [.440, .290, .190][k]) * use));
+          sommet(n, p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.172, .152, .150].map((v, k) => (v + t * [.440, .290, .190][k]) * use * (1 - .42 * lisser(22, 60, d))));
         }
       }
       for (let i = 0; i < colonnes; i++) for (let j = 0; j < rangs; j++) { const a = i * (rangs + 1) + j, b = a + 1, c = a + rangs + 1, d = c + 1; n.i.push(a, d, b, a, c, d, a, b, d, a, d, c); }
       const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
     };
-    const herbeVive = (p, or = 1) => { const f = bruit(p[0] * 2.1, p[2] * 2.1), t = tache(p[0], p[2]); return [.056, .054, .016].map((v, k) => v * or + f * [.070, .040, .007][k] * or + t * [.21, .135, .034][k]); };
+    const herbeVive = (p, or = 1) => { const f = bruit(p[0] * 2.1, p[2] * 2.1), t = tache(p[0], p[2]); return [.036, .058, .014].map((v, k) => v * or + f * [.046, .040, .006][k] * or + t * [.13, .110, .026][k]); };
     // Sol du second îlot, de la rive droite vers l'intérieur, puis talus herbeux entre le bitume du fond et la forêt.
     const droite = () => {
       const n = lot(), bord = riveDroite(), rangs = 16, fond = [30, 19];
