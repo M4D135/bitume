@@ -2881,7 +2881,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const pied = milieu.map((v, k) => v - ay[k] * .04);
           for (const [j, role] of [[0, 'lames'], [1, 'poteaux']]) {
             const o = objets[j], proche = B.bordPiste.poser(role, cote, 1, pied, ax, ay, az, long, rot), eloigne = B.bordPiste.poser(role, cote, 2, pied, ax, ay, az, long, rot);
-            if (!o.repereVirage) o.color = o.color.map(v => v * (j ? .36 : .34));
+            // Le damier de virage reste lisible, mais son blanc presque pur brûlait au soleil du soir.
+            o.color = o.color.map(v => v * (o.repereVirage ? (o.color[1] > .5 ? .50 : .85) : j ? .36 : .34));
             if (j === 0 && eloigne) loin[0] = Object.assign({}, o, eloigne);
             if (proche) Object.assign(o, proche);
           }
