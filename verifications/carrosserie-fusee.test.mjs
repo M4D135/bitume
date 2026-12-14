@@ -419,8 +419,9 @@ test('comptes de triangles verrouillés : 107 896 / 37 569 / 19 721',()=>{
  // sur les formes carrosserie (primitive FERRO box/sphere/cylinder/bevel hors compte, même base aux deux
  // états). Le total de FORMES n'est pas changé par le split du lot arrière : les trois lots
  // lointains réutilisent les mêmes triangles.
+ // Dont les joints, éclats et poussières de la robe d'exposition, que seule la voiture des menus pose.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,636395,'total de FORMES');
+ assert.equal(total,653735,'total de FORMES');
 });
 
 test('matières lointaines conformes à la variante fusee ; capot identique aux trois niveaux ; épave sur la nouvelle silhouette',()=>{

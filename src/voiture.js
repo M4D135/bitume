@@ -1299,6 +1299,54 @@
   const STOP_ETEINT = [.15, .008, .012], STOP_ALLUME = [1, .014, .006];
   // Les pastilles du catalogue sont en sRVB. Le modèle accepte aussi directement des couleurs linéaires (atelier,
   // outils de capture).
+  // Robe d'exposition (maquette 01) : joints de panneaux du museau, éclats de route sur la peau et les pneus. De petites
+  // formes calculées, posées à moins d'un millimètre de la surface ; seule la voiture des menus les porte.
+  {
+    const points = f => f.tri.map(t => [0, 1, 2].map(i => t[i].map((v, k) => v * f.taille[k] + f.centre[k])));
+    const g = C.profil(S_GOUTTE), joints = [], anneau = (x, de, a) => {
+      const chemin = [];
+      for (let i = 0; i <= 28; i++) {
+        const angle = de + (a - de) * i / 28; let q = C.pointSection(g(x(0)), angle);
+        for (let k = 0; k < 4; k++) q = C.pointSection(g(x(q[1])), angle);
+        chemin.push([q[0], q[1], largeZ(q[2])]);
+      }
+      joints.push(...C.tube(chemin, .0009, { cotes: 5, pas: 1 }));
+    };
+    anneau(() => 2.07, -.35, Math.PI + .35);
+    anneau(y => 1.74 - .42 * (y - .45), -.35, Math.PI + .35);
+    for (const angle of [.10, Math.PI - .10]) joints.push(...C.tube(Array.from({ length: 12 }, (_, i) => {
+      const q = C.pointSection(g(1.36 + .70 * i / 11), angle); return [q[0], q[1], largeZ(q[2])];
+    }), .0008, { cotes: 5, pas: 1 }));
+    forme('robe-joints', joints);
+    // Éclats tirés selon l'aire des faces, d'une suite fixe : la même voiture à chaque ouverture.
+    const semer = (peau, nombre, graine, petit, grand) => {
+      let n = graine >>> 0; const hasard = () => ((n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) + 0x9e3779b9 >>> 0) / 4294967296), cumul = [], faces = [];
+      let aire = 0;
+      for (const [a, b, c] of peau) {
+        const N = croix(b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k])), l = Math.hypot(...N);
+        if (l < 1e-9) continue;
+        aire += l; cumul.push(aire); faces.push([a, b, c, N.map(v => v / l)]);
+      }
+      const sortie = [];
+      for (let i = 0; i < nombre; i++) {
+        const cible = hasard() * aire; let bas = 0, haut = cumul.length - 1;
+        while (bas < haut) { const m = bas + haut >> 1; if (cumul[m] < cible) bas = m + 1; else haut = m; }
+        const [a, b, c, N] = faces[bas], u = Math.sqrt(hasard()), v = hasard(), o = a.map((q, k) => q * (1 - u) + b[k] * u * (1 - v) + c[k] * u * v + N[k] * .0007);
+        const e = norme(croix(N, Math.abs(N[1]) < .8 ? [0, 1, 0] : [1, 0, 0])), f = croix(N, e), t = petit + (grand - petit) * hasard() ** 4, w = hasard() * 6.28;
+        const coin = k => { const z = w + k * 1.5708, m = t * (.55 + .45 * hasard()); return o.map((q, j) => q + (e[j] * Math.cos(z) + f[j] * Math.sin(z)) * m); };
+        const q = [coin(0), coin(1), coin(2), coin(3)];
+        sortie.push([q[0], q[1], q[2], N, N, N], [q[0], q[2], q[3], N, N, N]);
+      }
+      return sortie;
+    };
+    forme('robe-eclats', [['robe-goutte-claire', 900], ['robe-goutte-vive', 420], ['aileron-avant', 900], ['derives-avant', 320], ['robe-pontons-claire', 320], ['aileron-arriere', 160]]
+      .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
+    for (const essieu of ['av', 'ar']) {
+      const pneu = ROUES_FORMES[essieu].slicks[0], demi = pneu.taille.map(v => v / 2 + .002);
+      forme('robe-poussiere-' + essieu, semer(points(pneu), 2600, essieu === 'av' ? 4219 : 8087, .0012, .0056), { lo: demi.map(v => -v), hi: demi });
+    }
+  }
+
   function modele(livree, { peintureSRVB = false } = {}) {
     const c1 = livree.couleur, c2 = livree.seconde || BLANC, casque = livree.casque || c2, combi = livree.combinaison || c1.map(v => v * .7);
     const pigment = couleur => peintureSRVB
@@ -1330,7 +1378,7 @@
     Moy(L('pontons-grilles', EMAIL_CAISSE, E1));
     L('pontons-joints', MAT, [.07, .055, .05]);
     Moy(L('bande', EMAIL_CAISSE, E2));
-    L('filet', INOX_POLI, TEINTE_POLI);
+    L('filet', robe ? MAT : INOX_POLI, robe ? NOIR : TEINTE_POLI);
     if (robe) { Moy(L('robe-goutte-claire', EMAIL_CAISSE, email2)); Moy(L('robe-goutte-vive', EMAIL_CAISSE, email1)); }
     else Moy(L('goutte', EMAIL_CAISSE, email1));
     L('goutte-dedans', MAT, c1.map(v => v * .22));
@@ -1343,8 +1391,9 @@
     // Capot du lot 4 : sa peau reste peinte, comme sur les maquettes et pour reconnaître l'équipe ; le liseré est en inox.
     Moy(L('moteur', EMAIL_CAISSE, E1, AR()));
     L('capot-bord', INOX_POLI, TEINTE_POLI, AR());
-    Moy(L('arceau', robe ? PLASTIQUE : INOX_POLI, robe ? NOIR : TEINTE_POLI, AR()));
-    Moy(L('arceau-renforts', robe ? PLASTIQUE : INOX_POLI, robe ? NOIR : TEINTE_POLI, AR()));
+    Moy(L('arceau', INOX_POLI, robe ? [.11, .105, .095] : TEINTE_POLI, AR()));
+    Moy(L('arceau-renforts', INOX_POLI, robe ? [.11, .105, .095] : TEINTE_POLI, AR()));
+    if (robe) { L('robe-joints', MAT, [.15, .115, .09]); L('robe-eclats', MAT, [.105, .066, .038]); }
     L('basculeurs', MAT, NOIR);
     const trains = B.poste && B.poste.train;
     L('triangles', trains ? MAT : CARBONE_VERNI, trains ? [.085, .082, .077] : CARBONE);
@@ -1352,7 +1401,7 @@
     // liseré d'arête haute en inox poli (détail de quelques millimètres, niveau complet seul).
     Moy(L('aileron-avant', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE));
     Moy(L('derives-avant', EMAIL_CAISSE, robe ? email2 : email1));
-    L('derives-liseres', INOX_POLI, TEINTE_POLI);
+    L('derives-liseres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email2 : TEINTE_POLI);
     L('etriers-freins', robe ? MAT : LAQUE, robe ? [.05, .048, .045] : [.76, .09, .07]);
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L('cuve', METAL_MAT, [.27, .28, .29]));
@@ -1437,7 +1486,7 @@
     Moy(L('mat-aileron', CARBONE_VERNI, CARBONE, AR()));
     Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE, AR()));
     Moy(L('derives-arriere', EMAIL_CAISSE, email1, AR()));
-    L('ailerons-levres', INOX_POLI, TEINTE_POLI, AR());
+    L('ailerons-levres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email1 : TEINTE_POLI, AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
     // L'orientation de montage varie d'une roue à l'autre, déterministe pour la livrée et sans hasard par image.
@@ -1460,7 +1509,8 @@
       // Jantes sombres des maquettes : magnésium bruni, moyeu acier.
       Moy(pieceRoue(jante.fut, MAT, [.052, .050, .048]));
       Moy(pieceRoue(jante.rayons, MAT, [.040, .038, .036]));
-      Moy(pieceRoue(jante.moyeu, B.poste && B.poste.roue ? 1.125 : METAL_MAT, [.26, .25, .235]));
+      Moy(pieceRoue(jante.moyeu, robe ? MAT : B.poste && B.poste.roue ? 1.125 : METAL_MAT, robe ? [.066, .062, .056] : [.26, .25, .235]));
+      if (robe) { const boue = FORMES['robe-poussiere-' + essieu]; pieceRoue([boue, boue, boue, boue], MAT, [.27, .175, .095], { detailRoueMax: 0 }); }
       // Les trains des maquettes portent déjà leurs disques, posés contre le porte-moyeu.
       if (!trains) pieceRoue(DISQUES_ROUE, METAL_MAT, [.40, .40, .42], { decale: [0, -k * (w.l / 2 - .055), 0], detailRoueMax: 1 });
       pieceRoue(jante.bague, MAT, pneus.cercle, { pneus: typePneus, detailRoueMax: 1 });
