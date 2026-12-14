@@ -3909,7 +3909,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     // et coûtaient 2,8 ms par image.
     const lisiere = B.lisiereRoute && organique && options.vegetation === true && vegetationQualite !== 'off'
       ? B.lisiereRoute.construire(c, terrain, lots, interroger, lim, saison, vegetationQualite) : [];
-    const bosquets = !lisiere.length && organique && options.vegetation === true && B.bosquets && vegetationQualite !== 'off'
+    const bosquets = !(lisiere.length && c.theme === 'foret') && organique && options.vegetation === true && B.bosquets && vegetationQualite !== 'off'
       ? B.bosquets.construire(c, terrain, lots, interroger, ecologie, saison, vegetationQualite, { progressif: options.decorProgressif === true, decorCinema, horizon: horizonMode }) : [];
     for (const lot of lisiere) bosquets.push(lot);
     yield 'bosquets';

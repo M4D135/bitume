@@ -4,8 +4,23 @@
 (function (B) {
   'use strict';
   const PIECES = ['tronc', 'or', 'orange', 'olive'], GRAINES = [3, 11], MARGE = 1.6, RAYON = 9;
-  const THEMES = { foret: { automne: 1, ete: 1, printemps: 1 } };
+  // Part de la densité du palier par thème : la montagne reste ouverte sur ses versants.
+  const THEMES = { foret: { automne: 1, ete: 1, printemps: 1 }, montagne: { automne: .6, ete: .6, printemps: .6 } };
   const DENSITES = { low: .30, medium: .55, high: .85, ultra: 1 };
+  const FEUILLE = 27;
+  // Une feuille plate tournée pile vers le soleil s'allumait d'un coup en blanc. Sa normale penche donc vers l'extérieur du
+  // houppier : la couronne s'éclaire comme un volume. Le côté de la face est gardé, sinon le moteur la verrait à l'envers.
+  function gonfler(tri) {
+    let bas = Infinity, haut = -Infinity;
+    for (const t of tri) for (let k = 0; k < 3; k++) { bas = Math.min(bas, t[k][1]); haut = Math.max(haut, t[k][1]); }
+    const coeur = bas + (haut - bas) * .4;
+    return tri.map(t => {
+      const n = t[3], c = [0, 1, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3), d = [c[0], c[1] - coeur, c[2]], h = Math.hypot(...d) || 1;
+      const v = n.map((q, k) => q * .55 + d[k] / h), p = v[0] * n[0] + v[1] * n[1] + v[2] * n[2];
+      const w = p < .12 ? v.map((q, k) => q + n[k] * (.12 - p)) : v, l = Math.hypot(...w) || 1, f = w.map(q => q / l);
+      return [t[0], t[1], t[2], f, f, f];
+    });
+  }
   const formes = new Map();
   // Allègement mesuré (14/12/2026, gouverneur figé : la lisière ajoutait 6 ms par image en Fine) : un arbre sur trois en moins
   // sauf en Extra. Réduire aussi le feuillage lointain a été essayé et refusé : de gros triangles à mi-distance.
@@ -22,8 +37,9 @@
       for (const p of F ? [...arbre.filter(q => /tronc/.test(q.nom)), ...F.creer({ essence, graine, niveau })] : arbre) {
         if (!p.tri.length) continue;
         const nom = 'lisiere-' + essence + '-' + v + '-' + niveau + '-' + p.nom.split('-').pop();
-        R.forme(nom, p.tri);
-        pieces.push({ shape: nom, mat: p.mat, couleur: p.couleur, bois: /tronc/.test(p.nom) });
+        const bois = /tronc/.test(p.nom);
+        R.forme(nom, bois ? p.tri : gonfler(p.tri));
+        pieces.push({ shape: nom, mat: bois ? p.mat : FEUILLE, couleur: p.couleur, bois });
       }
       formes.set(essence + v + niveau, pieces);
     }));
@@ -34,7 +50,7 @@
         const tri = p.tri.filter((t, i) => !niveau || i % 5 < 2).map(t => t.map((q, j) => j < 3 ? [q[0], q[1] - 6.1, q[2]] : q));
         if (!tri.length) continue;
         const nom = 'lisiere-taillis-' + v + '-' + niveau + '-' + p.nom.split('-').pop();
-        R.forme(nom, tri); pieces.push({ shape: nom, mat: p.mat, couleur: p.couleur });
+        R.forme(nom, gonfler(tri)); pieces.push({ shape: nom, mat: FEUILLE, couleur: p.couleur });
       }
       formes.set('taillis' + v + niveau, pieces);
     }));
@@ -224,7 +240,7 @@
       if (trop) refus.limite++;
       return trop;
     };
-    const arbres = L.planter({ points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite], interdits, sol: terrain.solRendu || terrain.sol });
+    const arbres = L.planter({ points, largeur: c.largeur, ferme: !c.ouvert, graine: c.graine, densite: DENSITES[qualite] * theme[saison ? saison.id : 'ete'], interdits, sol: terrain.solRendu || terrain.sol });
     const cases = new Map();
     for (const a of arbres) {
       if (ECLAIRCIE[qualite] && (a.graine >>> 0) % ECLAIRCIE[qualite] === 0) continue;
