@@ -3,7 +3,9 @@
    rigide 0,335 × 0,300 × 0,262 m ; le buste finit à y = -0,400 m.
    La peinture remplace des panneaux de la coque : aucune peau superposée.
    Le niveau 2 conserve les signes de lecture, avec évents et pivots simplifiés.
-   Les normales sont celles des surfaces, indépendantes du découpage des LOD. */
+   Les normales sont celles des surfaces, indépendantes du découpage des LOD.
+   Les références 05 (vue subjective) et 03 (siège vide) ne montrent aucun
+   casque : leurs contours ne permettent pas un recalage de cette pièce. */
 (function (B) {
   'use strict';
   B.poste = B.poste || {};
@@ -85,16 +87,37 @@
       const p = { nom: 'poste-casque-' + nom, tri: [], mat, couleur: couleur.slice(), groupe };
       pieces.push(p); return p;
     }
-    const coque = piece('coque', 17, BLANC), peinture = piece('bande-rouge', 17, ROUGE);
+    const coque = piece('coque', 16, BLANC), peinture = piece('bande-rouge', 16, ROUGE);
     const vitre = piece('visiere', 16, FUME), joint = piece('joint-visiere', 7.25, JOINT);
-    const menton = piece('mentonniere', 17, BLANC), events = piece('fentes', 7.25, JOINT);
-    const jonc = piece('jonc-inferieur', 7.25, JOINT), levre = piece('levre-arriere', 17, BLANC);
+    const menton = piece('mentonniere', 16, BLANC), events = piece('fentes', 7.25, JOINT);
+    const jonc = piece('jonc-inferieur', 7.25, JOINT), levre = piece('levre-arriere', 16, BLANC);
 
     function triangle(p, a, b, c, na, nb, nc) {
       const nf = cross(sub(b, a), sub(c, a));
       if (Math.hypot(...nf) < 1e-13) return;
       if (dot(nf, add(add(na, nb), nc)) < 0) { const t = b; b = c; c = t; const n = nb; nb = nc; nc = n; }
       p.tri.push([a.slice(), b.slice(), c.slice(), na.slice(), nb.slice(), nc.slice()]);
+    }
+    function epaissir(p, epaisseur) {
+      // Revers et chants réellement fermés, avec les mêmes sommets aux pattes.
+      // Les arêtes intérieures restent invisibles : seules les rives sont bordées.
+      const face = p.tri.slice(), aretes = new Map();
+      const cle = v => v.map(x => Math.round(x * 1e9)).join(',');
+      for (const tri of face) {
+        const ns = tri.slice(3), dedans = tri.slice(0, 3).map((v, i) => sub(v, mul(ns[i], epaisseur)));
+        triangle(p, ...dedans, ...ns.map(n => mul(n, -1)));
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3, a = tri[i], b = tri[j];
+          const k = [cle(a), cle(b)].sort().join('|');
+          if (aretes.has(k)) aretes.get(k).nombre++;
+          else aretes.set(k, { a, b, na: ns[i], nb: ns[j], nombre: 1 });
+        }
+      }
+      for (const { a, b, na, nb, nombre } of aretes.values()) if (nombre === 1) {
+        const c = sub(b, mul(nb, epaisseur)), d = sub(a, mul(na, epaisseur));
+        const n = unit(cross(sub(b, a), add(na, nb)));
+        triangle(p, a, b, c, n, n, n); triangle(p, a, c, d, n, n, n);
+      }
     }
     function patch(p, fn, us, vs, normal, ignorer) {
       const n = normal || ((u, v) => {
@@ -114,7 +137,7 @@
         }
       }
     }
-    const nFront = fin ? 24 : loin ? 4 : 10;
+    const nFront = fin ? 24 : loin ? 4 : 8;
     const front = steps(-OUVERTURE, OUVERTURE, nFront);
     if (!loin) front.push(-.30, .30);
     const nDos = fin ? 18 : loin ? 3 : 7;
@@ -123,7 +146,7 @@
     const unique = angles.filter((v, i) => !i || v - angles[i - 1] > 1e-10);
     const aVerre = demiVisiere(.006), basVerre = retraitBord(aVerre, false, .006), hautVerre = retraitBord(aVerre, true, .006);
     // Même segmentation à chaque raccord, y compris les racines des pattes.
-    const hauteursVerre = [...steps(0, 1, fin ? 10 : loin ? 1 : 3),
+    const hauteursVerre = [...steps(0, 1, fin ? 8 : loin ? 1 : 3),
       (-.003 - basVerre) / (hautVerre - basVerre), (.023 - basVerre) / (hautVerre - basVerre)].sort((a, b) => a - b);
     function rubanPeau(p, bas, haut, n, ignorer) {
       patch(p, (a, t) => peau(a, lerp(typeof bas === 'function' ? bas(a) : bas, typeof haut === 'function' ? haut(a) : haut, t)),
@@ -185,11 +208,20 @@
     }, vf, steps(0, 1, vj), (u, t) => normalePeau(u * demiVisiere(.006 * t), ecran(u, v, .006 * t)[1]));
     for (const u of [-1, 1]) patch(joint, (v, t) => ecran(u, v, .006 * t), hauteursVerre,
       steps(0, 1, vj), (v, t) => normalePeau(u * demiVisiere(.006 * t), ecran(u, v, .006 * t)[1]));
-    // Pattes solidaires de la visière jusqu'aux deux axes latéraux.
+    // Pattes solidaires de la visière jusqu'aux deux axes latéraux. Les hauteurs
+    // communes soudent leurs racines au verre, sans jonction en T ni chant caché.
+    const hauteursPatte = loin ? [-1, 1] : [-1, ...hauteursVerre.map(v =>
+      (lerp(basVerre, hautVerre, v) - .010) / .013).filter(v => v > -1 + 1e-8 && v < 1 - 1e-8), 1];
     for (const s of [-1, 1]) patch(vitre, (t, v) => {
       const a = s * lerp(demiVisiere(.006), 1.46, t), y = .010 + v * lerp(.013, .0105, t);
       return add(peau(a, y), mul(normalePeau(a, y), .0015 * t));
-    }, steps(0, 1, fin ? 4 : 1), [-1, 1], (t, v) => normalePeau(s * lerp(demiVisiere(.006), 1.46, t), .01));
+    }, steps(0, 1, fin ? 4 : 1), hauteursPatte, (t, v) => {
+      const a = s * lerp(demiVisiere(.006), 1.46, t), y = .010 + v * lerp(.013, .0105, t);
+      return unit(add(mul(normaleEcran(s, (y - basVerre) / (hautVerre - basVerre)), 1 - t),
+        mul(normalePeau(a, y), t)));
+    });
+    // Polycarbonate fumé de 2,4 mm ; le niveau lointain conserve une seule peau.
+    if (!loin) epaissir(vitre, .0024);
 
     // Trois évents traversent la mentonnière (parois + fond en retrait).
     for (const y of [-.0965, -.0765, -.0565]) {
@@ -213,8 +245,9 @@
       return add(p, mul(normalePeau(s * a, p[1]), .003 * Math.sin(PI * t / 2)));
     }, steps(2.18, PI, fin ? 14 : loin ? 1 : 4), [0, 1], (a, t) => normalePeau(s * a, -.119 + .008 * t));
 
-    // Pivots en résine : biseau arrondi et petits axes clairs fendus.
-    const axes = loin ? null : piece('axes-pivots', 17, BLANC);
+    // Pivots en résine et vis en aluminium : une tête saillante biseautée
+    // accroche la lumière, avec sa fente de tournevis sombre et sans logo.
+    const axes = loin ? null : piece('axes-pivots', 1.125, [.46, .48, .50]);
     for (const s of [-1, 1]) {
       const pivot = piece('pivot-' + (s < 0 ? 'g' : 'd'), 7.25, JOINT);
       const centre = peau(s * 1.46, .010), normale = normalePeau(s * 1.46, .010);
@@ -232,10 +265,17 @@
         }
       }
       if (axes) {
-        const nAxe = fin ? 16 : 8, centreAxe = add(c, mul(normale, .00015));
-        for (let i = 0; i < nAxe; i++) triangle(axes, centreAxe, cercle(2 * PI * i / nAxe, .0038, .00015),
-          cercle(2 * PI * (i + 1) / nAxe, .0038, .00015), normale, normale, normale);
-        patch(pivot, (u, v) => add(add(add(c, mul(U, .0028 * u)), mul(V, .00045 * v)), mul(normale, .00020)), [-1, 1], [-1, 1], () => normale);
+        const nAxe = fin ? 16 : 8, centreAxe = add(c, mul(normale, .0011));
+        const biseau = a => unit(add(mul(add(mul(U, Math.cos(a)), mul(V, Math.sin(a))), .00095), mul(normale, .001)));
+        for (let i = 0; i < nAxe; i++) {
+          const a = 2 * PI * i / nAxe, b = 2 * PI * (i + 1) / nAxe;
+          const a0 = cercle(a, .0048, .00015), b0 = cercle(b, .0048, .00015);
+          const a1 = cercle(a, .0038, .0011), b1 = cercle(b, .0038, .0011);
+          const an = biseau(a), bn = biseau(b);
+          triangle(axes, centreAxe, a1, b1, normale, normale, normale);
+          triangle(axes, a0, b0, b1, an, bn, bn); triangle(axes, a0, b1, a1, an, bn, an);
+        }
+        patch(pivot, (u, v) => add(add(add(c, mul(U, .0028 * u)), mul(V, .00045 * v)), mul(normale, .00115)), [-1, 1], [-1, 1], () => normale);
       }
     }
 
@@ -271,6 +311,12 @@
     patch(jugulaire, (u, v) => [.048 + .010 * Math.sin(PI * u) + (v - .5) * .018,
       -.134 - .067 * Math.sin(PI * u), lerp(-.096, .096, u)], steps(0, 1, fin ? 20 : loin ? 2 : 8), [0, 1],
       (u, v) => unit([0, -.192, -.067 * PI * Math.cos(PI * u)]));
+    // La sangle ne doit pas disparaître vue du dessous. Épaisseur textile près,
+    // deux faces sur une même feuille aux LOD distants pour garder leurs budgets.
+    if (fin) epaissir(jugulaire, .0012);
+    else for (const tri of jugulaire.tri.slice()) {
+      triangle(jugulaire, ...tri.slice(0, 3), ...tri.slice(3).map(n => mul(n, -1)));
+    }
 
     for (const s of [-1, 1]) {
       const harnais = piece('harnais-' + (s < 0 ? 'g' : 'd'), 29.375, SANGLE, 'buste');

@@ -1,4 +1,6 @@
 // Casque extérieur : contrat autonome, cotes en mètres, orientation et trois budgets.
+// Les références 05 (vue subjective) et 03 ne montrent pas de contour de casque
+// exploitable : aucune calibration à 20 repères ni précision de 2 px n'est revendiquée.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -7,8 +9,8 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../src/poste/casque.js', import.meta.url), 'utf8');
 const BUDGETS = [12000, 2200, 360];
 const PALETTE = new Map([
-  [17, [[0.72, 0.69, 0.63], [0.50, 0.028, 0.015]]],
-  [16, [[0.020, 0.017, 0.015]]],
+  [16, [[0.72, 0.69, 0.63], [0.50, 0.028, 0.015], [0.020, 0.017, 0.015]]],
+  [1.125, [[0.46, 0.48, 0.50]]],
   [7.25, [[0.05, 0.05, 0.05]]],
   [29.125, [[0.48, 0.035, 0.022]]],
   [29.375, [[0.05, 0.05, 0.055]]]
@@ -70,6 +72,22 @@ function composantes(triangles) {
   });
   return [...groupes.values()].sort((a, b) => b.length - a.length);
 }
+function volumeFermeOriente(triangles, nom) {
+  const aretes = new Map();
+  for (const tri of triangles) for (let i = 0; i < 3; i++) {
+    const a = clePosition(tri[i]), b = clePosition(tri[(i + 1) % 3]);
+    const cle = [a, b].sort().join('|');
+    if (!aretes.has(cle)) aretes.set(cle, { nombre: 0, sens: 0 });
+    const arete = aretes.get(cle);
+    arete.nombre++;
+    arete.sens += a < b ? 1 : -1;
+  }
+  for (const [cle, { nombre, sens }] of aretes) {
+    assert.equal(nombre, 2, `${nom} : rive ouverte ou raccord non manifold, ${cle}, ${nombre} faces`);
+    assert.equal(sens, 0, `${nom} : deux faces parcourent une arête dans le même sens, ${cle}`);
+  }
+  assert.equal(composantes(triangles).length, 1, `${nom} : morceau détaché du volume principal`);
+}
 function distancePointSegment(p, a, b) {
   const ab = sous(b, a), ap = sous(p, a), t = Math.max(0, Math.min(1, scal(ap, ab) / scal(ab, ab)));
   return Math.hypot(...ap.map((v, k) => v - t * ab[k]));
@@ -99,6 +117,24 @@ function devantPoint(tri, y, z) {
   const v = (by * (z - a[2]) - bz * (y - a[1])) / d;
   return u >= -1e-9 && v >= -1e-9 && u + v <= 1 + 1e-9 && a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]) > 0.1;
 }
+function intersectionsX(triangles, y, z) {
+  const intersections = [];
+  for (const tri of triangles) {
+    const [a, b, c] = tri, by = b[1] - a[1], bz = b[2] - a[2], cy = c[1] - a[1], cz = c[2] - a[2];
+    const d = by * cz - bz * cy;
+    if (Math.abs(d) < 1e-14) continue;
+    const u = ((y - a[1]) * cz - (z - a[2]) * cy) / d;
+    const v = (by * (z - a[2]) - bz * (y - a[1])) / d;
+    if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+    intersections.push({
+      x: a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]),
+      nx: (1 - u - v) * tri[3][0] + u * tri[4][0] + v * tri[5][0]
+    });
+  }
+  intersections.sort((a, b) => a.x - b.x);
+  // Un rayon peut croiser l'arête commune de deux triangles d'une même face.
+  return intersections.filter((p, i) => !i || p.x - intersections[i - 1].x > 1e-8);
+}
 
 verifier('JavaScript autonome : ni import, DOM, réseau, image, ni hasard ambiant', () => {
   const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
@@ -127,6 +163,7 @@ for (let niveau = 0; niveau < 3; niveau++) {
     }
     assert.equal(groupes.size, 2);
     for (const [mat, couleurs] of PALETTE) for (const couleur of couleurs) {
+      if (niveau === 2 && mat === 1.125) continue;
       assert.ok(palettes.has(`${mat}/${couleur.join(',')}`), `palette absente : ${mat}/${couleur}`);
     }
     assert.ok(nombre(pieces) <= BUDGETS[niveau], `${nombre(pieces)} triangles`);
@@ -151,7 +188,7 @@ for (let niveau = 0; niveau < 3; niveau++) {
 
   verifier(`niveau ${niveau} : casque centré de 0,335 × 0,300 × 0,262 m`, () => {
     // L'enveloppe rigide exclut la jugulaire et le vêtement, qui descendent sous le casque.
-    const { lo, hi } = boite(pieces.filter(p => p.groupe === 'casque' && [17, 16, 7.25].includes(p.mat)));
+    const { lo, hi } = boite(pieces.filter(p => p.groupe === 'casque' && p.nom !== 'poste-casque-jugulaire'));
     const tailles = [0.335, 0.300, 0.262];
     for (let k = 0; k < 3; k++) {
       proche(hi[k] - lo[k], tailles[k], 0.001, `dimension de l'axe ${k}`);
@@ -171,12 +208,45 @@ for (let niveau = 0; niveau < 3; niveau++) {
   });
 
   verifier(`niveau ${niveau} : visière bombée devant le visage, peinture rouge séparée`, () => {
-    const visiere = pieces.filter(p => p.mat === 16), { lo, hi } = boite(visiere);
+    const visiere = pieces.filter(p => p.nom === 'poste-casque-visiere'), { lo, hi } = boite(visiere);
+    assert.equal(visiere.length, 1, 'visière absente ou répétée');
     assert.ok(hi[0] > 0.10 && lo[0] >= -0.07, 'visière du côté +x');
     assert.ok(hi[2] - lo[2] > 0.16 && hi[1] - lo[1] > 0.035, 'ouverture de visière trop petite');
     assert.ok(hi[0] - lo[0] > 0.025, 'visière plate');
-    assert.ok(pieces.some(p => p.mat === 17 && p.couleur[0] === 0.50));
-    assert.ok(pieces.some(p => p.mat === 17 && p.couleur[0] === 0.72));
+    assert.ok(pieces.some(p => p.nom === 'poste-casque-bande-rouge' && p.mat === 16 && p.couleur[0] === 0.50));
+    assert.ok(pieces.some(p => p.nom === 'poste-casque-coque' && p.mat === 16 && p.couleur[0] === 0.72));
+  });
+
+  verifier(`niveau ${niveau} : coque et décor laqués, vis métalliques aux niveaux proches`, () => {
+    for (const nom of ['coque', 'bande-rouge', 'mentonniere', 'levre-arriere']) {
+      const piece = pieces.find(p => p.nom === `poste-casque-${nom}`);
+      assert.ok(piece, `${nom} absent`);
+      assert.equal(piece.mat, 16, `${nom} doit employer la laque 16`);
+    }
+    const axes = pieces.find(p => p.nom === 'poste-casque-axes-pivots');
+    if (niveau === 2) assert.equal(axes, undefined, 'vis simplifiées au niveau lointain');
+    else {
+      assert.ok(axes, 'vis de pivots absentes');
+      assert.equal(axes.mat, 1.125, 'les vis doivent employer l’aluminium brossé');
+    }
+  });
+
+  if (niveau < 2) verifier(`niveau ${niveau} : visière épaisse avec faces extérieure et intérieure opposées`, () => {
+    const visiere = pieces.find(p => p.nom === 'poste-casque-visiere');
+    for (const z of [-0.04, 0, 0.04]) {
+      const surfaces = intersectionsX(visiere.tri, 0.01, z);
+      assert.equal(surfaces.length, 2, `visière sans volume au centre z=${z} : ${surfaces.length} intersections`);
+      const [interieur, exterieur] = surfaces, epaisseur = exterieur.x - interieur.x;
+      assert.ok(epaisseur >= 0.0018 && epaisseur <= 0.004,
+        `épaisseur de visière hors 1,8–4 mm à z=${z} : ${epaisseur} m`);
+      assert.ok(exterieur.nx > 0.7, `face extérieure retournée à z=${z}`);
+      assert.ok(interieur.nx < -0.7, `face intérieure retournée à z=${z}`);
+    }
+  });
+
+  if (niveau < 2) verifier(`niveau ${niveau} : volume de visière fermé, orienté et soudé aux deux pattes`, () => {
+    const visiere = pieces.find(p => p.nom === 'poste-casque-visiere');
+    volumeFermeOriente(visiere.tri, `visière niveau ${niveau}`);
   });
 
   verifier(`niveau ${niveau} : joint raccordé à la coque et largeur nominale de 6 mm`, () => {
@@ -283,6 +353,23 @@ for (let niveau = 0; niveau < 3; niveau++) {
   });
 }
 
+verifier('jugulaire visible des deux côtés : volume près et faces opposées au loin', () => {
+  for (let niveau = 0; niveau < 3; niveau++) {
+    const jugulaire = niveaux[niveau].find(p => p.nom === 'poste-casque-jugulaire');
+    assert.ok(jugulaire, `jugulaire absente au niveau ${niveau}`);
+    if (niveau === 0) {
+      volumeFermeOriente(jugulaire.tri, 'jugulaire niveau 0');
+      continue;
+    }
+    const signatures = new Set(jugulaire.tri.map(tri =>
+      tri.slice(0, 3).map((p, i) => cle(p, tri[i + 3])).sort().join('|')));
+    for (const tri of jugulaire.tri) {
+      const opposee = tri.slice(0, 3).map((p, i) => cle(p, tri[i + 3].map(v => -v))).sort().join('|');
+      assert.ok(signatures.has(opposee), `jugulaire sans face opposée au niveau ${niveau}`);
+    }
+  }
+});
+
 verifier('niveau 2 : le harnais épouse les vraies facettes du buste', () => {
   const corps = niveaux[2].find(p => p.nom === 'poste-casque-epaules').tri;
   for (const piece of niveaux[2].filter(p => p.nom.startsWith('poste-casque-harnais-'))) for (const tri of piece.tri) {
@@ -302,7 +389,7 @@ verifier('niveau 2 : le harnais épouse les vraies facettes du buste', () => {
 
 verifier('coque et visière : normales interpolées sur les courbes', () => {
   let lisses = 0, total = 0;
-  for (const piece of niveaux[0].filter(p => p.mat === 17 || p.mat === 16)) for (const tri of piece.tri) {
+  for (const piece of niveaux[0].filter(p => ['poste-casque-coque', 'poste-casque-visiere'].includes(p.nom))) for (const tri of piece.tri) {
     const nf = croix(sous(tri[1], tri[0]), sous(tri[2], tri[0])), longueur = Math.hypot(...nf);
     if (tri.slice(3).some(n => scal(nf, n) / longueur < 0.99999)) lisses++;
     total++;
