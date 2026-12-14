@@ -18,6 +18,8 @@
   // Maquette 01 : seuls les arbres voisins du soleil sont dorés. Les autres restent vert sombre, piqués d'or.
   // Vibreur de la maquette : rouge passé et blanc sali par la gomme, jamais la peinture neuve de la course.
   const VIBREUR_USE = Object.freeze({ rouge: [.175, .034, .020], blanc: [.285, .235, .185], lisere: [.150, .128, .106], eclats: [.135, .115, .095] });
+  // Accueil : le contre-jour de la maquette tire les ors vers le cuivre ; l'olive y reste brun, jamais citron.
+  const TEINTES_ACCUEIL = Object.freeze({ or: [.33, .178, .020], orange: [.175, .096, .014], olive: [.058, .056, .011] });
   const TEINTES_OMBRE = Object.freeze({ or: [.150, .096, .016], orange: [.044, .050, .010], olive: [.022, .031, .007] });
   let registres = null, maillages = null;
 
@@ -407,7 +409,7 @@
       // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
       const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
       if (noble) {
-        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? (distance > 50 ? .62 : 2.5) : .24 + ombre * 1.2, teintes = dore ? TEINTES : TEINTES_OMBRE;
+        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? (distance > 50 ? .44 : 2.2) : .24 + ombre * 1.2, teintes = dore ? TEINTES_ACCUEIL : TEINTES_OMBRE;
         for (const f of noble) {
           const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
             color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
@@ -746,10 +748,10 @@
       for (let i = 0; i <= colonnes; i++) {
         const angle = -1.15 + 2.3 * i / colonnes, d = 118 + 10 * bruit(angle * 5, 2.2);
         const px = 836 + 1492 * angle;
-        const crete = (vallee ? 11.5 + 4.2 * bruit(angle * 3.1, 9.4) - 3.4 * Math.exp(-(((px - 1500) / 90) ** 2)) : 47 - 10.5 * lisser(1010, 1290, px)) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
+        const crete = (vallee ? 11.5 + 4.2 * bruit(angle * 3.1, 9.4) - 3.4 * Math.exp(-(((px - 1500) / 90) ** 2)) : 47 - 14 * lisser(930, 1130, px) + 3 * lisser(1290, 1400, px)) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
         for (let j = 0; j <= etages; j++) {
           const t = j / etages, recul = d + t * 26, x = 5.507 - .9637 * recul + .2669 * recul * angle, z = 2.073 - .2669 * recul - .9637 * recul * angle;
-          const f = bruit(angle * 60, t * 9), brume = vallee ? .04 + .06 * t : lisser(820, 1300, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.150, .098, .040][k] * (.50 + .55 * f + .25 * t)));
+          const f = bruit(angle * 60, t * 9), brume = vallee ? .04 + .06 * t : lisser(820, 1130, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.150, .098, .040][k] * (.50 + .55 * f + .25 * t)));
           sommet(n, [x, -1 + crete * t, z], 14.125, c);
           const q = n.s.length - 13; n.s[q + 3] = .95; n.s[q + 4] = .10; n.s[q + 5] = .28;
         }

@@ -5,7 +5,7 @@
 (function (B) {
   'use strict';
   const POINTS = 224, SEPARATEURS = 6, FENETRES = 4, POINTS_FENETRE = 40, FLOU = 4, FEUX = 8;
-  const GENRES = Object.freeze({ ruban: 0, barre: 1, choisi: 2, pied: 3, rail: 4, plein: 5, tranche: 6, corps: 7, dessous: 8, cartouche: 9, trait: 10, liane: 11, allume: 12, creux: 13, filet: 14, coulee: 15, anneau: 16, gomme: 17, voile: 18 });
+  const GENRES = Object.freeze({ ruban: 0, barre: 1, choisi: 2, pied: 3, rail: 4, plein: 5, tranche: 6, corps: 7, dessous: 8, cartouche: 9, trait: 10, liane: 11, allume: 12, creux: 13, filet: 14, coulee: 15, anneau: 16, gomme: 17, voile: 18, eclat: 19 });
   const SOMMET = `#version 300 es
 in vec2 a; uniform vec4 uBoite; uniform vec2 uEcran; out vec2 p;
 void main(){ p = mix(uBoite.xy, uBoite.zw, a); gl_Position = vec4(p.x / uEcran.x * 2. - 1., 1. - p.y / uEcran.y * 2., 0., 1.); }`;
@@ -89,6 +89,13 @@ void main() {
   vec3 c; float a = couvre;
   if (uGenre == ${GENRES.voile}) {   // ombre du sous-bois derrière les commandes : pleine au bord, éteinte avant la route
     sortie = vec4(0., 0., 0., uTon.x * (1. - smoothstep(uTon.y, 1., u.x)) * (1. - smoothstep(uTon.z, 1., u.y)) * (1. - trou)); return;
+  }
+  if (uGenre == ${GENRES.eclat}) {   // soleil dans les branches : un cœur presque blanc, un halo d'or que les feuilles sombres retiennent
+    vec2 q = (p - uCadre.xy - uCadre.zw * .5) / s; float r = length(q), t = atan(q.y, q.x), bord = 1. - smoothstep(.55, 1., 2. * r * s / uCadre.z);
+    float clair = dot(scene(p, 1.), vec3(.35, .5, .15)), rais = .80 + .20 * sin(t * 13. + 1.7 * sin(t * 5.)) * smoothstep(14., 60., r);
+    float coeur = exp(-r / 17.) * 1.15, halo = exp(-r / 58.) * .62 * rais, large = exp(-r / 190.) * .17 * rais;
+    vec3 or = vec3(1., .90, .66) * coeur + vec3(1., .66, .26) * halo + vec3(1., .58, .24) * large;
+    sortie = vec4(or * uTon.x * bord * mix(.46, 1., clamp(clair * 2.2, 0., 1.)) * (1. - trou), 0.); return;
   }
   if (uGenre == ${GENRES.gomme}) {   // galbe des pneus de la Pause : jour sur le dessus, ombre au pied et sur le flanc
     float dans = dedans / s, pied = smoothstep(.06, .96, u.y), flanc = smoothstep(.60, .92, u.x);
@@ -284,6 +291,8 @@ void main() {
       }
       for (const [g, h, d, b, ...ton] of releve.voiles || []) pieces.push({ genre: GENRES.voile, couche: -9, ombre: 0, tranche: 3, trancheDroite: 3, ton: [...ton, 1],
         contour: [[g, h], [d, h], [d, b], [g, b]].map(([x, y]) => [repere.x + x * repere.e, repere.y + y * repere.e]) });
+      for (const [x, y, rayon, force] of releve.eclats || []) pieces.push({ genre: GENRES.eclat, couche: -8, ombre: 0, tranche: 3, trancheDroite: 3, ton: [force, 1, 1, 1],
+        contour: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [repere.x + (x + i * rayon) * repere.e, repere.y + (y + j * rayon) * repere.e]) });
       for (const q of releve.plaques || []) pieces.push({ genre: GENRES.barre, couche: q.couche, ombre: 8, tranche: 3, trancheDroite: 3, contour: arrondir(poser(q.coins), q.rayon * repere.e) });
       for (const [couche, liste, lueurs] of releve.filets || []) pieces.push({ genre: GENRES.filet, couche, ombre: 0, tranche: 3, trancheDroite: 3, feux: bruts(lueurs || []), contour: poser([...liste.map(([x, y]) => [x, y - .65]), ...liste.slice().reverse().map(([x, y]) => [x, y + .65])]) });
       for (const [choix, x, y, pas, pente, w, h, n] of releve.jauges || []) {
