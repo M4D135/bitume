@@ -158,6 +158,17 @@ verifier('les normales retrouvent la pente physique après les échelles non uni
   }
 });
 
+verifier('les arbres modélisés gardent leur pigment en automne : verts sombres, dorés seulement près du soleil', () => {
+  const source = [.68, .30, .075], nobles = objets.filter(o => o.pigmentFerroview);
+  assert.ok(nobles.length > 100, nobles.length + ' houppiers');
+  for (const o of nobles) {
+    assert.deepEqual(D.teinte(o, source, 'automne'), o.pigmentFerroview);
+    assert.deepEqual(D.teinte(o, source, 'ete'), source);
+  }
+  const verts = nobles.filter(o => o.color[1] > o.color[0] && o.color[0] < .10);
+  assert.ok(verts.length > nobles.length * .4, verts.length + ' houppiers verts sur ' + nobles.length);
+});
+
 verifier('palette et ambiance restent des valeurs privées sans mutation ni remplacement des autres saisons', () => {
   const source = [.68, .30, .075], arbres = objets.filter(o => o.ombreFerroview);
   assert.ok(arbres.length > 0);

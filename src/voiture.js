@@ -1485,11 +1485,11 @@
     const feuStop = Moy(L('feu-stop-lentille', LAQUE, STOP_ETEINT, AR({ feuStop: true })));
     simples.push(feuStop);
     // Aileron arrière : plans et mâts jumeaux en carbone verni, plaques vernies de la caisse, liseré
-    // d'arête en inox poli fin (matières communes, lot 3). La robe d'exposition garde ses plans clairs.
+    // d'arête en inox poli fin (matières communes, lot 3). La robe d'exposition a ses plans rouges, bordés de clair (maquette 01).
     Moy(L('mat-aileron', CARBONE_VERNI, CARBONE, AR()));
-    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email2 : CARBONE, AR()));
+    Moy(L('aileron-arriere', robe ? EMAIL_CAISSE : CARBONE_VERNI, robe ? email1 : CARBONE, AR()));
     Moy(L('derives-arriere', EMAIL_CAISSE, email1, AR()));
-    L('ailerons-levres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email1 : TEINTE_POLI, AR());
+    L('ailerons-levres', robe ? EMAIL_CAISSE : INOX_POLI, robe ? email2 : TEINTE_POLI, AR());
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
     // L'orientation de montage varie d'une roue à l'autre, déterministe pour la livrée et sans hasard par image.

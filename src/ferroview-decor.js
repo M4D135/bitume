@@ -8,13 +8,17 @@
   const PREFIXE = 'ferroview-decor-';
   const SEGMENTS = 160, DEBUT = -110, PAS = 1.25, DEMI_ROUTE = 4.1, CENTRE = -2.42;
   const BUDGET = Object.freeze({
-    arbres: 176, prochesHigh: 12, prochesMedium: 8, feuillusLointains: 84, coniferesLointains: 8, sousBois: 64,
-    objetsArbres: 372, trianglesArbres: 448276, sectionsRoute: SEGMENTS,
-    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 6, objets: 980,
-    trianglesDecor: 114228, trianglesTotal: 562504, nappes: 6, trianglesNappes: 108904
+    arbres: 178, prochesHigh: 12, prochesMedium: 10, feuillusLointains: 84, coniferesLointains: 8, sousBois: 64,
+    objetsArbres: 378, trianglesArbres: 471114, sectionsRoute: SEGMENTS,
+    poteaux: 82, touffes: 460, feuillesSol: 64, formesPrivees: 6, objets: 986,
+    trianglesDecor: 114228, trianglesTotal: 585342, nappes: 6, trianglesNappes: 108904
   });
   // Début d'automne de la maquette d'Accueil : verts profonds dorés par le contre-jour, sans rouge.
   const TEINTES = Object.freeze({ or: [.34, .215, .030], orange: [.185, .135, .022], olive: [.070, .088, .018] });
+  // Maquette 01 : seuls les arbres voisins du soleil sont dorés. Les autres restent vert sombre, piqués d'or.
+  // Vibreur de la maquette : rouge passé et blanc sali par la gomme, jamais la peinture neuve de la course.
+  const VIBREUR_USE = Object.freeze({ rouge: [.175, .034, .020], blanc: [.285, .235, .185], lisere: [.150, .128, .106], eclats: [.135, .115, .095] });
+  const TEINTES_OMBRE = Object.freeze({ or: [.150, .135, .020], orange: [.062, .072, .014], olive: [.036, .058, .012] });
   let registres = null, maillages = null;
 
   function hasard(graine) {
@@ -187,7 +191,7 @@
     for (const signe of [-1, 1]) for (let k = 0; k < 3; k++) {
       const niveau = k === 1 ? 0 : 1, cote = signe < 0 ? 'g' : 'd';
       ranger('rail-' + cote + k, P.glissiere.creer({ points: suite(GLISSIERE[k], GLISSIERE[k + 1], 2, x => point(section(x), signe * rail(x, signe), -.07)), cote: signe, niveau, graine: 7 + k }), p => p.couleur.map(v => v * .34));
-      ranger('vibreur-' + cote + k, P.vibreur.creer({ points: suite(VIBREUR[k], VIBREUR[k + 1], 1, x => point(section(x), signe * (DEMI_ROUTE - .005), .002)), cote: signe, niveau, graine: 3 + k, pas: .58, largeur: .56, lisere: .07 }));
+      ranger('vibreur-' + cote + k, P.vibreur.creer({ points: suite(VIBREUR[k], VIBREUR[k + 1], 1, x => point(section(x), signe * (DEMI_ROUTE - .005), .002)), cote: signe, niveau, graine: 3 + k, pas: .58, largeur: .56, lisere: .07 }), p => VIBREUR_USE[p.nom.split('-').pop()] || p.couleur);
     }
     for (const niveau of [0, 1]) {
       ranger('gazon-' + niveau, P.herbe.creer({ type: 'gazon', niveau, graine: 5 }));
@@ -276,11 +280,12 @@
       // Chênes, hêtres et érables modélisés pour ces maquettes : troncs droits, houppiers en nuages de feuilles.
       const noble = conifere || hauteur < 8 ? null : B.lisiereRoute?.pieces(['chene', 'erable', 'hetre'][index % 3], index, !loin && qualite === 'high' ? 0 : 1);
       if (noble) {
-        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? 2.3 : .42 + ombre * 1.5;
+        const k = hauteur / 15.5, cap = r() * Math.PI * 2, clair = dore ? (distance > 50 ? .62 : 2.5) : .42 + ombre * 1.5, teintes = dore ? TEINTES : TEINTES_OMBRE;
         for (const f of noble) {
           const o = { shape: f.shape, p: [x, -.1, z], s: [k, k, k], r: [0, cap, 0], outdoor: true, surface: 'object', mat: f.mat,
-            color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (TEINTES[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
+            color: f.bois ? [.060 * nuance, .046 * nuance, .034 * nuance] : (teintes[f.shape.split('-').pop()] || f.couleur).map(v => v * nuance * clair) };
           if (masque) o.horsVallee = true;
+          if (!f.bois) o.pigmentFerroview = o.color;
           objets.push(o);
         }
         return;
@@ -298,7 +303,7 @@
     // encadrent le soleil à droite ; les autres ferment la gauche par des troncs rapprochés.
     const proches = [[1505, 19], [1648, 16.5], [1400, 29], [1790, 15], [-120, 24], [60, 27], [215, 24.5], [400, 29], [545, 26], [690, 31], [835, 34], [985, 38]];
     proches.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 13 + r() * 4, 5.6 + r() * 1.8, 'high', false, 'feuillu', i, i < 4 ? .62 : .10, i < 4));
-    const moyens = [[130, 37], [310, 41], [480, 39], [620, 44], [770, 46], [905, 50], [1085, 52], [1180, 58]];
+    const moyens = [[130, 37], [310, 41], [480, 39], [620, 44], [770, 46], [905, 50], [1085, 52], [1180, 58], [1705, 41], [1490, 46]];
     moyens.forEach(([px, d], i) => planter(d, d * (px - 836) / 1492, 16 + r() * 4.5, 6.2 + r() * 1.6, 'medium', false, 'feuillu', i + 12, i < 5 ? .10 : .24, i > 5));
     for (let i = 0; i < 84; i++) {
       const rangee = i < 44 ? 0 : 1, j = rangee ? i - 44 : i, d = (rangee ? 78 : 56) + r() * (rangee ? 26 : 18);
@@ -342,6 +347,7 @@
   function teinte(objet, couleur, saison) {
     const facteur = objet.ombreFerroview;
     if (objet.herbeFerroview) return saison === 'automne' || saison === 'hiver' ? objet.herbeFerroview : couleur;
+    if (saison === 'automne' && objet.pigmentFerroview) return objet.pigmentFerroview;
     if (saison !== 'automne' || !facteur) return couleur;
     if (facteur < .15) return OLIVE.map((v, k) => (v + BRUN[k] * .25 * Math.abs(Math.sin(objet.p[2] * 3.1))) * .34);
     if (objet.doreFerroview) return OR.map((v, k) => v * (.55 + facteur) * (.8 + .2 * Math.sin(objet.p[0] * 9 + k * .2)));
@@ -432,8 +438,8 @@
     const sx = -.7557, sz = -.6549;
     const tache = (x, z) => {
       const le = x * sx + z * sz, tr = -x * sz + z * sx;
-      const gros = bruit(le * .40 + 3.7, tr * 1.25 - 1.3), fin = bruit(le * 1.15 - 9.1, tr * 3.1 + 4.4);
-      return lisser(.54, .70, gros * .64 + fin * .36);
+      const gros = bruit(le * .55 + 3.7, tr * 1.3 - 1.3), fin = bruit(le * 1.9 - 9.1, tr * 4.2 + 4.4);
+      return lisser(.60, .76, gros * .52 + fin * .48);
     };
     const bande = (distances, y, mat, couleur, pas = .32) => {
       const n = lot();
@@ -447,8 +453,8 @@
     const suite = (a, b, nombre) => Array.from({ length: nombre + 1 }, (_, i) => a + (b - a) * i / nombre);
     const route = bande([...suite(-3.88, 3.88, 40), -DEMI_ROUTE, -4.09, -4.08, -3.96, 3.96, 4.08, 4.09, DEMI_ROUTE].sort((a, b) => a - b), 0, 21.125, (p, d) => {
       const t = mouillee ? 0 : tache(p[0], p[2]), use = .93 + .14 * bruit(p[0] * .4, p[2] * .4), gomme = 1 - .16 * Math.exp(-((Math.abs(d) - 1.1) ** 2) / .5);
-      if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.46, .40, .32].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
-      return (mouillee ? [.066, .062, .064] : [.060, .056, .058]).map((v, k) => (v + t * [.150, .100, .062][k]) * use * gomme);
+      if (Math.abs(d) > 3.95 && Math.abs(d) < 4.085) return [.33, .285, .23].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3)));
+      return (mouillee ? [.066, .062, .064] : [.060, .056, .058]).map((v, k) => (v + t * [.440, .290, .180][k]) * use * gomme);
     });
     const bord = signe => bande(suite(signe * (DEMI_ROUTE + .46), signe * 22, 34).sort((a, b) => a - b), d => -.045 - .03 * Math.min(1, (Math.abs(d) - DEMI_ROUTE) / 3), 25.125, p => {
       const t = mouillee ? 0 : tache(p[0], p[2]), feuilles = bruit(p[0] * 2.1, p[2] * 2.1);
@@ -474,7 +480,7 @@
         const crete = (vallee ? 15.5 + 5 * bruit(angle * 3.1, 9.4) : 47 - 10.5 * lisser(1010, 1290, px)) + 1.2 * (bruit(angle * 23, 7.1) - .5) + 1.1 * (bruit(angle * 60, 3.3) - .5) + 1.5 * (bruit(angle * 150, 1.7) - .5);
         for (let j = 0; j <= etages; j++) {
           const t = j / etages, recul = d + t * 26, x = 5.507 - .9637 * recul + .2669 * recul * angle, z = 2.073 - .2669 * recul - .9637 * recul * angle;
-          const f = bruit(angle * 60, t * 9), brume = vallee ? .10 + .16 * t : lisser(820, 1300, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.26, .165, .062][k] * (.50 + .55 * f + .25 * t)));
+          const f = bruit(angle * 60, t * 9), brume = vallee ? .10 + .16 * t : lisser(820, 1300, px), c = [.010, .012, .004].map((v, k) => (v + f * [.020, .012, .002][k]) * (1 - brume) + brume * ([.150, .098, .040][k] * (.50 + .55 * f + .25 * t)));
           sommet(n, [x, -1 + crete * t, z], 14.125, c);
           const q = n.s.length - 13; n.s[q + 3] = .95; n.s[q + 4] = .10; n.s[q + 5] = .28;
         }

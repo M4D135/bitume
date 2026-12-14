@@ -5,7 +5,7 @@
   // du sommet, puis fond des rainures. Ni émission, ni lumière ajoutée à la course.
   const TEINTES_PNEUS = Object.freeze([.06, .15, .175, .20, .012].map(v => Object.freeze([v, v, v])));
   const G = () => B.ferroviewGeometrie;
-  const COULEURS = Object.freeze({ graphite: [.45, .292, .200], graphiteMenu: [.270, .170, .110], clair: [.34, .140, .038], ambre: [1, .30, .026], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
+  const COULEURS = Object.freeze({ graphite: [.285, .188, .132], graphiteMenu: [.270, .170, .110], clair: [.235, .132, .070], ambre: [1, .30, .026], bord: [.90, .60, .36], chant: [.060, .045, .036], dessous: [.200, .130, .088], dessousClair: [.240, .140, .075], pneu: [.033, .030, .025] });
   const AMBIANCE = Object.freeze({ sunDirection: [-.75, .22, -.65], sunColor: [3.0, 1.70, .72], ambient: [.16, .145, .12],
     skyTop: [.07, .10, .12], skyBottom: [.52, .38, .20], fog: [.22, .19, .12], fogDensity: .0014, wind: 0,
     outdoorZones: [{ x: 0, z: 0, w: 320, d: 320 }] });
@@ -637,7 +637,7 @@
         const a = -(.6 + tirage() * 10), b = -(tirage() * 5.5 - 1.4), largeurRayon = .25 + tirage() ** 2 * 1.7, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
         const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
         liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
-          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .008 + tirage() * .016, color: [1, .56, .16], emissive: 1.7, fog: 0, outdoor: true });
+          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .004 + tirage() * .010, color: [1, .56, .16], emissive: 1.7, fog: 0, outdoor: true });
       }
     }
     function liberer(renderer, restaurer) {
