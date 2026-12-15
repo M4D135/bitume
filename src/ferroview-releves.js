@@ -86,7 +86,8 @@
       ['#p-actualiser-conditions', [[345,849],[757,845],[731,907],[330,909]], 25.8, 500, true]
     ],
     // Textes posés sur les lames : sélecteur, gauche, ligne de base à gauche, corps, graisse, inclinaison en degrés.
-    textes: [['#o-tours legend', 163, 200, 26.2, 600, -.4], ['#o-difficulte legend', 560, 200, 23.6, 600, 0], ['#o-saison legend', 189, 337, 41, 600, -1.9],
+    // 0.2.512 (15/12/2026) : « Tours » recalé de (−1,8 ; −2) px sur la maquette 04 (translation mesurée au quart de pixel).
+    textes: [['#o-tours legend', 161.2, 198, 26.2, 600, -.4], ['#o-difficulte legend', 560, 200, 23.6, 600, 0], ['#o-saison legend', 189, 337, 41, 600, -1.9],
       ['#o-moment legend', 193, 468, 33.2, 600, -3], ['#o-meteo legend', 206.5, 630, 40, 600, -2.6], ['#p-force-pluie-titre', 84, 34, 22.5, 500, -.8], ['#p-vent-titre', 71, 30, 22.5, 500, 0]]
   };
   // Accueil : trois lames superposées, dont celle qu'on choisit s'allume, et l'arche des courses qui part de la première.
@@ -120,8 +121,9 @@
   const TITRES = [[SOLO + ' .mode-libelle', 229, 372, 74, 600, -9.3, SOLO], [MULTI + ' .mode-libelle', 167, 545, 44.8, 600, -9.7, MULTI], [REGLER + ' .mode-libelle', 166, 690, 48, 600, -11.6, REGLER]];
   const PIED = [[48, 'Entrée · Choisir'], [246, 'Échap · Retour']];
   const modes = liste => liste.map(([nom, coins, x, base, corps, graisse, angle, rayons = [5, 13, 13, 4]]) => ({ c: ['[data-aller="' + nom + '"]', coins, 0, graisse, false, rayons], t: ['[data-aller="' + nom + '"] .mode-libelle', x, base, corps, graisse, angle, '[data-aller="' + nom + '"]'] }));
+  // 0.2.512 (15/12/2026) : « Route sans fin » remonte de 3,8 px (translation mesurée au quart de pixel sur la maquette 01).
   const SOLOS = modes([['course', [[559,208],[811,179],[787,262],[518,309]], 613, 252, 39.9, 600, -7.5, [27, 16, 17, 7]], ['championnat', [[811,180],[1092,170],[1068,244],[790,261]], 845, 226, 31.7, 600, -2.5],
-    ['chrono', [[1093,172.5],[1312,190.5],[1289,255],[1071,244]], 1143, 218.6, 30.1, 600, 4.2], ['sans-fin', [[1314,193],[1530,237],[1511,296.5],[1292,256]], 1337, 239, 25.8, 600, 10.8, [5, 18, 9, 4]]]);
+    ['chrono', [[1093,172.5],[1312,190.5],[1289,255],[1071,244]], 1143, 218.6, 30.1, 600, 4.2], ['sans-fin', [[1314,193],[1530,237],[1511,296.5],[1292,256]], 1337, 235.2, 25.8, 600, 10.8, [5, 18, 9, 4]]]);
   const DUOS = modes([['duo', [[559,208],[950,171],[926,249],[518,309]], 668, 246, 40.9, 600, -6.3, [27, 16, 17, 7]], ['enligne', [[953,171],[1312,190.5],[1289,255],[929,249]], 1050, 223, 34, 500, 2.4]]);
   const accueil = (groupe, arche) => ({ separees: true, eclats: [[1546, 64, 470, .97]], tonPlaques: [1, 1.35], tonChoisi: [1, 1.14], lames: lamesAccueil(arche), traits: [[201.7, 318, 185, 388, 1.7]], commandes: [...groupe.map(g => g.c), ...LAMES], textes: [...groupe.map(g => g.t), ...TITRES], pied: PIED });
   // Circuit : la liane du logo devient l'arche des étapes ; en bas, une pente de verre porte le retour, les jauges et la suite.
@@ -145,10 +147,13 @@
       { couche: 1.1, liane: true, dessous: 0, ombre: 0, entier: lisser([[0,820.6],[25,808],[50,799.2],[75,793.2],[100,789],[150,784.4],[200,782.4],[250,782.4],[300,784.6],[350,787.4],[350,788.6],[300,786.4],[250,785],[200,785.4],[150,787.6],[100,792.4],[75,796.4],[50,802],[25,810.4],[0,822.4]]), feux: [[112,789,70,1.1], [205,784,80,.7]] },
       { couche: 1.3, ton: [.5, 1.12], commande: '#b-precedent', dessous: 0, ombre: 6, entier: lisser([[-40,930],[0,885],[25,866],[50,848],[75,835],[100,827],[125,822.6],[150,820],[190,818.8],[225,819.4],[250,822],[275,828],[290,834],[300,839.6],[325,855.6],[350,870],[375,880],[400,887],[430,891.6],[467,893.8],[533,895],[620,895.6],[760,894],
         [760,896.4],[620,899],[400,900],[300,900.2],[250,901],[200,903],[150,908],[100,916.6],[50,928],[25,936.8],[-40,968]]), cartouche: true, feux: [[90,830,62,.62], [30,862,60,.30]], vifs: [[90,830,90,.9]] },
-      { couche: 2, ton: [.8, .92], commande: '#p-apercu-prec', dessous: 12, cartouche: true, entier: lisser([[226,476],[235,462],[247,451],[260,445.4],[273,443.2],[290,442.6],[298,443.2],[302.4,447],[302.2,453],[297,470],[288,497],[280,519],[276,525],[269,527.4],[250,527.8],[232,527.6],[222,524.4],[216,518],[214.2,510],[217,499],[226,476]]), feux: [[219,514,21,1], [240,528,21,.58], [244,453,23,.09]], vifs: [[219,514,50,1.1], [250,528,50,1], [260,446,50,1], [300,460,50,.9]] },
-      { couche: 2, ton: [2.4, .92], commande: '#p-apercu-suiv', dessous: 12, cartouche: true, entier: lisser([[1438,452],[1440.6,446],[1446,443],[1458,442.6],[1474,443.6],[1486,449],[1494.5,459],[1498.5,473],[1499.6,490],[1498,507],[1493.5,519],[1485,526],[1472,528.6],[1450,529.4],[1434,529],[1427,526.4],[1425,520],[1427,505],[1432,478],[1438,452]]), feux: [[1496,512,22,.95], [1468,529,22,.6], [1484,448,23,.08]], vifs: [[1496,512,50,1.1], [1468,529,50,1], [1480,446,50,1], [1432,480,50,.9]] }
+      { couche: 2, ton: [.8, .92], commande: '#p-apercu-prec', clicEntier: true, dessous: 12, cartouche: true, entier: lisser([[226,476],[235,462],[247,451],[260,445.4],[273,443.2],[290,442.6],[298,443.2],[302.4,447],[302.2,453],[297,470],[288,497],[280,519],[276,525],[269,527.4],[250,527.8],[232,527.6],[222,524.4],[216,518],[214.2,510],[217,499],[226,476]]), feux: [[219,514,21,1], [240,528,21,.58], [244,453,23,.09]], vifs: [[219,514,50,1.1], [250,528,50,1], [260,446,50,1], [300,460,50,.9]] },
+      { couche: 2, ton: [2.4, .92], commande: '#p-apercu-suiv', clicEntier: true, dessous: 12, cartouche: true, entier: lisser([[1438,452],[1440.6,446],[1446,443],[1458,442.6],[1474,443.6],[1486,449],[1494.5,459],[1498.5,473],[1499.6,490],[1498,507],[1493.5,519],[1485,526],[1472,528.6],[1450,529.4],[1434,529],[1427,526.4],[1425,520],[1427,505],[1432,478],[1438,452]]), feux: [[1496,512,22,.95], [1468,529,22,.6], [1484,448,23,.08]], vifs: [[1496,512,50,1.1], [1468,529,50,1], [1480,446,50,1], [1432,480,50,.9]] }
     ],
     traits: [[297, 222, 274, 293, 1.7], [55, 314, 42, 353.5, 1], [1507, 311.5, 1495, 351, 1], [657, 822, 644.6, 866, .7], [964, 815.5, 951.6, 861, .7]],
+    // 0.2.512 (15/12/2026) : boîte de 41 px de chaque chevron, posée sur sa ligne médiane relevée dans la maquette 02.
+    // Centrés dans le bouton, dessous de 12 px compris, ils tombaient 3 à 4 px trop bas, et le ‹ 4 px trop à gauche.
+    boites: [['#p-apercu-prec .fv-icone', 243, 461, 41, 41, '#p-apercu-prec'], ['#p-apercu-suiv .fv-icone', 1443, 461, 41, 41, '#p-apercu-suiv']],
     // Jauges : remplissage lu sur la page, cinq cases ; première case, pas d'une case à l'autre, taille et inclinaison.
     jauges: [['#jauge-vitesse', 424.5, 851.6, 38.9, 0, 34, 12.6, 5], ['#jauge-technique', 707.2, 851.8, 39.4, -.7, 34, 12.2, 5], ['#jauge-relief', 1010.4, 844.4, 37, -2.4, 32.4, 12.6, 5]],
     commandes: [
@@ -230,7 +235,9 @@
       corps: lisser([[-40,891],[0,873.4],[25,861.7],[50,854.3],[75,851],[100,849],[125,848.3],[150,850],[200,856.7],[250,866],[300,878.7],[350,890.8],[400,902.8],[450,912.8],[500,922.8],[566.7,936],[640,949]]).concat([[640,1000],[-40,1000]]),
       feux: [[120,849,80,1.05], [220,861,70,.85], [320,884,70,.55], [40,857,45,.35]] }
   ];
-  const ETIQUETTES_PAUSE = [[REPRENDRE + ' .fv-etiquette', 200, 273.4, 42, 600, -4.35, REPRENDRE], [STANDS + ' .fv-etiquette', 216, 405, 41.1, 600, -4.3, STANDS], [OPTIONS + ' .fv-etiquette', 212, 541.8, 37.5, 600, -6.3, OPTIONS]];
+  // 0.2.512 (15/12/2026) : les trois étiquettes tombaient 3 à 4 px trop bas (Stratégie de stand, 4 px trop à gauche) ; recalées
+  // de la translation mesurée au quart de pixel sur la maquette 05, identique sur leurs deux moitiés.
+  const ETIQUETTES_PAUSE = [[REPRENDRE + ' .fv-etiquette', 198.5, 270.2, 42, 600, -4.35, REPRENDRE], [STANDS + ' .fv-etiquette', 220.2, 401.2, 41.1, 600, -4.3, STANDS], [OPTIONS + ' .fv-etiquette', 210.2, 538, 37.5, 600, -6.3, OPTIONS]];
   const COMMANDES_PAUSE = [[REPRENDRE, [[0,290],[541,200],[516,294],[0,385]], 0, 700, 'lame'], [STANDS, [[0,440],[607,317],[575,416],[0,530]], 0, 700, 'lame'], [OPTIONS, [[0,570],[570,450],[543,541],[0,670]], 0, 700, 'lame']];
   const PNEU = n => '#pneus-stands .options > fieldset > label:nth-of-type(' + n + ')', LIBRES_PAUSE = ['#pause-options button', '#b-poste-radio', '.fv-pause-etats'];
   // La forêt de la maquette 05 est dans l'ombre derrière les commandes et sous la canopée : gauche, haut, droite, bas du
@@ -262,6 +269,12 @@
         const boite = 'position:absolute!important;left:' + g + 'px!important;top:' + h.toFixed(1) + 'px!important;width:' + (Math.max(...x) - g) + 'px!important;height:' + (Math.max(...y) - h).toFixed(1) + 'px!important;margin:0!important;right:auto!important;bottom:auto!important;';
         const texte = corps ? 'font:italic ' + graisse + ' ' + corps + 'px/1 var(--fv-interface)!important;letter-spacing:-.01em;' : '';
         regles.push(zone + choix + '{' + boite + (choix.includes('label') ? '' : texte) + '--fv-pente:' + a.toFixed(2) + 'deg}');
+        // Le contour réel des flèches est courbe. Préparer une seule fois la zone du pointeur dans le repère du bouton.
+        const contour = mode === 'lame' && e.lames.find(l => l.commande === choix && l.clicEntier)?.entier;
+        if (contour) {
+          const points = contour.map(([u, v]) => (u - g).toFixed(2) + 'px ' + (v - h).toFixed(2) + 'px');
+          regles.push(zone + choix + '::before{--fv-contour:polygon(' + points.join(',') + ')}');
+        }
         // Un bouton penché emporte son texte ; sa zone de clic, déjà taillée à l'écran, reçoit la rotation inverse.
         if (corps && !mode && !choix.includes('label') && !hotes.has(choix) && Math.abs(a) > .2) regles.push(zone + choix + '{transform:rotate(' + a.toFixed(2) + 'deg)!important;transform-origin:50% 50%!important}' + zone + choix + '::before{transform:rotate(' + (-a).toFixed(2) + 'deg)!important}');
         if (choix.includes('label')) regles.push(zone + choix + ' span{' + texte + 'transform:rotate(' + a.toFixed(2) + 'deg)}');

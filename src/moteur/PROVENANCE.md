@@ -1,5 +1,11 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.514 intègre les 35 modules verrouillés de FERRO 0.3.94 construits le 15/12/2026 sur la base de `240579b` avec modifications locales. La prépasse des découpes allège les échanges entre sommets et fragments. Les feuilles doubles peuvent partager les positions en prépasse. Les empreintes de `FERRO.lock.json` identifient chaque module.
+
+BITUME 0.2.513 intègre les 35 modules verrouillés de FERRO 0.3.93 construits le 15/12/2026 sur la base de `240579b` avec modifications locales. La variante WebGPU de la passe photo pour les lots rigides à teinte lissée concerne notamment le sol et la chaussée. Les empreintes de `FERRO.lock.json` identifient chaque module.
+
+BITUME 0.2.512 intègre les 35 modules verrouillés de FERRO 0.3.92, construits localement le 15/12/2026 depuis `ferro-roche` sur la base de `240579b` avec modifications locales. Les empreintes de `FERRO.lock.json` identifient les sources intégrées. En WebGPU, la bibliothèque regroupe les matières par résolution depuis la 0.3.91. La 0.3.92 spécialise l’éclairage des lots composés uniquement de feuilles découpées de matière 27.125. Le test de couverture, les ombres, les lots mixtes et WebGL2 gardent le chemin général.
+
 BITUME 0.2.500 intègre les 35 modules verrouillés de FERRO 0.3.84, révision locale `240579b`. Le grain de la gomme suit les trois axes de la roue. Les fonds des cadrans reçoivent un reflet indépendant et une ombre au bord de la lunette.
 
 BITUME 0.2.499 intègre les 35 modules verrouillés de FERRO 0.3.83, révision locale `01df256`. Les pneus reflètent la voûte sur la gomme usée ou mouillée, les pièces métalliques gardent leur sens d’usinage au braquage et le relief du bitume s’atténue avec la distance.

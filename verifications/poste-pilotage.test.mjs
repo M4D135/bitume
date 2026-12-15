@@ -25,6 +25,81 @@ test('chaque pièce livrée a son groupe et une matière', () => {
   for (const n of ['coque', 'cadrans', 'volant', 'gants', 'retroviseurs', 'suspension', 'pneus'])
     for (const p of B.poste[n].creer({})) { assert(Number.isFinite(p.mat), p.nom); assert(p.couleur.length >= 3, p.nom); }
 });
+test('chaque roue assemblée conserve sa bande de contact sur tout le tour et ses flancs', () => {
+  const H = P.creer({});
+  for (const cote of ['g', 'd']) {
+    const roue = H.pieces.filter(p => p.g.nom === 'roue-' + cote && p.objet.shape.startsWith('bitume-poste-pneus-'));
+    assert(roue.some(p => p.objet.mat === 7.25), 'flanc');
+    const bande = roue.find(p => p.objet.mat === 7);
+    assert(bande && bande.objet.s[2] > .22, 'bande de contact');
+    const angles = new Set();
+    for (const tri of formes.get(bande.objet.shape)) for (const [x, y] of tri.slice(0, 3)) {
+      angles.add(Math.floor((Math.PI + Math.atan2(y, x)) * 16 / Math.PI) % 32);
+    }
+    assert.equal(angles.size, 32, 'tour complet');
+  }
+});
+test('le grain de la bande de roulement revient au séchage sans modifier les flancs ni les rainures', () => {
+  const H = P.creer({}), I = [1,0,0, 0,1,0, 0,0,1];
+  const pneus = H.pieces.map(p => p.objet).filter(o => o.shape.startsWith('bitume-poste-pneus-'));
+  const bandes = pneus.filter(o => o.mat === 7), flancs = pneus.filter(o => o.mat === 7.25);
+  assert.equal(bandes.length, 2);
+  for (const mouille of [0, .8, .05]) {
+    const sortie = [];
+    P.poser(H, I, { p: [0,0,0] }, sortie, { volant: 0, passage: 0, mouille }, 'pluie');
+    assert(bandes.every(o => sortie.includes(o) && o.mat === (mouille > .05 ? 7 : 7.25)));
+    assert(flancs.every(o => o.mat === 7.25));
+    assert.equal(sortie.filter(o => o.shape.startsWith('bitume-poste-sculpture-pluie-') && o.mat === 7).length, 2);
+  }
+});
+test('la bande se mouille progressivement sans dérive de couleur ni contamination du second pilote', () => {
+  const H = P.creer({}), voisin = P.creer({}), I = [1,0,0, 0,1,0, 0,0,1];
+  const bandes = h => h.pieces.map(p => p.objet).filter(o => o.mat === 7 && o.shape.startsWith('bitume-poste-pneus-'));
+  const a = bandes(H), b = bandes(voisin), sec = a.map(o => o.color.slice()), tampons = a.map(o => o.color);
+  const poser = mouille => {
+    P.poser(H, I, { p: [0,0,0] }, [], { volant: 0, passage: 0, mouille }, 'pluie');
+    return a.map(o => o.color.slice());
+  };
+  const trempe = poser(1), milieu = poser(.5);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(a[i].color, tampons[i]);
+    assert.deepEqual(b[i].color, sec[i]);
+    for (let k = 0; k < 3; k++) {
+      assert.ok(trempe[i][k] > 0 && trempe[i][k] < sec[i][k]);
+      assert.ok(Math.abs(2 * milieu[i][k] - sec[i][k] - trempe[i][k]) < 1e-10);
+    }
+  }
+  assert.deepEqual(poser(2), trempe);
+  assert.deepEqual(poser(.5), milieu);
+  assert.deepEqual(poser(0), sec);
+});
+test('les perles laissent voir la livrée sans recolorer leurs éclats ni les pneus', () => {
+  const creer = couleur => P.creer({ couleur, seconde: [.84,.79,.69] });
+  const rouge = creer([.8,.02,.01]), bleu = creer([.01,.02,.8]);
+  let laque = 0, gomme = 0, reflets = 0;
+  assert.equal(rouge.perles.length, bleu.perles.length);
+  for (let i=0; i<rouge.perles.length; i++) {
+    const rayon = rouge.perles[i], a = rayon.objet, b = bleu.perles[i].objet;
+    assert.equal(a.shape, b.shape);
+    assert.equal(a.mat, a.emissive ? 1.25 : 19.375);
+    assert.equal(a.mat, b.mat);
+    if (a.emissive || rayon.g.nom.startsWith('roue-')) {
+      assert.deepEqual(a.color, b.color);
+      if (a.emissive) reflets++;
+      else gomme++;
+    } else if (a.color[0] !== b.color[0]) {
+      assert(a.color[0] > a.color[2] && b.color[2] > b.color[0]);
+      laque++;
+    }
+  }
+  assert(laque && gomme && reflets);
+});
+test('les bandes de la coque suivent la couleur secondaire sans perdre leur patine', () => {
+  const teintes = P.creer({ couleur: [.7,.03,.01], seconde: [.05,.06,.8] }).pieces
+    .map(p => p.objet).filter(p => p.shape.startsWith('bitume-poste-coque-') && p.mat === 17.125 && p.color[2] > .5);
+  assert(new Set(teintes.map(p => p.color[2])).size >= 3);
+});
+
 test('les deux glaces ont quatre coins et sont devant l\'œil', () => {
   const g = Object.values(P.glaces); assert.equal(g.length, 2);
   for (const q of g) { assert.equal(q.coins.length, 4); for (const v of q.coins) assert(v[0] > P.OEIL[0], 'glace derrière l\'œil'); }
@@ -45,6 +120,11 @@ test('les matières du poste suivent la livrée et conservent les reflets des pi
   const miroir = liste => liste.filter(p => p.shape.startsWith('bitume-poste-retroviseurs-') && p.mat === 17.125);
   assert(miroir(a).length && miroir(a).every(p => p.color[0] > p.color[2]));
   assert(miroir(b).length && miroir(b).every(p => p.color[0] < p.color[2]));
+  const retour = liste => liste.find(p => p.shape.startsWith('bitume-poste-coque-') && p.mat === 17.25);
+  assert(retour(a).color[0] > retour(a).color[2] && retour(b).color[0] < retour(b).color[2]);
+  const chrome = liste => liste.filter(p => p.shape.startsWith('bitume-poste-retroviseurs-') && p.mat === 17.375);
+  assert(chrome(a).length && chrome(a).every(p => !p.emissive));
+  assert.deepEqual(chrome(a).map(p=>p.color), chrome(b).map(p=>p.color));
 });
 
 test('le cuir mat, la patine et le lustre du volant restent distincts sans lumière émise', () => {
@@ -62,7 +142,8 @@ test('chaque glace renvoie son côté de piste et les deux couvrent le poursuiva
     const [x, y, z] = d.map((q, i) => (q - 2 * dot * n[i]) / l);
     assert.ok(x < -.95 && y < 0 && y > -.11, 'angle de la piste derrière');
     assert.ok(z * Math.sign(glace.c[2]) > .10, 'ouvrir la vue côté extérieur');
-    assert.ok(Math.abs(Math.atan2(z, -x)) < 12 * Math.PI / 180, 'garder la voie centrale');
+    const angle = Math.abs(Math.atan2(z, -x)) * 180 / Math.PI;
+    assert.ok(Math.abs(2 * (13 - angle) - 14) < 1e-6, 'recouvrement arrière de 14° pour deux champs de 26°');
   }
 });
 
@@ -73,5 +154,83 @@ test('les trois fonds de cadran gardent chacun leur propre centre de réflexion'
   for (const p of fonds) {
     assert.ok(p.shape.startsWith('bitume-poste-cadrans-'));
     assert.ok(!p.emissive && p.s[1] > .035 && p.s[1] < .11);
+  }
+});
+
+test('les deux poignets restent emboîtés dans les manchettes au braquage et au changement de rapport', () => {
+  const H = P.creer({}), I = [1,0,0, 0,1,0, 0,0,1], ev = { p: [0,0,0] };
+  const attaches = B.poste.gants.creer().filter(p => p.poignet);
+  assert.equal(attaches.length, 2);
+  assert.equal(new Set(attaches.map(p => p.groupe)).size, 2);
+  const position = (g, q) => g.place.map((p, k) => p + q.reduce((s, v, i) => s + (v - g.pivot[i]) * g.m[3 * i + k], 0));
+  const distance = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
+  for (const piece of attaches) {
+    // L'ancrage est bien le centre du maillage du revers, pas un point arbitraire sur le dos du gant.
+    assert.ok(piece.tri.some(t => t.slice(0, 3).some(q => distance(q, piece.poignet) < 1e-8)));
+    const cote = piece.groupe.at(-1), bras = H.groupes.get('bras-' + cote), avant = H.groupes.get('avant-bras-' + cote);
+    const main = H.groupes.get(piece.groupe);
+    for (let i = -20; i <= 20; i++) for (const passage of [0, .18, .5, .82, 1]) {
+      P.poser(H, I, ev, [], { volant: i / 20, passage }, 'pluie');
+      assert.ok(main.visible && bras.visible && avant.visible);
+      const poignet = position(main, piece.poignet), coude = avant.place;
+      assert.ok(distance(position(bras, [.40, 0, 0]), coude) < 1e-6);
+      assert.ok(distance(position(avant, [.365, 0, 0]), poignet) < 1e-6, 'poignet ' + cote + ', volant ' + i / 20 + ', passage ' + passage);
+    }
+  }
+  P.poser(H, I, { ...ev, pilote: { dehors: true } }, [], { volant: 1 }, 'pluie');
+  for (const g of H.liste.filter(g => /^(?:main|bras|avant-bras)-/.test(g.nom))) assert.equal(g.visible, false);
+});
+
+test('les deux calottes de chaque coude se recouvrent même en flexion', () => {
+  // Les deux repères rigides partagent le centre du coude à toutes les poses.
+  // Vérifier aussi la matière autour du centre, sur les triangles du jeu.
+  const H = P.creer({});
+  const produit = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const vecteur = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const moins = (a,b) => a.map((v,k) => v-b[k]);
+  function distance([a,b,c], rayon) {
+    const u = moins(b,a), v = moins(c,a), p = vecteur(rayon,v), det = produit(u,p);
+    if (Math.abs(det) < 1e-12) return Infinity;
+    const t = a.map(x => -x), q = vecteur(t,u);
+    const i = produit(t,p)/det, j = produit(rayon,q)/det, d = produit(v,q)/det;
+    return i >= -1e-8 && j >= -1e-8 && i+j <= 1+1e-8 && d >= 0 ? d : Infinity;
+  }
+  for (const cote of ['g','d']) for (const [groupe, x, sens] of [['bras-', .4, 1], ['avant-bras-', 0, -1]]) {
+    const faces = [];
+    for (const { g, o, objet } of H.pieces) if (g.nom === groupe+cote) {
+      for (const t of formes.get(objet.shape)) {
+        const face = t.slice(0,3).map(v => v.map((a,k) => a*objet.s[k]+o[k]-(k === 0 ? x : 0)));
+        if (face.some(v => sens*v[0] >= -1e-6)) faces.push(face);
+      }
+    }
+    for (let i=0; i<96; i++) {
+      const z = i/95, r = Math.sqrt(1-z*z), a = i * 2.399963;
+      const rayon = [sens*z, r*Math.cos(a), r*Math.sin(a)];
+      const d = faces.reduce((best, f) => Math.min(best, distance(f,rayon)), Infinity);
+      assert.ok(d > .045 && d < .065, groupe+cote+' rayon '+i+' à '+d+' m');
+    }
+  }
+});
+
+test('la toile plissée et sa couture forment une surface fermée qui se resserre au poignet', () => {
+  const H = P.creer({});
+  for (const cote of ['g', 'd']) {
+    const pieces = H.pieces.filter(p => p.g.nom === 'avant-bras-' + cote);
+    assert.ok(pieces.some(p => p.objet.shape.includes('couture')));
+    const aretes = new Map(), rayons = [];
+    for (const { o, objet } of pieces) {
+      for (const t of formes.get(objet.shape)) {
+        const points = t.slice(0, 3).map(v => v.map((x, k) => x * objet.s[k] + o[k]));
+        const cles = points.map(v => v.map(x => Math.round(x * 1e6)).join(','));
+        for (let i = 0; i < 3; i++) {
+          const cle = [cles[i], cles[(i + 1) % 3]].sort().join('|');
+          aretes.set(cle, (aretes.get(cle) || 0) + 1);
+          const [x, y, z] = points[i];
+          if (x >= .365 - 1e-8) rayons.push(Math.hypot(y, z));
+        }
+      }
+    }
+    assert.ok(aretes.size > 0 && [...aretes.values()].every(n => n === 2), 'pas de fente le long des bandes');
+    assert.ok(rayons.length && Math.max(...rayons) < .023, 'bout de manche plus petit que le revers en cuir');
   }
 });

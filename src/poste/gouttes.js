@@ -259,7 +259,7 @@
       if (!pieces) {
         const source = surfaces[support.si], nom = 'gouttes-' + (source.nom || support.si) + '-' + support.si;
         pieces = [
-          { nom, tri: [], mat: 1.25, couleur: [.20, .19, .18], groupe: source.groupe },
+          { nom, tri: [], mat: 1.25, couleur: [.20, .19, .18], groupe: source.groupe, support: support.si },
           { nom: nom + '-eclats', tri: [], mat: 1.25, couleur: [.78, .74, .66], groupe: source.groupe }
         ];
         maillages.set(support.si, pieces); sorties.push(...pieces);

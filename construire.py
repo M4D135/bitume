@@ -117,8 +117,9 @@ MODULES = [
     'poste/herbe-bord-c.js', 'poste/feuilles-route-c.js', 'poste/herbe-haute-seche-c.js',  # premier plan de l'Accueil
     'poste/roue.js', 'poste/train.js',  # avant la voiture : jante et suspensions des maquettes
     'pneus-lettrage.js',  # marquages en relief des roues proches
+    'poste/coque.js',  # avant la voiture : sa tôle porte le pied du saute-vent commun (0.2.512)
     'voiture.js',
-    'poste/coque.js', 'poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',
+    'poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'poste/gants.js', 'poste/retroviseurs.js',
     'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/lisiere.js', 'poste/sousbois.js', 'poste/feuilles.js', 'poste/glissiere.js', 'poste/bord-piste.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'poste/rochers.js', 'poste/flaques.js', 'poste/lointains.js', 'lisiere-route.js',  # pièces du poste de pilotage (maquette FerroView 05)
     'poste-pilotage.js',  # assemblage du poste pour la vue cockpit, caméra de la maquette
     'garage.js',
@@ -148,6 +149,7 @@ MODULES = [
     # cadence d'affichage : période de l'écran, pas fixes verrouillés, diviseur d'images (lue par la boucle de jeu.js)
     'cadence.js',
     'graphismes.js',
+    'textures.js',
     'budget-triangles.js',  # gouverneur d'équilibrage des triangles par position (mission du 6 décembre 2026)
     'detail-peripherique.js',
     'visibilite-raycast.js',
@@ -162,6 +164,7 @@ MODULES = [
     'ferroview-ui.js',  # véritables commandes DOM, coordonnées communes avec les volumes FERRO
     'ferroview-releves.js',  # contours, coins et textes relevés sur les maquettes
     'ferroview-verre.js',  # verre liquide des panneaux, posé au pixel sur la scène
+    'ferroview-carte.js',  # maquettes WebGPU du carrousel
     'ferroview-scene.js',  # présentation 3D expérimentale des cinq maquettes approuvées
     'banc-configuration.js', 'autoconfig.js',
     'commandes-volant.js',

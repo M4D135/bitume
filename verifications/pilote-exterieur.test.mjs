@@ -121,14 +121,39 @@ test('630 poses : segments de 33/27 cm, coudes repliés dans la cuve et matrices
   }
 });
 
+// Les manches ont des calottes au-delà des pivots. Le coude est la réunion des
+// anneaux de deux manches, et la manchette dépasse le poignet de 15 mm.
+function pivotsManche(o) {
+  const f = V.FORMES[o.shape.slice('bitume-'.length)];
+  assert.match(o.shape, /^bitume-pilote-(humerus|avant-bras)(-simple)?$/);
+  assert.deepEqual(Array.from(o.s), Array.from(f.taille), 'aucune déformation du maillage');
+  const axe = V.euler(...o.r)[1], longueur = o.shape.includes('humerus') ? .33 : .27;
+  const sommets = f.tri.flatMap(t => t.slice(0, 3));
+  return [0, longueur].map(y => {
+    const anneau = sommets.filter(p => Math.abs(p[1] * o.s[1] + f.centre[1] - y) < 1e-11);
+    assert.ok(anneau.length >= 10, 'anneau présent à chaque pivot');
+    for (const k of [0, 2]) {
+      const valeurs = anneau.map(p => p[k] * o.s[k]);
+      proche(Math.min(...valeurs) + Math.max(...valeurs), 0);
+      assert.ok(Math.max(...valeurs) > .03, 'épaisseur réelle du membre');
+    }
+    return Array.from(o.p, (p, k) => p + axe[k] * (y - f.centre[1]));
+  });
+}
+
 test('les trois LOD conservent les mêmes articulations et transformations des bras', () => {
   const mod = modele(), ev = pose(); ev.pilote.volant = -.6; ev.pilote.passage = .42;
   const valeurs = [], tetes = [];
   for (let n = 0; n < options.length; n++) {
     dessiner(mod, ev, options[n]);
     const rig = mod.objetsRendu.pilote, variante = [0, 6, 2][n], table = mod.objetsRendu.tables[[0, 12, 4][n]];
-    valeurs.push(['bras-0', 'avant-bras-0', 'coude-0', 'bras-1', 'avant-bras-1', 'coude-1'].map(nom => {
-      const o = role(rig, variante, nom); return [Array.from(o.p), Array.from(o.r), Array.from(o.s)];
+    valeurs.push([0, 1].map(cote => {
+      const haut = role(rig, variante, 'bras-' + cote), bas = role(rig, variante, 'avant-bras-' + cote);
+      const [epaule, coude] = pivotsManche(haut), [pli, poignet] = pivotsManche(bas);
+      proche(distance(coude, pli), 0);
+      // Le nombre de facettes change la boîte en Z. L'échelle de chaque
+      // maillage est contrôlée ci-dessus et tous les pivots doivent coïncider.
+      return [epaule, coude, poignet, ...[haut, bas].map(o => [Array.from(o.p), Array.from(o.r), o.s[0], o.s[1]])];
     }));
     const index = Array.from(table.tete).findIndex(Boolean);
     assert.ok(index >= 0); tetes.push(Array.from(table.objets[index].r));
@@ -139,13 +164,19 @@ test('les trois LOD conservent les mêmes articulations et transformations des b
 
 test('les volumes des bras rejoignent les articulations sous toute attitude de caisse', () => {
   const mod = modele(), ev = pose(); ev.pilote.volant = .7; ev.pilote.passage = .55;
-  dessiner(mod, ev);
-  const R = mod.objetsRendu.pilote, caisse = V.attitude(ev.cap, ev.tangage, ev.roulis);
-  for (const piece of R.variantes[0].pieces.filter(p => p.de !== undefined)) {
-    const o = piece.objet, m = V.euler(...o.r);
-    for (const [index, signe] of [[piece.de, -1], [piece.a, 1]]) {
-      const attendu = V.mul(caisse, point(R.articulations, index));
-      for (let k = 0; k < 3; k++) proche(o.p[k] + signe * m[1][k] * o.s[1] / 2, ev.p[k] + attendu[k]);
+  for (const [i, variante] of [0, 6, 2].entries()) {
+    dessiner(mod, ev, options[i]);
+    const R = mod.objetsRendu.pilote, caisse = V.attitude(ev.cap, ev.tangage, ev.roulis);
+    const manches = R.variantes[variante].pieces.filter(p => p.de !== undefined);
+    assert.equal(manches.length, 4);
+    for (const piece of manches) {
+      const pivots = pivotsManche(piece.objet);
+      for (const [j, index] of [piece.de, piece.a].entries()) {
+        const local = point(R.articulations, index);
+        local[1] -= .10; // poste extérieur abaissé de 10 cm dans la coque courte
+        const attendu = V.mul(caisse, local);
+        for (let k = 0; k < 3; k++) proche(pivots[j][k], ev.p[k] + attendu[k]);
+      }
     }
   }
 });

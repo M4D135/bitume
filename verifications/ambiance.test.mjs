@@ -11,6 +11,20 @@ const copie = JSON.stringify(base);
 let controles = 0;
 const verifier = (nom, f) => { f(); controles++; console.log('ok ' + nom); };
 
+verifier('crépuscule couvert, reflets ambrés et lumière froide sous les arbres', () => {
+  for (const montagne of [false, true]) {
+    const e = A.creer(base, montagne), a = e.atmosphere;
+    A.appliquer(e, 'jour', 0, undefined, 1);
+    const midi = JSON.stringify(a);
+    A.appliquer(e, 'crepuscule', 0, undefined, 1);
+    assert.ok(a.ambient[2] > a.ambient[0] && a.skyTop[2] > a.skyTop[0]);
+    assert.ok(a.skyBottom[0] > 4 * a.skyBottom[2] && a.skyBottom[0] > .60);
+    assert.ok(a.sunColor[0] > 3 * a.sunColor[2] && a.fogDensity >= .002);
+    A.appliquer(e, 'jour', 0, undefined, 1);
+    assert.equal(JSON.stringify(a), midi, 'réglages du soir retirés à midi');
+  }
+});
+
 verifier('jour/nuit sur chaque circuit, sans modifier la météo ni la densité de brume', () => {
   for (const montagne of [false, true]) {
     const e = A.creer(base, montagne);

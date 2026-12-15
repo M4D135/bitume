@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {test} from 'node:test';
 const require=createRequire(import.meta.url);
-for(const f of ['carene.js','main.js','humain-donnees.js','humain-corps.js','voiture.js'])require('../src/'+f);
+for(const f of ['carene.js','main.js','humain-donnees.js','humain-corps.js','poste/coque.js','voiture.js'])require('../src/'+f);
 const C=globalThis.BITUME.carene,V=globalThis.BITUME.voiture;
 const cache=new Map();
 const mesh=nom=>{if(!cache.has(nom)){const f=V.FORMES[nom];assert(f,`forme absente : ${nom}`);
@@ -400,9 +400,24 @@ test('silhouette lointaine : ≤ 2 cm de la proche aux positions d\'anneaux, ≤
 test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  const mod=V.modele({couleur:[.8,.1,.1],numero:27});
  const ev={p:[0,0,0],cap:0,tangage:0,roulis:0,braquage:0,roule:0,v:0};
- const attendu={complet:[168,130481],moyen:[91,40695],simple:[42,21649]};
+ // Le vitrage commun remplace le fond opaque (480 triangles) et son filet (96).
+ // La vitre galbée et son jonc gardent respectivement 960 et 1 376 triangles.
+ // La peau et sa doublure épousent la coque du poste. Le jonc d'ouverture suit
+ // les 32 arêtes réelles du pourtour, sans courbe intermédiaire.
+ // Traverse et lèvre aux trois niveaux. Le casque ajoute 664 triangles de près,
+ // 608 à mi-distance (sans les rondelles, mais bandeau conservé), aucun de loin.
+ // Le cylindre plein du volant lointain est remplacé par un anneau ouvert.
+ assert.equal(V.FORMES['jante-simple'].tri.length,384);
+ const attendu={complet:[170,130884],moyen:[95,41689],simple:[44,22035+384]};
+ assert.equal(V.FORMES['robe-bulle'].tri.length,960);
+ assert.equal(V.FORMES['robe-jonc-bulle'].tri.length,1376);
  for(const detail of ['complet','moyen','simple']){
   const out=[];V.poser(mod,ev,out,{detail});
+  const variante=mod.objetsRendu.pilote.variantes[{complet:0,moyen:6,simple:2}[detail]];
+  for(const role of ['planche','casquette']){
+   const p=variante.pieces.find(v=>v.role===role);
+   assert(p&&p.objet.shape==='bevel'&&out.includes(p.objet),role+' de la colonne en '+detail);
+  }
   let n=0;for(const o of out)n+=V.FORMES[o.shape.replace(/^bitume-/,'')]?.tri.length??0;
   assert.deepEqual([out.length,n],attendu[detail],`comptes ${detail} : ${out.length} pièces, ${n} triangles`);
   assert(out.some(o=>/robe-/.test(o.shape)),`la robe est posée en ${detail}`);
@@ -410,7 +425,20 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  // Avant le 14/12/2026 (ancienne caisse) : 107 896 / 37 569 / 19 721 triangles. La robe pèse davantage de près (pneus, grains de
  // poussière allégés en course, tôles creusées autour des pneus avant) ; son lointain reprend ses grandes peaux entières.
  let total=0;for(const nom of Object.keys(V.FORMES))total+=V.FORMES[nom].tri.length;
- assert.equal(total,704914,'total de FORMES');
+ // Le capot court et la carrosserie historique ont chacun une cuve de 904 triangles.
+ // Une seule est montée sur la voiture et les comptes par niveau restent inchangés.
+ assert.equal(V.FORMES['cuve-longue'].tri.length,904);
+ assert.equal(V.FORMES.cuve.tri.length,904);
+ // Le dos et les jambes suivent la courbe de chaque siège. Les deux postures
+ // sont au catalogue, seule celle de la caisse montée est envoyée au rendu.
+ let secondePosture=0;
+ for(const nom of ['corps','bottines','cou','buste','buste-moyen','buste-simple']){
+   const n=V.FORMES['pilote-'+nom+'-robe'].tri.length;
+   assert.equal(n,V.FORMES['pilote-'+nom].tri.length,nom);
+   secondePosture+=n;
+ }
+ assert.equal(secondePosture,8924);
+ assert.equal(total-secondePosture-384,706221,'autres formes inchangées');
 });
 
 test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{
@@ -447,5 +475,14 @@ test('feu arrière à quinze cabochons, une commande aux trois niveaux de détai
    if(feuStop)assert(couleur[0]>repos[0],detail);
    else assert.deepEqual(couleur,repos,detail);
   }
+ }
+});
+
+test('les deux pattes des rétroviseurs rejoignent la tôle au pied du saute-vent',()=>{
+ const peau=[...mesh('robe-goutte-claire'),...mesh('robe-goutte-vive')].filter(t=>t.some(p=>p[0]>.74&&p[0]<1&&p[1]>.40));
+ const pattes=mesh('robe-retro-patte');
+ for(const cote of [-1,1]){
+  const tiges=pattes.filter(t=>t[0][2]*cote>0);
+  assert(tiges.some(t=>t.some((p,i)=>peau.some(f=>hit(p,t[(i+1)%3],f)))), 'patte sans contact, côté '+cote);
  }
 });

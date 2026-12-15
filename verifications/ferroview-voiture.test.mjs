@@ -73,4 +73,39 @@ verifier('caches du modèle préservés et application idempotente', () => {
   assert.deepEqual(F.compter(), { formes: 0, triangles: 0 });
 });
 
+verifier('les vues d’exposition partagent les mêmes profils sans changer le véhicule de course', () => {
+  require('../src/ferroview-geometrie.js');
+  require('../src/ferroview-scene.js');
+  const G = B.ferroviewGeometrie, formes = new Map(), prefixe = G.PREFIXE + 'accueil-';
+  let liste;
+  const renderer = { stats: { backend: 'test' }, updateShape() {}, setWorld() {}, setLots() {}, setNappes() {}, resize() {},
+    forme(nom, tri) { if (nom.startsWith(prefixe)) formes.set(nom, tri); },
+    draw(camera, objets) { liste = objets.slice(); } };
+  G.enregistrer(renderer);
+  assert.equal(G.enregistrer(renderer), false);
+  assert.ok(formes.has(prefixe + 'avant-lames') && formes.has(prefixe + 'goutte-claire'));
+  for (const [nom, triangles] of formes) {
+    assert.ok(triangles.length > 0);
+    for (const t of triangles) {
+      assert.ok(t.every(v => v.every(Number.isFinite)), nom);
+      for (let i = 3; i < 6; i++) assert.ok(Math.abs(Math.hypot(...t[i]) - 1) < 1e-6, nom);
+    }
+  }
+  const scene = B.ferroviewScene.installer({ actif: true, renderer, racine: { dataset: {} },
+    contours: () => [{ id: 'x', x: 20, y: 20, width: 280, height: 72, type: 'ribbon' }] });
+  try {
+    const afficher = ecran => {
+      assert.ok(scene.frame({ renderer, mode: 'menu', ecran }));
+      return liste.filter(o => String(o.shape).startsWith(prefixe));
+    };
+    const titre = afficher('titre');
+    assert.deepEqual(new Set(titre.map(o => o.shape)), new Set(formes.keys()));
+    assert.ok(!liste.some(o => o.shape === 'bitume-robe-avant-lames'), 'sans superposition');
+    assert.equal(afficher('reglages')[0], titre[0], 'la même monoplace dans les réglages');
+    assert.ok(!liste.some(o => o.shape === 'bitume-robe-avant-lames'));
+    assert.equal(afficher('titre')[0], titre[0], 'mêmes objets réutilisés');
+    assert.equal(JSON.stringify(V.FORMES), empreinteFormes, 'modèle de course intact');
+  } finally { scene.detruire(); }
+});
+
 console.log(`${controles} contrôles voiture d’exposition réussis.`);

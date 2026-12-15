@@ -11,7 +11,7 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', contexte);
 for (const nom of ['ferro/render-shared.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js', 'ferro/vehicle-dynamics.js',
-  'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'expressions-pilote.js', 'voiture.js'])
+  'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'expressions-pilote.js', 'poste/coque.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
 const V = contexte.BITUME.voiture;
 const formes = new Map(), geometrie = contexte.FRender.shared.geometry(false);
@@ -196,6 +196,40 @@ const etapes = [0, .08, .15, .25, .3, .45, .5, .65, .75, .85, .93, 1];
 const passages = [[-1, 0], [0, -1], [0, 1], [1, 0]];
 for (let n = 1; n < 6; n++) passages.push([n, n + 1], [n + 1, n]);
 
+test('le pilote garde ses deux longueurs de bras sur tout le trajet du levier', () => {
+  const modele = creer(), ev = pose(), A = modele.objetsRendu.pilote.articulations;
+  const longueur = i => Math.hypot(A[i + 3] - A[i], A[i + 4] - A[i + 1], A[i + 5] - A[i + 2]);
+  const sortie = [];
+  for (let v = -10; v <= 10; v++) for (const [rapportAvant, rapport] of passages) for (let i = 0; i <= 40; i++) {
+    Object.assign(ev.pilote, { volant: v / 10, rapportAvant, rapport, passage: i / 40 });
+    sortie.length = 0; V.poser(modele, ev, sortie);
+    for (const j of [0, 9]) {
+      assert.ok(Math.abs(longueur(j) - .33) < .0001 && Math.abs(longueur(j + 3) - .27) < .0001,
+        'bras ' + j / 9 + ' hors de portée ' + JSON.stringify(ev.pilote));
+    }
+  }
+});
+
+test('les manches touchent le torse, le coude et le gant aux trois niveaux de détail', () => {
+  const modele = creer(), ev = pose();
+  for (const detail of ['complet', 'moyen', 'simple']) {
+    const { sortie } = dessiner(modele, ev, detail);
+    const torse = build(triangles(sortie.find(o => /^bitume-pilote-(corps|buste)/.test(o.shape))));
+    for (const volant of [-1, 0, 1]) for (const passage of [0, .28, .59]) {
+      Object.assign(ev.pilote, { volant, passage });
+      const { pieces } = dessiner(modele, ev, detail);
+      const objet = nom => pieces.find(p => p.role === nom).objet;
+      for (const cote of [0, 1]) {
+        const bras = triangles(objet('bras-' + cote)), manche = build(triangles(objet('avant-bras-' + cote)));
+        const pose = detail + ' côté ' + cote + ' volant ' + volant + ' passage ' + passage;
+        assert.ok(crossing(bras, torse), 'épaule ' + pose);
+        assert.ok(crossing(bras, manche), 'coude ' + pose);
+        assert.ok(crossing(triangles(objet('gant-' + cote + '-0')), manche), 'poignet ' + pose);
+      }
+    }
+  }
+});
+
 test('volant fixé : moyeu, arbre, palier, planche et cuve sont réellement reliés dans les trois LOD', () => {
   const modele = creer(), ev = pose();
   let reference = null;
@@ -219,6 +253,24 @@ test('volant fixé : moyeu, arbre, palier, planche et cuve sont réellement reli
   }
 });
 
+test('traverse de la robe : montants intérieurs, sans traversée de la peau, du pilote ou du plancher', () => {
+  const modele = creer(), ev = pose();
+  for (const detail of ['complet', 'moyen', 'simple']) {
+    const { pieces, sortie } = dessiner(modele, ev, detail);
+    const piece = role => pieces.find(p => p.role === role).objet;
+    const obstacles = sortie.filter(o => /^bitume-(robe-(goutte-|fond-plat|bulle)|pilote-(corps|buste)|siege-|assise-pilote)/.test(o.shape))
+      .map(o => ({ nom: o.shape, arbre: build(triangles(o)) }));
+    assert.ok(obstacles.some(o => o.nom.includes('goutte-claire')));
+    assert.ok(obstacles.some(o => o.nom.includes('pilote-')));
+    assert.ok(crossing(triangles(piece('casquette')), build(triangles(piece('planche')))), 'lèvre fixée à la traverse');
+    for (const role of ['planche', 'casquette', 'support-volant-3', 'support-volant-4']) {
+      const t = triangles(piece(role));
+      assert.ok(t.flat().every(p => p[1] > .12), role + ' au-dessus du fond de cuve');
+      for (const o of obstacles) assert.ok(!crossing(t, o.arbre), detail + ' ' + role + '/' + o.nom);
+    }
+  }
+});
+
 test('rétroviseurs communs : chaque patte relie son boîtier à la carrosserie dans les trois LOD', { skip: 'anciens rétroviseurs sur patte : la robe des maquettes porte les siens (robe-retro, robe-retro-patte) depuis le 14/12/2026 ; contrôle à réécrire pour eux' }, () => {
   const modele = creer(), ev = pose();
   for (const detail of ['complet', 'moyen', 'simple']) {
@@ -228,6 +280,28 @@ test('rétroviseurs communs : chaque patte relie son boîtier à la carrosserie 
       const patte = triangles(piece('retro-patte'));
       assert.ok(crossing(patte, build(triangles(piece('retro-boitier')))), `patte du rétro ${k} fixée à son boîtier en ${detail}`);
       assert.ok(obstacles.some(o => crossing(patte, o.arbre)), `patte du rétro ${k} fixée à la carrosserie en ${detail}`);
+    }
+  }
+});
+
+test('dans le siège court, la direction ne traverse pas le torse aux trois niveaux de détail', () => {
+  const modele = creer(), ev = pose();
+  for (const detail of ['complet', 'moyen', 'simple']) {
+    const corps = dessiner(modele, ev, detail).sortie.find(o => /^bitume-pilote-(corps|buste.*)-robe$/.test(o.shape));
+    assert.ok(corps, 'la posture doit être celle de la coque courte');
+    const torse = build(triangles(corps));
+    for (let i = -10; i <= 10; i++) {
+      ev.pilote.volant = i / 10;
+      const { pieces } = dessiner(modele, ev, detail);
+      const direction = pieces.filter(p => /^(volant|branches|moyeu-)/.test(p.role));
+      assert.ok(direction.some(p => p.role === 'volant'));
+      const jante = build(triangles(direction.find(p => p.role === 'volant').objet));
+      const gants = pieces.filter(p => /^gant-[01]-0$/.test(p.role));
+      assert.equal(gants.length, 2);
+      for (const gant of gants)
+        assert.ok(!traversee(gant.objet, jante), detail + ' ' + gant.role + ' à ' + i / 10);
+      for (const p of direction)
+        assert.ok(!crossing(triangles(p.objet), torse), detail + ' ' + p.role + ' à ' + i / 10);
     }
   }
 });

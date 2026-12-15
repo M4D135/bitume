@@ -217,6 +217,7 @@ function bloc(debut, fin) {
   return source.slice(a, b);
 }
 const integration = new Function('B', `
+  const texturesImage = { profils: [], appliquer() { this.profils.push(reglages.sansReduction); } };
   const menusFerroview = false; let ferroviewUi = null, ferroviewScene = null;   // menus FerroView éteints, comme par défaut dans jeu.js
   const reglages = { qualite: 'auto' }, redimensions = [], ecouteurs = new Map(), elements = new Map();
   const $ = id => {
@@ -244,7 +245,7 @@ const integration = new Function('B', `
   ${bloc("  let ecran = 'chargement';", "  document.addEventListener('click', e => {")}
   ${bloc("  document.addEventListener('change', e => {", "  for (const nom of ['general', 'moteur', 'effets'])")}
   ecran = 'course';
-  return { palier, session, reglages, redimensions, aller, stockage, restaurerPalier, appliquerPalier, appliquerResolutionDifferee,
+  return { texturesImage, palier, session, reglages, redimensions, aller, stockage, restaurerPalier, appliquerPalier, appliquerResolutionDifferee,
     set empreinte(v) { empreinte = v; },
     images: (fps, n) => { for (let i = 0; i < n; i++) majPalier(session, 1 / fps); },
     // images de la cadence : intervalle sur la grille, période de l'écran, diviseur et travail du fil principal (s)
@@ -269,6 +270,15 @@ verifier('jeu : les réglages interrompent aussi une remontée presque acquise',
   jeu.aller('reglages'); jeu.aller('course');
   jeu.images(75, 599); assert.equal(jeu.palier.n, 2);
   jeu.images(75, 1); assert.equal(jeu.palier.n, 1);
+});
+verifier('jeu : Maximale active la foule et son propre profil de textures, Fine revient au réglage courant', () => {
+  const jeu = integration(globalThis.BITUME);
+  jeu.reglages.foule = 'off';
+  jeu.choisir('max');
+  assert.equal(jeu.reglages.foule, 'on');
+  jeu.choisir('high');
+  assert.equal(jeu.reglages.foule, 'profil');
+  assert.deepEqual(jeu.texturesImage.profils, ['oui', 'non']);
 });
 verifier('jeu : un choix manuel de qualité efface la charge précédente', () => {
   const jeu = integration(globalThis.BITUME);

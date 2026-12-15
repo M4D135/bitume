@@ -175,6 +175,30 @@ verifier('enregistrement idempotent et nombre de sommets compatible avec updateS
   for (const partie of ['route', 'bordures', 'socle']) assert.equal(formes.get(G.PREFIXE + 'trace-' + partie).length, t[partie].length);
 });
 
+verifier('les surfaces immuables sont réutilisées, le ciel sec change et le départ libère la mémoire', () => {
+  const origine = B.ferroviewDecor, lots = [];
+  const renderer = { stats: { backend: 'test' }, updateShape() {}, setWorld() {}, setLots() {}, resize() {}, draw() {},
+    setNappes(n) { lots.push(n); } };
+  B.ferroviewDecor = {
+    BUDGET: { formesPrivees: 0 }, construire: () => [],
+    nappes: (vallee, mouillee, dore) => [{ sommets: new Float32Array(13), indices: new Uint32Array(3), vallee, mouillee, dore }]
+  };
+  const scene = B.ferroviewScene.installer({ actif: true, racine: {dataset:{}}, renderer,
+    contours: () => [{ id: 'x', x: 20, y: 20, width: 280, height: 72, type: 'ribbon' }] });
+  try {
+    const afficher = (ecran, moment) => scene.frame({ renderer, ecran, mode: 'menu', etape: 1, conditions: { moment, meteo: 'soleil' } });
+    afficher('titre'); afficher('preparation', 'jour'); afficher('preparation', 'crepuscule');
+    afficher('titre'); afficher('preparation', 'jour');
+    assert.equal(lots.length, 5);
+    assert.equal(lots[1][0].dore, false); assert.equal(lots[2][0].dore, true);
+    assert.equal(lots[0], lots[3]); assert.equal(lots[1], lots[4]);
+    assert.equal(scene.stats().sols.reprises, 2);
+    assert.equal(scene.stats().sols.octets, 3 * 64);
+    scene.liberer(renderer);
+    assert.equal(scene.stats().sols.octets, 0);
+  } finally { scene.detruire(); B.ferroviewDecor = origine; }
+});
+
 verifier('la scène ne crée pas de séance et prouve le dessin après draw ; les formes stables ne sont pas réexpédiées', () => {
   const racine = { dataset: {} }, journal = [], renderer = { stats: { backend: 'test' }, updateShape() { journal.push('forme'); }, setWorld() { journal.push('monde'); },
     setNappes() { journal.push('nappes'); }, setLots() { journal.push('lots'); }, resize() {}, draw() { journal.push('draw'); assert.ok(!racine.dataset.fvRendu); } };

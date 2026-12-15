@@ -401,6 +401,8 @@
     const semis=DIFFERES.get(lot.preparerDetail);
     if(!semis)return {...lot,tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
     const type=lot.typeForet,v=lot.varianteForet,essence=TYPES[type];
+    // Même écorce du palmier dans les rétroviseurs que dans la vue principale.
+    const bois=lot.matBois??BOIS[type];
     const copie={...lot,lodBlend:false,objets:[],loin:[],tampon:null,tamponLoin:null,paquet:null,paquetLoin:null};
     let proche,loin,groupe;
     // Un seul modèle de bois et de feuillage par cellule évite des appels de
@@ -428,7 +430,7 @@
         const [rx,ry,rz]=r,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
         const ay=[cz*sy*sx-sz*cx,sz*sy*sx+cz*cx,cy*sx];
         function poser(age,position,rotation,echelle,teinte){
-          objets.push({shape:nom(essence,v,age,true),p:position,r:rotation,s:echelle,mat:BOIS[type],color:ECORCE[type]});
+          objets.push({shape:nom(essence,v,age,true),p:position,r:rotation,s:echelle,mat:bois,color:ECORCE[type]});
           if(!lot.nu)objets.push({shape:nom(essence,v,age,false),p:position,r:rotation,s:echelle,mat:27,color:teinte});
         }
         // Racines exactes au sol. Sur une forte pente le bois doit rester
@@ -456,6 +458,8 @@
   function attacher(lot,semis) {
     lot.lodBlend = true;
     const type=lot.typeForet,t=TYPES[type],e=ESSENCES[type],v=lot.varianteForet;
+    // Bois des parcelles reçues du préparateur, y compris les anciens semis sans variante.
+    const bois=lot.matBois??BOIS[type];
     let cacheLoin,cacheProche;
     function ouvrir(loin){
       const existant=(loin?cacheLoin:cacheProche)?.deref();
@@ -479,15 +483,15 @@
               // Mélèze : les détails alpins de coniferes-alpins (moyen, ou léger au
               // palier économique), squelette nu en hiver comme les caducs du décor.
               const detail=q==='low'?'leger':'moyen';
-              matiere(B.coniferesAlpins.nom(detail,v,'bois'),p,r,s,BOIS[type],ECORCE[type]);
+              matiere(B.coniferesAlpins.nom(detail,v,'bois'),p,r,s,bois,ECORCE[type]);
               if(!lot.nu)matiere(B.coniferesAlpins.nom(detail,v,'toutes'),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
             }else if(type===5){
               // Palmier : jamais nu (tropical), fût transformé et couronne riche.
-              matiere(nom(t,v,'adulte',true),p,r,s,BOIS[type],ECORCE[type]);
+              matiere(nom(t,v,'adulte',true),p,r,s,bois,ECORCE[type]);
               if(!lot.nu)matiere(nom(t,v,'adulte',false),p,r,s,27,col.map((x,k)=>x*a.teinte*.9*a.decal[k]));
             }else{
               const forme=partie=>B.botanique.nomForme(e,false,q,partie,v);
-              matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,BOIS[type],ECORCE[type]);
+              matiere(lot.nu?B.botanique.nomFormeNue(false,q,v,e):forme('bois'),p,r,s,bois,ECORCE[type]);
               if(!lot.nu){
                 matiere(forme('feuillage'),p,r,s,27,col.map((x,k)=>x*a.teinte*.84*a.decal[k]));
                 matiere(forme('clair'),p,r,s,27,col.map((x,k)=>x*a.teinte*(k===0?1.27:k===1?1.18:.96)*a.decal[k]));
@@ -495,7 +499,7 @@
             }
           }else{
             const age=adulte?(lot.lisiere?'lisiere':'loin'):a.h>.44?'jeune':'pousse';
-            matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,BOIS[type],ECORCE[type]);
+            matiere(nom(t,v,lot.nu&&adulte?'lisiere':age,true),p,r,s,bois,ECORCE[type]);
             if(!lot.nu)matiere(nom(t,v,age,false),p,r,s,27,col.map((x,k)=>x*a.teinte*(adulte?1:.92)*a.decal[k]));
           }
         }
@@ -612,6 +616,8 @@
         population:c0.semis.length/PAS*SUJETS,parcelles:c0.semis.length/PAS,
         objets:[],loin:[],detailLointain:true,centre,rayon:Math.hypot(...centre.map((v,k)=>v-c0.min[k])),
         leger,portee:leger?330:620,bascule:c0.lisiere?(leger?17:36):4,lodReferenceFov:60,lodReferenceHeight:1080};
+      // Écorce annelée des stipes du Corail. Sans catalogue, garder le bois fibreux de la famille 26.
+      if(c0.type===5 && options.matieres)lot.matBois=25.875;
       resultat.push(attacher(lot,Float32Array.from(c0.semis)));
     }
     return resultat;

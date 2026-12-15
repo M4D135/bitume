@@ -10,10 +10,19 @@
  * Ferroview partage réellement ce canvas ; sa première image le rend visible. */
 #jeu[data-fv-ui="oui"][data-fv-rendu="pret"] #vue-course { visibility: visible; opacity: 1; transition: none; }
 #jeu[data-fv-ui="oui"][data-fv-menu="oui"] #scene { left: 0; top: 0; width: 100%; height: 100%; }
-#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #vue-course > :not(#scene):not(#fv-verre):not(#vignette):not(#retro-rendu) { display: none !important; }
+#jeu[data-fv-ui="oui"][data-fv-menu="oui"] #vue-course > :not(#scene):not(#fv-maquettes):not(#fv-verre):not(#vignette):not(#retro-rendu) { display: none !important; }
 /* #retro-rendu reste hors de l'écran et mesurable : le moteur des rétroviseurs lit sa taille pendant le chargement. */
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] :is(#hud,#hud2,#hud3,#hud4) { visibility: hidden; }
 /* Verre liquide : la toile des panneaux, au-dessus de la scène et sous les textes ; jamais en course. */
+#fv-maquettes { position: absolute; left: 0; width: 100%; pointer-events: none; }
+/* Patine du fond fixe. Conserver les reflets du ciel au-dessus de la forêt. */
+#vue-course:has(#fv-maquettes:not([hidden])) { isolation: isolate; }
+#vue-course:has(#fv-maquettes:not([hidden]))::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 4%, rgba(32,21,15,.55) 34%, rgba(30,20,16,.63) 65%, rgba(31,20,15,.32) 84%);
+}
+#vue-course:has(#fv-maquettes:not([hidden])) :is(#fv-maquettes,#fv-verre) { z-index: 1; }
+#fv-maquettes[hidden] { display: none !important; }
 #fv-verre { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
 #jeu[data-fv-layout="large"][data-fv-menu="oui"] #fv-verre,
 #jeu[data-fv-layout="large"][data-fv-ecran="pause"] #fv-verre { display: block; }
@@ -572,8 +581,11 @@
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation #p-circuit-lieu { letter-spacing: 6.4px !important; }
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation #p-circuit-nom::before { display: none; }
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation :is(#p-apercu-prec,#p-apercu-suiv) { font-size: 0; padding: 0; }
-#jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation :is(#p-apercu-prec,#p-apercu-suiv) .fv-icone { left: 32px; top: 19px; width: 33px; height: 42px; color: #fff7ec; }
-#jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation #p-apercu-suiv .fv-icone { left: 24px; }
+/* 0.2.512 (15/12/2026) : le relevé place la boîte de chaque chevron sur sa ligne médiane de la maquette 02 ; le
+   centrage géométrique dans le bouton, dessous compris, les baissait. Crème relevé au cœur des traits, ≈ #f9e6cc. */
+#jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation :is(#p-apercu-prec,#p-apercu-suiv) .fv-icone {
+  transform: none; color: #f7e6d2;
+}
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] #preparation #p-rotation { left: 82px; top: 715px; width: 230px; height: 38px; padding: 4px 0 0 94px; font: italic 600 23px/1.2 var(--fv-interface); }
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] .fv-voisin { font: italic 600 24px/25.6px var(--fv-interface); transform: rotate(-1.2deg); transform-origin: 0 0; color: #f7e6d2; }
 #jeu[data-fv-layout="large"][data-fv-ecran="preparation"][data-fv-etape="0"] .fv-voisin::before { display: none; }
@@ -628,3 +640,112 @@
 /* La commande choisie vient devant les autres : le texte et la zone de clic suivent la pièce de verre (AVANCE, ferroview-verre.js). */
 #jeu[data-fv-ui="oui"] [data-fv-avance] { scale: calc(1 + .025 * var(--fv-avance, 0)); translate: calc(-1px * var(--fv-avance, 0)) calc(-1px * var(--fv-avance, 0)); z-index: 4; }
 #jeu[data-fv-ui="oui"] [data-fv-avance="lame"] { scale: calc(1 + .032 * var(--fv-avance, 0)); translate: calc(3px * var(--fv-avance, 0)) calc(-4px * var(--fv-avance, 0)); transform-origin: 0 50% !important; }
+
+/* Page consacrée à la bibliothèque de matières de la vue 3D. */
+#reglages #ouvrir-textures, #reglages #tx-reset, #reglages #tx-suivre {
+  color: #ffe4c5; background: linear-gradient(165deg,#745035,#39251b);
+  border: 1px solid #ca9259; border-radius: 12px 5px; padding: 7px 14px; cursor: pointer;
+  font: italic 600 16px/1.2 var(--fv-interface,var(--f-texte));
+}
+#reglages #ouvrir-textures { margin-top: 8px; }
+#reglages #tx-suivre:disabled { opacity: .48; cursor: default; }
+#reglages #r-textures { grid-column: 1 / -1; padding: 14px 22px 18px; min-width: 0;
+  color: #ffe9d0; border-radius: 24px 10px; background: linear-gradient(135deg,#241a17f5,#533c2fe8);
+  box-shadow: inset 0 1px #fff3, 0 6px 12px #0004; font: 16px/1.3 var(--fv-interface,var(--f-texte)); }
+#r-textures .tx-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#r-textures .tx-grille { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr));
+  gap: 12px 16px; margin: 15px 0; align-items: end; }
+#r-textures .tx-grille label { display: block; min-width: 0; }
+#r-textures output { color: #ffce91; font-variant-numeric: tabular-nums; }
+#r-textures .tx-grille output { float: right; }
+#r-textures .tx-famille { border-top: 1px solid #feba7355; padding-top: 16px; }
+#r-textures select { padding: 7px; color: #ffebd4; color-scheme: dark; border: 1px solid #b79074; border-radius: 9px;
+  max-width: 100%; background: #281e18; min-height: 36px; cursor: pointer; }
+#r-textures .tx-grille select, #reglages #r-textures input { display: block; width: 100%; min-height: 36px; margin: 5px 0 0; accent-color: #ffb242; }
+#reglages #r-textures p { max-width: 80ch; color: #e5cdb9; font-size: 15px; margin: 0; }
+#reglages #r-textures :is(button,input,select):focus-visible,#reglages #ouvrir-textures:focus-visible { outline: 2px solid #ffbc65; outline-offset: 3px; }
+
+/* Onglet Image. Les choix restent des radios et des curseurs natifs, y compris au clavier. */
+#jeu[data-fv-layout="large"] #reglages #r-image {
+  --filet: #e9b7865c;
+  --bouton: linear-gradient(172deg, #6d594e, #46352d 58%, #302620);
+  --ambre: linear-gradient(167deg, #a6612d, #86411b 57%, #683013);
+  padding: 5px 16px 14px; left: 80px; width: 1032px; max-height: 582px;
+  scrollbar-width: thin; scrollbar-color: #b68254 transparent;
+  & .pages-reglages {
+    display:flex; align-items:center; justify-content:space-between; width:100%;
+    margin: 0 0 10px; padding: 0 6px; font: italic 600 26px/1 var(--fv-interface);
+    letter-spacing: .01em; color: #ffe6c8; text-shadow: 0 2px 3px #100703;
+  }
+  & .pages-reglages button, & button.discret, & #r-textures button {
+    min-height: 39px; padding: 7px 19px; margin:0; border-radius: 17px 6px;
+    background: var(--bouton); border: 1px solid var(--filet);
+    font:italic 600 18px/1.1 var(--fv-interface); color:#ffe9d4; text-shadow:0 2px 2px #1a100c;
+    box-shadow:inset 0 1px #ffecd350, 0 3px 4px #1609038c; cursor:pointer;
+  }
+  & button:not(:disabled):hover, & button:focus-visible, & #ouvrir-textures {
+    border-color:#ffbc65; background:var(--ambre);
+    box-shadow: inset 0 0 7px #ffb54975,0 0 10px #ffac394a;
+  }
+  & .grille-reglages { display:grid; grid-template-columns: minmax(0,1fr); gap:7px; max-width:none; }
+  & fieldset:not(#r-textures) {
+    display:flex; flex-wrap:wrap; align-items:center; gap:5px 3px;
+    background:linear-gradient(104deg,#291c16cf 5%,#47352cb8 68%,#5f4c4177);
+    border:0; border-top:1px solid var(--filet); border-radius:40px 10px 24px 12px;
+    box-shadow: inset 0 2px 4px #ffd5ae16,0 4px 7px #1108053b;
+    padding: 11px 18px 10px 26px; min-height:68px;
+  }
+  & fieldset:not(#r-textures) legend {
+    float:left; width:28%; margin:0 4px 0 0; padding:0 6px 0 14px;
+    text-transform:none; letter-spacing:0; font:italic 600 21px/1.07 var(--fv-interface);
+    border-left: 2px solid #f2a344; text-shadow:0 2px 3px #120907;
+  }
+  & fieldset:not(#r-textures) label {flex:1 1 10%; min-width:0;}
+  & fieldset:not(#r-textures) label span {
+    display:flex; align-items:center; justify-content:center; width:100%; min-width:0;
+    min-height:39px; padding:4px 5px; margin:0; text-transform:none; letter-spacing:0;
+    font:italic 500 18px/1.03 var(--fv-interface); border-radius: 12px 4px;
+    color:#f8dfc7; background:var(--bouton); border:1px solid #9f7d614f;
+    text-shadow:0 2px 3px #1e0f08; box-shadow:inset 0 1px #ffeed74d,0 3px 5px #1b0b06bd;
+    transform:skewX(-7deg);
+  }
+  & fieldset:not(#r-textures) label:hover span {border-color:#ffbc65;color:#fff4e8}
+  & fieldset:not(#r-textures) input:checked + span {
+    color:#fff1da; font-weight:650; border-color:#ffcd83; background:var(--ambre);
+    box-shadow:inset 0 0 8px #ffa32ba3,0 0 0 1px #ffad46,0 0 12px #fa82178f;
+  }
+  & .note-graphismes {max-width:none; margin:0; font: 15px/1.25 var(--fv-interface); color:#e7ceb8; flex:1 1 90%; padding-left:14px;}
+  & fieldset:has(#ouvrir-textures) .note-graphismes {flex:1 1 46%;}
+  & #r-detecter {flex:1 1 auto}
+  & .detection-reglages .note-graphismes {flex:1 1 29%}
+  & #r-detection-etat {flex-basis:100%;}
+  & #r-textures {
+    padding:19px 24px; border-radius:36px 12px 42px 12px;
+    background:linear-gradient(148deg,#271b16ed,#4b372cc2 55%,#5f4a3eab);
+    border:1px solid var(--filet); box-shadow:inset 0 2px 8px #ffdcbe21,0 6px 12px #1b0d0680;
+    font-size:18px;
+  }
+  & #r-textures legend {position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(100%);}
+  & #r-textures select {
+    min-height:42px; font:italic 500 18px/1.1 var(--fv-interface);
+    background:var(--bouton); border-radius:13px 5px; box-shadow:inset 0 1px #ffeed744,0 3px 5px #1b0b06aa;
+  }
+  & #r-textures select:hover {border-color:#ffb660}
+  & #r-textures .tx-entete { display:grid;grid-template-columns: minmax(0,1fr) auto auto;gap:14px; }
+  & #r-textures .tx-famille {display:flex;gap:8px;}
+  & #r-textures .tx-famille {border-top:1px solid #f2af62ad; padding-top:21px;}
+  & #r-textures .tx-grille {margin:20px 0 22px;gap:12px 20px}
+  & #r-textures .tx-grille label {font:italic 500 18px/1.2 var(--fv-interface);}
+  & #r-textures output {color:#ffd090}
+  & #r-textures p {max-width:none;line-height:1.35}
+  & #r-textures input[type="range"] {appearance:none;background:transparent;cursor:pointer}
+  & #r-textures input::-webkit-slider-runnable-track {
+    height:9px; border-radius:6px; box-shadow:inset 0 2px 4px #160d09,0 1px #ffdcac59;
+    background:linear-gradient(to right,#e88726,#ffd588 var(--progression),#231914 var(--progression));
+  }
+  & #r-textures input::-webkit-slider-thumb {
+    appearance:none; width:38px; height:23px; margin-top:-7px; border-radius:14px;
+    border:1px solid #f5b668; background:linear-gradient(#987460,#513629);
+    box-shadow:inset 1px 2px 3px #ffd9a688, 0 2px 5px #1c0c05,0 0 9px #ffa72388;
+  }
+}

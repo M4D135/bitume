@@ -23,6 +23,7 @@ const bureau = { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/144.0.0.0 Sa
 const xbox = { ...bureau, platform: 'Win32', hardwareConcurrency: 8,
   userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) Chrome/144 Safari/537.36 Edg/144' };
 const orchestration = new Function('base', 'scenario', `
+  const texturesImage = { afficher() {}, appliquer() { appels.push('textures:' + reglages.qualite); } };
   const appels = [], erreurs = [], stockage = JSON.parse(JSON.stringify(scenario.stock || {})), nodes = new Map();
   const ecouteurs = new Map(), touches = new Map();
   const $ = id => {
@@ -335,11 +336,13 @@ test('Passer et Échap conservent les choix, notent le passage et évitent une r
 
 test('Image : chaque classe mesurée remplace les six options et conserve la séance', async () => {
   for (const selection of ['low', 'medium', 'high', 'extreme']) {
-    const h = orchestration(B, { selection, reglages: A.reglages('high') });
+    const h = orchestration(B, { selection, reglages: { ...A.reglages('high'), sansReduction: 'oui' } });
     const session = h.session;
     const r = await h.detecterGraphismes();
     assert.equal(r.performancesMesurees, true); assert.equal(r.selection, selection);
     assert.deepEqual(six(h.reglages), A.reglages(selection));
+    assert.equal(h.reglages.sansReduction, 'non');
+    assert(h.appels.includes('textures:' + h.reglages.qualite));
     assert.equal(h.session, session); assert.equal(h.session.course.temps, 123.45);
     assert.ok(h.nodes.get('r-detection-etat').textContent.includes(A.profils[selection].nom));
     assert.equal(h.appels.at(-1), 'focus:r-detecter');
@@ -462,4 +465,21 @@ test('orientation ou taille de fenêtre : aucun nouveau réglage automatique ni 
   assert.equal(paysage.empreinteDetection(), portrait.empreinteDetection());
   assert.equal(paysage.mesures, 0); assert.equal(paysage.ecran, 'titre');
   assert.equal(paysage.appels.some(a => /banc|scene-test/.test(a)), false);
+});
+
+// 0.2.512 (15/12/2026) : Maximale est un choix délibéré. Une nouvelle mesure au démarrage (version suivante) recommandant
+// une classe plus basse la laissait tomber en silence : la qualité égale à la référence « Extra puissante » passait à la
+// recommandation, puis sansReduction revenait à « non ». Le bouton Image, lui, remplace tout et la quitte.
+test('Maximale : gardée entière par la mesure du démarrage, remplacée par le bouton Image', async () => {
+  const maximale = { ...A.reglages('extreme'), ...B.graphismes.MAXIMALE, sansReduction: 'oui' };
+  const h = orchestration(B, { stock: { [A.CLE]: trace('extreme', '0.2.79') }, reglages: maximale, selection: 'medium' });
+  await h.detecterGraphismes(true);
+  assert.equal(h.stockage[A.CLE].selection, 'medium');
+  assert.equal(h.reglages.qualite, 'high'); assert.equal(h.reglages.sansReduction, 'oui');
+  for (const [cle, valeur] of Object.entries(B.graphismes.MAXIMALE)) assert.equal(h.reglages[cle], valeur, cle);
+  assert.deepEqual(six(h.reglages), six(maximale));
+  assert.equal(h.stockage['bitume.reglages'].sansReduction, 'oui');
+  await h.detecterGraphismes(false);
+  assert.deepEqual(six(h.reglages), A.reglages('medium')); assert.equal(h.reglages.sansReduction, 'non');
+  for (const cle of Object.keys(B.graphismes.OPTIONS)) if (!A.CLES.includes(cle)) assert.equal(h.reglages[cle], 'profil', cle);
 });

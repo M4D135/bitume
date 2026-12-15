@@ -23,7 +23,11 @@
   const HAUT = [.505, .505, .505, .505, .505, .488, .470], LARGE = [.236, .236, .236, .236, .234, .222, .200];
   const coupe = i => {
     const serre = Math.max(0, Math.min(1, (X[i] - .30) / .40)), l = LARGE[i];
-    return [[HAUT[i], l], [.43, l - .010 - .050 * serre], [.34, l - .022 - .092 * serre], [.20, l - .040 - .085 * serre], [.125, l - .075 - .065 * serre], [.105, 0]];
+    // Garder le doublage derrière la tôle verticale et ses vis jusqu'au
+    // retour inférieur. La pente partait auparavant du sommet du rail et
+    // recouvrait les coupelles au lieu de passer derrière elles.
+    const tablette = Math.min(HAUT[i] - .012, .474);
+    return [[HAUT[i], l], [tablette, l], [.43, l - .010 - .050 * serre], [.34, l - .022 - .092 * serre], [.20, l - .040 - .085 * serre], [.125, l - .075 - .065 * serre], [.105, 0]];
   };
 
   function creer() {
@@ -33,14 +37,14 @@
     const cote = (p, k) => [p[0], p[1], p[2] * k];
     for (const k of [-1, 1]) {
       for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < coupes[i].length; j++) {
-        const a = coupes[i][j], b = coupes[i + 1][j], c = coupes[i + 1][j + 1], d = coupes[i][j + 1], bas = j >= 3;
+        const a = coupes[i][j], b = coupes[i + 1][j], c = coupes[i + 1][j + 1], d = coupes[i][j + 1], bas = j >= 4;
         quad(bas ? plancher : tole, cote(a, k), cote(b, k), cote(c, k), cote(d, k), bas ? [0, 1, -k * .2] : [0, .12, -k]);
       }
       // Cloison avant, derrière les pieds : ferme la cuve jusque sous le capot.
       const f = coupes[X.length - 1], haut = [AVANT, .56, 0];
       for (let j = 0; j + 1 < f.length; j++) face(tole, haut, cote(f[j], k), cote(f[j + 1], k), [-1, 0, 0]);
       // Longerons et couples : trois lisses en relief qui accrochent un peu de jour, comme l'ombre de la maquette.
-      for (const [j, t] of [[1, .0], [2, .0]]) for (let i = 0; i + 1 < X.length; i++) {
+      for (const [j, t] of [[2, .0], [3, .0]]) for (let i = 0; i + 1 < X.length; i++) {
         const p = coupes[i][j], q = coupes[i + 1][j], e = .007, s = .009;
         const P = (v, dy, dz) => [v[0], v[1] + dy + t, k * (v[2] - dz)];
         quad(nervures, P(p, e, s), P(q, e, s), P(q, -e, s), P(p, -e, s), [0, 0, -k]);

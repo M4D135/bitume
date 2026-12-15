@@ -141,7 +141,10 @@
       } else if (nom === 'lecture') {
         forme('path', { d: 'M16 9Q13 7 13 12V52Q13 57 17 54L51 34Q55 32 51 29Z', fill: 'currentColor' });
       } else if (nom === 'chevron' || nom === 'chevron-gauche') {
-        forme('path', { d: nom === 'chevron' ? 'M19 7L46 30L26 57' : 'M45 7L18 30L38 57', ...trait, 'stroke-width': 9, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });
+        // 0.2.512 (15/12/2026) : lignes médianes relevées sur la maquette 02, dans la boîte de 41 px que le relevé
+        // donne à chaque flèche. Les deux chevrons penchent vers la droite, comme les lettres : le › n'est plus le
+        // miroir du ‹ (il penchait vers la gauche) et tous deux montent de 3 à 4 px vers le centre optique de leur face.
+        forme('path', { d: nom === 'chevron' ? 'M25.5 5L46 32.5L18 59' : 'M48 5.5L15 31.5L34 59.5', ...trait, 'stroke-width': 9, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });
       } else if (nom === 'fleche' || nom === 'fleche-gauche') {
         forme('path', { d: nom === 'fleche' ? 'M4 32H56M38 13L58 32L38 51' : 'M60 32H8M26 13L6 32L26 51', ...trait, 'stroke-width': 6, 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });
       } else if (nom === 'actualiser') {
@@ -486,10 +489,26 @@
         if (el.hasAttribute('data-page-inactive')) el.removeAttribute('data-page-inactive');
       }
     }
+    // Une rotation de la maquette ne change ni les libellés, ni les zones
+    // de clic. Seuls le DOM de préparation et les interactions les invalident.
+    let panneauxCarte = null, cleCarte = null;
+    const oublierCarte = () => { panneauxCarte = null; cleCarte = null; };
+    const suiviCarte = preparation && vue.MutationObserver && vue.ResizeObserver
+      ? new vue.MutationObserver(oublierCarte) : null;
+    if (suiviCarte) {
+      suiviCarte.observe(preparation, { attributes: true, childList: true, characterData: true, subtree: true });
+      for (const nom of ['pointerover', 'pointerout', 'focusin', 'focusout', 'input', 'change']) ecouter(preparation, nom, oublierCarte);
+      ecouter(vue, 'resize', oublierCarte);
+    }
     function update(prochain = {}) {
       if (detruit) return;
       etat = prochain; redimensionner();
       const ecran = etat.ecran || racine.dataset.ecran;
+      if (suiviCarte && grand && ecran === 'preparation' && Number(etat.etape) === 0) {
+        const cle = [dimensions, etat.circuitIndex, etat.traceFigee, rotation?.disabled, rotation?.getAttribute('aria-pressed')].join('|');
+        if (cle === cleCarte && panneauxCarte) return;
+        cleCarte = cle; panneauxCarte = null;
+      } else oublierCarte();
       attribut(racine, 'data-fv-ecran', ecran);
       attribut(racine, 'data-fv-menu', ['titre', 'championnat', 'preparation', 'reglages', 'enligne', 'prets'].includes(ecran) ? 'oui' : null);
       attribut(racine, 'data-fv-etape', etat.etape ?? 0);
@@ -557,6 +576,7 @@
     }
     function panels() {
       if (detruit || !grand) return [];
+      if (panneauxCarte) return panneauxCarte;
       const resultat = [], documentActif = doc.activeElement, zone = racine.getBoundingClientRect();
       const cadreVue = { x: zone.left || 0, y: zone.top || 0, width: zone.width || vue.innerWidth, height: zone.height || vue.innerHeight };
       for (const [element, spec] of volumes) {
@@ -600,12 +620,13 @@
           state: { active: actif, hover: survol, focus: interaction === documentActif || interaction.contains(documentActif), disabled: !!(commande.disabled || radio?.matches(':disabled')) },
           actif, survol });
       }
+      if (cleCarte) panneauxCarte = resultat;
       return resultat;
     }
     function dispose() {
       if (detruit) return; detruit = true;
       const actualisation = actualisationAdaptee && actualisationNative();
-      ecoutes.forEach(f => f()); observateur?.disconnect(); restaurerPages();
+      ecoutes.forEach(f => f()); observateur?.disconnect(); suiviCarte?.disconnect(); oublierCarte(); restaurerPages();
       for (const { el, repere } of deplacements.reverse()) { repere.replaceWith(el); }
       for (const el of ajouts.reverse()) el.remove();
       for (const [el, original] of textes) if (el.isConnected) el.textContent = original;

@@ -12,13 +12,13 @@
   // Lumière des maquettes : soleil bas et doré derrière les arbres, ombres ouvertes par un fond chaud. Accueil, Circuit et
   // Réglages la gardent toujours ; Conditions la reprend au crépuscule et suit sinon le moment choisi.
   // Soleil de la maquette 01 : posé dans les feuilles à (1555, 50) pour la caméra fixe de l'Accueil.
-  const LUMIERE = Object.freeze({ sunDirection: [-.8632, .2146, -.6437], sunColor: [3.8, 2.22, 1.18], ambient: [.255, .245, .270],
-    skyTop: [.34, .36, .43], skyBottom: [1.45, .92, .56], fog: [.23, .172, .118], fogDensity: .00015, night: 0 });
+  const LUMIERE = Object.freeze({ sunDirection: [-.8632, .2146, -.6437], sunColor: [4.34, 2.48, 1.18], ambient: [.240, .230, .254],
+    skyTop: [.34, .36, .43], skyBottom: [1.55, .97, .59], fog: [.23, .172, .118], fogDensity: .00015, night: 0 });
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
-    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .00125, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .01, courbe: .15, saturation: 1.03, grain: .012 }),
-    pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0026, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .018, courbe: .13, saturation: 1.045, grain: .010 }),
+    pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0032, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0019, avant: .004, contact: { force: 1, court: .064, ample: .45, limite: 14 }, halo: .024, courbe: .085, saturation: 1.06, grain: .015 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
     ile: Object.freeze({ net: [.4, .8], lointain: .0040, avant: 0, contact: { force: .8, court: .06, ample: .42, limite: 40 }, halo: .01, courbe: .15, saturation: 1.03, grain: .010 }) });
@@ -140,6 +140,68 @@
     }
     return objets;
   }
+  // Même carrosserie dans tous les menus. Le vernis humide est indépendant
+  // des teintes sèches pour que le retour de Conditions ne modifie pas l'accueil.
+  function monoplaceExposition(voiture, pluie) {
+    const volumeDisponible = G().pieceAccueil?.('avant-lames');
+    return voiture.flatMap(source => {
+      if (source.sousCapot || /^bitume-(bague-pneu|pilote-|siege-(stries|coutures)|harnais)/.test(source.shape) ||
+          pluie && /poussiere/.test(source.shape)) return [];
+      const o = { ...source, p: source.p.slice(), s: source.s.slice() };
+      if (o.vernisFerroview) {
+        const rouge = o.color[0] > 3 * o.color[1];
+        o.mat = rouge ? 17.125 : 16.125;
+        o.color = o.color.map((v, k) => rouge ? v * (pluie ? .71 : .84) * (k ? .45 : 1)
+          : v * (pluie ? 1.50 * [1, 1.16, 1.10][k] : 1.04));
+      }
+      if (!volumeDisponible) return o;
+      const nom = String(o.shape).replace(/^bitume-/, '');
+      const piece = nom.replace(/^robe-/, '');
+      const volume = nom.startsWith('robe-') && G().pieceAccueil?.(piece);
+      if (volume) Object.assign(o, volume);
+      else if (nom.startsWith('robe-') && !/^(aile-|brides|goujons|fonds|fond-plat)/.test(piece)) {
+        // La coque et ses accessoires remontent ensemble de 19 mm. Les roues
+        // restent en contact avec la route et le train suit le châssis.
+        o.p[1] += .019;
+      }
+      // Le train droit de la vue de face était décalé de 55 mm. Replacer
+      // tout le moyeu avec sa gomme pour garder l'axe des jantes au centre.
+      if (o.p[2] < -.60 && /^(pneu|jante|rayons|moyeu-roue)-av/.test(nom)) o.p[2] += .026;
+      const roue = /^pneu-(av|ar)$/.exec(nom);
+      if (roue) {
+        // La gomme neuve réutilise la partition native. Les nervures latérales
+        // se distinguent du roulement sans poussière rapportée ni face doublée.
+        const bandes = [0, 1, 2, 3].map(i => B.voiture.FORMES?.['matiere-pneu-' + roue[1] + '-slicks-' + i + '-0']);
+        if (bandes.every(Boolean)) return bandes.map((f, i) => ({
+          ...o, shape: f.nom, mat: 7.25,
+          color: (pluie ? [.36, .34, .33] : [.99, .98, 1.03]).map(v => v * [.48, .33, .35, .37][i])
+        }));
+      }
+      if (/^jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.157, .139, .136]; }
+      if (/^rayons-/.test(nom)) { o.mat = 7; o.color = [.089, .079, .074]; }
+      if (/^moyeu-roue/.test(nom)) o.color = [.27, .165, .093];
+      if (piece === 'bras' || piece === 'rotules') { o.mat = 17; o.color = [.013, .013, .018]; }
+      if (piece === 'goutte-vive') { o.mat = pluie ? 17.125 : 17.25; o.color = pluie ? [.62, .010, .006] : [.716, .014, .009]; }
+      if (piece === 'goutte-claire') { o.mat = 15.875; o.color = [.51, .413, .436]; }
+      if (piece === 'jonc-bulle') o.mat = 17.375;
+      if (piece === 'avant-lames') {
+        o.mat = 16.125; o.color = [.396, .331, .33];
+        const bord = G().pieceAccueil?.('avant-levres');
+        if (bord) return [o, { ...o, ...bord, mat: 17.375, color: [.486, .391, .338] }];
+      }
+      if (piece === 'avant-fente') { o.mat = 7; o.color = [.092, .081, .070]; }
+      if (piece === 'avant-derives') { o.mat = 7; o.color = [.564, .471, .443]; }
+      if (piece === 'caisson-claire') { o.mat = 17; o.color = [.81, .684, .613]; }
+      if (piece === 'aile-claire') { o.mat = 7; o.color = [.865, .712, .657]; }
+      if (piece === 'caisson-vive' || piece === 'aile-vive') { o.mat = 7; o.color = [.933, .044, .014]; }
+      if (piece === 'joints') o.color = [.285, .23, .216];
+      if (piece === 'bulle') { o.mat = 17.125; o.color = [.048, .052, .071]; }
+      if (piece === 'arceau') o.color = [.063, .056, .049];
+      if (piece === 'retro') { o.mat = 17; o.color = [.95, .045, .022]; }
+      return o;
+    });
+  }
+
   function cameraPresentation(ecran, largeur, hauteur) {
     // Cadre de la maquette Conditions : caméra résolue par moindres carrés sur les roues, les ailerons, le nez et l'arceau de la
     // maquette 04 (sept pixels d'écart moyen).
@@ -170,6 +232,7 @@
     const mouvementReduit = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     const slots = new Map(), libres = Array.from({ length: geometrie.PANNEAUX }, (_, i) => i);
     const sorties = [], voiture = [];
+    const exposition = [];
     const teintesInitiales = new WeakMap(), posesPneus = new Map(), gouttes = [], grainesPluie = hasardFixe(0xA6B2E);
     let detruit = false, proprietaire = false, moteur = null, decor = null, modele = null, dernierTrace = null, trace = null;
     let framesMenu = 0, framesOverlay = 0, largeur = 0, hauteur = 0, pixelsLargeur = 0, pixelsHauteur = 0, meshes = 0, panneaux = 0, ecran = null, cameraVue = null;
@@ -179,12 +242,18 @@
     const ANGLE_ILE = .66, autoIle = [];
     let rotationTrace = ANGLE_ILE, tempsRotationTrace = null, prochaineRotationTrace = 0, traceFigee = false, traceAnimee = false;
     const cacheIles = new Map();
+    let cartes, carteActive = false, vueCarte = null, cleFond = null, dessinsFond = 0;
+    function masquerCartes() {
+      if (!carteActive) return;
+      cartes.masquer(); carteActive = false; vueCarte = null; trace = dernierTrace = null;
+    }
     let travailIle = null, circuitIle = null, ile = null, ileChargee = null, ileEnAttente = null, ileDessinee = null, revisionIle = 0, codeIle;
     let etatIle = { statut: 'attente', cache: 0 };
     // Fusée du jeu, avec la pose assise fournie par le modèle natif. Cet état
     // immobile appartient uniquement au décor ; aucune pose n'est reconstruite ici.
     // La voiture repose sur la route : posée 2,2 cm plus haut, ses pneus et leur ombre de contact flottaient (David, 14/12/2026 :
     // « la roue ne touche pas le sol »).
+    const contacts = B.ombres?.contactFixe?.({ x: 0, y: 0, z: 0 });
     const etatVoiture = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: -.05, roule: 0, v: 0, pilote: { dehors: false } };
     function suspendreRotationTrace() { tempsRotationTrace = null; prochaineRotationTrace = 0; traceAnimee = false; }
     function visibilite() { suspendreRotationTrace(); if (doc?.hidden) annulerIle(); }
@@ -194,11 +263,11 @@
       if (!visible || traceFigee || doc?.hidden) { suspendreRotationTrace(); return; }
       traceAnimee = true;
       if (tempsRotationTrace === null || temps < tempsRotationTrace || temps - tempsRotationTrace > 250) {
-        tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24; return;
+        tempsRotationTrace = temps; prochaineRotationTrace = temps + (carteActive ? 15 : 1000 / 24); return;
       }
       if (temps < prochaineRotationTrace) return;
       rotationTrace = (rotationTrace + (temps - tempsRotationTrace) / 1000 * .19) % (2 * Math.PI);
-      tempsRotationTrace = temps; prochaineRotationTrace = temps + 1000 / 24;
+      tempsRotationTrace = temps; prochaineRotationTrace = temps + (carteActive ? 15 : 1000 / 24);
     }
     function vue(toile = options.canvas) {
       const r = toile?.getBoundingClientRect?.() || racine?.getBoundingClientRect?.();
@@ -697,7 +766,7 @@
       if (!verre || !aVitrer) return;
       const a = aVitrer; aVitrer = null;
       const releve = B.ferroviewReleves?.ECRANS[a.cle] || null;
-      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), rapide: a.rapide, selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : FILTRE_MENU });
+      verre.dessiner(a.elements, a.v, { releve, repere: releve && B.ferroviewReleves.reperer(a.v), rapide: a.rapide, fondConserve: a.fondConserve, selection, survol, avance, jauge: choix => (parseFloat(doc?.querySelector?.(choix)?.style?.getPropertyValue?.('--val')) || 0) / 100, fenetres: a.fenetres, echelle: Math.min(a.v.width / 1672, a.v.height / 941), filtre: etat.mode === 'overlay' ? [1.05, 1.05, 1.02] : FILTRE_MENU });
     }
     function volumes(renderer, camera, v, liste, etat, pause, elements) {
       const presents = new Set(elements.map(p => p.id));
@@ -709,6 +778,7 @@
         if (p.type === 'slider' || p.type === 'curseur') ajouterCurseur(p, renderer, camera, v, liste, pause);
         else if (p.type === 'tyre' || p.type === 'pneu') ajouterPneu(p, camera, v, liste, pause);
         else if (p.type === 'circuit') {
+          if (carteActive) continue;
           ajouterTrace(p, renderer, camera, v, liste, etat.circuit);
           if (etat.circuit) ajouterVoisins(renderer, camera, v, liste, etat);
         }
@@ -782,7 +852,7 @@
         // pour la lumière rasante de la course, y perdent un tiers de leur clarté et leur dominante brune.
         if (accueil && !o.pilotageSeul && o.mat >= 27 && o.mat < 28) {
           // L'herbe du premier plan, elle, est rase et claire au bord du vibreur.
-          const teinte = /touffe|gazon|bosquet-(bord|haute)/.test(o.shape) ? [1.35, 1.28, 2.1] : /^lisiere|arbre/.test(o.shape.replace('ferroview-', '')) ? [.51, .58, .54] : [.60, .72, .60];
+          const teinte = /touffe|gazon|bosquet-(bord|haute)/.test(o.shape) ? [1.35, 1.28, 2.1] : /^lisiere|arbre/.test(o.shape.replace('ferroview-', '')) ? [.42, .52, .47] : [.49, .62, .51];
           return { ...o, color: o.color.map((c, k) => c * teinte[k]) };
         }
         if (!vallee || !(o.voileConditions || o.pivotConditions)) return o;
@@ -790,19 +860,91 @@
         // Arbres de la trouée : rabaissés sous le rideau de la maquette, autour de leur pied.
         if (o.pivotConditions) { const [x, z, f] = o.pivotConditions; v.p = [x + (o.p[0] - x) * f, o.p[1] * f, z + (o.p[2] - z) * f]; v.s = o.s.map(c => c * f); }
         return v; });
+    // Une entrée contient uniquement les tableaux immuables utilisés par
+    // setNappes. Le GPU ne reçoit que le décor courant. Évacuer le moins
+    // récemment visité en premier, y compris si plusieurs météos se succèdent.
+    const sols = new Map(), limiteSols = 96 * 1024 * 1024;
+    let octetsSols = 0, reprisesSols = 0, constructionsSols = 0, preparationSol = null;
+    const cleSol = (vallee, mouillee, dore, accueil, pilotage) =>
+      (vallee ? 1 : 0) | (mouillee ? 2 : 0) | (dore ? 4 : 0) | (accueil ? 8 : 0) | (pilotage ? 16 : 0);
+    function memoriserSol(cle, nappes) {
+      const taille = nappes.reduce((n, p) => n + p.sommets.byteLength + p.indices.byteLength, 0);
+      if (!taille || taille > limiteSols || sols.has(cle)) return;
+      while (octetsSols + taille > limiteSols) {
+        const premier = sols.keys().next().value;
+        octetsSols -= sols.get(premier).taille;
+        sols.delete(premier);
+      }
+      sols.set(cle, { nappes, taille }); octetsSols += taille;
+    }
+    function arreterSol() {
+      if (!preparationSol) return;
+      preparationSol.worker.terminate();
+      URL.revokeObjectURL(preparationSol.url);
+      preparationSol = null;
+    }
+    function viderSols() {
+      arreterSol(); sols.clear(); octetsSols = 0; solPresente = null;
+    }
+    function chargerSol(cle, vallee, mouillee, dore, accueil, pilotage) {
+      arreterSol();
+      const ancien = sols.get(cle);
+      if (ancien) {
+        sols.delete(cle); sols.set(cle, ancien); reprisesSols++;
+        return ancien.nappes;
+      }
+      const nappes = B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil, pilotage) || [];
+      constructionsSols++;
+      memoriserSol(cle, nappes);
+      return nappes;
+    }
+    // Pendant le choix du tracé, préparer en arrière-plan le sol de
+    // l'étape suivante. Transfert des tampons sans copie. Si le départ a
+    // changé entre-temps, la clé inclut aussi le ciel sur chaussée sèche.
+    function anticiperConditions(k) {
+      if (!k || !globalThis.Worker || !globalThis.URL?.createObjectURL || !doc?.scripts) return;
+      const humide = k.mReelle ? k.mReelle.pluie > 0 && !k.mReelle.neige : k.meteo === 'pluie' && k.saison !== 'hiver';
+      const dore = k.moment === 'crepuscule', cle = cleSol(true, humide, dore, false, false);
+      if (sols.has(cle) || preparationSol) return;
+      let url;
+      try {
+        const script = Array.from(doc.scripts).find(el => /^\s*\/\/ ---- ferroview-decor\.js ----/.test(el.textContent || ''));
+        if (!script) return;
+        const code = `\nself.onmessage = ({data}) => {
+          const nappes = self.BITUME.ferroviewDecor.nappes(true, data.humide, data.dore, false, false, true);
+          self.postMessage(nappes, nappes.flatMap(n => [n.sommets.buffer, n.indices.buffer]));
+        };`;
+        url = URL.createObjectURL(new Blob([script.textContent, code], {type:'text/javascript'}));
+        const worker = new Worker(url, {name:'bitume-conditions'});
+        preparationSol = {worker, url};
+        worker.onmessage = e => {
+          if (worker !== preparationSol?.worker) return;
+          memoriserSol(cle, e.data); arreterSol();
+        };
+        worker.onerror = () => { if (worker === preparationSol?.worker) arreterSol(); };
+        worker.postMessage({humide, dore});
+      } catch {
+        if (preparationSol) arreterSol();
+        else if (url) URL.revokeObjectURL(url);
+      }
+    }
     function prendre(renderer, etat) {
       if (!decor) decor = decorPresentation();
       const vallee = etat.ecran === 'preparation' && Number(etat.etape) === 1, accueil = !vallee && !(etat.ecran === 'preparation' && Number(etat.etape) === 0), pilotage = etat.ecran === 'reglages';
       const change = conditions(etat);
-      const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige, dore = conditionsPresentees?.moment === 'crepuscule', sol = vallee + '|' + accueil + '|' + pilotage + '|' + mouillee + '|' + (mouillee && dore);
-      if (proprietaire && moteur === renderer) {
-        if (solPresente !== sol) { const monde = mondeDe(vallee, accueil, pilotage); solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil, pilotage) || [], { staticBounds: true, immutable: true }); renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true }); cleImage = null; }
-        else if (change) renderer.setWorld(mondeDe(vallee, accueil, pilotage), [], environnement, { staticBounds: true, immutable: true });
-        return;
-      }
-      const monde = mondeDe(vallee, accueil, pilotage);
-      solPresente = sol; renderer.setNappes(B.ferroviewDecor?.nappes?.(vallee, mouillee, dore, accueil, pilotage) || [], { staticBounds: true, immutable: true }); renderer.setLots([], { immutable: true });
-      renderer.setWorld(monde, [], environnement, { staticBounds: true, immutable: true });
+      const mouillee = vallee && meteo.pluie > 0 && !meteo.precipitationsNeige;
+      const dore = conditionsPresentees?.moment === 'crepuscule';
+      const sol = cleSol(vallee, mouillee, dore, accueil, pilotage);
+      const entree = !proprietaire || moteur !== renderer;
+      if (entree || solPresente !== sol) {
+        const nappes = chargerSol(sol, vallee, mouillee, dore, accueil, pilotage);
+        renderer.setNappes(nappes, { staticBounds: true, immutable: true });
+        if (entree) renderer.setLots([], { immutable: true });
+        renderer.setWorld(mondeDe(vallee, accueil, pilotage), [], environnement, { staticBounds: true, immutable: true });
+        solPresente = sol; cleImage = null;
+        if (!accueil && !vallee && carteActive) anticiperConditions(etat.conditions);
+      } else if (change) renderer.setWorld(mondeDe(vallee, accueil, pilotage), [], environnement, { staticBounds: true, immutable: true });
+      if (!entree) return;
       finesseReglee = null; reglerFinesse(renderer, etat, true);
       moteur = renderer; proprietaire = true;
     }
@@ -839,18 +981,29 @@
       const axes = geometrie.axes(camera), soleil = ecran === 'reglages' ? [-.8836, .2358, -.5675] : LUMIERE.sunDirection, l = Math.hypot(...soleil), d = soleil.map(v => v / l);
       const cote = [axes.up[1] * d[2] - axes.up[2] * d[1], axes.up[2] * d[0] - axes.up[0] * d[2], axes.up[0] * d[1] - axes.up[1] * d[0]];
       const n = Math.hypot(...cote) || 1, u = cote.map(v => v / n), w = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];
-      const tirage = hasardFixe(0x50E1E11);
       // Le soleil lui-même, derrière les feuilles des trois grands arbres : un disque vif que l'éblouissement étoile.
       liste.push({ shape: 'sphere', p: camera.pos.map((v, k) => v + d[k] * 17.6), s: [.10, .10, .10], r: [0, 0, 0], fx: true, alpha: 1, color: [1, .80, .50], emissive: 16, fog: 0, outdoor: true });
-      for (let i = 0; i < 30; i++) {
-        const a = -(.3 + tirage() * 2.9), b = -(tirage() * 3.4 - .2), largeurRayon = .10 + tirage() ** 2 * .75, debut = 12 + tirage() * 10, longueur = 34 + tirage() * 26;
-        const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle), travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
-        liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * (debut + longueur / 2)),
-          s: [largeurRayon, longueur, .01], r: geometrie.angles([travers, d, normale]), fx: true, alpha: .006 + tirage() * .020, color: [1, .72, .46], emissive: 1.9, fog: 0, outdoor: true });
+      // La diffusion est maximale sur l’axe d’une trouée. Cinq lames
+      // imbriquées à chaque ouverture atténuent les bords et les extrémités.
+      // Six ouvertures gardent les trente instances de la scène initiale.
+      const intensite = ecran === 'titre' ? .045 : .066;
+      for (const [a,b,largeur,debut,gain] of [
+        [-2.7,-1.34,.73,15,.53], [-2.8,-1.76,.39,15,.78], [-2.4,-1.85,.94,12,1],
+        [-2.1,-1.95,.35,14,.62], [-1.77,-2.14,.68,13,.83], [-.91,-2.6,.57,16,.47],
+      ]) {
+        const angle = Math.atan2(b, a), c = Math.cos(angle), si = Math.sin(angle);
+        const travers = u.map((v, k) => -v * si + w[k] * c), normale = u.map((v, k) => v * c + w[k] * si);
+        const r = geometrie.angles([travers, d, normale]);
+        for (let j = 0; j < 5; j++) {
+          const longueur = 51 - j * 3.8, axe = debut + j * 1.12 + longueur / 2;
+          const alpha = intensite * gain * [.085, .19, .29, .265, .17][j];
+          liste.push({ shape: 'box', p: camera.pos.map((v, k) => v + axes.right[k] * a + axes.up[k] * b + d[k] * axe),
+            s: [largeur * (1.45 - j * .29), longueur, .01], r, fx: true, alpha, color: [1, .72, .46], emissive: 1.9, fog: 0, outdoor: true });
+        }
       }
     }
     function liberer(renderer, restaurer) {
-      annulerIle(); ileEnAttente = ileDessinee = null;
+      annulerIle(); masquerCartes(); viderSols(); cleFond = null; ileEnAttente = ileDessinee = null;
       if (!proprietaire) return false;
       proprietaire = false; cleImage = null; suspendreRotationTrace(); etalonner(null); verre?.effacer();
       if (typeof restaurer === 'function') restaurer(renderer || moteur);
@@ -896,24 +1049,56 @@
         if (!liste) return false;
         const elements = contours().map(descriptor).filter(Boolean); avancer(elements);
         const traceVisible = !pause && !doc?.hidden && circuitVisible && elements.some(p => p.type === 'circuit');
+        if (traceVisible && etat.circuit && renderer.gpu?.device && verreDe(etat.canvas) && cartes === undefined) {
+          try { cartes = B.ferroviewCarte?.creer(renderer.gpu, etat.canvas || options.canvas, doc) || null; }
+          catch (e) { cartes = null; console.warn('Maquette WebGPU indisponible', e); }
+        }
+        if (traceVisible && etat.circuit && cartes) carteActive = true; else masquerCartes();
         tenirRotationTrace(Number(etat.temps) || 0, traceVisible, etat.traceFigee);
-        if (traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
+        let carteDessinee = false;
+        if (carteActive) {
+          try {
+            const vue = cartes.dessiner(etat, elements.find(p => p.type === 'circuit'), v, rotationTrace, options.circuit);
+            if (vue) { vueCarte = vue; trace = { source: vue.source }; carteDessinee = true; }
+          } catch (e) {
+            masquerCartes(); cartes.detruire(); cartes = null;
+            console.warn('Retour à la miniature FERRO', e);
+          }
+        }
+        if (!carteActive && traceVisible && etat.circuit) demanderIle(etat.circuit); else annulerIle();
         const temps = mouvementReduit?.matches ? 0 : Math.max(0, Number(etat.temps) || 0) / 1000 % 360;
         const depart = pause ? liste.length : 0;
-        let cle = null, fin = true;
+        let cle = null, fin = true, fond = null, fondConserve = false;
         if (!pause) {
           prendre(renderer, etat);
-          cle = JSON.stringify([ecran, etat.etape, etat.circuitIndex, circuitVisible ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages, cleConditions, v,
-            etat.profil?.rendu, etat.profil?.effets, meteo?.pluie > 0 && !mouvementReduit?.matches ? Math.floor(temps * 24) : 0,
+          // Le fond FERRO, le verre et la carte ont trois rythmes distincts.
+          // Un survol ne recharge ni la piste ni la forêt derrière les menus.
+          const pluieAnimee = meteo?.pluie > 0 && !mouvementReduit?.matches;
+          const fixe = verreDe(etat.canvas) && !pluieAnimee && (!circuitVisible || carteActive) &&
+            !elements.some(p => ['tyre', 'pneu'].includes(p.type));
+          fond = JSON.stringify([ecran, conditionsVisibles, circuitVisible, cleConditions, v, globalThis.devicePixelRatio,
+            etat.profil?.rendu, etat.profil?.effets, pluieAnimee ? Math.floor(temps * 24) : 0]);
+          fondConserve = !!fixe && cleFond === fond && cleImage !== null;
+          cle = JSON.stringify([fond, etat.etape, etat.circuitIndex, circuitVisible && !carteActive ? rotationTrace : null, revisionIle, etat.pageTitre, etat.ongletReglages,
             elements.map(p => [p.id, p.x, p.y, p.width, p.height, p.layer, p.points, !!selection(p), !!survol(p), avance(p), p.element?.value])]);
           // Une scène sèche immobile ne repasse pas sur le GPU au repos. Les
           // précipitations sont bornées à 24 images/s et figées en mouvement réduit.
-          const maintenant = globalThis.performance?.now?.() || 0, immobile = cleImage === cle && (!circuitVisible || dernierTrace === etat.circuit);
+          const maintenant = globalThis.performance?.now?.() || 0, immobile = cleImage === cle && (!circuitVisible || carteActive || dernierTrace === etat.circuit);
           // Immobile : rien à redessiner, sauf une dernière image nette 300 ms après une image rapide.
-          if (immobile && (dessinFin || maintenant - dernierDessin < 300)) return false;
+          if (immobile && (dessinFin || maintenant - dernierDessin < 300)) {
+            if (carteDessinee) framesMenu++;
+            return carteDessinee;
+          }
           const anime = traceVisible && !etat.traceFigee || meteo?.pluie > 0 && !mouvementReduit?.matches || elements.some(p => { const a = avancees.get(p.element); return a && a.valeur !== a.vers; });
-          fin = immobile || !anime && maintenant - dernierDessin > 300;
+          fin = !!fixe || immobile || !anime && maintenant - dernierDessin > 300;
           reglerFinesse(renderer, etat, fin); dernierDessin = maintenant; dessinFin = fin;
+          // Seules les commandes changent : leurs textures de réfraction
+          // restent valides jusqu'au prochain dessin de la scène.
+          if (fondConserve) {
+            aVitrer = { elements, v, rapide: false, fondConserve, cle: B.ferroviewReleves?.cle(etat), fenetres: [] };
+            panneaux = elements.length; enAttente = true; confirmer(renderer, { mode: 'menu' });
+            cleImage = cle; return true;
+          }
           liste.length = 0;
           if (!circuitVisible) {
             const cadre = conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'reglages' : 'accueil', cleBranches = cadre + '|' + saisonPresentee;
@@ -927,19 +1112,13 @@
               modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.66, .625, .575], casque: [.90, .91, .92], combinaison: [.84, .075, .025], pneus: 'slicks', robe: 'exposition' }, { peintureSRVB: true });
               B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
               B.ferroviewVoiture?.appliquer(voiture);
-              // Rétroviseurs plus menus de la maquette : chaque côté se réduit d'un bloc autour de son pied, sans se désassembler.
-              // Boîtier, patte et miroir partagent la même échelle et reculent ensemble vers le saute-vent.
+              // La robe porte ses propres rétroviseurs. Retirer le boîtier,
+              // la patte et le miroir d’origine ensemble de chaque côté.
               for (const cote of [-1, 1]) {
                 const loin = o => cote * (o.p[2] - etatVoiture.p[2]), avance = o => o.p[0] - etatVoiture.p[0];
                 const pieces = voiture.filter(o => /^(bitume-retro-boitier|cylinder|box)$/.test(String(o.shape)) && loin(o) > .28 && loin(o) < .48 && avance(o) > 1.09 && avance(o) < 1.24 && o.p[1] > .60 && o.p[1] < .80);
                 if (pieces.length !== 3) continue;
-                for (const o of pieces) o.sousCapot = true;   // la robe porte ses propres rétroviseurs
-                continue;
-                const pied = Math.min(...pieces.map(o => o.p[1]));
-                for (const o of pieces) {
-                  if (/cylinder|box/.test(o.shape)) { o.mat = 17; o.color = o.shape === 'box' ? [.16, .13, .11] : [.10, .09, .08]; }
-                  o.p = [o.p[0] - .33, pied + .004 + (o.p[1] - pied) * .78, etatVoiture.p[2] + cote * (.272 + (loin(o) - .32) * .78)]; o.s = o.s.map(v => v * .78);
-                }
+                for (const o of pieces) o.sousCapot = true;
               }
               // Train arrière de la maquette : roues de 74 cm, plus écartées, essieu avancé d'un tiers de mètre. Les pièces qui s'y
               // rattachent avancent avec lui ; la ligne haute d'échappement, invisible sur le modèle, n'est pas posée.
@@ -959,17 +1138,17 @@
                 if (!/robe-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
-                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 7; o.color = [.155, .130, .113]; }
+                if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17.375; o.color = [.056, .044, .032]; }
                 if (/^bitume-rayons-/.test(nom)) { o.mat = 17.375; o.color = [.081, .074, .067]; }
                 if (/^bitume-moyeu-roue/.test(nom)) { o.mat = 17.375; o.color = [.106, .090, .072]; }
                 if (/bitume-robe-arceau/.test(nom)) { o.mat = 17; o.color = [.040, .035, .031]; }   // chrome sombre
                 if (/fond-plat/.test(nom)) { o.mat = 7; o.color = [.060, .054, .050]; }   // plancher sombre
                 if (/robe-(aile-vive|capot-vif)/.test(nom)) o.color = [.97, .050, .022];
-                if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [1.00, .79, .84]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
-                if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [1.64, 1.62, 1.84]; }   // dessus de ponton à plat sous le soleil : même raison
+                if (/robe-aile-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [.88, .75, .70]; }   // volets inclinés vers la caméra : le blanc de caisse y brûlait
+                if (/robe-caisson-claire/.test(nom)) { o.mat = 7; o.vernisFerroview = false; o.color = [1.19, 1.14, 1.14]; }   // dessus de ponton à plat sous le soleil : même raison
                 if (/robe-appui$/.test(nom)) o.color = [.175, .155, .145];
                 if (/robe-(deflecteur|caisson-bouche|fonds|goutte-dedans)$|^bitume-pontons-conduits/.test(nom)) { o.mat = 7; o.color = [.085, .068, .056]; }   // l'intérieur des pontons se lit dans l'ombre
-                if (/robe-bras$/.test(nom)) o.color = [.030, .027, .026];   // tubes noirs : seul le reflet les dessine
+                if (/robe-bras$/.test(nom)) o.color = [.017, .014, .012];   // tubes noirs : seul le reflet les dessine
                 if (/robe-rotules$/.test(nom)) o.color = [.024, .022, .021];
                 if (/robe-(goutte-claire|capot-clair)$/.test(nom)) o.color = o.color.map((v, k) => v * [1.13, 1.04, 1.31][k]);   // blanc crème rosé de la maquette
                 if (/robe-trappes$/.test(nom)) o.color = [.48, .49, .47];
@@ -978,30 +1157,13 @@
                 if (/jonc-bulle$/.test(nom)) { o.mat = 17; o.color = [.19, .15, .12]; }
                 if (/robe-retro$/.test(nom)) { o.mat = 17; o.vernisFerroview = false; o.color = [.62, .030, .016]; }
                 // Pare-brise fumé de la maquette : on voit le poste de pilotage au travers.
-                if (/robe-bulle(-fond)?$/.test(nom)) { o.surfaceVerre = undefined; o.fx = false; o.alpha = 1; const fond = /fond$/.test(nom); o.mat = fond ? 7 : 17.125; o.color = fond ? [.075, .062, .050] : [.075, .079, .092]; }
+                if (/robe-bulle$/.test(nom)) { o.surfaceVerre = undefined; o.fx = true; o.alpha = .56; o.color = [.075, .079, .092]; }
               }
             }
-            // Le cercle de couleur sert à lire le type de gomme en course ; la voiture d'exposition n'en porte pas. Son cockpit est vide.
-            // La laque du moteur (16,125) renvoie le ciel sur le blanc : dégradés du museau, filets clairs des ailerons. Elle
-            // ajoute de la lumière, le pigment descend d'autant. Elle rosirait le rouge, qui garde la peinture nette.
-            const pluvieux = conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige;
-            for (const o of voiture) {
-              if (/pneu|roue-gomme/.test(o.shape) && (o.mat === 7 || o.mat === 7.25)) {
-                const k = o.mat === 7.25 ? (pluvieux ? 2.35 : 1.94) : 1;
-                o.color = (pluvieux ? [.029, .040, .048] : [.198, .212, .211]).map(v => v * k);
-              }
-              if (o.vernisFerroview) {
-                o.pigmentSec ||= /robe-avant-lames/.test(o.shape) ? [.70, .585, .60] : /robe-avant-/.test(o.shape) ? o.color.map(v => v * .80) : o.color;
-                if (o.pigmentSec[0] > 3 * o.pigmentSec[1]) { o.mat = /aile-vive|capot-vif|caisson-vive/.test(o.shape) ? 7 : !pluvieux && /goutte-vive/.test(o.shape) ? 17 : 17.125; o.color = o.pigmentSec.map((c, k) => c * (pluvieux ? .71 : .84) * (k ? (!pluvieux && /goutte-vive/.test(o.shape) ? 1.05 : .45) : 1)); }
-                // L'aileron avant est à plat sous le soleil rasant : la laque y brûlait, il garde une peinture nette.
-                else { o.mat = !pluvieux && /robe-avant-derives/.test(o.shape) ? 7 : 16.125; o.color = !pluvieux && /robe-avant-derives/.test(o.shape) ? [1.05, .86, .78] : o.pigmentSec.map((c, k) => c * (pluvieux ? (/robe-avant-lames/.test(o.shape) ? .84 : 1.5) * [1, 1.16, 1.10][k] : 1.04)); }
-              }
-              if (/robe-goutte-claire$/.test(o.shape)) o.mat = 15.875;
-              if (/robe-goutte-vive$/.test(o.shape) && !pluvieux) o.mat = 17.25;
-              if (/robe-(bras|rotules|arceau|jonc-bulle)$/.test(o.shape)) o.mat = 17.375;
-              if (pluvieux && /poussiere/.test(String(o.shape))) continue;   // sous la pluie, la gomme est lavée
-              if (!o.sousCapot && !/^bitume-(bague-pneu|pilote-|siege-(stries|coutures)|harnais)/.test(String(o.shape))) liste.push(o);
-            }
+            const pluie = !!(conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige);
+            // Les précipitations animent le décor. La partition des roues et des
+            // pigments reste fixe, sans allocations par image sous la pluie.
+            if (modele) liste.push(...(exposition[+pluie] ||= monoplaceExposition(voiture, pluie)));
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;
@@ -1010,10 +1172,10 @@
         volumes(renderer, camera, v, liste, etat, pause, elements);
         aVitrer = verre ? { elements, v, rapide: !pause && !fin, cle: B.ferroviewReleves?.cle(etat), fenetres: silhouettes(elements, liste, depart, camera, v) } : null;
         meshes = liste.length - depart;
-        enAttente = meshes > 0;
-        if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom && !circuitVisible && ecran === 'reglages') rayons(camera, liste);
+        enAttente = meshes > 0 || carteActive;
+        if (!pause && !(meteo?.pluie > 0) && environnement?.night === 0 && environnement.skyBottom === LUMIERE.skyBottom && !circuitVisible && (ecran === 'reglages' || ecran === 'titre')) rayons(camera, liste);
         if (!pause) {
-          renderer.draw(camera, liste, { time: temps, weather: effetMeteo,
+          renderer.draw(camera, liste, { time: temps, weather: effetMeteo, contacts: circuitVisible ? null : contacts,
             shadows: etat.profil?.effets?.ombres ?? true, sunOnly: true, msaa: etat.profil?.rendu?.msaa === undefined || etat.profil.rendu.msaa === 4,
             reflections: !!meteo?.mouille && (etat.profil?.effets?.reflets ?? !['non', 'off'].includes(etat.reglages?.reflets)),
             torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false,
@@ -1021,9 +1183,9 @@
             photo: meteo?.mouille || meteo?.pluie > 0 ? 1.5 : 1.94,
             optique: pause ? null : OPTIQUE[circuitVisible ? 'ile' : conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'pilotage' : 'accueil'] });
           etalonner(etat.canvas || options.canvas); confirmer(renderer, { mode: 'menu' });
-          cleImage = cle;
+          cleImage = cle; cleFond = fond; dessinsFond++;
         }
-        return enAttente || !pause && meshes > 0;
+        return enAttente || !pause && (meshes > 0 || carteActive);
       } catch (e) {
         enAttente = false; ileEnAttente = ileDessinee = null; erreur = String(e?.message || e);
         if (racine?.dataset) delete racine.dataset.fvRendu;
@@ -1033,7 +1195,7 @@
     }
     function invalider() { for (const slot of slots.values()) slot.cle = null; voisins.clear(); dernierTrace = ileChargee = null; cleImage = null; }
     function detruire() {
-      detruit = true; verre?.detruire(); verre = null; avancer([]); sorties.length = voiture.length = 0; slots.clear(); voisins.clear(); posesPneus.clear(); decor = modele = trace = null;
+      detruit = true; exposition.length = 0; viderSols(); cartes?.detruire(); cartes = null; vueCarte = null; verre?.detruire(); verre = null; avancer([]); sorties.length = voiture.length = 0; slots.clear(); voisins.clear(); posesPneus.clear(); decor = modele = trace = null;
       doc?.removeEventListener?.('visibilitychange', visibilite); annulerIle(); cacheIles.clear(); ile = ileChargee = ileEnAttente = ileDessinee = codeIle = null;
       etatIle = { statut: 'detruite', cache: 0 };
       if (racine?.dataset) delete racine.dataset.fvRendu;
@@ -1041,8 +1203,9 @@
     function stats() {
       return { actif: actif && !detruit, proprietaire, framesMenu, framesOverlay, backend: moteur?.stats?.backend || options.renderer?.stats?.backend || null,
         width: largeur, height: hauteur, renderWidth: pixelsLargeur, renderHeight: pixelsHauteur, meshes, panneaux, formesReservees: actif ? geometrie.PANNEAUX * 2 + 9 + (B.ferroviewPneus?.compter().formes || 0) + (B.ferroviewDecor?.BUDGET.formesPrivees || 0) + (B.ferroviewVoiture?.compter?.().formes || 0) : 0, uploads: compteUploads,
-        ile: { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
-        ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
+        dessinsFond, sols: { octets: octetsSols, nombre: sols.size, reprises: reprisesSols, constructions: constructionsSols, enCours: !!preparationSol }, ile: vueCarte ? { statut: 'prete', mode: 'webgpu', dessinee: true, cache: vueCarte.cache,
+          images: vueCarte.images, uploads: vueCarte.uploads, presentation: vueCarte.presentation, cadragePresentation: vueCarte.cadragePresentation } : { ...etatIle, dessinee: !!ile && ileDessinee === ile, presentation: ile?.presentation?.stats || null, cadragePresentation: ile?.cadragePresentation || null },
+        ecran, camera: cameraVue, mouvementReduit: !!mouvementReduit?.matches, conditions: conditionsPresentees && { ...conditionsPresentees }, erreur, trace: trace ? { points: vueCarte?.presentation.points || trace.source.n, reliefMetres: trace.source.altitudeMax - trace.source.altitudeMin,
           diametreMetres: trace.source.diametre, echelleAltitude: 1, rotation: rotationTrace, pause: traceFigee, animee: traceAnimee } : null };
     }
     return { frame, confirmer, liberer, invalider, detruire, stats };

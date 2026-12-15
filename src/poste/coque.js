@@ -82,6 +82,9 @@
     const blancG = piece('coque-bande-gauche', 16, BLANC), blancD = piece('coque-bande-droite', 16, BLANC);
     const flancG = piece('coque-flanc-gauche-rouge', 16, ROUGE), flancD = piece('coque-flanc-droit-rouge', 16, ROUGE);
     const interieur = piece('coque-interieur-mat', 7, NOIR);
+    // Retour visible du panneau de carrosserie. Le dessous reste mat et
+    // le retour, qui porte les quatre vis, reprend la livrée des flancs.
+    const retour = piece('coque-retour-laque', 17.125, ROUGE);
     const jonc = piece('coque-jonc-aluminium', 1.125, METAL);
     const plaque = piece('coque-plaque-grise', 17.125, [.065, .061, .055]);
     const rivets = piece('coque-rivets', 1.25, [.64, .61, .56]);
@@ -230,7 +233,7 @@
         for (let i = 0; i < stations.length - 1; i++) {
           const a = rail(stations[i], z), b = rail(stations[i + 1], z);
           const x = (stations[i] + stations[i + 1]) / 2;
-          const p = z === .235 ? interieur : Math.abs(x - fin(z)) < .0006 ? joints : x > fin(z) ? blanc : flanc;
+          const p = z === .235 ? retour : Math.abs(x - fin(z)) < .0006 ? joints : x > fin(z) ? blanc : flanc;
           // Garder assez de tôle sous le joint de l'attache basse.
           const hauteur = z === .235 ? .034 : .030;
           quad(p, a, b, [b[0], b[1] - hauteur, b[2]], [a[0], a[1] - hauteur, a[2]], [0, 0, z === .235 ? -cote : cote], 'chants');
@@ -429,7 +432,13 @@
     }
     return pieces.filter(p => p.tri.length);
   }
-  B.poste.coque = { creer };
+  // 0.2.512 (15/12/2026) : hauteur de la tôle peinte en (x, z), sections de la peau avant triangulation. voiture.js y
+  // assied le pied du saute-vent commun (robe-bulle) : ce fichier est chargé avant lui.
+  function dessus(x, z) {
+    const [i, t] = intervalle(x), largeur = largeurs[i] + (largeurs[i + 1] - largeurs[i]) * t;
+    return point(x, Math.min(1, Math.abs(z) / largeur), z < 0 ? -1 : 1)[1];
+  }
+  B.poste.coque = { creer, dessus };
 })(globalThis.BITUME = globalThis.BITUME || {});
 
 

@@ -28,7 +28,7 @@
     rouge: {mat:28.125,couleur:[.245,.029,.017]},
     fil: {mat:28.125,couleur:[.37,.335,.29]},
     creux: {mat:28.125,couleur:[.16,.145,.12]},
-    manche: {mat:29.125,couleur:[.30,.275,.24]}
+    manche: {mat:29.125,couleur:[.108,.085,.064]}
   };
 
   // Hermite à pentes limitées : les profils ne gonflent pas entre les sections.
@@ -142,9 +142,11 @@
     const sx=cote==='main-g'?x+a:1680-x-a,sy=y+b;
     // Compression du cuir au poignet et éventail du creux du pouce. Déplacer
     // la profondeur produit des lèvres et sillons réels, sans changer l'albédo.
-    let relief=0;
-    for(const [niveau,h] of [[878,.0025],[887,.0031],[897,.0026],[907,.0014]])
-      relief+=plisser(sy-niveau-.005*(sx-620)**2,2.6,h)*gauss(sx,624,43);
+    // Le dos recouvre la première phalange du majeur, y compris dans
+    // le creux plus marqué de la prise droite. Le fil suit la même peau.
+    let relief=.0052*gauss(sx,645,17)*gauss(sy,820,11);
+    for(const [niveau,h] of [[875,.0026],[887,.0036],[897,.0030],[907,.0012],[925,.0022]])
+      relief+=plisser(sy-niveau-.005*(sx-620)**2,2.85,h)*gauss(sx,624,40);
     relief+=plisser(sx-645-.24*(sy-842),2.4,.0026)*gauss(sy,858,20);
     // Le cuir se tend entre la base du pouce et la double couture.
     for(const niveau of [832,843,855])
@@ -291,13 +293,15 @@
       [.293,.55904,-.14076,.0230,.0105],
       [.300,.5700,-.1370,.0170,.0095]
     ];
+    // L'ourlet et la tension de la peau suivent la même courbe.
+    const bordure=t=>2.35-.8*t-.25*gauss(t,.62,.15)+.15*gauss(t,.4,.10);
     function surface(t,a,surepaisseur=0,detail=true) {
       const q=courbe(dos,t), tangent=sub(courbe(dos,Math.min(1,t+.002)).slice(0,3),courbe(dos,Math.max(0,t-.002)).slice(0,3));
       const T=unit(tangent), W=unit(sub([0,0,-1],mul(T,dot([0,0,-1],T)))), D=unit(cross(T,W));
       const ca=Math.cos(a),sa=Math.sin(a), front=Math.max(0,sa);
       const pli=(.00065*Math.cos(t*43+2.7*ca)*gauss(t,.37,.17)+.00035*Math.cos(t*39-4*ca)*gauss(t,.66,.13))*front*front;
-      const tendon=.00065*(gauss(ca,-.27,.13)+gauss(ca,.32,.13))*Math.sin(t*PI)*front
-        +.0022*gauss(ca,-.55,.25)*gauss(t,.66,.20)*front;
+      const tendon=.00115*(gauss(ca,-.27,.13)+gauss(ca,.32,.13))*Math.sin(t*PI)*front
+        +.0033*gauss(ca,-.55,.25)*gauss(t,.66,.20)*front;
       const horsBande=t<.325?1-fondu(t,.285,.325):fondu(t,.425,.447);
       const horsPatch=1-fondu(t,.51,.55)*(1-fondu(a,1.10,1.32));
       let relief=0;
@@ -308,10 +312,22 @@
         for(const centre of [.68,.79])
           relief+=plisser(t-centre+.13*(a-1.85),.022,.00125)*gauss(a,2.13,.46);
         relief+=plisser(t-.22+.045*ca,.024,.00105);
-        relief=clamp(relief,-.0015,.0028)*front*front*horsBande*horsPatch;
+        relief+=plisser(t-.105-.053*ca,.028,.00145)*(1-.70*ca*ca);
+        // La couture pince le dos en deux lèvres. Les plis s'amenuisent
+        // au bord du renfort latéral, puis reprennent sous la bande rouge.
+        const ecart=a-bordure(t);
+        const surpiqure=.0012*gauss(ecart,0,.115)-.00078*gauss(Math.abs(ecart),.20,.10);
+        const pince=plisser(t-.325+.043*ca,.026,.0026)
+          +plisser(t-.44+.036*ca,.022,.0017)
+          +plisser(t-.65-.11*ca,.025,.0025)*gauss(a,1.42,.52)
+          +plisser(t-.805+.13*ca,.038,.0022)*gauss(a,1.52,.5);
+        relief=(clamp(relief,-.0015,.0028)*horsBande+pince+surpiqure)*front*front*horsPatch;
       }
-      const c=sub(q.slice(0,3),mul(D,q[4]));
-      const p=add(c,add(mul(W,q[3]*power(ca,.90)),mul(D,(q[4]+surepaisseur)*power(sa,.84)+pli+tendon+relief)));
+      // L'extrémité du dos se recourbe derrière la tête de l'index.
+      // L'épaisseur décroît dans le virage pour éviter un méplat coupé net.
+      const coude=clamp((t-.91)/.09,0,1)**2, section=1-.70*coude;
+      const c=add(sub(q.slice(0,3),mul(D,q[4])),mul([.007,.003,-.002],coude));
+      const p=add(c,mul(add(mul(W,q[3]*power(ca,.90)),mul(D,(q[4]+surepaisseur)*power(sa,.84)+pli+tendon+relief)),section));
       return {p:degager(p),c,D,W};
     }
     // Réserver les sections aux vrais plis (pas à la manche hors cadre).
@@ -424,7 +440,7 @@
     // Panneau noir bordé de rouge, sur le bord externe du dos ; aucune inscription.
     const patch=[],nl=17,nw=6;
     for(let i=0;i<=nl;i++) {
-      const t=.57+.39*i/nl, middle=.78-.16*Math.sin(i/nl*PI), breadth=.34*Math.sin(.28+.44*i/nl*PI);
+      const t=.59+.335*i/nl, middle=.71-.16*Math.sin(i/nl*PI), breadth=.31*Math.sin(.32+.68*i/nl*PI);
       const points=[];
       for(let j=0;j<=nw;j++) {
         const a=middle+(j/nw-.5)*2*breadth,s=surface(t,a,0,false);
@@ -438,7 +454,7 @@
       const mat=i===0||i===nl-1||j===0||j===nw-1?'rouge':'noir';
       for(let ids of [[[i,j],[i+1,j],[i+1,j+1]],[[i,j],[i+1,j+1],[i,j+1]]]) {
         let p=ids.map(([x,y])=>patch[x][y]),n=cross(sub(p[1],p[0]),sub(p[2],p[0]));
-        if(dot(n,surface(.57+.39*(i+.5)/nl,.6,0,false).W)<0) {
+        if(dot(n,surface(.59+.335*(i+.5)/nl,.6,0,false).W)<0) {
           ids=[ids[0],ids[2],ids[1]];n=mul(n,-1);
         }
         pf.push({ids,mat});
@@ -448,33 +464,41 @@
     for(const {ids,mat} of pf) patchLots[mat].push([...ids.map(([x,y])=>patch[x][y]),...ids.map(([x,y])=>unit(pn[x][y]))]);
     for(const mat of ['rouge','noir']) piece('empiecement-'+mat,patchLots[mat],mat);
 
-    // Couture longitudinale côté pouce, double piqûre et deux ourlets de manchette.
-    for(const decalage of [-.029,.029]) {
-      const rang=decalage<0?'a':'b',chemin=u=> {
-        const t=.07+.89*u,a=2.35-.8*t-.25*gauss(t,.62,.15)+.15*gauss(t,.4,.10)+decalage;
-        return surface(t,a,.00085).p;
-      };
-      tube('couture-dos-'+rang,Array.from({length:27},(_,i)=>chemin(i/26)),.00032,'creux',4);
-      piquer('points-dos-'+rang,chemin,26);
-    }
-    for(const t of [.350,.425]) {
-      const path=[];
-      for(let i=0;i<=24;i++) path.push(surface(t,.10+(PI-.20)*i/24,.00045,false).p);
-      tube('ourlet-'+Math.round(t*1000),path,.00035,'creux',4);
-    }
-    // Début de manche ignifugée, sans bras démesuré ni bord ouvert visible.
-    const manche=[];
-    const s0=surface(0,PI/2), ax=unit(sub(dos[0].slice(0,3),dos[1].slice(0,3)));
-    for(let i=0;i<=4;i++) {
-      const t=i/4,c=add(s0.c,mul(ax,.003+.022*t)),points=[];
-      for(let j=0;j<24;j++) {
-        const a=j*TAU/24,wrinkle=.00065*Math.cos(a*7+t*16)*Math.sin(t*PI);
-        points.push(add(c,add(mul(s0.W,(.0298+.001*t+wrinkle)*Math.cos(a)),mul(s0.D,(.014+.003*t+wrinkle)*Math.sin(a)))));
+    // La manchette prolonge exactement le dernier anneau du dos. Le cuir se
+    // retourne autour de la toile au lieu de laisser un jour entre deux tubes.
+    const manche=[rows[0]], s0=surface(0,PI/2), ax=unit(sub(dos[0].slice(0,3),dos[1].slice(0,3)));
+    // Distance au gant, demi-largeur et épaisseur. Le revers ménage un logement
+    // pour le bout de l'avant-bras, même lorsque celui-ci arrive de biais.
+    for(const [x,w,h] of [[.002,.0298,.0174],[.006,.0302,.0182],[.011,.0308,.0200],
+      [.015,.0309,.0218],[.019,.0310,.0236],[.022,.0311,.0246],[.024,.0321,.0263],
+      [.026,.0320,.0265],[.0275,.0312,.0258],[.0277,.0298,.0243],[.025,.0280,.0234]]) {
+      const c=add(s0.c,mul(ax,x)),points=[];
+      for(let j=0;j<cotes;j++) {
+        const a=j*TAU/cotes, t=x/.0277;
+        const plis=(.00065*Math.sin(5*a+3*t)+.00045*Math.cos(8*a-t))*Math.sin(PI*t);
+        points.push(add(c,add(mul(s0.W,(w+plis)*power(Math.cos(a),.90)),mul(s0.D,(h+plis)*power(Math.sin(a),.84)))));
       }
       manche.push({c,p:points});
     }
-    mailler('manche',manche,()=> 'manche');
+    mailler('manche',manche,i=>i===9?'creux':i<9?'cuir':'manche');
 
+    // Couture longitudinale côté pouce, double piqûre et deux ourlets de manchette.
+    for(const decalage of [-.029,.029]) {
+      const rang=decalage<0?'a':'b',chemin=u=> {
+        const t=.96*u,a=bordure(t)+decalage;
+        return surface(t,a,.00085).p;
+      };
+      // La piqûre prolonge celle du dos jusqu'à la lèvre, sur le cuir réel.
+      const indice=(2.35+decalage)*cotes/TAU, i=Math.floor(indice);
+      const revers=manche.slice(1,8).reverse().map(({p})=>add(add(p[i],mul(sub(p[i+1],p[i]),indice-i)),mul(s0.D,.00066)));
+      tube('couture-dos-'+rang,[...revers,...Array.from({length:29},(_,i)=>chemin(i/28))],.00032,'creux',4);
+      piquer('points-dos-'+rang,chemin,28);
+    }
+    for(const t of [.350,.425]) {
+      const path=[];
+      for(let i=0;i<=24;i++) path.push(surface(t,.10+(PI-.20)*i/24,.00045).p);
+      tube('ourlet-'+Math.round(t*1000),path,.00035,'creux',4);
+    }
     // Base anatomique commune, puis réglage indépendant des deux prises.
     // Le miroir inverse l'ordre des sommets avant le calcul des normales finales.
     const pieces=[];
@@ -482,6 +506,12 @@
       pieces.push({...m,nom:'gant-g-'+m.nom});
       const miroir=v=>[v[0],v[1],-v[2]];
       pieces.push({nom:'gant-d-'+m.nom,tri:m.tri.map(t=>[miroir(t[0]),miroir(t[2]),miroir(t[1]),miroir(t[3]),miroir(t[5]),miroir(t[4])]),mat:m.mat,couleur:m.couleur.slice(),groupe:'main-d'});
+    }
+    // Le centre du revers passe par la même déformation que le cuir, y compris
+    // le réglage indépendant de chaque prise. C'est l'ancrage physique du bras.
+    for(const m of pieces) if(m.nom.endsWith('-manche-manche')) {
+      const c=manche.at(-1).c;
+      m.poignet=ajuster([c[0],c[1],m.groupe==='main-g'?c[2]:-c[2]],m.groupe,m.nom);
     }
     return poser(pieces);
   }

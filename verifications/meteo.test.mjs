@@ -104,6 +104,8 @@ const appelVue=source.match(/^\s*rendu\.draw\(cam, sortie, [^\n]+;/m)?.[0];
 const debutOmbre=source.indexOf('      const profilOmbrePluie = ');
 const dessinerVue='{'+source.slice(debutOmbre,source.indexOf(appelVue)+appelVue.length)+'}';
 Object.assign(contexte,{ferroviewScene:null,session:contexte.S,reglages:{ombres:'profil',anticrenelage:'profil'},precipitationsNeige:()=>false});
+// 0.2.512 (15/12/2026) : l'ombre de pluie est un allègement automatique (jeu.js, allegementActif) ; actif hors Maximale.
+contexte.allegementActif=()=>true;
 rendu.stats={backend:'webgpu'};
 const debutGlace=source.indexOf('    const effetsGlace = ');
 const finGlace=source.indexOf('    if (B.mesures.actif)',debutGlace);
@@ -123,6 +125,12 @@ for(const [id,vue,palier] of [[0,'cockpit','medium'],[1,'poursuite','medium'],[1
   vm.runInNewContext(dessinerVue,contexte);
   check(appelsRendu.at(-1).prepassOpaqueOverlay===(vue==='cockpit'),'prépasse selon la vue, pour les deux véhicules et tous les paliers');
 }
+// 0.2.512 (15/12/2026) : sous une pluie soutenue l'ombre se simplifie avec l'allègement ; sans lui (Maximale), atlas et
+// intervalle du profil restent.
+check(contexte.S.ombrePluie===true&&appelsRendu.at(-1).shadowMapScale===1,'pluie soutenue : ombre simplifiée avec l’allègement');
+contexte.allegementActif=()=>false;vm.runInNewContext(dessinerVue,contexte);
+check(contexte.S.ombrePluie===false&&appelsRendu.at(-1).shadowMapScale===2&&appelsRendu.at(-1).sunShadowInterval===0,'sans allègement, la pluie ne simplifie plus l’ombre');
+contexte.allegementActif=()=>true;
 contexte.meteo.pluie=0;vm.runInNewContext(preparation,contexte);
 check(contexte.S.ambianceImage===tampon&&tampon.pluie<.72,'tampon conservé et actualisé à l’image suivante');
 check(contexte.tardives.length===1&&contexte.tardives[0]==='ambiance','tampon né une seule fois, compté comme création tardive');

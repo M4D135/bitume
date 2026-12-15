@@ -316,7 +316,12 @@ void main() {
   // ferroview-ui.css porte les mêmes valeurs pour le texte et la zone de clic.
   const AVANCE = Object.freeze({ bouton: [.025, -1, -1, 4], lame: [.032, 3, -4, 7] });
   const devant = (points, c, k, [gain, dx, dy], e) => k !== 0 ? points.map(([x, y, ...q]) => [c[0] + (x - c[0]) * (1 + gain * k) + dx * k * e, c[1] + (y - c[1]) * (1 + gain * k) + dy * k * e, ...q]) : points;
-  const milieuDe = points => { const x = points.map(p => p[0]), y = points.map(p => p[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
+  // Même origine que le bouton DOM : centre pour un onglet, milieu du bord gauche pour une lame.
+  // Les flèches du carrousel sont décalées dans la composition, contrairement aux lames de l'accueil.
+  function pivotDe(points, lame = false) {
+    const x = points.map(p => p[0]), y = points.map(p => p[1]), gauche = Math.min(...x);
+    return [lame ? gauche : (gauche + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2];
+  }
 
   // Les commandes voisines d'un même groupe deviennent une barre continue ; le choix actif se pose dessus.
   function composer(elements, echelle, etats) {
@@ -326,7 +331,7 @@ void main() {
       for (const l of releve.lames) {
         // Une lame peut être elle-même une commande : choisie, toute son arête s'allume.
         const porte = l.commande && elements.find(p => p.lame === l.commande), vive = porte && etats.selection(porte), k = porte && etats.avance?.(porte) || 0;
-        const pivot = k !== 0 && [repere.x, repere.y + milieuDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier)[1] * repere.e];
+        const pivot = k !== 0 && R.porter(pivotDe(releve.commandes.find(c => c[0] === l.commande)?.[1] || l.corps || l.entier, true), repere);
         const poser = liste => devant(posees(liste), pivot, k, AVANCE.lame, repere.e), bruts = liste => devant(brutes(liste), pivot, k, AVANCE.lame, repere.e);
         const base = { couche: l.couche + .3 * k, tranche: 3, trancheDroite: 3, ton: l.ton, /* portée, force, bas, tranche */ feux: bruts((vive ? l.vifs : l.feux) || []), survol: porte && etats.survol(porte) ? 1 : 0, eteint: porte?.state?.disabled ? 1 : 0 };
         if (l.flanc) pieces.push({ ...base, feux: [], genre: GENRES.dessous, ombre: l.ombre || 15, contour: poser(l.flanc) });
@@ -354,7 +359,7 @@ void main() {
       if (p.type === 'bouton' || p.type === 'button' || p.coins) {
         const cle = p.groupe || p.element?.parentElement || p.id, g = groupes.get(cle) || groupes.set(cle, []).get(cle);
         // Coins relevés : le verre avance lui-même. Boîte lue sur la page : la feuille de style l'a déjà agrandie.
-        const k = !p.allume && etats.avance?.(p) || 0, c = coins(p), avances = p.coins ? devant(c, milieuDe(c), k, AVANCE.bouton, echelle) : c;
+        const k = !p.allume && etats.avance?.(p) || 0, c = coins(p), avances = p.coins ? devant(c, pivotDe(c), k, AVANCE.bouton, echelle) : c;
         g.push({ p, k, coins: c, avances, couche: p.coins ? 3 : couche, actif, survol, rayons: p.rayons?.map(r => r * echelle) });
       } else {
         const grand = p.type === 'ribbon' || p.type === 'ruban', decor = p.element?.classList?.contains('fv-decoration');
@@ -429,7 +434,7 @@ void main() {
     const doc = options.document, source = options.source;
     if (!doc?.createElement || !source?.parentElement) return null;
     const toile = doc.createElement('canvas'); toile.id = 'fv-verre'; toile.setAttribute?.('aria-hidden', 'true');
-    const gl = toile.getContext?.('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+    const gl = toile.getContext?.('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!gl) return null;
     const programme = (v, f) => {
       const q = gl.createProgram();
@@ -473,15 +478,50 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
+    // Un mouvement de chevron ne doit pas relancer le shader de distance
+    // sur les bandeaux entiers. Réunir les anciennes et nouvelles emprises,
+    // y compris le débord des ombres. Le fond animé exige un dessin complet.
+    let precedent = null;
+    function zoneModifiee(pieces, vue, ratio, echelle, partiel, largeur, hauteur) {
+      const suite = new Map(), ancien = precedent;
+      let g = largeur, d = 0, h = hauteur, b = 0;
+      function inclure(p) {
+        const marge = 2 + Math.max((p.ombre || 0) * 2.2, p.lueur ? 46 : 0) * echelle;
+        for (const [x, y] of p.contour) {
+          const u = (x - vue.x) * ratio, v = (y - vue.y) * ratio;
+          g = Math.min(g, u - marge); d = Math.max(d, u + marge);
+          h = Math.min(h, v - marge); b = Math.max(b, v + marge);
+        }
+      }
+      for (const piece of pieces) {
+        const cle = JSON.stringify(piece);
+        suite.set(cle, piece);
+        if (partiel && !ancien?.has(cle)) inclure(piece);
+      }
+      precedent = suite;
+      if (!partiel || !ancien) return null;
+      for (const [cle, piece] of ancien) if (!suite.has(cle)) inclure(piece);
+      return [Math.max(0, Math.floor(g)), Math.max(0, Math.floor(h)), Math.min(largeur, Math.ceil(d)), Math.min(hauteur, Math.ceil(b))];
+    }
     function dessiner(elements, vue, etat) {
       if (gl.isContextLost()) return false;
       // Pendant qu'un écran s'anime, le verre se dessine aux trois quarts de la définition ; l'image immobile reprend la pleine.
       const ratio = Math.max(1, Math.min(2, (globalThis.devicePixelRatio || 1)) * (etat.rapide ? .75 : 1)), l = Math.max(1, Math.round(vue.width * ratio)), h = Math.max(1, Math.round(vue.height * ratio));
       if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      preparer(l, h);
+      // En survol, le décor reste identique : conserver sa texture et ses
+      // quatre passes de flou. La rotation de l'île passe sous ce verre.
+      if (!etat.fondConserve) {
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        preparer(l, h);
+      }
       const echelle = etat.echelle * ratio, pieces = composer(elements, etat.echelle, etat), u = verre.u;
+      const zone = zoneModifiee(pieces, vue, ratio, echelle, etat.fondConserve, l, h);
+      if (zone) {
+        const [g, haut, d, bas] = zone;
+        if (d <= g || bas <= haut) return true;
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(g, h - bas, d - g, bas - haut);
+      }
       gl.viewport(0, 0, l, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(verre.q); gl.uniform1i(u.uScene, 0); gl.uniform1i(u.uFlou, 1); gl.uniform1i(u.uContour, 2);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tampons[1].t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image);
@@ -496,6 +536,10 @@ void main() {
         const n = contour.length, nn = normales(contour); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         for (let i = 0; i < n; i++) { const [x, y] = contour[i]; donnees.set([x, y, nn[i][0], nn[i][1]], i * 4); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
         if (x1 < 0 || y1 < 0 || x0 > l || y0 > h) continue;
+        if (zone) {
+          const marge = 2 + Math.max((piece.ombre || 0) * 2.2, piece.lueur ? 46 : 0) * echelle;
+          if (x1 + marge < zone[0] || y1 + marge < zone[1] || x0 - marge > zone[2] || y0 - marge > zone[3]) continue;
+        }
         gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, POINTS, 1, 0, gl.RGBA, gl.FLOAT, donnees);
         gl.uniform1i(u.uNombre, n); gl.uniform1i(u.uGenre, piece.genre); gl.uniform4f(u.uCadre, x0, y0, x1 - x0, y1 - y0);
         gl.uniform1f(u.uTranche, piece.tranche); gl.uniform1f(u.uTrancheDroite, piece.trancheDroite); gl.uniform1f(u.uSurvol, piece.survol || 0); gl.uniform1f(u.uEteint, piece.eteint || 0); gl.uniform1f(u.uOmbre, piece.ombre || 0);
@@ -508,10 +552,11 @@ void main() {
         if (piece.lueur) passe(1, 46 * echelle);
         passe(2, 1);
       }
+      if (zone) gl.disable(gl.SCISSOR_TEST);
       images++; dernieres = pieces.length;
       return true;
     }
-    return { toile, dessiner, effacer() { if (!gl.isContextLost()) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
+    return { toile, dessiner, effacer() { precedent = null; if (!gl.isContextLost()) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
       detruire() { toile.remove?.(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, stats: () => ({ images, pieces: dernieres, erreur: gl.getError() }) };
   }
   B.ferroviewVerre = { creer, composer, arrondir, biais, normales, GENRES, POINTS };

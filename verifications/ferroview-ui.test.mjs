@@ -433,4 +433,44 @@ verifier('les sept vrais boutons d’Accueil triangulent sans croisement et cons
   api.dispose();
 });
 
+// 0.2.512 (15/12/2026) : lignes médianes des chevrons relevées sur la maquette 02 (ajustement des deux bras sur les
+// pixels crème, méthode juste à ±1 px, vérifiée sur la capture 0.2.508) : extrémité haute, sommet, extrémité basse.
+verifier('les chevrons ‹ › suivent la ligne médiane relevée, penchent comme les lettres et restent dans leur face cliquable', () => {
+  require('../src/ferroview-releves.js');
+  const R = globalThis.BITUME.ferroviewReleves, E = R.ECRANS['preparation/0'], feuille = R.css();
+  const p = page();
+  for (const id of ['p-apercu-prec', 'p-apercu-suiv']) { const b = p.doc.createElement('button'); b.id = id; p.piste.append(b); }
+  const api = UI.installer(p.jeu, { actif: true });
+  api.update({ ecran: 'preparation', etape: 0 });
+  const MAQUETTE = { 'p-apercu-prec': [[273.0, 464.2], [253.4, 481.5], [264.3, 499.0]], 'p-apercu-suiv': [[1460.3, 464.8], [1471.8, 481.7], [1455.1, 499.2]] };
+  for (const [id, attendu] of Object.entries(MAQUETTE)) {
+    const svg = p.$(id).querySelector('svg'), trace = svg?.children.find(e => e.tagName === 'PATH');
+    assert.ok(trace, id + ' : pictogramme tracé');
+    assert.equal(svg.getAttribute('viewBox'), '0 0 64 64');
+    const regle = feuille.match(new RegExp('#' + id + ' \\.fv-icone\\{[^}]*left:([-\\d.]+)px!important;top:([-\\d.]+)px!important;width:([\\d.]+)px!important;height:([\\d.]+)px'));
+    assert.ok(regle, id + ' : boîte tirée du relevé');
+    const [gauche, haut, largeur, hauteur] = regle.slice(1).map(Number);
+    assert.equal(largeur, hauteur);
+    const coins = E.commandes.find(c => c[0] === '#' + id)[1], hx = Math.min(...coins.map(q => q[0])), hy = Math.min(...coins.map(q => q[1]));
+    const u = trace.getAttribute('d').match(/-?[\d.]+/g).map(Number), e = largeur / 64;
+    assert.equal(u.length, 6, id + ' : trois sommets');
+    const P = [0, 1, 2].map(k => [hx + gauche + u[2 * k] * e, hy + haut + u[2 * k + 1] * e]);
+    P.forEach((q, k) => assert.ok(Math.hypot(q[0] - attendu[k][0], q[1] - attendu[k][1]) < 1.5,
+      `${id} : point ${k} à (${q.map(v => v.toFixed(1))}) au lieu de (${attendu[k]})`));
+    assert.ok(P[0][0] - P[2][0] > 4, id + ' : penché vers la droite, extrémité haute à droite de la basse');
+    if (id === 'p-apercu-prec') assert.ok(P[1][0] < Math.min(P[0][0], P[2][0]) - 8, '‹ pointe à gauche');
+    else assert.ok(P[1][0] > Math.max(P[0][0], P[2][0]) + 8, '› pointe à droite');
+    // Le trait entier, demi-épaisseur comprise, reste sur la face dont le contour sert de zone de clic.
+    const face = E.lames.find(l => l.commande === '#' + id && l.clicEntier).entier, demi = Number(trace.getAttribute('stroke-width')) * e / 2;
+    for (const [a, b] of [[P[0], P[1]], [P[1], P[2]]]) {
+      const d = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(...d), normale = [-d[1] / n, d[0] / n];
+      for (let t = 0; t <= 1; t += .1) for (const s of [-demi, demi]) {
+        const x = a[0] + d[0] * t + normale[0] * s, y = a[1] + d[1] * t + normale[1] * s;
+        assert.ok(contient(face, x, y), `${id} : trait hors de la face en (${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+    }
+  }
+  api.dispose();
+});
+
 console.log(controles + ' contrôles UI FerroView réussis (DOM simulé, aucune mesure de pixels)');

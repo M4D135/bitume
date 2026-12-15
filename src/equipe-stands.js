@@ -105,11 +105,11 @@
     for(const entree of [true,false]){
       const s=entree?S.debut+2:S.fin-2,d=voie(c,s),bord=B.circuit.bordStands?.(c,s,cote);
       const pied=cote*(Math.max(d*cote+S.demi,Number.isFinite(bord)?bord:c.largeur/2)+.95),rep=ancrage(c,s,pied);
-      // Aluminium brossé (.375), socle en béton banché (22.375) et tôle peinte écaillée (24.125) sur les portiques de la voie des stands.
+      // Aluminium brossé pour les portiques, béton banché pour leur socle. Le panneau de voie garde sa peinture uniforme.
       bloc(s,pied,2.66,'box',.26,5.32,.29,acier,.375,true,'pied-portique');
       bloc(s,pied,.23,'bevel',.56,.46,.56,anthracite,22.375,true);
       bloc(s,(pied+d)/2,5.09,'box',.25,.25,Math.abs(pied-d)+.27,acier,.375,true);
-      bloc(s,d,4.83,'bevel',.32,.68,2.4,anthracite,24.125,true,'panneau-voie');
+      bloc(s,d,4.83,'bevel',.32,.68,2.4,anthracite,24,true,'panneau-voie');
       const couleur=entree?ambre:vert,texte=entree?'PIT IN':'PIT OUT';
       // Même alphabet que les portiques de course, devant le support et face à l'arrivée.
       if(B.signalisationCourse&&(globalThis.FRender||globalThis.window?.FRender)?.forme){
@@ -131,13 +131,14 @@
     const dalle=garage(0,6.54,(bas+.018)*.5,'box',14.4,.018-bas,6.82,[.32,.34,.34],22.125,true,'socle-atelier');
     const pente=Math.atan(f.pente),sy=Math.sin(-f.cap),cy=Math.cos(f.cap),sp=Math.sin(pente),cp=Math.cos(pente);
     xyz(dalle.r,Math.atan2(sy*sp,cy),Math.asin(sy*cp),Math.atan2(sp,cy*cp));
-    // Tôle peinte écaillée (24.125) pour le bardage et la couverture de l'atelier, acier galvanisé (.25) pour l'ossature.
-    garage(0,6.45,3.54,'box',14.6,.24,7.0,atelier,24.125,true,'couverture');
-    garage(0,3.02,3.54,'box',14.65,.32,.16,ivoire,24.125,true,'rive');
-    garage(0,3.0,3.37,'box',14.64,.075,.17,orange,24.125,true);
-    garage(0,9.78,1.74,'box',14.35,3.48,.18,anthracite,24.125,true,'fond');
+    // Couverture en zinc à joints debout et rive en aluminium brossé. La peinture de la baie abritée reste intacte.
+    garage(0,6.45,3.54,'box',14.6,.24,7.0,atelier,24.375,true,'couverture');
+    garage(0,3.02,3.54,'box',14.65,.32,.16,ivoire,.375,true,'rive');
+    garage(0,3.0,3.37,'box',14.64,.075,.17,orange,24,true);
+    garage(0,9.78,1.74,'box',14.35,3.48,.18,anthracite,24,true,'fond');
+    // Ossature en acier galvanisé pour les poteaux et les traverses exposés.
     for(const x of [-7,7]){
-      garage(x,8.52,1.7,'box',.18,3.4,2.62,atelier,24.125,true,'retour');
+      garage(x,8.52,1.7,'box',.18,3.4,2.62,atelier,24,true,'retour');
       for(const z of [3.65,9.5])garage(x,z,1.73,'box',.18,3.46,.18,acier,.25,true,'poteau');
     }
     for(const x of [-4.7,0,4.7]){
@@ -145,9 +146,9 @@
       const lampe=garage(x,4.35,3.34,'box',2.4,.04,.12,ivoire,16); lampe.emissive=.75;
     }
     // Contraste à distance : un seul numéro de box, formé de deux traits, et une baie de matériel à sa droite.
-    // Tôle peinte écaillée (24.125) pour l'enseigne et le bâti de l'établi, acier galvanisé (.25) pour son plateau.
-    garage(4.9,2.90,3.53,'box',1.45,.42,.06,atelier,24.125,true,'enseigne');
+    garage(4.9,2.90,3.53,'box',1.45,.42,.06,atelier,24,true,'enseigne');
     for(const x of [4.70,5.08])garage(x,2.856,3.54,'box',.075,.28,.025,ivoire,16,true);
+    // Peinture écaillée sur le bâti exposé aux chocs de l'outillage, acier galvanisé sur le plateau.
     garage(.45,8.7,.58,'bevel',4.35,1.12,.92,atelier,24.125,true,'etabli');
     garage(.45,8.7,1.17,'box',4.5,.1,1.04,acier,.25);
     for(const x of [-.65,.85]){
@@ -164,14 +165,14 @@
     for(const x of [-5.7,-4.7])for(let n=0;n<3;n++)
       garage(x,8.86,.16+n*.29,'cylinder',.76,.28,.76,gomme,7,n===2,'stock-pneus');
     // Tourelle incendie, enrouleur et alimentation par le haut : aucune conduite en travers de la voie rapide.
-    // Tôle peinte écaillée (24.125) et acier galvanisé (.25) pour les extincteurs muraux et la potence articulée.
+    // Acier galvanisé sur la tête des extincteurs et la potence. La peinture de sécurité reste lisible.
     for(const x of [-2.4,-1.96]){
-      garage(x,8.05,.48,'cylinder',.29,.89,.29,rouge,24.125,false,'extincteur');
+      garage(x,8.05,.48,'cylinder',.29,.89,.29,rouge,24,false,'extincteur');
       garage(x,8.05,.98,'bevel',.21,.12,.15,acier,.25);
     }
     garage(-.85,4.0,2.1,'box',.22,4.2,.22,acier,.25,true,'colonne-flexible');
     garage(-.85,2.75,4.05,'box',.2,.22,2.70,acier,.25,true,'fleche-flexible');
-    garage(-.85,1.53,3.89,'sphere',.42,.42,.42,orange,24.125);
+    garage(-.85,1.53,3.89,'sphere',.42,.42,.42,orange,24);
     for(const x of [-2.65,2.65])garage(x,0,.022,'box',.13,.027,2.58,ivoire,24,false,'repere-arret');
     for(const z of [-1.23,1.23])garage(0,z,.022,'box',5.18,.027,.10,orange,24,false,'repere-arret');
     livrer(f.x,f.z);
@@ -260,6 +261,9 @@
     const F=B.voiture?.FORMES;
     if(F?.['pilote-casque']&&F['pilote-visiere']&&F['pilote-bande']){
       m.casques=[[m.casquette,F['pilote-casque']],[m.visiere,F['pilote-visiere']],[m.lisere,F['pilote-bande']]];
+      // Les anneaux du joint ferment la coque uniquement au niveau détaillé.
+      if(F['pilote-joint'])m.casques.push([p('bevel',[1,1,1],anthracite,7,1),F['pilote-joint']]);
+      if(F['pilote-attaches'])m.casques.push([p('bevel',[1,1,1],[.46,.43,.39],0,1),F['pilote-attaches']]);
       for(const [o] of m.casques){o.alternative=o.shape;o.tailleSimple=o.s.slice();}
     }
     m.membres=[];

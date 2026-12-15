@@ -18,8 +18,8 @@
   const unit = a => mul(a, 1 / Math.hypot(...a));
   const OEIL = [-.61, .779, 0];
   const NOIR = [.014, .012, .010], IVOIRE = [.60, .51, .37];
-  const PEINTURE = [.022, .020, .018], ALU = [.14, .127, .106];
-  const ORANGE = [.95, .115, .008], ROUGE = [.46, .018, .008];
+  const PEINTURE = [.022, .020, .018], ALU = [.195, .171, .148];
+  const ORANGE = [.95, .171, .013], ROUGE = [.363, .033, .010];
 
   function repere(centre) {
     const face = unit(sub(OEIL, centre));
@@ -132,7 +132,7 @@
     triangle(piece, A, C, f.p(b[0] + h, b[1] + v, t), f.face);
   }
 
-  function texte(piece, f, mot, h, v, taille, t, epaisseur = taille * .072) {
+  function texte(piece, f, mot, h, v, taille, t, epaisseur = taille * .102) {
     const largeur = taille * .55, avance = taille * .79;
     const origine = h - ((mot.length - 1) * avance + largeur) / 2;
     for (let i = 0; i < mot.length; i++) {
@@ -243,7 +243,7 @@
       f.p = (h, v, t) => add(f.centre, mul(add(mul(f.droite, h), add(mul(f.haut, v), mul(f.face, t))), taille));
       const bague = piece('vis-' + (i + 1) + '-cuvette', 7.375, NOIR);
       tourner(bague, f, [[.003, 0], [.0059, 0], [.0062, .0004], [.0056, .0011], [.0032, .0008]], 24);
-      const tete = piece('vis-' + (i + 1) + '-tete', 1.125, [.055, .048, .035]);
+      const tete = piece('vis-' + (i + 1) + '-tete', 1.125, [.085, .072, .057]);
       tourner(tete, f, [[.00125, .00015], [.0028, .00015], [.0031, .0007], [.0028, .00125], [.00125, .00125], [.00125, .00035]], 24);
       const creux = piece('vis-' + (i + 1) + '-fente', 7, [.004, .0035, .003]);
       disque(creux, f, .00125, .0002, 24);
@@ -251,13 +251,13 @@
 
     for (const c of CADRANS) {
       const { id, f, r, pas } = c, grand = id === 'tours';
-      const bord = grand ? .0015 : .00105, fond = -.0032;
+      const bord = grand ? .00275 : .00172, fond = -.0032;
       const boitier = piece(id + '-boitier', 7, NOIR);
       tourner(boitier, f, [[r - .001, -.012], [r, -.010], [r, -.0008], [r - bord, -.0004], [r - bord - .0003, fond], [r - .003, -.011]], pas);
 
       const lunette = piece(id + '-lunette', 1.25, ALU);
-      tourner(lunette, f, [[r - .0004, -.0010], [r, -.0003], [r, .0003], [r - .00028, .0011],
-        [r - bord * .5, .0015], [r - bord + .0002, .0011], [r - bord, .00035], [r - bord, -.0010]], pas);
+      tourner(lunette, f, [[r - .0004, -.0010], [r, -.0003], [r, .0003], [r - bord * .24, .0011],
+        [r - bord * .5, .0015], [r - bord * .76, .0011], [r - bord, .00035], [r - bord, -.0010]], pas);
       const face = piece(id + '-fond', 7, [.016, .014, .011]);
       disque(face, f, r - bord + .00005, fond, pas);
       const rehaut = piece(id + '-rehaut', 7, [.012, .010, .0075]);
@@ -267,14 +267,14 @@
       const chiffres = piece(id + '-chiffres', 7, IVOIRE);
       let rouge;
       if (grand) rouge = piece('tours-zone-rouge', 7, ROUGE);
-      const rExt = r - bord - (grand ? .003 : .0015);
+      const rExt = r - bord - (grand ? .0023 : .00135);
       for (let i = 0; i <= c.divisions; i++) {
         const a = -2.36 + 4.72 * i / c.divisions;
         const long = grand ? i % 5 === 0 : i % 4 === 0;
         const rInt = rExt - (grand ? (long ? .0059 : .0028) : (long ? .0038 : .00175));
         const encre = grand && i >= 60 ? rouge : graduations;
         trait(encre, f, [rInt * Math.sin(a), rInt * Math.cos(a)], [rExt * Math.sin(a), rExt * Math.cos(a)],
-          grand ? (long ? .00065 : .00036) : (long ? .00042 : .00028), fond + .00012);
+          grand ? (long ? .00084 : .00044) : (long ? .00060 : .00038), fond + .00012);
       }
       if (grand) {
         // Bande rouge étroite de 12000 à 13000, sans déplacer l'échelle.
@@ -294,7 +294,7 @@
         const valeurs = id === 'eau' ? [40, 80, 120] : [0, 2, 4, 6, 8];
         for (const valeur of valeurs) {
           const a = -2.36 + 4.72 * (valeur - c.min) / (c.max - c.min), rayon = r * .55;
-          texte(chiffres, f, String(valeur), rayon * Math.sin(a), rayon * Math.cos(a), .0034, fond + .00015, .00028);
+          texte(chiffres, f, String(valeur), rayon * Math.sin(a), rayon * Math.cos(a), .0034, fond + .00015, .00036);
         }
         texte(chiffres, f, id === 'eau' ? 'EAU' : 'HUILE', 0, -.0065, .0024, fond + .00015);
         texte(chiffres, f, id === 'eau' ? '°C' : 'BAR', 0, -.0105, .0025, fond + .00015);
@@ -302,10 +302,10 @@
 
       const groupe = 'aiguille-' + id;
       const aiguille = piece(id + '-aiguille', 16, ORANGE, groupe);
-      const longueur = grand ? .0435 : r * .77, largeur = grand ? .00135 : .00075;
+      const longueur = grand ? .0435 : r * .77, largeur = grand ? .00152 : .00087;
       volume(aiguille, f, [[-largeur, -(grand ? .017 : .0054)], [largeur, -(grand ? .017 : .0054)],
-        [largeur * .72, .006 * (grand ? 1 : .5)], [largeur * .25, longueur * .88], [0, longueur],
-        [-largeur * .25, longueur * .88], [-largeur * .72, .006 * (grand ? 1 : .5)]], -.00015, .0011);
+        [largeur * .72, .006 * (grand ? 1 : .5)], [largeur * .33, longueur * .88], [0, longueur],
+        [-largeur * .33, longueur * .88], [-largeur * .72, .006 * (grand ? 1 : .5)]], -.00015, .0011);
       const moyeu = piece(id + '-moyeu', 7, [.005, .005, .0045], groupe);
       const rm = grand ? .0055 : .0025;
       // Le bras orange passe devant le moyeu, comme sur l'instrument de référence.

@@ -13,7 +13,9 @@
   // revient « au fur et à mesure qu'on approche », selon la vitesse). Au-delà d'une distance nette, le lointain se fond de plus en plus ;
   // cette distance se rapproche quand on roule vite. La même passe pose l'ombre de contact du moteur, qui assoit voitures et décor
   // les uns sur les autres. Qualités fine et plus, une seule vue ; l'habitacle, dessiné après, reste net.
-  const OPTIQUE_COURSE = { net: [0, 120], lointain: .0022, regard: [.5, .5, .34, .11], avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: 0, saturation: 1, grain: 0 };
+  // Les pixels voisins partagent les échantillons d'ombre à haute définition.
+  // Le moteur conserve la profondeur, la résolution et le MSAA de chaque pixel.
+  const OPTIQUE_COURSE = { entrelacee: true, net: [0, 120], lointain: .0022, regard: [.5, .5, .34, .11], avant: 0, contact: { force: .85, court: .06, ample: .42, limite: 40 }, halo: 0, courbe: .072, saturation: 1.036, grain: .006 };
   function optiqueCourse(profil, vitesse, vues, cam) {
     if (vues > 1 || !profil || profil.palier === 'low' || profil.palier === 'medium') return null;
     const f = Math.min(1, Math.abs(vitesse || 0) / 80);
@@ -23,7 +25,9 @@
     // La zone épargnée est une ellipse posée sur l'horizon de la caméra, dans l'axe de la vue (effects.optique.regard, FERRO 0.3.79).
     // En Fine le flou arrivait trop près (David, 14/12/2026) : il commence à une fois et demie la zone fine (120 m en Fine), ne se
     // rapproche plus avec la vitesse et reste léger. En Maximale il n'y en a aucun : seules restent les ombres de contact.
-    OPTIQUE_COURSE.net[1] = fine * 1.5; OPTIQUE_COURSE.lointain = reglages.sansReduction === 'oui' ? 0 : .0022 + .0006 * f;
+    // 0.2.512 (15/12/2026) : ce « aucun flou » est désormais le niveau Maximal du réglage visible « Détail du décor »
+    // (Réglages → Image), que Maximale pousse ; il ne dépend plus d'un drapeau caché.
+    OPTIQUE_COURSE.net[1] = fine * 1.5; OPTIQUE_COURSE.lointain = reglages.detail === 'ultra' ? 0 : .0022 + .0006 * f;
     const g = OPTIQUE_COURSE.regard;
     g[1] = cam ? Math.max(.2, Math.min(.8, .5 + Math.tan(cam.pitch || 0) / (2 * Math.tan((cam.fov || 60) * Math.PI / 360)) + .03)) : .5;
     return OPTIQUE_COURSE;
@@ -93,7 +97,7 @@
   // combativité des rivaux par niveau (faciles, normaux, coriaces) : src/course.js, `combativite`
   const COMBATIVITE = Object.freeze([0, .6, 1]);
   const DEFAUT = { stationRadio: 0, vue: 'cockpit', vue2: 'poursuite', vue3: 'poursuite', vue4: 'poursuite', partage: 'haut-bas', joueursLocaux: 1, boite: 'auto', aide: 0.35, niveauRealisme: null, qualite: 'auto', cadence: 'auto', general: 0.8, moteur: 0.9, effets: 0.9, tours: 3, difficulte: 1, circuit: 0, champ: 58, retro: 'auto', pneus: 'slicks', tableau: 'reduit', carte: 'oui', cartePosition: 'bas-gauche', carteTaille: 'normale', demo: 'oui', vibrations: 'oui', vibrationForce: 0.5, vent: 'naturel', meteo: 'aleatoire',
-    sansReduction: 'non', anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
+    sansReduction: 'non', anticrenelage: 'profil', ombres: 'profil', vegetation: 'profil', faune: 'profil', horizon: 'profil', definition: 'profil', reflets: 'profil', halo: 'profil', optimisations: 'profil', matieres: 'profil', foule: 'profil', allegement: 'profil', detail: 'profil', pluie: 'profil', moment: 'jour', saison: 'ete', saisonMode: 'manuel', momentMode: 'manuel', annoncesVirages: 'non', gouttes: 1, forcePluie: 'forte',
     secousses: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .5; } catch (e) { return .5; } })(),
     radar: 'oui', radarPosition: 'bas-droite', daltonisme: 'non', inclinaison: ['non', 'non', 'non', 'non'] };
   const reglagesEnregistres = lireStock('bitume.reglages', {});
@@ -109,6 +113,17 @@
   // Cadence d'images (Auto, Écran, 120, 60, 30) : une valeur ancienne, inconnue ou mal écrite revient à Auto.
   reglages.cadence = B.cadence.normaliser(reglages.cadence);
   Object.assign(reglages, B.graphismes.normaliserOptions(reglages));
+  // 0.2.512 (15/12/2026) : Maximale n'existe qu'avec la qualité Fine ; une valeur absente, mal écrite ou laissée avec une
+  // autre qualité vaut « non ». Une Maximale enregistrée avant les réglages Allègement, Détail du décor et Pluie reçoit
+  // une fois leur valeur Maximale, qui reproduit ce qu'elle faisait en cachette ; un choix fait ensuite reste gardé.
+  reglages.sansReduction = reglages.sansReduction === 'oui' && reglages.qualite === 'high' ? 'oui' : 'non';
+  if (reglages.sansReduction === 'oui' && !(reglages.maximaleRevue >= 1))
+    for (const cle of ['allegement', 'detail', 'pluie']) if (reglages[cle] === 'profil') reglages[cle] = B.graphismes.MAXIMALE[cle];
+  reglages.maximaleRevue = 1;
+  if (B.textures) {
+    reglages.textures = B.textures.normaliser(reglages.textures);
+    reglages.texturesMax = B.textures.normaliser(reglages.texturesMax);
+  }
   reglages.moment = B.ambiance.normaliser(reglages.moment);
   reglages.saison = B.saisons.normaliser(reglages.saison);
   reglages.saisonMode = B.conditionsCourse.normaliserMode(reglages.saisonMode);
@@ -149,6 +164,8 @@
       (ecran === 'course' ? differerStock : ecrireStock)('bitume.reglages', reglages);
     }
   };
+  const texturesImage = B.textures?.installer({champ:$('r-textures'),reglages,moteur:()=>rendu,
+    materiel:()=>B.textures.machine(rendu,gpuModeste,!!derniereDetection?.mobile),sauver:sauverReglages});
   // records et fantômes suivent la physique : ceux de l'essai 0.1 (avant le modèle à deux essieux) ne se comparent plus
   // p56 (28/11) : relief adouci (Larche sans marches ni contre-dévers, crêtes ≤ 0,4 g) — David, 18/11 : « records et
   // fantômes repartent à zéro avec le nouveau relief ».
@@ -268,7 +285,9 @@
   function fiche(c) {
     c = B.menuArcade.parcoursChronometre(c);
     const droite = c.ligneDroite ? c.ligneDroite.fin - c.ligneDroite.debut : 0;
-    return { km: (c.longueur / 1000).toFixed(2).replace('.', ','), virages: nombreVirages(c), droite: Math.round(droite) };
+    let bas = Infinity, haut = -Infinity;
+    for (const y of c.y || []) { bas = Math.min(bas, y); haut = Math.max(haut, y); }
+    return { km: (c.longueur / 1000).toFixed(2).replace('.', ','), virages: nombreVirages(c), droite: Math.round(droite), relief: Math.max(0, haut - bas) };
   }
   // tracé ramené dans un rectangle, pour le plan et les cartes du menu
   function plan(c, largeur, hauteur, marge) {
@@ -342,7 +361,7 @@
   function etatFerroview(temps = 0) {
     return { ecran, pageTitre, pagePause, etape: menuArcade.etape, traceFigee: $('p-rotation')?.getAttribute('aria-pressed') === 'true',
       ongletReglages: $('reglages').querySelector('[data-menu-tab][aria-selected="true"]')?.dataset.menuTab || 'r-image',
-      circuitIndex: reglages.circuit, catalogue: CATALOGUE, reglages, conditions: conditionsDuDepart(), profil: profilDe(session), piloteStand, temps };
+      circuitIndex: indicesApercu.indexOf(reglages.circuit), catalogue: catalogueApercu, reglages, conditions: conditionsDuDepart(), profil: profilDe(session), piloteStand, temps };
   }
   function libererFerroview() {
     return ferroviewScene?.liberer(rendu, r => {
@@ -529,6 +548,11 @@
   // que l'atlas dynamique serré (68 m) offre des ombres nettes relayées au-delà par uOmbreLoin précalculé.
   const PORTEE_VUE = 1850, OMBRE = 68, OMBRE_DEVANT = 48;
   const PORTEE_PAR_HORIZON = Object.freeze({ couloir: 950, etendu: 2100, complet: 3600 });
+  // La distance d'affichage choisie étire ou resserre les zones de détail (src/zones-detail.js). 0.2.512 (15/12/2026) :
+  // l'étirement ×2,5 de Maximale est le niveau Maximal du réglage visible « Détail du décor » ; il change dès le menu.
+  function reglerZonesDetail(horizon) {
+    if (B.zonesDetail) B.zonesDetail.regler((horizon === 'couloir' ? .6 : horizon === 'complet' ? 1.6 : 1) * (reglages.detail === 'ultra' ? 2.5 : 1));
+  }
   function porteeVueActive(S = session) {
     const h = profilDe(S).decor.horizon;
     return PORTEE_PAR_HORIZON[h] || PORTEE_VUE;
@@ -632,8 +656,7 @@
       // profondeur du volume d'ombre : un point du sol au bord du carré est décalé de OMBRE × cotangente de la hauteur du soleil
       const etendueOmbre = reglages.ombres === 'ultra' ? 96 : OMBRE;
       const ombre = { extent: etendueOmbre, depth: profondeurOmbre(decor.atmosphere.sunDirection, etendueOmbre) };
-      // La distance d'affichage choisie étire ou resserre les zones de détail (src/zones-detail.js).
-      if (B.zonesDetail) B.zonesDetail.regler((v.horizon === 'couloir' ? .6 : v.horizon === 'complet' ? 1.6 : 1) * (reglages.sansReduction === 'oui' ? 2.5 : 1));
+      reglerZonesDetail(v.horizon);
       scene = { index: i, voeuDecor: v, enrichi: decorEnrichi, palier: ancre, vegetationQualite, saison, horizon: v.horizon, matieres: matieresActives, foule: fouleActive, echelleBascule: v.echelleBascule, c, decor, fond, plan: p, ombre, detailPeripherique: B.detailPeripherique.creer(decor.lots), visibilite: B.visibiliteRaycast ? B.visibiliteRaycast.creer(decor) : null, public: pub, vuePublic, octas: [], prairies: [] };
       return scene;
     }
@@ -940,8 +963,9 @@
   // toujours au soleil de midi du décor : le cycle (src/ambiance.js) y revient chaque jour et y met la lune chaque
   // nuit, et FERRO ne la lit que pour cette direction exacte. Faite pendant un coucher ou un lever (bascule de la Route
   // sans fin), l'ambiance de l'image est remise aussitôt, avant toute image.
+  // 0.2.512 (15/12/2026) : un GPU jugé modeste par la détection ne coupe plus cette carte en Maximale (réduction cachée).
   function carteOmbre(sc) {
-    const coupee = gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages });
+    const coupee = (gpuModeste && !maximale()) || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages });
     const atm = !coupee && rendu && rendu.setEnvironment && session && session.nature ? session.nature.ambiance.atmosphere : null;
     const midi = sc.decor.atmosphere.sunDirection, d = atm && atm.sunDirection;
     // Séance au crépuscule ou à l'heure réelle : son soleil ne bouge pas, la carte se fait donc à contre-jour, comme l'image.
@@ -980,7 +1004,7 @@
     const nbLocaux = duo ? Math.max(2, Math.min(4, joueursLocaux())) : 1;
     // ombre lointaine du circuit (src/ombres.js) : une passe par décor, aucune sans ombres du soleil possibles ; aucune
     // séance ici, le décor vient d'être posé à son soleil de midi (carteOmbre ne sert qu'aux bascules)
-    B.ombres.carte(rendu, gpuModeste || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
+    B.ombres.carte(rendu, (gpuModeste && !maximale()) || !B.ombres.ombresPossibles(reglages.qualite, { decor: etatProfils.decor, capacites: capacitesRendu, options: reglages }), sc.decor.lots);
     // enl : course en ligne (même graine, mêmes réglages des deux côtés ; voir « jeu en ligne »)
     // Toutes les machines simulent le véhicule et la livrée annoncés par l’hôte.
     const grille = enl || reglages;
@@ -1646,7 +1670,7 @@
     let verre = surfacesVerre.get(moteur);
     if (!verre) {
       const forme = B.voiture.FORMES.bulle;
-      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur);
+      verre = B.sauteVentWebGPU.creer(moteur.gpu, forme.tri.slice(0, forme.tri.length / 2), moteur, B.voiture.FORMES['robe-bulle']);
       surfacesVerre.set(moteur, verre);
     }
     verre.commencer(S.eauCarrosserieTemps, precipitationsNeige(S) ? 0 : S.meteo.pluie || 0);
@@ -1685,7 +1709,8 @@
       ? B.sillage.exposition(session.sillage, cam.pos, Math.max(S.meteo.mouille || 0, contexte.pluie), voiture.id) : 0;
     const projection = projectionsPluie[deux ? 1 : 0];
     projection.cockpit = vue === 'cockpit'; projection.dpr = window.devicePixelRatio || 1;
-    projection.palier = profil.palier; projection.circuit = S.course.c; projection.physique = S.course.physique;
+    // 0.2.512 (15/12/2026) : gouttes du réglage visible « Pluie » (Selon qualité : le palier résolu, comme avant).
+    projection.palier = profil.pluie || profil.palier; projection.circuit = S.course.c; projection.physique = S.course.physique;
     const meteoProjetee = neige > 0 || vue === 'cockpit' ? SANS_PLUIE_PROJETEE : S.meteo;
     S.pluieImage = (deux ? pluieVue2 : pluieVue).dessiner(meteoProjetee, cam, dt, projection);
   }
@@ -3959,6 +3984,30 @@
   }
   // À chaque image rendue : une résolution mise en attente passe dès que plus personne ne conduit.
   function appliquerResolutionDifferee(S) { if (resolutionDifferee && !conduiteEnCours(S)) appliquerPalier(); }
+  // 0.2.512 (15/12/2026) : Maximale ne subit aucune réduction automatique cachée (demande de David). L'allègement
+  // automatique (gouverneur de triangles : herbe, faune, forêts ; ombres simplifiées sous la charge ou la pluie ;
+  // glaces ralenties ; plafond de pixels en définition « Selon qualité ») est un réglage visible de l'onglet Image.
+  // « Selon qualité » l'active, sauf en Maximale. La qualité Auto garde son propre gouverneur de paliers.
+  function maximale() { return reglages.sansReduction === 'oui' && reglages.qualite === 'high'; }
+  function allegementActif() { return reglages.allegement === 'oui' || (reglages.allegement !== 'non' && !maximale()); }
+  // La cadence (Auto) ne divise pas tant que la qualité peut encore baisser ; sans allègement, rien ne baissera.
+  function qualiteReductible(S) {
+    return (reglages.qualite === 'auto' && palier.n < PALIERS) || (allegementActif() && (S?.gouv?.niveau || 0) < 3);
+  }
+  // Un pas du gouverneur de triangles par image rendue (boucle image). Sans allègement il reste au nominal, niveau 0.
+  function reglerGouverneur(S, tBrut, periodeMs) {
+    const g = S.gouv || (S.gouv = B.budgetTriangles.creer());
+    B.budgetTriangles.activer(g);
+    const precedent = g.niveau;
+    const cibleMs = reglages.cadence === '30' ? 1000 / 30 :
+      reglages.cadence === 'ecran' ? periodeMs : reglages.cadence === '120' ? Math.max(1000 / 120, periodeMs) : 1000 / 60;
+    B.budgetTriangles.regler(g, tBrut, tBrut * 1000, cibleMs, !allegementActif());
+    if (precedent !== g.niveau && reglages.definition === 'profil' && rendu) {
+      const plafond = plafondPixelsProfil(profilDe(S));
+      if (plafond !== plafondMoteur) { rendu.setMaxPixels?.(plafond); plafondMoteur = plafond; }
+    }
+    return g;
+  }
   // effets permis par le profil résolu : menu, gouverneur et capacités du moteur, en un seul endroit
   const avecOmbres = P => P.effets.ombres;
   const avecHalo = P => P.effets.halo;
@@ -4510,7 +4559,10 @@
     const ouvre = g.reglee ? 0 : g.k * .16, co = Math.cos(ouvre), so = Math.sin(ouvre), rx = rf0 * co - rf2 * so, rz = rf0 * so + rf2 * co;
     camR.pos[0] = g.centre[0]; camR.pos[1] = g.centre[1] + (g.reglee ? 0 : .1); camR.pos[2] = g.centre[2];
     camR.yaw = Math.atan2(rx, -rz); camR.pitch = Math.asin(clamp(rf1, -1, 1)) + (g.reglee ? 0 : .06); camR.roll = ps.roulis * .85;
-    camR.fov = 2 * Math.atan(Math.tan(16 * Math.PI / 180) * h / l) * 180 / Math.PI; camR.near = .3;
+    // Le poste possède ses propres normales optiques. Garder le réglage
+    // historique pour les voitures dont le miroir n'est pas orienté à l'œil.
+    const demiChamp = g.reglee ? 13 : 16;
+    camR.fov = 2 * Math.atan(Math.tan(demiChamp * Math.PI / 180) * h / l) * 180 / Math.PI; camR.near = .3;
     camR.far = porteeGlace();
     return camR;
   }
@@ -4943,6 +4995,12 @@
     const meteo = majMeteo(S, dtImage);
     majEauCarrosserie(S, poses, dtImage, meteo);
     S.ambianceImage = B.meteo.ambiance(meteo, S.ambianceImage || creationTardive('ambiance', {}));
+    // Film d'eau optique. Les premières gouttes lustrent déjà les granulats et
+    // le miroir ne couvre jamais toute la chaussée. Le cumul physique, la
+    // trajectoire sèche et l'adhérence restent les valeurs de la simulation.
+    const film = S.ambianceImage;
+    if (film.mouille > 0 || film.pluie > 0)
+      film.mouille = .67 * film.mouille + .36 * film.pluie * (1 - film.mouille);
     if (S.nature) {
       const nature = S.nature;
       if (nature.horlogeReelle) {
@@ -5629,7 +5687,8 @@
       const i = indexVue(S);
       // Recul massif de la bascule maillage → imposteurs en Fine (mission du 6 décembre 2026) : le maillage
       // tient jusqu'à 420 m au lieu de 170 m ; le gouverneur de triangles peut le redescendre sous surcharge.
-      B.foretsOcta.etat.facteurRelais = (P.palier === 'high' ? 420 : 170) * (B.budgetTriangles?.densiteContinue?.() || 1);
+      // 0.2.512 (15/12/2026) : le palier vient de « Détail du décor » (Selon qualité : le palier résolu, comme avant).
+      B.foretsOcta.etat.facteurRelais = (P.decor.detail === 'high' || P.decor.detail === 'ultra' ? 420 : 170) * (B.budgetTriangles?.densiteContinue?.() || 1);
       const octa = scene.octas[i] ||= B.foretsOcta.creer(rendu);
       masquePrairie = octa.preparer(scene.decor, cam, canvas.width, canvas.height, masquePrairie, S.foulePublic, S.ambianceImage, P.windStrength, haloInt);
       S.foulePublic = octa.fx;
@@ -5662,7 +5721,8 @@
       if (!rendu.gpu && vue === 'cockpit' && !cam.regardArriere) B.sauteVentWebGPU.ajouterWebGL(sortie, S.modeles[suivie.id].surfaceVerre);
       // Sous une pluie soutenue, le ciel diffus adoucit l'ombre portée. Le seuil
       // de sortie évite de réallouer l'atlas à chaque oscillation d'une averse.
-      const profilOmbrePluie = rendu.stats?.backend === 'webgpu' && reglages.ombres === 'profil' &&
+      // 0.2.512 (15/12/2026) : c'est un allègement automatique ; coupé avec lui (Maximale, ou réglage Allègement).
+      const profilOmbrePluie = allegementActif() && rendu.stats?.backend === 'webgpu' && reglages.ombres === 'profil' &&
         vue === 'cockpit' && !cam.regardArriere && !S.multi && S.type !== 'duo' && !S.enLigne && !precipitationsNeige(S);
       S.ombrePluie = !!(profilOmbrePluie && meteo.pluie >= (S.ombrePluie ? .44 : .58));
       // L'ombre statique peut servir à plusieurs images. FERRO invalide sa matrice dès que la vue sort de l'emprise.
@@ -7410,6 +7470,13 @@
   ];
   // Ordre de l'aperçu : les circuits des familles bout à bout (‹ › de l'aperçu et du récapitulatif, compteur « 04 / 09 »).
   const ORDRE_CIRCUITS = FAMILLES_CIRCUITS.flatMap(f => f.ids);
+  // Même voisin à l'écran et au clic, y compris au changement de famille.
+  const indicesApercu = ORDRE_CIRCUITS.map(id => CATALOGUE.findIndex(c => c.id === id));
+  const catalogueApercu = indicesApercu.map(i => CATALOGUE[i]), pistesApercu = [];
+  let atelierCartes = null;
+  function pisteApercu(i, voisin = false) {
+    return pistesApercu[i] || (voisin && atelierCartes ? null : circuit(i));
+  }
   function remplirPreparation() {
     const estSF = modePrepa === 'sans-fin', nbLocal = estSF ? joueursLocaux() : (modePrepa === 'duo' ? Math.max(2, joueursLocaux()) : 1);
     const estMultiMenu = modePrepa === 'duo' || (estSF && nbLocal >= 2);
@@ -7602,7 +7669,7 @@
     for (const r of document.querySelectorAll('input[name="momentDepart"]')) r.checked = r.value === reglages.moment;
     for (const r of document.querySelectorAll('input[name="saisonDepart"]')) r.checked = r.value === reglages.saison;
     afficherConditions();
-    const c = circuit(reglages.circuit), fC = fiche(c), metaC = CATALOGUE[reglages.circuit];
+    const c = pisteApercu(reglages.circuit), fC = fiche(c), metaC = CATALOGUE[reglages.circuit];
     for (const b of $('circuits').children) {
       const actif = +b.dataset.index === reglages.circuit;
       b.setAttribute('aria-checked', String(actif)); b.tabIndex = actif ? 0 : -1;
@@ -7612,7 +7679,7 @@
     // Jauges arcade animées (Vitesse, Technique, Relief)
     const jVit = clamp(Math.round(92 - Math.min(48, (fC.virages || 8) * 1.9) + Math.min(18, (c.longueur || 4000) / 1400)), 28, 98);
     const jTech = clamp(Math.round(28 + (fC.virages || 8) * 3.6 + (c.ouvert ? 16 : 0)), 25, 99);
-    const jRel = clamp(Math.round(14 + Math.min(86, Math.sqrt(Math.max(0, fC.relief || 10)) * 4.4)), 15, 100);
+    const jRel = clamp(Math.round(14 + Math.min(86, Math.sqrt(Math.max(0, fC.relief ?? 10)) * 4.4)), 15, 100);
     for (const [id, val, c1, c2] of [
       ['jauge-vitesse', jVit, '#00e5ff', '#39ff8e'],
       ['jauge-technique', jTech, '#ffd600', '#ff9100'],
@@ -7678,11 +7745,14 @@
     if (['boite', 'qualite', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille'].includes(t.name)) {
       // « Maximale » (David, 14/12/2026 : « un 4e mode max, on envoie tout à fond sans effet de réduction ») : la qualité Fine,
       // chaque option d'image à son maximum, aucun flou de distance et des zones de détail étirées. Quitter Maximale rend au
-      // profil les options qu'elle avait poussées.
+      // profil les options qu'elle avait poussées. 0.2.512 (15/12/2026) : la table est B.graphismes.MAXIMALE ; elle pousse
+      // aussi les réglages devenus visibles (allègement coupé, détail du décor Maximal, pluie dense).
       if (t.name === 'qualite') {
-        const maxi = t.value === 'max', hauts = { anticrenelage: 'msaa4', ombres: 'ultra', vegetation: 'ultra', faune: 'ultra', horizon: 'complet', definition: 'native', reflets: 'on', halo: 'on', optimisations: 'off', matieres: 'on' };
+        const maxi = t.value === 'max', hauts = B.graphismes.MAXIMALE;
         for (const [nom, haut] of Object.entries(hauts)) { if (maxi) reglages[nom] = haut; else if (reglages.sansReduction === 'oui' && reglages[nom] === haut) reglages[nom] = 'profil'; }
         reglages.sansReduction = maxi ? 'oui' : 'non'; reglages.qualite = maxi ? 'high' : t.value;
+        if (typeof reglerZonesDetail === 'function' && scene) reglerZonesDetail(scene.horizon);
+        texturesImage?.appliquer();
         if (typeof remplirReglages === 'function') remplirReglages();
       } else reglages[t.name] = t.value;
       sauverReglages(); appliquerCarte();
@@ -7712,8 +7782,10 @@
       sauverReglages();
       if (t.name === 'definition' && rendu) appliquerPalierEnCourse(session);
       if (t.name === 'retro' && typeof creerMoteurRetro === 'function' && glacesPossibles(session) && rendu) void creerMoteurRetro(rendu);
-      // AA, ombres, halo, reflets et optimisations sont lus au prochain rendu, sans recréer le contexte.
-      // L'étendue, les matières et la végétation suivent la prochaine séance.
+      // 0.2.512 (15/12/2026) : les zones de détail sont lues en direct ; le niveau Maximal du détail les étire dès le menu.
+      if (t.name === 'detail' && scene) reglerZonesDetail(scene.horizon);
+      // AA, ombres, halo, reflets, optimisations, allègement et pluie sont lus au prochain rendu, sans recréer le contexte.
+      // L'étendue, les matières, la végétation et la bascule du détail du décor suivent la prochaine séance.
     }
     if (t.name === 'retro' && typeof creerMoteurRetro === 'function' && glacesPossibles(session) && rendu) void creerMoteurRetro(rendu);
     if (t.name === 'niveauRealisme') {
@@ -7949,9 +8021,10 @@
     majCommandes();
   }, { capture: true });
   function remplirReglages() {
+    texturesImage?.afficher();
     captureTouche = captureManette = null; majCommandes();
     majDetectionGraphique();
-    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'aide', 'niveauRealisme', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
+    for (const nom of ['vue', 'vue2', 'boite', 'qualite', 'cadence', 'horizon', 'definition', 'anticrenelage', 'ombres', 'reflets', 'halo', 'optimisations', 'matieres', 'vegetation', 'faune', 'foule', 'allegement', 'detail', 'pluie', 'aide', 'niveauRealisme', 'tableau', 'retro', 'demo', 'cartePosition', 'carteTaille', 'annoncesVirages', 'radar', 'radarPosition', 'daltonisme']) for (const r of document.querySelectorAll('input[name="' + nom + '"]')) r.checked = String(reglages[nom]) === r.value;
     if (reglages.sansReduction === 'oui' && reglages.qualite === 'high') for (const r of document.querySelectorAll('input[name="qualite"]')) r.checked = r.value === 'max';
     $('v-carte').checked = reglages.carte !== 'non';
     $('v-champ').value = reglages.champ; $('v-champ-valeur').textContent = reglages.champ + '°';
@@ -8982,7 +9055,7 @@
       const etat = etatFerroview(t);
       ferroviewUi.update(etat);
       if (menuOpaque() && !prepa.enCours && !document.hidden) ferroviewScene.frame({ ...etat, renderer: rendu, canvas, mode: 'menu',
-        circuit: ecran === 'preparation' && menuArcade.etape === 0 ? circuit(reglages.circuit) : null });
+        circuit: ecran === 'preparation' && menuArcade.etape === 0 ? pisteApercu(reglages.circuit) : null });
       if (ecran === 'preparation' && menuArcade.etape === 0 && jeu.dataset.fvRendu === 'pret' && jeu.dataset.fvLayout === 'large') {
         const trace = ferroviewScene.stats().trace;
         if (trace) texte($('p-circuit-relief'), String(Math.round(trace.reliefMetres)));
@@ -9009,7 +9082,7 @@
     const tourne = !!S && (S.type === 'vitrine' ? ecran !== 'chargement' : ecran === (S.type === 'demo' ? 'demo' : 'course') || (!!S.enLigne && (ecran === 'pause' || ecran === 'resultats')));
     const actif = tourne && !S.banc && !S.reference && !document.hidden;
     ctxCadence.actif = actif;
-    ctxCadence.qualiteReductible = actif && ((reglages.qualite === 'auto' && palier.n < PALIERS) || (S.gouv?.niveau || 0) < 3);
+    ctxCadence.qualiteReductible = actif && qualiteReductible(S);
     // démo : un choc passe au ralenti (réalisateur) ; la cadence compte alors moins de pas par image
     ctxCadence.echelle = tourne && S.type === 'demo' && !S.enLigne ? B.realisateur.vitesse(S.real, S.course) : 1;
     ctxCadence.simulationIntercalee = actif && !S.enLigne && S.type === 'course' && S.acc >= 0;
@@ -9030,19 +9103,7 @@
     const tBrut = tPrec ? (t - tPrec) / 1000 : DT;   // intervalle réellement subi depuis l'image rendue précédente
     const dtReel = f.dt;                             // temps de jeu de l'image, borné comme les pas (14 au plus)
     tPrec = t; horlogeReelle += dtReel; dureeImage = lerp(dureeImage, dtReel * 1000, .1);
-    if (tourne && S.acc >= 0 && !prepa.enCours && !document.hidden && B.budgetTriangles) {
-      const g = S.gouv || (S.gouv = B.budgetTriangles.creer());
-      B.budgetTriangles.activer(g);
-      const precedent = g.niveau;
-      const periodeMs = f.periode * 1000;
-      const cibleMs = reglages.cadence === '30' ? 1000 / 30 :
-        reglages.cadence === 'ecran' ? periodeMs : reglages.cadence === '120' ? Math.max(1000 / 120, periodeMs) : 1000 / 60;
-      B.budgetTriangles.regler(g, tBrut, tBrut * 1000, cibleMs);
-      if (precedent !== g.niveau && reglages.definition === 'profil') {
-        const plafond = plafondPixelsProfil(profilDe(S));
-        if (plafond !== plafondMoteur) { rendu.setMaxPixels?.(plafond); plafondMoteur = plafond; }
-      }
-    }
+    if (tourne && S.acc >= 0 && !prepa.enCours && !document.hidden && B.budgetTriangles) reglerGouverneur(S, tBrut, f.periode * 1000);
     appliquerResolutionDifferee(S);
     const tSim = B.mesures.actif ? performance.now() : 0;
     selectionnerChampsFaune(S);
@@ -9220,7 +9281,11 @@
     const usine = Object.fromEntries(B.autoconfig.CLES.map(k => [k, DEFAUT[k]]));
     const ref = B.autoconfig.reference(precedent) || usine;
     if (!toutAppliquer && reglages.fauneCoupeeManuellement === true && reglages.faune === 'off') ref.faune = 'profil';
-    const f = B.autoconfig.fusionner(reglages, ref, choisis, !!toutAppliquer);
+    // 0.2.512 (15/12/2026) : Maximale est un choix délibéré. La mesure du démarrage (nouvelle version, autre machine) la
+    // garde entière : sinon une qualité égale à la référence passait à la recommandation et Maximale se défaisait en
+    // silence. Le bouton de l'onglet Image remplace toujours tout et la quitte.
+    const garderMaximale = !toutAppliquer && reglages.sansReduction === 'oui' && reglages.qualite === 'high';
+    const f = B.autoconfig.fusionner(reglages, ref, choisis, !!toutAppliquer, garderMaximale ? B.autoconfig.CLES : null);
     if (toutAppliquer) {
       reglages.fauneCoupeeManuellement = false;
       if (B.graphismes?.OPTIONS) {
@@ -9228,6 +9293,7 @@
       }
     }
     Object.assign(reglages, f.valeurs);
+    if (toutAppliquer || reglages.qualite !== 'high') reglages.sansReduction = 'non';
     resultat.appliques = f.reference; resultat.gardes = f.gardes;
     gpuModeste = B.autoconfig.recommander(capacitesDeclarees()).mobile || resultat.selection === 'low';
     capacitesRendu = Object.freeze({ ...capacitesRendu, gpuModeste });
@@ -9288,6 +9354,7 @@
       const applique = appliquerDetection(resultat, !auDemarrage);
       derniereDetection = applique || !A.cacheValide(precedent, empreinte) ? resultat : precedent;
       if (applique && !auDemarrage && !contexteRenduPerdu && !rendu.stats.deviceLost) {
+        texturesImage?.appliquer();
         appliquerPalier();
         if (session?.type === 'vitrine') lancerVitrine(session.i);
         if (ecran === 'reglages') remplirReglages();
@@ -9337,7 +9404,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cullRigidEffects: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cullRigidEffects: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, prepassMasked: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.
@@ -9388,6 +9455,8 @@
         }
       }
       if (contexteRenduPerdu || rendu.stats.deviceLost) { signalerPerteGPU(); return; }
+      texturesImage?.afficher();
+      await texturesImage?.appliquer();
       // Résoudre le profil avant la première séance :
       // un téléphone ne passe pas brièvement par le profil Auto plus coûteux.
       B.graphismes.stabiliser(etatProfils, reglages.qualite, palier.n, horlogeProfils());
@@ -9398,7 +9467,16 @@
       reglages.circuit = clamp(reglages.circuit | 0, 0, CATALOGUE.length - 1);
       if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie) {
         ferroviewUi = B.ferroviewUi.installer(jeu, { document, actif: true });
-        ferroviewScene = B.ferroviewScene.installer({ racine: jeu, document, canvas, renderer: rendu, actif: true, circuit, contours: () => ferroviewUi.panels() });
+        ferroviewScene = B.ferroviewScene.installer({ racine: jeu, document, canvas, renderer: rendu, actif: true,
+          circuit: (rang, voisin) => pisteApercu(indicesApercu[rang], voisin), contours: () => ferroviewUi.panels() });
+        if (rendu.gpu?.device && jeu.dataset.fvLayout === 'large') {
+          const depart = indicesApercu.indexOf(reglages.circuit), n = indicesApercu.length;
+          const ordre = [...indicesApercu.slice(depart), ...indicesApercu.slice(0,depart)];
+          if (n > 2) ordre.splice(2, 0, ordre.pop()); // sélection puis voisins droit et gauche
+          atelierCartes = B.ferroviewCarte?.preparer(document, circuit, CATALOGUE, ordre, ({i,piste,carte}) => {
+            pistesApercu[i] = { ...piste, carte };
+          }, () => { atelierCartes = null; });
+        }
       }
       // Le titre est un menu opaque. La première séance prépare son décor, sa physique et ses glaces.
       $('chargement').classList.add('fini');

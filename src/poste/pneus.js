@@ -131,8 +131,16 @@
         pieces.push({ nom: 'pneu-' + cote + '-' + nom, tri, mat, couleur: couleur.slice(), groupe: 'roue-' + cote });
       }
 
-      const coupe = coupeGomme(), peau = revolution(coupe);
-      for (const role of Object.keys(peau)) piece(role === 'corps' ? 'carcasse' : role, peau[role], 7.25, GOMME);
+      // Le passage sur la piste polit le sommet du pneu. Les flancs et
+      // les bourrelets conservent le grain et le lustre du caoutchouc brut.
+      // Les anneaux partagent les mêmes positions et normales à la limite.
+      const coupe = coupeGomme();
+      for (let i=0; i<coupe.length-1; i++) {
+        const a=coupe[i], b=coupe[i+1];
+        if (a[1]>.28 && b[1]>.28 && a[0]>=-.126 && b[0]<=.123) a[2]='bande-contact';
+      }
+      const peau = revolution(coupe);
+      for (const role of Object.keys(peau)) piece(role === 'corps' ? 'carcasse' : role, peau[role], role === 'bande-contact' ? 7 : 7.25, GOMME);
 
       // Fût, retour du talon et lèvres usinées : la gorge reste ouverte.
       const jante = revolution([

@@ -209,7 +209,9 @@
       for (const [cote, k] of [['g', -1], ['d', 1]]) {
         const r = repere(k), g = glaces[cote];
         ajouter('retroviseur-coque-' + cote, coque(r), 16, ROUGE);
-        ajouter('retroviseur-jonc-' + cote, jonc(r, .0469, .0284, .00045, .00065, .00075, 64, 6), 1.25, CHROME);
+        // Bord roulé, assez large pour que sa face convexe accroche la lumière
+        // au-dessus du verre et du joint, y compris à l'échelle de la vue pilote.
+        ajouter('retroviseur-jonc-' + cote, jonc(r, .0478, .0293, .00135, .00125, .00125, 64, 6), 1.25, CHROME);
         ajouter('retroviseur-gorge-' + cote, jonc(r, .04665, .02815, .00035, .0004, -.00015, 64, 4), 7.25, [.009, .008, .007]);
         ajouter('retroviseur-glace-' + cote, g.contour.map((p, i) => [g.centre.slice(), p.slice(), g.contour[(i + 1) % 32].slice(), g.normale.slice(), g.normale.slice(), g.normale.slice()]), 1.25, [.51, .55, .57], 'glace-' + cote);
 

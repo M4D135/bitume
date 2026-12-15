@@ -291,6 +291,39 @@ test('bouchon bombé, brossage circulaire fin réellement facetté', () => {
   assert.ok(pentes.size > 25, 'facettes annulaires distinctes, sans lissage radial');
 });
 
+test('les chanfreins polis laissent ouverts les trois perçages et les six empreintes', () => {
+  const poli = trouver('chanfreins');
+  for (const [x, y] of [[-.044, .006], [.044, .006], [0, -.038]]) {
+    assert.equal(traverser(poli, x, y).length, 0);
+    for (const cote of [-1, 1]) {
+      const bord = traverser(poli, x, y + cote * .00664);
+      assert.ok(bord.length && bord.every(t => t.w < 0 && t.w > -.001), 'lèvre du perçage');
+    }
+  }
+  for (let i = 1; i <= 6; i++) {
+    const vis = trouver('vis-' + i), b = bornes(sommets(vis).map(local));
+    const x = (b.lo[0] + b.hi[0]) / 2, y = (b.lo[1] + b.hi[1]) / 2;
+    assert.ok(vis.couleur.every((v, k) => v < poli.couleur[k] / 2), 'empreinte brunie');
+    assert.equal(traverser(poli, x, y).length, 0, 'le brillant ne bouche pas le fond');
+    assert.ok(traverser(poli, x + .00152, y).some(t => t.w > .003), 'tête en saillie');
+  }
+});
+
+test('la pente des stries successives ne produit plus de marches concentriques', () => {
+  const pentes = new Map();
+  for (const t of trouver('bouchon').tri) {
+    const r = Math.round(Math.max(...t.slice(0, 3).map(p => {
+      const [x, y] = local(p);
+      return Math.hypot(x, y + .0005);
+    })) * 1e7);
+    pentes.set(r, Math.acos(scalaire(t[3], N)));
+  }
+  const valeurs = [...pentes].sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  for (let i = 1; i < valeurs.length; i++) {
+    assert.ok(Math.abs(valeurs[i] - valeurs[i - 1]) < .006, 'variation sous 0,35°');
+  }
+});
+
 test('usure bornée, options valides finies sous le même budget', () => {
   for (const usure of [NaN, Infinity, -Infinity, -1, 1.01, '1']) {
     assert.throws(() => construire({ usure }), /usure entre 0 et 1/);

@@ -219,13 +219,19 @@
   }
   let contourDroit = null;
   const riveDroite = () => contourDroit || (contourDroit = courbe(RIVE_DROITE, .5));
-  // Distance signée à la rive droite, positive vers l'herbe du second îlot.
-  function dansDroite(q) {
-    const bord = riveDroite(); let proche = Infinity, k = 0;
-    for (let i = 0; i < bord.length; i++) { const e = Math.hypot(q[0] - bord[i][0], q[1] - bord[i][1]); if (e < proche) { proche = e; k = i; } }
-    const a = bord[Math.max(0, k - 1)], b = bord[Math.min(bord.length - 1, k + 1)], cote = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
-    return cote < 0 ? proche : -proche;
+  // Comparer les distances au carré. Les deux rives servent de masque
+  // pour des milliers de sommets, un seul calcul de norme suffit par sommet.
+  function distanceRive(q, bord) {
+    let proche = Infinity, k = 0;
+    for (let i = 0; i < bord.length; i++) {
+      const dx = q[0] - bord[i][0], dz = q[1] - bord[i][1], e = dx*dx + dz*dz;
+      if (e < proche) { proche = e; k = i; }
+    }
+    const a = bord[Math.max(0, k - 1)], b = bord[Math.min(bord.length - 1, k + 1)];
+    const cote = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+    return (cote < 0 ? 1 : -1) * Math.sqrt(proche);
   }
+  const dansDroite = q => distanceRive(q, riveDroite());
   // Vrai sur le bitume de l'Accueil, à une marge près.
   function surChaussee(x, z, marge = 0) {
     const q = versCamera(x, z); if (q[0] < .5) return false;
@@ -233,12 +239,7 @@
     return q[0] < profondeur(BORDURE, px) + marge && dansIlot(x, z) < marge && dansDroite(q) < marge;
   }
   // Distance signée au bord de l'îlot, positive vers l'herbe.
-  function dansIlot(x, z) {
-    const q = versCamera(x, z), bord = riveIlot(); let proche = Infinity, k = 0;
-    for (let i = 0; i < bord.length; i++) { const e = Math.hypot(q[0] - bord[i][0], q[1] - bord[i][1]); if (e < proche) { proche = e; k = i; } }
-    const a = bord[Math.max(0, k - 1)], b = bord[Math.min(bord.length - 1, k + 1)], cote = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
-    return cote < 0 ? proche : -proche;
-  }
+  const dansIlot = (x, z) => distanceRive(versCamera(x, z), riveIlot());
   function ecartRoute(x, z) {
     let d = Infinity, s = null;
     for (let t = -60; t <= 14; t += .5) { const q = section(t), e = Math.hypot(x - q.x, z - q.z); if (e < d) { d = e; s = q; } }
@@ -948,7 +949,7 @@
   const lisser = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   // vallee : écran Conditions, où la maquette ouvre le ciel au-dessus d'un versant bas.
   // mouillee : la chaussée perd ses taches de soleil et fonce, pour que les reflets du moteur y dessinent le ciel.
-  function nappes(vallee = false, mouillee = false, dore = true, accueil = false, pilotage = false) {
+  function nappes(vallee = false, mouillee = false, dore = true, accueil = false, pilotage = false, detail = !!pieces) {
     const lot = () => ({ s: [], i: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
     const sommet = (n, p, mat, c) => {
       n.s.push(p[0], p[1], p[2], 0, 1, 0, 0, 0, 0, mat, c[0], c[1], c[2]);
@@ -1000,32 +1001,54 @@
       // Au sortir du virage, l’ombre des branches rejoint celle du talus.
       const trouee = bruit((px + py * 1.8) * .013, py * .090);
       const fond = .14 + .48 * lisser(.37, .82, trouee);
+      if (!pres) return [lointain, fond];
       const poids = (liste) => liste.reduce((s, [x, y, l, h, f]) => s + f * Math.exp(-(((px - x) / l) ** 2) - ((py - y) / h) ** 2), 0);
       // Le feuillage découpe la lumière en traînées couchées, fines au loin et plus larges au premier plan.
       const fil = bruit(px * .022 + py * .035, py * .16) * .6 + bruit(px * .06 + 40, py * .34) * .4;
-      const jour = Math.max(0, Math.min(2.6, 1.78 * poids(SOLEILS) * (.18 + 1.6 * lisser(.28, .72, fil)))), noir = Math.min(.86, poids(OMBRES) * (.85 + .3 * fil));
-      return [lointain * (1 - pres) + jour * pres, fond * (1 - pres) + (1 - noir) * pres];
+      const jour = Math.max(0, Math.min(3.1, 2.04 * poids(SOLEILS) * (.24 + 1.7 * lisser(.28, .72, fil)))), noir = Math.min(.89, poids(OMBRES) * (.85 + .3 * fil));
+      // Des trouées étirées vers la caméra restent visibles entre les
+      // grandes ombres de branches sur le granulat de la ligne droite.
+      const eclats = lisser(.46, .78, fil * .54 + trouee * .46);
+      return [lointain * (1 - pres) + (jour + .41 * eclats) * pres, fond * (1 - pres) + (1 - noir) * pres];
     };
     const jourPilotage = (p, d, lointain) => {
       const v = pixelPilotage(p[0], p[2]); if (!v) return [lointain, 1];
       const [px, py] = v, pres = lisser(428, 452, py), poids = liste => liste.reduce((s, [x, y, l, h, f]) => s + f * Math.exp(-(((px - x) / l) ** 2) - ((py - y) / h) ** 2), 0);
+      if (!pres) return [lointain, 1.12];
       const long = px * .91 + py * .42, large = py * .91 - px * .42, fil = bruit(long * .028, large * .20) * .55 + bruit(long * .075 + 40, large * .52) * .45;
       return [lointain * (1 - pres) + pres * Math.max(0, Math.min(3.6, 2.5 * poids(SOLEILS_PILOTAGE) * (.18 + 1.6 * lisser(.28, .72, fil)))), 1.12 * (1 - pres * Math.min(.86, poids(OMBRES_PILOTAGE) * (.85 + .3 * fil)))];
     };
     const ouverte = () => {
-      const n = lot(), colonnes = 560, rangs = 230;
+      // Remplir les deux tampons sans passer par des tableaux JS de
+      // plusieurs millions de nombres. Le dessous du sol est invisible.
+      const colonnes = 560, rangs = 230;
+      const sommets = new Float32Array((colonnes + 1) * (rangs + 1) * 13);
+      const indices = new Uint32Array(colonnes * rangs * 6);
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      let v = 0, t0 = 0;
+      function poser(p, mat, couleur) {
+        for (let k = 0; k < 3; k++) {
+          sommets[v+k] = p[k]; sommets[v+10+k] = couleur[k];
+          min[k] = Math.min(min[k],p[k]); max[k] = Math.max(max[k],p[k]);
+        }
+        sommets[v+4] = 1; sommets[v+9] = mat; v += 13;
+      }
       for (let i = 0; i <= colonnes; i++) {
         const px = -300 + i * 4.3, fin = profondeur(BORDURE, px) + .35;   // colonne à l'image, en pixels de la maquette
         for (let j = 0; j <= rangs; j++) {
           const u = j / rangs, d = 1.15 * (fin / 1.15) ** (u < .12 ? u * 1.25 : u < .72 ? .15 + (u - .12) * .6 : .51 + (u - .72) * 1.75), q = [d, d * (px - 836) / FOCALE], p = versMonde(q, solAccueil(d)), sol = pilotage ? jourPilotage(p, d, tache(p[0], p[2])) : jourAccueil(px, d, tache(p[0], p[2])), t = sol[0], use = (.93 + .14 * bruit(p[0] * .4, p[2] * .4)) * sol[1];
-          const trait = q[1] > 2 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
+          const trait = q[1] > 2 && d > 9 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
           if (vallee && mouillee && d > 12) { const [vx, vy] = pixelConditions(...p), f = .74 + .5 * bruit(vx * .03, vy * .9), or = Math.exp(-(((vx - 1466) / 34) ** 2)) * (.5 + bruit(vx * .12, vy * 1.3));
-            sommet(n, p, 18.125, ton([164, 114, 86].map((v, k) => v * f + or * [110, 88, 40][k]))); continue; }
-          sommet(n, p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.166, .148, .160].map((v, k) => (v + t * [.440, .290, .190][k]) * use * (1 - .42 * lisser(22, 60, d))));
+            poser(p, 18.125, ton([164, 114, 86].map((v, k) => v * f + or * [110, 88, 40][k]))); continue; }
+          poser(p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.166, .148, .160].map((v, k) => (v + t * [.512, .298, .162][k]) * use * (1 - .42 * lisser(22, 60, d))));
         }
       }
-      for (let i = 0; i < colonnes; i++) for (let j = 0; j < rangs; j++) { const a = i * (rangs + 1) + j, b = a + 1, c = a + rangs + 1, d = c + 1; n.i.push(a, d, b, a, c, d, a, b, d, a, d, c); }
-      const fini = finir(n); fini.vertexTint = 'smooth'; return fini;
+      for (let i = 0; i < colonnes; i++) for (let j = 0; j < rangs; j++) { const a = i * (rangs + 1) + j, b = a + 1, c = a + rangs + 1, d = c + 1;
+        indices[t0++] = a; indices[t0++] = d; indices[t0++] = b;
+        indices[t0++] = a; indices[t0++] = c; indices[t0++] = d;
+      }
+      return { sommets, indices, vertexTint: 'smooth', centre: min.map((v,k)=>(v+max[k])/2),
+        rayon: Math.hypot(...max.map((v,k)=>v-min[k]))/2 };
     };
     const herbeVive = (p, or = 1) => { const f = bruit(p[0] * 2.1, p[2] * 2.1), t = tache(p[0], p[2]); return [.036, .058, .014].map((v, k) => v * or + f * [.046, .040, .006][k] * or + t * [.13, .110, .026][k]); };
     // Sol du second îlot, de la rive droite vers l'intérieur, puis talus herbeux entre le bitume du fond et la forêt.
@@ -1262,10 +1285,10 @@
       const e = mouillee ? goutte(px, py, 10, 6.4, 5) * (1 - terre) * (peint > .5 ? .30 + .9 * bosse(26, 9, px - 705 - 1.33 * t + 40) : .5) : 0;
       return ton(c.map((v, k) => v + e * [150, 105, 66][k]));
     }, (px, py) => px > 782 + 1.555 * (py - 731), .0030, 330, 926, 1.75, 712, 842, () => 1.2);
-    if (vallee && pieces) return [bord(-1), bord(1), ...(dore ? [foret04()] : [versant(), rideau()]), ouverte(), droite(), talusFond(), bordConditions(), ...(mouillee ? [miroir()] : [])];
-    if (accueil && pilotage && pieces) return [...(dore ? [fondPilotage()] : []), colline(), ouverte(), bordPilotage(), droite(), talusFond()];
-    if (accueil && pieces) return [bord(-1), bord(1), ...(dore ? [foret01()] : [colline()]), ouverte(), ilot(), droite(), talusFond()];
-    return [route, bord(-1), bord(1), ...(pieces ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir()] : [])];
+    if (vallee && detail) return [bord(-1), bord(1), ...(dore ? [foret04()] : [versant(), rideau()]), ouverte(), droite(), talusFond(), bordConditions(), ...(mouillee ? [miroir()] : [])];
+    if (accueil && pilotage && detail) return [...(dore ? [fondPilotage()] : []), colline(), ouverte(), bordPilotage(), droite(), talusFond()];
+    if (accueil && detail) return [bord(-1), bord(1), ...(dore ? [foret01()] : [colline()]), ouverte(), ilot(), droite(), talusFond()];
+    return [route, bord(-1), bord(1), ...(detail ? [] : [vibreur(-1), vibreur(1)]), colline(), ...(vallee && mouillee ? [miroir()] : [])];
   }
   // Proposition pure pour l'intégrateur : elle ne change jamais l'atmosphère
   // de la course, la pluie, le mouillé ou les conditions choisies par le joueur.

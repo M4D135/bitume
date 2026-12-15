@@ -279,8 +279,10 @@
   // fois l'ambiance : ni ombre franche, ni matière lisible, et une brume claire par-dessus. On rétablit le rapport d'une
   // photo en plein soleil, plus chaud et plus bas en fin de journée ; un ciel couvert le réduit, la nuit n'y touche pas.
   const SOIR = { soleil: [5.0, 2.85, 1.20], ambiante: [.235, .226, .228], zenith: [.070, .070, .092], horizon: [.64, .32, .110], brume: [.098, .068, .042] };
-  // Le même soir sous la pluie : nuages mauves, horizon orange, lumière qui rase la route mouillée (maquettes 04 et 05).
-  const SOIR_COUVERT = { soleil: [5.6, 3.0, 1.15], ambiante: [.183, .162, .149], zenith: [.053, .054, .095], horizon: [.375, .217, .139], brume: [.126, .088, .067] };
+  // Le ciel bas se reflète dans l'enrobé et la carrosserie. FERRO atténue encore
+  // le direct et la voûte avec les précipitations. Sous les arbres, garder une
+  // lumière diffuse légèrement froide pour détacher les ombres du contre-jour.
+  const SOIR_COUVERT = { soleil: [6.25, 3.80, 1.80], ambiante: [.188, .180, .196], zenith: [.079, .072, .160], horizon: [.67, .338, .150], brume: [.139, .098, .072] };
   function photographier(a, etat, couvert) {
     const n = etat.heure.night || 0, jour = 1 - lisser(n * 2), part = n <= .5 ? 1 : 1 - lisser((n - .5) * 2), soir = etat.soirCycle ?? (1 - jour) * part;
     etat.soir = 0;
@@ -301,7 +303,7 @@
     }
     if (Number.isFinite(a.fogDensity)) a.fogDensity *= 1 - (.45 + .25 * soir) * clair * part;
     // Soir de pluie : l'humidité tient entre les arbres et détache les troncs en plans successifs (maquette 05-pause).
-    if (Number.isFinite(a.fogDensity)) a.fogDensity = Math.max(a.fogDensity, .0027 * soir * gris * part);
+    if (Number.isFinite(a.fogDensity)) a.fogDensity = Math.max(a.fogDensity, .00215 * soir * gris * part);
     if (soir > 0 && n <= .5) a.night = n * (1 - soir);
   }
 

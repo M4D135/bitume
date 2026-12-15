@@ -1047,9 +1047,10 @@
             add({ shape: 'box', p: [px, my + hy, pz], s: horiz ? [73, 0.5, 0.5] : [0.5, 0.5, 73], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
           }
         }
+        // Rampes coulées en béton banché, comme la passerelle. Les éléments préfabriqués de la résille restent lisses.
         for (const cote of [-1, 1]) {
           for (let r = 0; r < 5; r++) {
-            add({ shape: 'box', p: [mx + cote * 39, my + 2.6 + r * 3.4, mz - 28 + r * 14], s: [1.4, 0.5, 16], r: [0, 0, 0], mat: 22, color: cl }, false, mx, mz);
+            add({ shape: 'box', p: [mx + cote * 39, my + 2.6 + r * 3.4, mz - 28 + r * 14], s: [1.4, 0.5, 16], r: [0, 0, 0], mat: 22.375, color: cl }, false, mx, mz);
           }
         }
         // Passerelle sur la darse, du toit du MuCEM à la place d'armes du fort Saint-Jean

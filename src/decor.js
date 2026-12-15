@@ -2193,7 +2193,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     }
     return { candidats, gradins };
   }
-  function tribune(liste, loin, f, site, r, avecPublic, organique) {
+  function tribune(liste, loin, f, site, r, avecPublic, organique, matPublic) {
     // Gradins face à la piste, côté gauche (cote −1) ou droit (+1), alignés sur la ligne droite.
     const { recul, cote, longueur, marches, profondeur, haut, y:y0 } = site, rot = capRot(f.a);
     const vers = (d, h, l = 0) => [f.x + f.r[0] * d + f.t[0] * l, y0 + h, f.z + f.r[2] * d + f.t[2] * l];
@@ -2208,7 +2208,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // mais les boîtes ne sont pas posées.
       for (let k = -longueur / 2 + .6; k < longueur / 2 - .4; k += .62) {
         if (r() < .22) continue;
-        const silhouette = { shape: 'box', p: vers(d + cote * .1, (m + 1) * haut + .34, k), s: [.42, .68, .36], r: rot, mat: 18, color: pubFanee(PUBLICITES[Math.floor(r() * PUBLICITES.length)], organique).map(v => v * (.6 + r() * .4)) };
+        const silhouette = { shape: 'box', p: vers(d + cote * .1, (m + 1) * haut + .34, k), s: [.42, .68, .36], r: rot, mat: matPublic, color: pubFanee(PUBLICITES[Math.floor(r() * PUBLICITES.length)], organique).map(v => v * (.6 + r() * .4)) };
         if (!avecPublic) liste.push(silhouette);
       }
       // au loin, la marche et sa foule en un bloc ; avec le public, la marche seule (les silhouettes restent des corps)
@@ -3286,7 +3286,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       for (const { f, t, disponible } of candidats) {
         const objets = [], loin = [];
         // Le tirage des silhouettes reste identique pour les éléments suivants du décor.
-        tribune(objets, loin, f, t, r, !!gradins, organique);
+        // Laine tricotée des silhouettes en altitude et au Baïkal, indépendante de la saison. La foule animée gère ses bonnets à part.
+        const matPublic = th.matieres && (c.theme === 'montagne' || c.theme === 'baikal') ? 18.375 : 18;
+        tribune(objets, loin, f, t, r, !!gradins, organique, matPublic);
         if (!disponible) continue;
         if (Sstand) {
           for (const o of objets) emprisesVerifiees.add(o);
@@ -3819,7 +3821,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
       // Ces objets gardent exactement leur géométrie, leurs solides et leur répartition. La recette de surface
       // change seulement dans le biome pilote, dans les versions proches et lointaines du même lot.
       if (th.matieres || pierresProcedurales) for (const objets of [l.objets, l.loin]) for (const o of objets) {
-        if (o.mat === 3 && th.matieres) o.mat = th.matieres.beton;
+        // Écorce annelée du stipe des Alizés, de près comme de loin. Le cylindre réservé à la faune reste intact.
+        if (ovale && th.matieres && o.mat === 26 && (o.shape === 'alizes-stipe' || o.shape === 'alizes-stipe-loin')) o.mat = 25.875;
+        // Les piédroits et le linteau des portails gardent le béton lisse, même avec les matières du biome.
+        else if (o.mat === 3 && th.matieres && o.solidePhysX?.genre !== 'portail-tunnel') o.mat = th.matieres.beton;
         else if (o.mat === 9) {
           const genre = o.solidePhysX?.genre;
           const ouvrage = PIERRES_MONTAGNE.has(genre) || genre === 'refuge-cimes' && o.partie === 'socle-refuge';
@@ -3939,7 +3944,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     for (const lot of lisiere) bosquets.push(lot);
     yield 'bosquets';
     if (B.forets && organique && options.vegetation === true && vegetationQualite !== 'off') {
-      const forets = yield* B.forets.construireEtapes(c,terrain,lots,interroger,saison,{vegetationQualite},cadence);
+      const forets = yield* B.forets.construireEtapes(c,terrain,lots,interroger,saison,{vegetationQualite,matieres:!!th.matieres},cadence);
       for (const lot of forets) bosquets.push(lot);
     }
     if (B.vegetation && options.vegetation !== false && vegetationQualite !== 'off') {

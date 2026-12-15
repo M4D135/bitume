@@ -811,6 +811,90 @@
         budgetArbres, candidatsArbres: groupes.size, arbresAdmissibles: candidats.length, objetsArbres: arbres.length,
         trianglesArbres: formesArbresInconnues ? null : trianglesArbres, budgetTrianglesArbres, formesArbresInconnues } };
   }
+  // À l'arrêt, les lames ne demandent pas le dégagement de la roue en butée.
+  // Profils fermés de l'accueil, en mètres, dans le repère du modèle de course.
+  const accueil = new Map();
+  function monoplaceAccueil(renderer) {
+    const C = B.carene;
+    if (!C || !B.voiture?.FORMES?.['robe-avant-lames']) return;
+    const ajouter = (nom, peau) => {
+      const shape = PREFIXE + 'accueil-' + nom;
+      const { centre, taille, triangles } = C.normaliser(peau);
+      renderer.forme(shape, triangles);
+      accueil.set(nom, { shape, p: centre, s: taille });
+    };
+    const panneaux = [], chants = [], dessous = [], aile = [], levres = [];
+    // Les deux lèvres roulées prolongent la peinture au-delà de la ligne de
+    // tangence. L'intrados se referme sur le bord de fuite, sans plan noir.
+    function lame(profil, seuil) {
+      for (const cote of [-1, 1]) {
+        const bord = cote > 0 ? .763 : .840;
+        const point = ([x, y], t) => {
+          const z = cote * (.052 + t * (bord - .052));
+          return [x + .044 * (1 - (z / bord) ** 2), y + z * .008, z];
+        };
+        for (let j = 0; j < profil.length; j++) for (let i = 0; i < 10; i++) {
+          const p = profil[j], q = profil[(j + 1) % profil.length];
+          const a = point(p, i / 10), b = point(q, i / 10);
+          const c = point(q, (i + 1) / 10), d = point(p, (i + 1) / 10);
+          const lot = j < 5 ? levres : j < seuil ? aile : dessous;
+          if (cote > 0) lot.push([a, b, c], [a, c, d]);
+          else lot.push([a, c, b], [a, d, c]);
+        }
+      }
+    }
+    lame([[2.087,.146],[2.092,.149],[2.095,.154],[2.095,.160],[2.092,.165],[2.087,.169],
+      [2.073,.172],[2.044,.176],[2.012,.181],[1.967,.189],[1.935,.193],
+      [1.935,.188],[1.972,.174],[2.030,.156],[2.073,.146]], 10);
+    lame([[2.010,.194],[2.017,.196],[2.020,.201],[2.020,.206],[2.017,.210],[2.012,.213],
+      [1.996,.218],[1.964,.227],[1.930,.238],[1.901,.248],
+      [1.901,.243],[1.943,.220],[1.976,.203],[1.997,.196]], 9);
+    // Dérive de 9 mm, coins arrondis et chant apparent sur toute la hauteur.
+    for (const z of [.766, -.840]) {
+      const bord = [[1.620,.082],[1.626,.081],[2.080,.106],[2.091,.109],[2.098,.116],
+        [2.098,.181],[2.094,.192],[2.085,.202],[2.068,.213],[1.747,.332],
+        [1.736,.334],[1.727,.330],[1.721,.321],[1.616,.091]];
+      const face = (i, dz) => [...bord[i % bord.length], z + dz];
+      for (let i = 0; i < bord.length; i++) {
+        const a = face(i, -.0045), b = face(i + 1, -.0045), c = face(i + 1, .0045), d = face(i, .0045);
+        chants.push([a, b, c], [a, c, d]);
+        panneaux.push([a, [1.856, .172, z - .0045], b]);
+        (z > 0 ? panneaux : dessous).push([d, c, [1.856, .172, z + .0045]]);
+      }
+    }
+    ajouter('avant-lames', C.lisser(aile, 65));
+    ajouter('avant-levres', C.lisser(levres, 65));
+    ajouter('avant-fente', C.lisser(dessous, 65));
+    ajouter('avant-derives', C.lisser(panneaux.concat(chants), 65));
+
+    // Resserrement progressif sur les 34 derniers centimètres du nez. La
+    // pointe plonge de 15 mm. La doublure et les joints suivent la même peau.
+    for (const nom of ['goutte-claire', 'goutte-dedans', 'joints', 'eclats']) {
+      const f = B.voiture.FORMES['robe-' + nom];
+      if (!f) continue;
+      const tri = [];
+      for (const t of f.tri) {
+        const points = [], normales = [];
+        for (let i = 0; i < 3; i++) {
+          const [x, y, z] = t[i].map((v, k) => f.centre[k] + v * f.taille[k]);
+          // Les anciens éclats des lames ne doivent pas rester suspendus.
+          if (nom === 'eclats' && x > 1.56 && Math.abs(z) > .212) break;
+          const u = Math.max(0, (x - 1.83) / .342), q = u * u;
+          const sy = 1 - .09 * q, sz = 1 - .12 * q;
+          const hauteur = .015 + .09 * (y - .145);
+          const assiette = x < -1.4 ? 0 : .019;   // l'aileron arrière garde son assiette
+          points.push([x + .035 * q, y + assiette - hauteur * q, z * sz]);
+          // Inverse transposée pour ne pas casser le reflet sur le galbe.
+          const [nx, ny, nz] = t[i + 3].map((v, k) => v / f.taille[k]);
+          const dq = 2 * u / .342;
+          normales.push([(nx + dq * (hauteur * ny / sy + .12 * z * nz / sz)) / (1 + .035 * dq), ny / sy, nz / sz]);
+        }
+        if (points.length === 3) tri.push([...points, ...normales]);
+      }
+      ajouter(nom, tri);
+    }
+  }
+
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
   function enregistrer(renderer) {
     if (!renderer || typeof renderer.forme !== 'function') throw new TypeError('Registre FERRO absent');
@@ -830,10 +914,13 @@
     renderer.forme(PREFIXE + 'ile-tranche', Array(ILE_TRANCHE).fill(initiale));
     B.ferroviewPneus?.enregistrer(renderer);
     B.ferroviewDecor?.enregistrer(renderer);
-    B.ferroviewVoiture?.enregistrer(renderer);
+    if (B.ferroviewVoiture) {
+      B.ferroviewVoiture.enregistrer(renderer);
+      monoplaceAccueil(renderer);
+    }
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
+  B.ferroviewGeometrie = { pieceAccueil: nom => accueil.get(nom), enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
     traceCircuit, apercuVoisin, glissieresIle, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

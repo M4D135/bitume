@@ -244,12 +244,15 @@
       const avant=x*axes.forward[0]+y*axes.forward[1]+z*axes.forward[2];
       if(avant < -r||Math.abs(x*axes.right[0]+y*axes.right[1]+z*axes.right[2])>avant*h+r*radii.horizontal
         ||Math.abs(x*axes.up[0]+y*axes.up[1]+z*axes.up[2])>avant*v+r*radii.vertical)continue;
-      const liste=vue.candidats[p.type],n=budget[p.type],pool=vue.pool||(vue.pool=new Map());
+      // En Extra avec le tapis GPU, les petits groupes de sous-bois dans le
+      // champ ont déjà passé les tests de distance et de visibilité. Un top 26
+      // faisait apparaître des parcelles entières juste à côté de la voiture.
+      const liste=vue.candidats[p.type],n=seulsSousBois&&!glace&&qualite==='ultra'?Infinity:budget[p.type],pool=vue.pool||(vue.pool=new Map());
       let j=liste.length;
       if(j===n&&d2>=liste[j-1].d2)continue;
       let e=j===n?liste.pop():null;j=liste.length;
-      if(!e){const cle=p.type*32+j;e=pool.get(cle);if(!e){e={};pool.set(cle,e);}}
-      while(j>0&&liste[j-1].d2>d2){liste[j]=liste[j-1];j--;}
+      if(!e){const cle=j*3+p.type;e=pool.get(cle);if(!e){e={};pool.set(cle,e);}}
+      while(n!==Infinity&&j>0&&liste[j-1].d2>d2){liste[j]=liste[j-1];j--;}
       e.i=i;e.d2=d2;liste[j]=e;
     }
     for(let type=0;type<3;type++){

@@ -51,7 +51,7 @@
     // Portée du rectangle en cases par côté : 128 (57,6 m) en Légère et Moyenne comme autrefois ; Fine et Extra
     // montent à 240 (108 m) pour que le tapis de 110 m ait des cases sous les pieds. La moitié du tore (128 m)
     // n'est jamais franchie : le repli toroïdal du shader ne servirait qu'au-delà, hors de toute bande.
-    let limite = 128;
+    let limite = 128, avance = 0;
     // L'eau littorale peut avoir une découpe supplémentaire hors des triangles :
     // dans ce cas garder la racine au point précisément interrogé.
     let sonde = decor.niveauEauA ? {} : {rayonPied:0};
@@ -109,7 +109,7 @@
       return bas;
     }
     // (ax, az) : direction de la vue au sol ; demi : demi-angle horizontal de la caméra (radians). Tous deux facultatifs.
-    function maj(x, z, ax = 0, az = 0, demi = 1.05) {
+    function maj(x, z, ax = 0, az = 0, demi = 1.05, extra = false) {
       const cx = Math.floor(x / PAS), cz = Math.floor(z / PAS);
       let a = Math.max(rect[0], cx - limite), b = Math.max(rect[1], cz - limite);
       let c = Math.min(rect[2], cx + limite), d = Math.min(rect[3], cz + limite);
@@ -117,6 +117,7 @@
       const facteur = Math.min(1, B.budgetTriangles?.facteur() || 1);
       let budget = Math.round(BUDGET * facteur);
       if (cx < a || cz < b || cx >= c || cz >= d) {
+        avance = 0;
         a = cx - 16; b = cz - 16; c = cx + 16; d = cz + 16;
         remplir(a, b, c, d);
         aRafraichir = false;   // le rectangle ne garde rien de l'ancien décor
@@ -128,7 +129,14 @@
       // d'abord le cône de la vue, aussi loin que le budget le permet
       const aire = (etendue[0] + etendue[2]) * (etendue[1] + etendue[3]);
       const R = rayon(aire, budget);
-      viser(R);
+      // En diagonale la voiture consomme deux bandes à la fois. Un budget fixe
+      // finit alors par passer derrière l’œil. Réserver la portée du cône dans
+      // le repère courant, même si le gouverneur réduit le travail hors champ.
+      // Seules les bandes neuves sont semées, jamais le carré complet.
+      if (limite > 128) {
+        avance = Math.min(extra ? 216 : 176, avance ? avance + 6 : extra ? 100 : 76);
+        viser(Math.max(R, avance));
+      } else viser(R);
       if (R >= 256) {
         // le cône est plein : le reste du budget agrandit le carré entier, et chaque côté garde ses 4 cases comme
         // autrefois, si bien que toute la fenêtre finit toujours par se remplir
@@ -188,7 +196,9 @@
     // `d2out` (facultatif) reçoit le carré de la distance tuile/œil de chaque entrée, pour le tri fovéal de
     // gpuColor ; `grand` (facultatif) porte la bande du tapis à 512 cases (110 m) en Fine et Extra.
     const etendueBrins = new Int32Array(4);
-    function visibles(v, ultra, liste, d2out, grand, densite = 1) {
+    // 0.2.511 : rayon d'une bande dont le fondu s'étend de `pas` mètres au-delà de 60 % de la portée (même règle que le WGSL).
+    const etendre = (portee, pas) => Math.max(portee, .6 * portee + pas);
+    function visibles(v, ultra, liste, d2out, grand, densite = 1, fonduPas = 0) {
       const m=v.vp, ex=v.oeil[0], ez=v.oeil[2];
       let n=0;
       const f0=grand?512:256;
@@ -201,7 +211,7 @@
         if (!comptes[k]) continue;
         const X=(8*x+4)*PAS, Z=(8*z+4)*PAS, Y=(bas[k]+haut[k])*.5;
         const dx=Math.max(0,Math.abs(X-ex)-2.2), dz=Math.max(0,Math.abs(Z-ez)-2.2), d2=dx*dx+dz*dz;
-        if(d2>(f0*.215)**2) continue;
+        if(d2>etendre(f0*.215,fonduPas)**2) continue;
         const hy=(haut[k]-bas[k])*.5+.8;
         const w=m[3]*X+m[7]*Y+m[11]*Z+m[15];
         let visible=true;
@@ -215,7 +225,7 @@
         // avec le fondu WGSL et non avec un seuil en pixels dépendant du rétroviseur.
         for(let b=0;b<nBandes;b++){
           const f=BANDES[b], taille=portees[b];
-          if(d2>(taille*.215)**2) continue;
+          if(d2>etendre(taille*.215,fonduPas)**2) continue;
           if(n+4>liste.length) break;
           if(d2out) d2out[n>>2]=d2;
           liste[n++]=x*8; liste[n++]=z*8; liste[n++]=f; liste[n++]=taille;
@@ -247,7 +257,7 @@
 struct Source { pos:vec4f, flux:vec4f }
 struct Vue {
   vp:mat4x4f, ombre:mat4x4f, oeil:vec4f, soleil:vec4f, direct:vec4f,
-  ambiance:vec4f, brume:vec4f, rect:vec4f, vent:vec4f, ecran:vec4f, sources:array<Source,16>
+  ambiance:vec4f, brume:vec4f, rect:vec4f, vent:vec4f, ecran:vec4f, sources:array<Source,16>, pas:vec4f
 }
 @group(0) @binding(0) var<uniform> u:Vue;
 @group(0) @binding(1) var sol:texture_2d<f32>;
@@ -312,8 +322,12 @@ fn ombrage(r:vec3f)->f32 {
   // Approche et recul parcourent exactement le même fondu, sans tirage par image.
   let portee=f32(taille)*.215*poids[sousBrin]*(.90+.10*rnd.x);
   let bordCarte=min(vec2f(cell)+.5-u.rect.xy,u.rect.zw-vec2f(cell)-.5);
-  let fonduCarte=smoothstep(0.,6.,min(bordCarte.x,bordCarte.y));
-  let fade=(1.-smoothstep(.60*portee,portee,dist))*smoothstep(.0,.32,teinte.w)*fonduCarte;
+  let fonduCarte=smoothstep(0.,u.ecran.w,min(bordCarte.x,bordCarte.y));
+  // 0.2.511 : à basse cadence et grande vitesse, la voiture franchissait le fondu d'un sous-brin (40 % de sa portée,
+  // 5 m pour les plus denses en Extra) en une seule image : des brins surgissaient à quelques mètres. Le fondu s'étend
+  // alors au-delà de la portée sur quatre pas d'image (u.pas.x), jamais en deçà : à l'arrêt, image identique.
+  let entree=max(portee,.60*portee+u.pas.x);
+  let fade=(1.-smoothstep(.60*portee,entree,dist))*smoothstep(.0,.32,teinte.w)*fonduCarte;
   if(fade<.001){return v;}
   let proj=u.vp*vec4f(racine,1.);
   if(proj.w<-.7 || any(abs(proj.xy)>vec2f(proj.w+.85))){return v;}
@@ -341,27 +355,32 @@ fn ombrage(r:vec3f)->f32 {
     souffle-=s.flux.xy*force; couche=max(couche,force);
   }
   let t=f32(vi>>1u)/2.;
-  // Brins plus fins et plus effilés (mission du 6 décembre 2026, chantier 1) : contre-pied de l'aplat cartoon,
-  // même budget de sommets, soixante-dix-huit pour cent de la lame concentrée vers la racine.
-  // Contour constant (David, 12/12) : la hauteur du brin ne dépend jamais de la distance, le dessus de la prairie
-  // garde la même ligne de loin comme de près. Le fondu n'affine que la lame : la densité intérieure monte en approchant.
-  let largeur=(1.-.80*t*t)*max(.013+.015*rnd.y,dist*u.ecran.x*.95)*fade;
-  // ambiance.w : tonte de l'accotement (1 : prairie libre). Sous la futaie, l'herbe des maquettes est rase et brunie.
+  // Sur l'accotement tondu, une lame de 6 cm gardait la largeur d'une
+  // touffe de prairie. Adapter aussi sa section, de 8 à 18 mm au pied.
+  // La pointe conserve sa hauteur pendant le fondu, même à grande vitesse.
+  let court=1.-smoothstep(.40,1.,u.ambiance.w);
+  let baseLame=mix(.007+.009*rnd.y,.004+.005*rnd.y,court);
+  let largeur=(1.-.36*t-.60*t*t)*max(baseLame,dist*u.ecran.x*.85)*fade;
   let hauteur=(.19+.33*rnd.y+.12*length(groupe))*(.66+.34*teinte.w)*u.ambiance.w;
-  let pointe=groupe*.72+dir*.5+souffle;
+  let pointe=(groupe*.72+dir*.5)*(1.-.25*court)+souffle;
   // Bézier quadratique : pied fixe, contrôle presque vertical, pointe libre.
   let centre=racine+n*hauteur*(t*(1.-.52*couche)-.22*t*t)+
     vec3f(pointe.x,0.,pointe.y)*hauteur*t*t;
   let bord=select(-largeur,largeur,(vi&1u)==1u);
-  let monde=centre+vec3f(cote.x,0.,cote.y)*bord;
+  // La torsion autour de la nervure laisse la pointe visible même si
+  // le pied est vu de profil. Même nombre de sommets par lame.
+  let vrille=(rnd.y-.5)*t;
+  let section=cote*(1.-.5*vrille*vrille)+dir*vrille;
+  let monde=centre+vec3f(section.x,0.,section.y)*bord;
   v.p=u.vp*vec4f(monde,1.); v.p.z=(v.p.z+v.p.w)*.5;
   let sb=select(-1.,1.,(vi&1u)==1u);
-  let normale=normalize(n+vec3f(dir.x,0.,dir.y)*(.20+.48*t)+vec3f(cote.x,0.,cote.y)*(sb*.22));
+  let normale=normalize(n+vec3f(dir.x,0.,dir.y)*(.20+.48*t)+vec3f(section.x,0.,section.y)*(sb*.32));
   let l=u.soleil.xyz; let ombre=ombrage(racine); let vue=vers/max(.01,dist);
   let transmission=pow(max(0.,dot(-vue,l)),3.)*(.25+.75*t)*.36;
   // Accord sol/herbe (mission du 6 décembre 2026) : ombre douce au pied et pointe éclairée tout en gardant
   // la radiance moyenne calée sur la teinte verte du sol pour fondre sans couture à 110 m.
-  let pigment=mix(vec3f(.62,.46,.40),vec3f(1.),smoothstep(.3,1.,u.ambiance.w))*mix(teinte.rgb*.82,teinte.rgb*vec3f(1.24,1.14,.88),t*(.38+.62*rnd.y));
+  let chaume=mix(vec3f(.79,.66,.48),vec3f(1.32,.94,.52),rnd.y);
+  let pigment=mix(vec3f(1.),chaume,court)*mix(teinte.rgb*.82,teinte.rgb*vec3f(1.24,1.14,.88),t*(.38+.62*rnd.y));
   let eclairage=u.ambiance.rgb+ombre*u.direct.rgb*(max(.0,dot(normale,l))+vec3f(1.,.78,.41)*transmission);
   let lin=mix(pigment*eclairage*mix(.38,1.32,t),u.brume.rgb,min(.86,1.-exp(-dist*u.brume.w)));
   // FERRO 0.3.39 : la scène WebGPU est en radiance linéaire ; courbe d'affichage et vignettage se font une seule fois
@@ -397,7 +416,14 @@ fn ombrage(r:vec3f)->f32 {
       if (!avecRegard) return true;
       const dx = (liste[i*4] + 4) * PAS - ox, dz = (liste[i*4+1] + 4) * PAS - oz, d2c = dx*dx + dz*dz;
       if (d2c <= distMin2) return true;
-      return (dx*gx + dz*gz) / Math.sqrt(d2c) >= seuilCos;
+      const devant=dx*gx+dz*gz;
+      if (devant >= seuilCos*Math.sqrt(d2c)) return true;
+      // Une tuile fait 3,60 m de côté. En virage son bord entre dans le
+      // champ avant son centre. Conserver les touffes dès que le disque
+      // circonscrit touche le cône, sans changer le budget du tapis.
+      if (!distMin2) return false;
+      const lateral=Math.abs(dx*gz-dz*gx);
+      return lateral*seuilCos-devant*Math.sqrt(1-seuilCos*seuilCos) <= 4*PAS*Math.SQRT2;
     };
     const ajoute = (i) => {
       sortie[ec*4] = liste[i*4]; sortie[ec*4+1] = liste[i*4+1]; sortie[ec*4+2] = liste[i*4+2]; sortie[ec*4+3] = liste[i*4+3];
@@ -432,7 +458,7 @@ fn ombrage(r:vec3f)->f32 {
     // Herbier 1024 × 512 texels (8 Mio) : deux texels par case, tore de 512 × 512 cases.
     const texture = device.createTexture({label:'Herbier toroïdal', size:[1024,512], format:'rgba32float',
       usage:GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST});
-    const vueSol = texture.createView(), u = new Float32Array(64 + 16 * 8);
+    const vueSol = texture.createView(), u = new Float32Array(64 + 16 * 8 + 4);
     const uniform = device.createBuffer({size:u.byteLength, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
     // Carrés englobants des disques de bandes + une tuile de marge de chaque côté, au maximum du tore de 512 :
     // 64 × 64 tuiles de tapis (fenêtre de 240 cases par côté), 20 × 20 par bande intermédiaire, 12 × 12 par bande
@@ -466,15 +492,25 @@ fn ombrage(r:vec3f)->f32 {
     }
     let publicFx, sources, meteo, parPied, ombre, groupe, regard, enCockpit, grand, extra;
     const compte = {}, mesure = {images:0,candidats:0,totalCandidats:0,picCandidats:0,echantillons:0};
+    // 0.2.511 : pas parcouru par l'œil d'une image à l'autre, lissé ; un saut de plus de 30 m (téléportation) compte nul.
+    const pas = {lisse:0, temps:undefined, x:undefined, z:undefined};
     const fx = {
       gpuShadow(pass,v) { return publicFx?.gpuShadow?.(pass,v); },
       gpuColor(pass,v) {
         const publicVu = publicFx?.gpuColor?.(pass,v);
         // demi-angle horizontal de l'image : la prairie grandit d'abord dans ce que la caméra voit
         const r = map.maj(v.oeil[0],v.oeil[2],v.avant ? v.avant[0] : 0,v.avant ? v.avant[2] : 0,
-          Math.atan((v.tangente || .77) * (v.largeur || 16) / Math.max(1, v.hauteur || 9)));
-        const densite = Math.min(1, B.budgetTriangles?.densiteContinue?.() ?? 1);
-        let mots=map.visibles(v,parPied===3,liste,dists,grand,densite);
+          Math.atan((v.tangente || .77) * (v.largeur || 16) / Math.max(1, v.hauteur || 9)), extra);
+        // En Extra, conserver la densité et la portée des touffes sur les
+        // accotements, y compris en périphérie et à la sortie d'un virage.
+        const densite = extra ? 1.8 : Math.max(grand ? 1 : 0, Math.min(1, B.budgetTriangles?.densiteContinue?.() ?? 1));
+        if (v.temps !== pas.temps) {
+          const d = pas.x === undefined ? 0 : Math.hypot(v.oeil[0] - pas.x, v.oeil[2] - pas.z);
+          pas.lisse = pas.lisse * .6 + (d < 30 ? d : 0) * .4; pas.x = v.oeil[0]; pas.z = v.oeil[2]; pas.temps = v.temps;
+        }
+        // Quatre pas d'image pour franchir un fondu, plafonnés à 40 m.
+        const fonduPas = Math.min(40, 4 * pas.lisse);
+        let mots=map.visibles(v,parPied===3,liste,dists,grand,densite,fonduPas);
         // Rendu fovéal de la prairie (mission du 6 décembre 2026) : tapis continu trié du plus proche au plus
         // lointain, surdensité dans le cône du pilote ensuite ; aucune tuile à moins de 35 m devant la caméra
         // n'est privée de sa couche. Fenêtre de 240 cases (108 m) sous les pieds. Budget ×10 : 4 200 tuiles
@@ -482,7 +518,7 @@ fn ombrage(r:vec3f)->f32 {
         // module ce plafond en continu selon la position : jamais sous la moitié, au plus quart supérieur,
         // par pas de 1/16, sans pop.
         const gouv = B.budgetTriangles;
-        const maxTuiles=Math.max(24,Math.round((grand?(extra?5600:4200):148)*(gouv?gouv.facteur():1)));
+        const maxTuiles=Math.max(24,Math.round((grand?(extra?5600:4200):148)*(gouv&&!extra?gouv.facteur():1)));
         if (mots>0) {
           mots=selectionner(liste,dists,mots,maxTuiles,listeTriee,v.oeil[0],v.oeil[2],
             regard?regard[0]:0,regard?regard[1]:0,enCockpit?.78:.70,enCockpit?.82:.74,parPied===3);
@@ -524,7 +560,7 @@ fn ombrage(r:vec3f)->f32 {
         }
         device.queue.writeBuffer(tuiles,0,liste,0,mots);
         u[60]=1/Math.max(1,v.largeur); u[61]=1/Math.max(1,v.hauteur);
-        u[62]=rendu.gpu.vignette ?? .59; u[63]=0; // vignettage plus lu depuis FERRO 0.3.39 (post.wgsl le fait seul)
+        u[62]=rendu.gpu.vignette ?? .59; u[63]=grand?40:6; u[192]=fonduPas; // fondu sur les 18 derniers mètres du rectangle en Fine et Extra
         device.queue.writeBuffer(uniform,0,u);
         if (ombre!==v.ombre.textureView) {
           ombre=v.ombre.textureView;
@@ -538,7 +574,7 @@ fn ombrage(r:vec3f)->f32 {
       }
     };
     const api = {mesure,       preparer(pub,s,m,q,reg,cockpit) { publicFx=pub; sources=s; meteo=m; parPied=(q==='high'||q==='ultra')?3:2;
-      grand=q==='high'||q==='ultra'; extra=q==='ultra'; map.fixerPortee(grand?240:128); regard=reg||null; enCockpit=!!cockpit; return fx; },
+      grand=q==='high'||q==='ultra'; extra=q==='ultra'; map.fixerPortee(grand?240:128); regard=extra?null:reg||null; enCockpit=!!cockpit; return fx; },
       changerDecor(nd) { if (nd) map.changer(nd); },
       liberer() { uniform.destroy(); texture.destroy(); tuiles.destroy(); pipelines.clear(); } };
     // Le compte de descripteurs sélectionnés à la dernière image voyage sur l'API : c'est ce que le

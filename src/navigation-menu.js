@@ -87,8 +87,18 @@
       const course = panneau.id === 'p-conditions' && (cle === 'o-tours' || cle === 'o-difficulte');
       const paire = course ? 'course' : panneau.id === 'p-pilotes' ? cle.replace(/-[012]$/, '') : null;
       const derniere = pages[pages.length-1];
-      const maxParPage = panneau.id === 'r-image' ? 6 : 2;
-      if (derniere && derniere.elements.length < maxParPage &&
+      if (cle === 'r-textures') {
+        pages.push({ cle, titre: 'Textures et matériaux', elements: [champ] });
+        continue;
+      }
+      // Une page par sujet, même si on ajoute un réglage au milieu du panneau.
+      const titre = champ.dataset?.pageImage;
+      if (titre && panneau.id === 'r-image') {
+        if (derniere?.cle === titre) derniere.elements.push(champ);
+        else pages.push({ cle: titre, titre, elements: [champ] });
+        continue;
+      }
+      if (derniere && derniere.cle !== 'r-textures' && derniere.elements.length < 2 &&
           (paire ? paire === derniere.cle : panneau.id !== 'p-conditions')) derniere.elements.push(champ);
       else pages.push({ cle: paire || cle, titre: course ? 'Course' : '', elements: [champ] });
     }
@@ -97,6 +107,7 @@
 
   function afficherPage(etat, index, entrer) {
     const { panneau, pages, nav, compteur } = etat, page = pages[index];
+    if (panneau.id === 'r-image' && etat.index !== index) panneau.scrollTop = 0;
     etat.index = index; etat.cle = page?.cle;
     nav.hidden = pages.length < 2;
     const retenus = new Set(page?.elements || []);
@@ -165,6 +176,10 @@
       panneau.insertBefore(nav,ancre); panneau.setAttribute('data-pages-reglages','');
       const e = { zone, panneau, nav, compteur, pages: [], elements: new Set(), memoire: new Map(), index: 0 };
       PAGINATIONS.set(panneau,e); actualiserPages(e);
+      if (panneau.id === 'r-image') panneau.querySelector('#ouvrir-textures')?.addEventListener('click',()=>{
+        const index=e.pages.findIndex(p=>p.cle==='r-textures');
+        if(index>=0){afficherPage(e,index,true);panneau.scrollTop=0;}
+      });
       panneau.addEventListener('focusin', evt => {
         e.dernierFocus = evt.target;
         if (!nav.contains(evt.target) && e.pages[e.index]?.elements.some(el => el.contains(evt.target))) e.memoire.set(e.cle,evt.target);

@@ -102,7 +102,7 @@
       if (!l.tri.length) return null;
       const shape = prefixe + FAMILLES[k][0];
       globalThis.FRender.forme(shape, l.tri);
-      return { shape, mat: FAMILLES[k][2], couleur: l.somme.map(v => .27 * v / l.aire), triangles: l.tri.length };
+      return { shape, mat: FAMILLES[k][2], couleur: l.somme.map(v => (k ? .58 : .37) * v / l.aire), triangles: l.tri.length };
     }).filter(Boolean);
   }
   // Hauteur du sol tel qu'il est dessiné : le terrain est creusé sous la route, et l'accotement est une
@@ -190,7 +190,7 @@
       for (const q of l.places) for (let k = 0; k < 3; k++) l.centre[k] += q.p[k] / l.places.length;
       for (const q of l.places) {
         l.rayon = Math.max(l.rayon, Math.hypot(q.p[0] - l.centre[0], q.p[2] - l.centre[2]) + 5);
-        for (const f of formes.get('tombees' + q.v) || []) l.objets.push({ shape: f.shape, p: q.p, r: q.r, s: [ECHELLE_TOMBEES, ECHELLE_TOMBEES, ECHELLE_TOMBEES], color: [f.couleur[0] * 1.5, f.couleur[1] * 1.05, f.couleur[2] * .6], mat: 7 });
+        for (const f of formes.get('tombees' + q.v) || []) l.objets.push({ shape: f.shape, p: q.p, r: q.r, s: [ECHELLE_TOMBEES, ECHELLE_TOMBEES, ECHELLE_TOMBEES], color: [f.couleur[0] * 1.93, f.couleur[1] * 1.41, f.couleur[2] * .94], mat: 7 });
       }
       delete l.places;
     }
@@ -282,12 +282,19 @@
   function port(a, k) {
     const g = a.graine >>> 0, u = (g & 255) / 255, v = (g >>> 16 & 255) / 255, w = (g >>> 24) / 255;
     const groupe = Math.sin(.093 * a.x + .042 * a.z) * Math.cos(.051 * a.z - .029 * a.x);
-    const bas = v < .21, h = k * ((bas ? .60 : .82) + .29 * w + .105 * groupe);
-    const large = k * (1.01 + .23 * u + (bas ? .10 : 0));
-    const s = [large, h, k * (.89 + .34 * v)], r = [(u - .5) * .17, a.cap, (v - .5) * .22];
+    // Un ancien sujet étalé peut toucher son voisin sans que les deux
+    // troncs soient plus proches. La strate basse rompt la ligne des fourches.
+    const bas = v < .27, h = k * ((bas ? .51 : .80) + .32 * w + .095 * groupe);
+    const houppier = a.rang < 2 ? 1.10 + .09 * groupe : 1;
+    const large = k * (.92 + .38 * u + (bas ? .09 : 0)) * houppier;
+    const s = [large, h, k * (.86 + .38 * v) * houppier];
+    const r = [(u - .5) * .225, a.cap, (v - .5) * .265];
     const ton = (.69 + .35 * ((g >>> 8 & 255) / 255)) * (.96 + .14 * groupe);
     const cuivre = .52 * groupe + .48 * (w * 2 - 1);
-    return { s, r, ton, cuivre };
+    // Par plaques, quelques arbres sont encore verts. Le mélange est tiré
+    // une fois par sujet et reste identique lors des changements de niveau.
+    const vert = Math.max(0, Math.min(1, .32 - .63 * groupe + (u - .5) * 1.16));
+    return { s, r, ton, cuivre, vert };
   }
   // Rend des lots prêts pour decor.lots ; vide hors des thèmes boisés ou sans les modules de la maquette.
   function construire(c, terrain, lots, interroger, limites, saison, qualite) {
@@ -329,13 +336,14 @@
       for (const a of groupe) { lot.centre[0] += a.x / groupe.length; lot.centre[1] += (a.y + 8) / groupe.length; lot.centre[2] += a.z / groupe.length; }
       for (const a of groupe) {
         const v = (a.graine >>> 0) % GRAINES.length, k = a.echelle * GRANDEUR[a.rang];
-        const { s, r, ton, cuivre } = port(a, k);
+        const { s, r, ton, cuivre, vert } = port(a, k);
         [1, 2, 3].forEach(niveau => {
           for (const f of formes.get(a.essence + v + niveau) || []) {
             let color;
             if (f.bois) color = f.couleur.map(t => t * (.30 + .76 * ton));
             else if (saison && saison.id !== 'automne') color = B.saisons.teinte(saison, 'feuillage-caduque', [.10 * ton, .19 * ton, .05 * ton], a.x, a.z);
-            else color = [f.couleur[0] * ton * (.93 + .22 * cuivre), f.couleur[1] * ton * (.84 - .20 * cuivre), f.couleur[2] * ton * .89];
+            else color = [f.couleur[0] * ton * (.93 + .22 * cuivre) * (1 - .78 * vert),
+              f.couleur[1] * ton * (1.04 - .23 * cuivre) * (1 - .21 * vert), f.couleur[2] * ton * (.89 + .14 * vert)];
             (niveau === 1 ? lot.objets : niveau === 2 ? lot.loin : fond).push({ shape: f.shape, p: [a.x, a.y - .12, a.z], r: r.slice(), s: s.slice(), color, mat: f.mat, partieArbre: f.bois ? 'bois' : 'feuillage', boisArbre: f.bois });
           }
         });

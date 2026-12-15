@@ -102,7 +102,7 @@
 
   // Plaque biseautée, avec trou réellement traversant. La projection radiale
   // depuis le trou conserve les coins du contour et ne bouche jamais son centre.
-  function branche(contour, trou) {
+  function branche(contour, trou, poli, creux) {
     // Petits rayons d'usinage : la jonction au moyeu ne forme pas une pointe.
     contour = contour.flatMap((p, i, points) => {
       const a = points[(i + points.length - 1) % points.length], b = points[(i + 1) % points.length];
@@ -147,37 +147,52 @@
     const dedans = aa.map(a => [-Math.cos(a), -Math.sin(a), 0]);
     const pente = (ns, z) => ns.map(n => unitaire([n[0], n[1], z]));
     const face = bord(0.00055, 0), dos = bord(0.00055, -0.0035);
-    const hautTrou = cercle(0.00675, 0), basTrou = cercle(0.00675, -0.0035);
-    bande(tri, hautTrou, face, fixe(1), fixe(1));
+    const hautTrou = cercle(0.00718, 0), basTrou = cercle(0.00675, -0.0035);
+    // Le rayon de raccordement prend le ciel sur le tiers supérieur du chant.
+    // Les surfaces voisines partagent une arête, pas deux plaques superposées.
+    const rayon = bord(0.0017, 0);
+    bande(tri, hautTrou, rayon, fixe(1), fixe(1));
+    bande(poli, rayon, face, fixe(1), pente(normalesBord, 1.65));
     bande(tri, basTrou, dos, fixe(-1), fixe(-1));
     const b1 = bord(0, -0.00055), b2 = bord(0, -0.00295);
     bande(tri, face, b1, pente(normalesBord, 1), pente(normalesBord, 1));
     bande(tri, b1, b2, normalesBord, normalesBord);
     bande(tri, b2, dos, pente(normalesBord, -1), pente(normalesBord, -1));
-    const t1 = cercle(0.00625, -0.0005), t2 = cercle(0.00625, -0.0030);
-    bande(tri, hautTrou, t1, pente(dedans, 1), pente(dedans, 1));
-    bande(tri, t1, t2, dedans, dedans);
+    const t1 = cercle(0.00625, -0.00085), t2 = cercle(0.00625, -0.0030);
+    bande(poli, hautTrou, t1, pente(dedans, 4), pente(dedans, 0.66));
+    bande(creux, t1, t2, dedans, dedans);
     bande(tri, t2, basTrou, pente(dedans, -1), pente(dedans, -1));
     return tri;
   }
 
-  function vis(cx, cy) {
-    const tri = [], compte = 24, anneaux = [], normales = [];
-    // Ouverture hexagonale, chanfrein, paroi, fond de l'empreinte. Aucun couvercle.
-    const profil = [[0.0019, 0.0018], [0.0020, 0.00225], [0.0017, 0.00265], [0.0010, 0.00265], [0.0009, 0.0023], [0.0009, 0.00205]];
-    for (let k = 0; k < profil.length; k++) {
-      const [r, w] = profil[k], points = [], ns = [];
-      for (let i = 0; i < compte; i++) {
-        const a = i * TAU / compte, secteur = ((a + Math.PI / 6) % (Math.PI / 3)) - Math.PI / 6;
-        const rr = k >= 3 ? r * Math.cos(Math.PI / 6) / Math.cos(secteur) : r;
-        points.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a), w]);
-        ns.push(k < 2 ? unitaire([Math.cos(a), Math.sin(a), 1]) : k < 4 ? [0, 0, 1] : unitaire([-Math.cos(a), -Math.sin(a), k === 4 ? 1 : 0]));
-      }
-      anneaux.push(points); normales.push(ns);
-      if (k) bande(tri, anneaux[k - 1], points, normales[k - 1], ns);
+  // L'empreinte reste ouverte jusqu'au fond, son six pans a des arêtes vives.
+  // Une petite portée brunie ceinture la tête polie sans empiéter sur le cache.
+  function vis(cx, cy, orientation, poli) {
+    const tri = [], compte = 12;
+    const anneau = (r, w, hex = false) => Array.from({ length: compte }, (_, i) => {
+      const a = i * TAU / compte + orientation, rr = hex && i % 2 ? r * Math.cos(Math.PI / 6) : r;
+      return [cx + rr * Math.cos(a), cy + rr * Math.sin(a), w];
+    });
+    const pente = v => Array.from({ length: compte }, (_, i) => {
+      const a = i * TAU / compte + orientation;
+      return unitaire([v * Math.cos(a), v * Math.sin(a), 1]);
+    });
+    const portee = anneau(.00246, .00195), bord = anneau(.00231, .00232);
+    const tete = anneau(.00212, .00248), plat = anneau(.00182, .00324);
+    const ouverture = anneau(.00132, .00324, true), interieur = anneau(.00108, .00292, true);
+    const fond = anneau(.00108, .00205, true), n = [0, 0, 1];
+    bande(tri, portee, bord, pente(1.7), pente(.35));
+    bande(tri, bord, tete, pente(.35), pente(.35));
+    bande(poli, tete, plat, pente(1.75), pente(.28));
+    bande(poli, plat, ouverture, pente(.28), pente(-.15));
+    bande(tri, ouverture, interieur, pente(-.15), pente(-1.5));
+    for (let i = 0; i < compte; i++) {
+      const j = (i + 1) % compte;
+      const a = (2 * Math.floor(i / 2) + 1) * TAU / compte + orientation;
+      const d = [-Math.cos(a), -Math.sin(a), 0];
+      quad(tri, interieur[i], interieur[j], fond[j], fond[i], d, d, d, d);
+      triangle(tri, [cx, cy, .00205], fond[i], fond[j], n, n, n);
     }
-    const fond = anneaux[anneaux.length - 1], n = [0, 0, 1];
-    for (let i = 0; i < compte; i++) triangle(tri, [cx, cy, 0.00205], fond[i], fond[(i + 1) % compte], n, n, n);
     return tri;
   }
 
@@ -224,30 +239,40 @@
     }
     piece(pieces, 'couture', couture, 18.25, [0.066, 0.057, 0.048]);
 
+    const poli = [], creux = [], ombre = [.105, .083, .068];
     const droite = [[0.016, -0.024], [0.031, -0.019], [0.111, -0.001], [0.126, 0.002], [0.126, 0.015], [0.111, 0.0215], [0.044, 0.0195], [0.018, 0.024]];
     // Faces moins hautes, relevées vers les prises ; braquage toujours nul.
     const relever = (haut, bas) => droite.map((p, i) => [p[0], p[1] + (i < 4 ? bas : haut)]);
-    piece(pieces, 'branche-droite', branche(relever(0.0028, 0.0097), [0.044, 0.006]), 1.125, metal);
-    piece(pieces, 'branche-gauche', branche(relever(0.0042, 0.0103).map(p => [-p[0], p[1]]).reverse(), [-0.044, 0.006]), 1.125, metal);
+    piece(pieces, 'branche-droite', branche(relever(0.0028, 0.0097), [0.044, 0.006], poli, creux), 1.125, metal);
+    piece(pieces, 'branche-gauche', branche(relever(0.0042, 0.0103).map(p => [-p[0], p[1]]).reverse(), [-0.044, 0.006], poli, creux), 1.125, metal);
     const bas = [[-0.022, -0.019], [-0.009, -0.111], [-0.006, -0.126], [0.006, -0.126], [0.009, -0.111], [0.022, -0.019]];
-    piece(pieces, 'branche-bas', branche(bas, [0, -0.038]), 1.125, metal);
+    piece(pieces, 'branche-bas', branche(bas, [0, -0.038], poli, creux), 1.125, metal);
 
-    piece(pieces, 'flasque', ovale(tourner([[0, -0.007], [0.0304, -0.007], [0.0312, -0.0062], [0.0312, 0.0012], [0.0305, 0.002], [0, 0.002]], 48),
-      1.034, 0.97, 0.0005), 1.125, [0.25, 0.245, 0.23]);
-    const profilBouchon = [[0, 0.0019], [0.02106, 0.0019], [0.021645, 0.0025], [0.021255, 0.0034]];
-    // Trente facettes de 0,71 mm, environ un pixel chacune dans la référence.
-    // Le relief reste micrométrique : aucun anneau rapporté ni surface superposée.
+    const flasque = profil => ovale(tourner(profil, 64), 1.034, 0.97, 0.0005);
+    const corps = flasque([[0, -.007], [.0304, -.007], [.0312, -.0062], [.0312, .0008]]);
+    poli.push(...flasque([[.0312, .0008], [.03069, .00160], [.02996, .002]]));
+    piece(pieces, 'flasque', corps.concat(flasque([[.02996, .002], [0, .002]])), 1.125, [.25, .245, .23]);
+
+    // Gorge sous le cache, épaulement poli, puis face tournée en un seul plan.
+    // La profondeur des marques d'outil reste sous le micron. Un pas constant
+    // et des crêtes alternées formaient des cercles noirs à la taille de jeu.
+    const cache = profil => tourner(profil, 48, 0, -.0005, true);
+    creux.push(...cache([[.02255, .00195], [.02215, .00218], [.0217, .00290]]));
+    poli.push(...cache([[.0217, .00290], [.0211, .00381], [.0201, .00424]]));
+    const profilBouchon = [[.0201, .00424]];
     for (let i = 1; i <= 30; i++) {
-      const r = 0.021255 * (1 - i / 30);
-      const strie = 0.000007 * (i % 2 ? 1 : -1) * Math.sin(Math.PI * i / 30);
-      profilBouchon.push([r, 0.0047 - 0.0013 * Math.pow(r / 0.021255, 1.55) + strie]);
+      const part = (i + .054 * Math.sin(i * 2.45) * Math.sin(Math.PI * i / 30)) / 30;
+      const strie = .00000020 * Math.cos(2.17 * i) * Math.sin(Math.PI * part);
+      profilBouchon.push([.0201 * (1 - part), .0047 - .00046 * (1 - part) ** 1.62 + strie]);
     }
-    piece(pieces, 'bouchon', tourner(profilBouchon, 48, 0, -0.0005, true), 1.125, [0.31, 0.305, 0.29]);
+    piece(pieces, 'bouchon', cache(profilBouchon), 1.125, [.30, .28, .25]);
     for (let i = 0; i < 6; i++) {
       const a = Math.PI / 2 + i * TAU / 6;
-      piece(pieces, 'vis-' + (i + 1), vis(0.0263 * Math.cos(a) * 1.034,
-        0.0263 * Math.sin(a) * 0.97 + 0.0005), 1.25, [0.25, 0.245, 0.23]);
+      piece(pieces, 'vis-' + (i + 1), vis(.0263 * Math.cos(a) * 1.034,
+        .0263 * Math.sin(a) * .97 + .0005, i * .29, poli), 1.125, ombre);
     }
+    piece(pieces, 'portees', creux, 1.125, ombre);
+    piece(pieces, 'chanfreins', poli, 1.25, [.334, .316, .31]);
     piece(pieces, 'moyeu', tourner([[0, -0.056], [0.020, -0.056], [0.026, -0.045], [0.027, -0.007], [0, -0.007]], 32), 7.375, [0.012, 0.012, 0.012]);
     piece(pieces, 'colonne', tourner([[0, -0.153], [0.012, -0.153], [0.012, -0.052], [0, -0.052]], 24), 1.125, [0.13, 0.13, 0.13]);
     return pieces;

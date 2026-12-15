@@ -237,12 +237,14 @@
   // précédente (reference : ce qu'elle avait posé ; sans détection précédente, les valeurs d'usine). Les autres gardent
   // le choix du joueur, et la référence garde, pour elles, ce que la détection avait posé : la version suivante les
   // respecte encore. toutAppliquer (détection lancée à la main) : tout est remplacé.
-  function fusionner(actuels, ref, recommandes, toutAppliquer) {
+  // 0.2.512 (15/12/2026) : garder (facultatif) liste des options choisies d'un bloc par le joueur, gardées comme s'il les
+  // avait retouchées même quand elles égalent la référence : la qualité Maximale (src/jeu.js) ne se défait pas au démarrage.
+  function fusionner(actuels, ref, recommandes, toutAppliquer, garder) {
     const valeurs = {}, gardes = [], nouvelle = {};
     for (const k of CLES) {
-      const touche = !toutAppliquer && !!ref && actuels[k] !== ref[k];
+      const touche = !toutAppliquer && ((!!ref && actuels[k] !== ref[k]) || (Array.isArray(garder) && garder.includes(k)));
       valeurs[k] = touche ? actuels[k] : recommandes[k];
-      nouvelle[k] = touche ? ref[k] : recommandes[k];
+      nouvelle[k] = touche && ref ? ref[k] : recommandes[k];
       if (touche && actuels[k] !== recommandes[k]) gardes.push(k);
     }
     return { valeurs, gardes, reference: nouvelle };

@@ -518,14 +518,7 @@
     <div class="panneaux-menu">
       <div id="r-image" class="panneau-menu" role="tabpanel" data-menu-panel aria-labelledby="onglet-r-image">
     <div class="grille-reglages">
-      <fieldset class="detection-reglages" aria-describedby="r-detection-etat">
-        <legend>Détection graphique</legend>
-        <button type="button" class="discret" id="r-detecter">Mesurer et appliquer le profil</button>
-        <p class="note-graphismes">Le test WebGPU mesure les performances de votre appareil et règle le profil adapté, de la machine légère à la plus puissante.</p>
-        <p class="note-graphismes" id="r-detection-etat" role="status">Détection graphique disponible.</p>
-        <p class="note-graphismes aide-xbox" hidden>Xbox : scène 3D limitée à 720p par défaut sur téléviseur. Menus et textes restent à la résolution de l’écran.</p>
-      </fieldset>
-      <fieldset>
+      <fieldset data-page-image="Affichage">
         <legend>Qualité générale</legend>
         <label><input type="radio" name="qualite" value="low"><span>Légère</span></label>
         <label><input type="radio" name="qualite" value="medium"><span>Moyenne</span></label>
@@ -533,85 +526,76 @@
         <label><input type="radio" name="qualite" value="high"><span>Fine</span></label>
         <label><input type="radio" name="qualite" value="max"><span>Maximale</span></label>
         <p class="note-graphismes">Les réglages « Selon qualité » suivent ce profil.</p>
+        <button id="ouvrir-textures" class="discret" type="button" aria-controls="r-textures">Textures et matériaux →</button>
       </fieldset>
-      <fieldset aria-describedby="note-horizon">
-        <legend>Distance d’affichage · Anti-clipping</legend>
-        <label><input type="radio" name="horizon" value="profil"><span>Selon qualité</span></label>
-        <label><input type="radio" name="horizon" value="couloir"><span>Couloir léger</span></label>
-        <label><input type="radio" name="horizon" value="etendu"><span>Étendu</span></label>
-        <label><input type="radio" name="horizon" value="complet"><span>Complet sans coupe</span></label>
-        <p class="note-graphismes" id="note-horizon">Couloir léger allège au maximum la 3D. Complet sans coupe génère toute la carte et recule les niveaux de détail jusqu’à 3,6 km (prochaine course).</p>
-      </fieldset>
-      <fieldset aria-describedby="note-definition">
+      <fieldset data-page-image="Affichage" aria-describedby="note-definition">
         <legend>Définition maximale 3D</legend>
         <label><input type="radio" name="definition" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="definition" value="720p"><span>720p Éco</span></label>
         <label><input type="radio" name="definition" value="1080p"><span>1080p FHD</span></label>
         <label><input type="radio" name="definition" value="1440p"><span>1440p QHD</span></label>
         <label><input type="radio" name="definition" value="native"><span>Native 4K / Retina</span></label>
-        <p class="note-graphismes" id="note-definition">Le réglage « Selon qualité » adapte la définition 3D dans les passages chargés. Choisissez Native pour utiliser tous les pixels de l’écran. Les menus restent nets.</p>
+        <p class="note-graphismes" id="note-definition">Native utilise tous les pixels de l’écran. Selon qualité adapte la définition à la charge. Les menus restent nets.</p>
       </fieldset>
-      <fieldset aria-describedby="note-cadence">
+      <fieldset data-page-image="Affichage" aria-describedby="note-cadence">
         <legend>Cadence d’images</legend>
         <label><input type="radio" name="cadence" value="auto"><span>Auto</span></label>
         <label><input type="radio" name="cadence" value="ecran"><span>Écran</span></label>
         <label><input type="radio" name="cadence" value="120"><span>120 i/s</span></label>
         <label><input type="radio" name="cadence" value="60"><span>60 i/s</span></label>
         <label><input type="radio" name="cadence" value="30"><span>30 i/s</span></label>
-        <p class="note-graphismes" id="note-cadence">Auto suit l’écran et ne divise sa cadence que si la machine ne la tient plus. 120, 60 et 30 visent un diviseur régulier de l’écran.</p>
+        <p class="note-graphismes" id="note-cadence">Auto suit la fréquence de l’écran et ajuste la cadence si nécessaire.</p>
       </fieldset>
-      <fieldset>
+      <fieldset data-page-image="Affichage">
         <legend>Anticrénelage</legend>
         <label><input type="radio" name="anticrenelage" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="anticrenelage" value="off"><span>Désactivé</span></label>
         <label><input type="radio" name="anticrenelage" value="msaa4"><span>MSAA 4×</span></label>
         <label><input type="radio" name="anticrenelage" value="taa"><span>Temporel (TAA)</span></label>
       </fieldset>
-      <fieldset>
-        <legend>Ombres et pénombre</legend>
-        <label><input type="radio" name="ombres" value="profil"><span>Selon qualité</span></label>
-        <label><input type="radio" name="ombres" value="off"><span>Désactivées</span></label>
-        <label><input type="radio" name="ombres" value="medium"><span>Moyennes</span></label>
-        <label><input type="radio" name="ombres" value="high"><span>Fines</span></label>
-        <label><input type="radio" name="ombres" value="ultra"><span>Ultra PCSS</span></label>
+      <fieldset data-page-image="Affichage" class="detection-reglages" aria-describedby="r-detection-etat">
+        <legend>Détection graphique</legend>
+        <button type="button" class="discret" id="r-detecter">Mesurer et appliquer le profil</button>
+        <p class="note-graphismes">Le test ajuste le profil à votre appareil.</p>
+        <p class="note-graphismes" id="r-detection-etat" role="status">Détection graphique disponible.</p>
+        <p class="note-graphismes aide-xbox" hidden>Xbox : scène 3D limitée à 720p par défaut sur téléviseur. Menus et textes restent à la résolution de l’écran.</p>
       </fieldset>
-      <fieldset>
-        <legend>Reflets chaussée mouillée</legend>
-        <label><input type="radio" name="reflets" value="profil"><span>Selon qualité</span></label>
-        <label><input type="radio" name="reflets" value="off"><span>Désactivés</span></label>
-        <label><input type="radio" name="reflets" value="on"><span>Raycast SSR</span></label>
+      <fieldset data-page-image="Textures et matériaux" id="r-textures">
+        <legend>Textures et matériaux</legend>
+        <div class="tx-entete"><output id="tx-etat" aria-live="polite"></output><label>Budget mémoire <select id="tx-budget"></select></label><button type="button" id="tx-reset">Réinitialiser</button></div>
+        <div class="tx-grille">
+          <label>Définition de la source<select id="tx-source"></select></label>
+          <label>Filtrage anisotrope<select id="tx-filtre"></select></label>
+          <label>Transition dès <output id="tx-proche-val"></output><input id="tx-proche" type="range" min="0" max="500" step="1"></label>
+          <label>Plein effet à <output id="tx-loin-val"></output><input id="tx-loin" type="range" min="1" max="5000" step="1"></label>
+        </div>
+        <div class="tx-entete tx-famille"><label>Famille <select id="tx-groupe"></select></label><label>Matière <select id="tx-couche"></select></label><output id="tx-effective"></output><button type="button" id="tx-suivre">Hériter</button></div>
+        <div class="tx-grille">
+          <label>Définition du matériau<select id="tx-taille"></select></label>
+          <label>Taille du motif <output id="tx-motif-val"></output><input id="tx-motif" type="range" min="25" max="400" step="5"></label>
+          <label>Netteté de près <output id="tx-pres-val"></output><input id="tx-pres" type="range" min="-2" max="3" step=".25"></label>
+          <label>Netteté au loin <output id="tx-biais-val"></output><input id="tx-biais" type="range" min="-2" max="3" step=".25"></label>
+        </div>
+        <p>Chaque matière suit les réglages de sa famille jusqu’à sa première modification. Le filtrage varie avec la distance et l’angle de vue. Le budget inclut les textures temporaires et la source précédente.</p>
       </fieldset>
-      <fieldset>
-        <legend>Halo lumineux · Bloom</legend>
-        <label><input type="radio" name="halo" value="profil"><span>Selon qualité</span></label>
-        <label><input type="radio" name="halo" value="off"><span>Désactivé</span></label>
-        <label><input type="radio" name="halo" value="on"><span>Activé</span></label>
+      <fieldset data-page-image="Circuit et paysage" aria-describedby="note-horizon">
+        <legend>Distance d’affichage</legend>
+        <label><input type="radio" name="horizon" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="horizon" value="couloir"><span>Couloir léger</span></label>
+        <label><input type="radio" name="horizon" value="etendu"><span>Étendu</span></label>
+        <label><input type="radio" name="horizon" value="complet"><span>Complet sans coupe</span></label>
+        <p class="note-graphismes" id="note-horizon">Le mode complet prépare tout le circuit et porte le détail jusqu’à 3,6 km à la prochaine course.</p>
       </fieldset>
-      <fieldset aria-describedby="note-optimisations">
-        <legend>Rendu fovéal et Raycast</legend>
-        <label><input type="radio" name="optimisations" value="profil"><span>Auto · Les deux</span></label>
-        <label><input type="radio" name="optimisations" value="raycast"><span>Raycast seul</span></label>
-        <label><input type="radio" name="optimisations" value="foveal"><span>Fovéal seul</span></label>
-        <label><input type="radio" name="optimisations" value="off"><span>Brut · Aucun</span></label>
-        <p class="note-graphismes" id="note-optimisations">Concentre la finesse sur le point de corde regardé et masque par lancer de rayons ce qui est caché derrière le relief ou le cockpit.</p>
+      <fieldset data-page-image="Circuit et paysage" aria-describedby="note-detail">
+        <legend>Détail du décor</legend>
+        <label><input type="radio" name="detail" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="detail" value="low"><span>Léger</span></label>
+        <label><input type="radio" name="detail" value="medium"><span>Moyen</span></label>
+        <label><input type="radio" name="detail" value="high"><span>Fin</span></label>
+        <label><input type="radio" name="detail" value="ultra"><span>Maximal</span></label>
+        <p class="note-graphismes" id="note-detail">Maximal multiplie la portée des détails par 2,5 et retire le flou au loin à la prochaine course.</p>
       </fieldset>
-      <fieldset aria-describedby="note-matieres">
-        <legend>Matières et rochers 3D</legend>
-        <label><input type="radio" name="matieres" value="profil"><span>Selon qualité</span></label>
-        <label><input type="radio" name="matieres" value="off"><span>Allégés</span></label>
-        <label><input type="radio" name="matieres" value="on"><span>Détaillés</span></label>
-        <p class="note-graphismes" id="note-matieres">Grain minéral du sol, strates et rochers procéduraux (appliqués à la prochaine course).</p>
-      </fieldset>
-      <fieldset aria-describedby="note-retro">
-        <legend>Image des rétroviseurs</legend>
-        <label><input type="radio" name="retro" value="auto"><span>Auto</span></label>
-        <label><input type="radio" name="retro" value="non"><span>Simple</span></label>
-        <label><input type="radio" name="retro" value="eco"><span>Éco · 15 Hz</span></label>
-        <label><input type="radio" name="retro" value="oui"><span>Réelle · 30 Hz</span></label>
-        <label><input type="radio" name="retro" value="ultra"><span>Pleine · 60 Hz</span></label>
-        <p class="note-graphismes" id="note-retro">Éco et 30 Hz alternent une glace par image pour supprimer tout pic GPU.</p>
-      </fieldset>
-      <fieldset aria-describedby="note-vegetation">
+      <fieldset data-page-image="Circuit et paysage" aria-describedby="note-vegetation">
         <legend>Densité de végétation</legend>
         <label><input type="radio" name="vegetation" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="vegetation" value="off"><span>Sans herbes</span></label>
@@ -621,7 +605,7 @@
         <label><input type="radio" name="vegetation" value="ultra"><span>Extrême</span></label>
         <p class="note-graphismes" id="note-vegetation">Brins 3D à proximité, prairie colorée au loin. Appliquée à la prochaine course.</p>
       </fieldset>
-      <fieldset aria-describedby="note-faune">
+      <fieldset data-page-image="Circuit et paysage" aria-describedby="note-faune">
         <legend>Faune</legend>
         <label><input type="radio" name="faune" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="faune" value="off"><span>Désactivée</span></label>
@@ -631,13 +615,72 @@
         <label><input type="radio" name="faune" value="ultra"><span>Très abondante</span></label>
         <p class="note-graphismes" id="note-faune">Densité de la faune animée selon le circuit, la saison et le moment de la journée.</p>
       </fieldset>
-      <fieldset>
+      <fieldset data-page-image="Circuit et paysage">
         <legend>Public des tribunes</legend>
         <label><input type="radio" name="foule" value="profil"><span>Selon qualité</span></label>
         <label><input type="radio" name="foule" value="off"><span>Tribunes vides</span></label>
         <label><input type="radio" name="foule" value="on"><span>Spectateurs 3D</span></label>
       </fieldset>
-      <fieldset>
+      <fieldset data-page-image="Éclairage et météo">
+        <legend>Ombres et pénombre</legend>
+        <label><input type="radio" name="ombres" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="ombres" value="off"><span>Désactivées</span></label>
+        <label><input type="radio" name="ombres" value="medium"><span>Moyennes</span></label>
+        <label><input type="radio" name="ombres" value="high"><span>Fines</span></label>
+        <label><input type="radio" name="ombres" value="ultra"><span>Ultra PCSS</span></label>
+      </fieldset>
+      <fieldset data-page-image="Éclairage et météo">
+        <legend>Reflets sur route humide</legend>
+        <label><input type="radio" name="reflets" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="reflets" value="off"><span>Désactivés</span></label>
+        <label><input type="radio" name="reflets" value="on"><span>Raycast SSR</span></label>
+      </fieldset>
+      <fieldset data-page-image="Éclairage et météo">
+        <legend>Halo lumineux</legend>
+        <label><input type="radio" name="halo" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="halo" value="off"><span>Désactivé</span></label>
+        <label><input type="radio" name="halo" value="on"><span>Activé</span></label>
+      </fieldset>
+      <fieldset data-page-image="Éclairage et météo" aria-describedby="note-pluie">
+        <legend>Pluie</legend>
+        <label><input type="radio" name="pluie" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="pluie" value="low"><span>Légère · 420 gouttes</span></label>
+        <label><input type="radio" name="pluie" value="medium"><span>Moyenne · 630</span></label>
+        <label><input type="radio" name="pluie" value="high"><span>Dense · 840</span></label>
+        <p class="note-graphismes" id="note-pluie">Gouttes dans le monde en vue extérieure, doublées par le déluge. La vitre a son propre réglage.</p>
+      </fieldset>
+      <fieldset data-page-image="Éclairage et météo" aria-describedby="note-matieres">
+        <legend>Matières et rochers 3D</legend>
+        <label><input type="radio" name="matieres" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="matieres" value="off"><span>Allégés</span></label>
+        <label><input type="radio" name="matieres" value="on"><span>Détaillés</span></label>
+        <p class="note-graphismes" id="note-matieres">Grain minéral du sol, strates et rochers procéduraux (appliqués à la prochaine course).</p>
+      </fieldset>
+      <fieldset data-page-image="Rendu et fluidité" aria-describedby="note-retro">
+        <legend>Image des rétroviseurs</legend>
+        <label><input type="radio" name="retro" value="auto"><span>Auto</span></label>
+        <label><input type="radio" name="retro" value="non"><span>Simple</span></label>
+        <label><input type="radio" name="retro" value="eco"><span>Éco · 15 Hz</span></label>
+        <label><input type="radio" name="retro" value="oui"><span>Réelle · 30 Hz</span></label>
+        <label><input type="radio" name="retro" value="ultra"><span>Pleine · 60 Hz</span></label>
+        <p class="note-graphismes" id="note-retro">Éco et 30 Hz alternent une glace par image pour supprimer tout pic GPU.</p>
+      </fieldset>
+      <fieldset data-page-image="Rendu et fluidité" aria-describedby="note-allegement">
+        <legend>Allègement automatique</legend>
+        <label><input type="radio" name="allegement" value="profil"><span>Selon qualité</span></label>
+        <label><input type="radio" name="allegement" value="oui"><span>Actif</span></label>
+        <label><input type="radio" name="allegement" value="non"><span>Coupé</span></label>
+        <p class="note-graphismes" id="note-allegement">Adapte les forêts, l’herbe, les animaux, les ombres et les rétros à la charge. Coupé en Maximale.</p>
+      </fieldset>
+      <fieldset data-page-image="Rendu et fluidité" aria-describedby="note-optimisations">
+        <legend>Rendu fovéal et Raycast</legend>
+        <label><input type="radio" name="optimisations" value="profil"><span>Auto · Les deux</span></label>
+        <label><input type="radio" name="optimisations" value="raycast"><span>Raycast seul</span></label>
+        <label><input type="radio" name="optimisations" value="foveal"><span>Fovéal seul</span></label>
+        <label><input type="radio" name="optimisations" value="off"><span>Brut · Aucun</span></label>
+        <p class="note-graphismes" id="note-optimisations">Privilégie la zone regardée et écarte les objets cachés par le relief ou le cockpit.</p>
+      </fieldset>
+      <fieldset data-page-image="Rendu et fluidité">
         <legend>Démo sur l’écran titre</legend>
         <label><input type="radio" name="demo" value="oui"><span>Après 5 s sans geste</span></label>
         <label><input type="radio" name="demo" value="non"><span>Jamais</span></label>

@@ -85,6 +85,17 @@
     b[o + 20] = R[2].r; b[o + 21] = Math.abs(R[2].z); b[o + 22] = R[2].l / 2; b[o + 23] = 0;
   }
 
+  // Voiture de présentation immobile. Même volume que sur la grille,
+  // sans avancer le lissage ni prendre la place de la vue de course.
+  function contactFixe(p) {
+    const boites = new Float32Array(FLOTTANTS);
+    const roues = B.voiture?.ROUES;
+    ecrire(boites, 0, p, axes(new Float32Array(6), p), roues?.length === 4 ? roues : ROUES_312);
+    boites[3] = 1;
+    const [ambiance, soleil, exposant, marge] = AVEC_OMBRES;
+    return { nombre: 1, boites, ambiance, soleil, exposant, marge };
+  }
+
   // P : profil résolu de l'image (P.palier, P.effets.ombres) ; cam : caméra de la vue ; poses : poses interpolées des
   // voitures (x, y au sol, z, cap, tangage, roulis) ; n : nombre de voitures ; suivie : indice de la voiture filmée ;
   // [debut, fin) : ses objets dans la liste donnée à rendu.draw ; niveau : niveau de la qualité Auto (−1 hors Auto) ;
@@ -209,5 +220,5 @@
     return etatCarte.rapport;
   }
 
-  B.ombres = { creer, preparer, carte, ombresPossibles, journal, axes, reglages, PLACES, PLACES_LEGERE, PORTEE, TUILE, DEMANDE_CARTE };
+  B.ombres = { creer, preparer, contactFixe, carte, ombresPossibles, journal, axes, reglages, PLACES, PLACES_LEGERE, PORTEE, TUILE, DEMANDE_CARTE };
 })(globalThis.BITUME = globalThis.BITUME || {});

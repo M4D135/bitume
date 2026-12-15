@@ -21,7 +21,20 @@
     optimisations: Object.freeze(['profil', 'complet', 'raycast', 'foveal', 'off']),
     matieres: Object.freeze(['profil', 'off', 'on']),
     foule: Object.freeze(['profil', 'off', 'on']),
+    // 0.2.512 (15/12/2026) : réglages rendus visibles (David : « rends explicites les niveaux de détail du décor, […] la
+    // pluie »). Allègement automatique : le gouverneur de triangles et ce qui suit sa charge (src/budget-triangles.js) ;
+    // « Selon qualité » l'active, sauf en Maximale. Détail du décor : bascule maillage → simplifié, relais des forêts et,
+    // au niveau Maximal, zones de détail ×2,5 sans flou lointain. Pluie : gouttes projetées dans le monde (420/630/840).
+    allegement: Object.freeze(['profil', 'oui', 'non']),
+    detail: Object.freeze(['profil', 'low', 'medium', 'high', 'ultra']),
+    pluie: Object.freeze(['profil', 'low', 'medium', 'high']),
   });
+  // 0.2.512 (15/12/2026) : valeurs que la qualité Maximale pousse (David, 14/12/2026 : « on envoie tout à fond sans effet
+  // de réduction »). Une seule table pour le menu, le chargement et les vérifications ; quitter Maximale rend au profil
+  // celles qui y sont encore. Les rétroviseurs gardent leur propre réglage (Auto) : les pousser ajouterait des passes.
+  const MAXIMALE = Object.freeze({ anticrenelage: 'msaa4', ombres: 'ultra', vegetation: 'ultra', faune: 'ultra', horizon: 'complet',
+    definition: 'native', reflets: 'on', halo: 'on', optimisations: 'off', matieres: 'on', foule: 'on',
+    allegement: 'non', detail: 'ultra', pluie: 'high' });
   const PLAFONDS_DEFINITION = Object.freeze({ '720p': 1280 * 720, '1080p': 1920 * 1080, '1440p': 2560 * 1440, native: 0 });
   const ECHELLE_HORIZON = Object.freeze({ couloir: .75, etendu: 1.15, complet: 1.8 });
 
@@ -268,7 +281,11 @@
       foveal: optMode !== 'raycast' && optMode !== 'off',
       raycast: optMode !== 'foveal' && optMode !== 'off',
     };
-    const bascule = options.horizon === 'profil' ? p.lod.bascule : Math.round(p.lod.bascule * (ECHELLE_HORIZON[horizon] || 1));
+    // 0.2.512 (15/12/2026) : « Détail du décor » explicite prend la bascule du palier choisi (Maximal : celle de Fine ; il
+    // ajoute les zones ×2,5 dans src/jeu.js). « Selon qualité » garde exactement la bascule du palier résolu.
+    const pDetail = options.detail === 'profil' ? p : PROFILS[options.detail === 'ultra' ? 'high' : options.detail];
+    const detail = options.detail === 'profil' ? p.palier : options.detail;
+    const bascule = options.horizon === 'profil' ? pDetail.lod.bascule : Math.round(pDetail.lod.bascule * (ECHELLE_HORIZON[horizon] || 1));
     const glaces = effets.retroImages ? p.secondaires.retroviseurs.glaces : 0;
     const hz = effets.retroImages ? p.secondaires.retroviseurs.hz : 0;
 
@@ -276,7 +293,9 @@
       palier: p.palier, libelle: p.libelle, qualite: q,
       rendu, effets, optimisations,
       faune, groundCover: PRAIRIE[detailPrairie] || PRAIRIE.low, windStrength: 1,
-      decor: { matieres, vegetation: vegetationQualite !== 'off', vegetationQualite, horizon, decorCinema: horizon !== 'complet', foule },
+      decor: { matieres, vegetation: vegetationQualite !== 'off', vegetationQualite, horizon, decorCinema: horizon !== 'complet', foule, detail },
+      // 0.2.512 (15/12/2026) : palier des gouttes projetées (src/meteo.js, BUDGETS) ; « Selon qualité » : le palier résolu.
+      pluie: options.pluie === 'profil' ? p.palier : options.pluie,
       // Le module ne produit jamais de portée de culling : le moteur coupe par fondu (decor.js:674, portee Infinity).
       lod: { bascule },
       secondaires: {
@@ -385,7 +404,7 @@
     // le détail de proximité : alléger progressivement la seconde couche au-delà de 5 m.
     prairieCombinee: Object.freeze({density:Object.freeze([11,28,.2]),distance:PRAIRIE.high.distance}),
     prairieCombineeUltra: Object.freeze({density:Object.freeze([14,32,.2]),distance:Object.freeze([115,170])}),
-    PALIERS, QUALITES, OPTIONS, PROFILS, PRAIRIE, TABLE_GOUVERNEUR, NIVEAU_MAX, RESOLUTION_PALIER_4, STABILISATION, RECONSTRUCTION,
+    PALIERS, QUALITES, OPTIONS, MAXIMALE, PROFILS, PRAIRIE, TABLE_GOUVERNEUR, NIVEAU_MAX, RESOLUTION_PALIER_4, STABILISATION, RECONSTRUCTION,
     normaliser, normaliserOptions, estPalier, profil, resoudre, capacites, melange, budget, budgets, stabiliser, etatStable,
     atmosphere, BRUME,
   };

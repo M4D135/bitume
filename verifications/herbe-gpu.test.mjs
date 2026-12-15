@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/herbe-gpu.js';
 
+test('en virage, conserver la densité dès que le bord de la tuile entre dans le cône', () => {
+  const liste=new Int32Array([16,16,3,74, -24,16,3,74, 16,16,4,56]);
+  // Les centres (9,9) et (-9,9) sont hors du cône dirigé vers +X.
+  // Le bord du premier carré est visible et la seconde tuile reste derrière.
+  const sortie=new Int32Array(liste.length),d2=new Float32Array([92,92,92]);
+  const n=BITUME.herbeGPU.selectionner(liste,d2,liste.length,3,sortie,0,0,1,0,.78,.82,true);
+  assert.deepEqual([...sortie.slice(0,n)],[16,16,3,74,16,16,4,56]);
+});
+
 test('tuiles : conserver les lames dans le champ, écarter les pieds masqués et la moitié derrière la caméra', () => {
   const s={y:0,normal:[0,1,0],color:[.1,.3,.1]};
   const map=BITUME.herbeGPU.clipmap({surfaceHerbe:(x,z)=>x<0?null:s},()=>{});
@@ -171,4 +180,42 @@ test('bascule de décor : la prairie reste, puis se refait du plus proche au plu
   }
   for(let b=r[1];b<r[3];b++) for(let a=r[0];a<r[2];a++) assert.equal(valeur(a,b),1,'case '+a+','+b+' restée de l’ancien décor');
   assert.ok(images<=66,'rafraîchissement en '+images+' images');
+});
+
+test('Extra à 324 km/h : le cône reste semé sous charge, même sur les deux diagonales du tore', () => {
+  const avant=BITUME.budgetTriangles;
+  BITUME.budgetTriangles={facteur:()=>.5};
+  try {
+    for(const angle of [0,.75,-2.36]){
+      const clip=BITUME.herbeGPU.clipmap(plat,()=>{});
+      clip.fixerPortee(240);
+      for(let k=0;k<120;k++){
+        const d=k*3+(k>=90?1100:0),x=d*Math.cos(angle),z=d*Math.sin(angle);
+        const r=clip.maj(x,z,Math.cos(angle),Math.sin(angle),.84,true);
+        const portee=(k<90?k:k-90)<20?44:96;
+        for(let i=-12;i<=12;i++){
+          const a=angle+i*.07,X=(x+portee*Math.cos(a))/.45,Z=(z+portee*Math.sin(a))/.45;
+          assert.ok(r[0]<=X && X<r[2] && r[1]<=Z && Z<r[3], 'image '+k+', angle '+a);
+        }
+        assert.ok(r[2]-r[0]<=480 && r[3]-r[1]<=480);
+        assert.ok(clip.echantillons<=(k===0||k===90?24000:12000));
+      }
+    }
+  } finally { BITUME.budgetTriangles=avant; }
+});
+
+test('0.2.511 : fondu étendu au pas d’image — liste identique à l’arrêt, bandes seulement élargies en roulant', () => {
+  const s={y:0,normal:[0,1,0],color:[.1,.3,.1]};
+  const map=BITUME.herbeGPU.clipmap({surfaceHerbe:()=>s},()=>{});
+  for(let k=0;k<34;k++) map.maj(0,0);
+  const vp=[1,0,0,0,0,1,0,0,0,0,-1,-1,0,0,-2,0], vue={oeil:[0,0,0],vp};
+  const a=new Int32Array(16000), b=new Int32Array(16000), c=new Int32Array(16000);
+  const na=map.visibles(vue,true,a), nb=map.visibles(vue,true,b,undefined,false,1,0);
+  assert.equal(nb,na); assert.deepEqual(b.subarray(0,nb),a.subarray(0,na));
+  const nc=map.visibles(vue,true,c,undefined,false,1,20);
+  const cles=(l,n)=>{const t=new Set();for(let i=0;i<n;i+=4)t.add(`${l[i]},${l[i+1]},${l[i+2]},${l[i+3]}`);return t;};
+  const A=cles(a,na), C=cles(c,nc);
+  for(const k of A) assert.ok(C.has(k),'tuile perdue en roulant : '+k);
+  assert.ok(C.size>A.size,'aucune tuile de bande ajoutée');
+  for(const k of C) if(!A.has(k)) assert.notEqual(k.split(',')[2],'0','le tapis (110 m) ne doit pas grandir à 20 m de fondu');
 });

@@ -10,7 +10,11 @@
 
    Le budget suit les présentations réelles, y compris pendant un ralenti. Il laisse passer
    un accroc isolé, réduit le coût du décor par paliers en surcharge et attend plusieurs secondes
-   sans échéance manquée avant de rendre du détail. Le joueur peut choisir une cadence plus basse. */
+   sans échéance manquée avant de rendre du détail. Le joueur peut choisir une cadence plus basse.
+
+   0.2.512 (15/12/2026) : sans baisse (Maximale, ou « Allègement automatique » coupé dans Réglages → Image), le
+   gouverneur ne descend jamais sous la densité nominale 1 et ne monte aucun niveau de charge. La hausse en réserve,
+   jusqu'à MAX, reste permise comme avant : elle n'enlève rien. */
 (function (B) {
   'use strict';
   // Coût en triangles par unité comptée, relevés du jeu : une entrée d'herbe GPU = 256 instances × 2
@@ -46,9 +50,19 @@
   function estimer(g) {
     return (g.vue.herbe * COUT_HERBE + g.vue.publicN * COUT_PUBLIC + g.vue.animaux * COUT_ANIMAUX) * g.vue.vues;
   }
+  // Plancher sans baisse : la densité revient d'un coup au nominal, sans pas de seizième (un choix du menu est délibéré).
+  function plancher(g) {
+    if (g.lambda < 1) g.lambda = 1;
+    if (g.applique < 1) g.applique = 1;
+    g.niveau = 0; g.pression = 0; g.repos = 0;
+    return g;
+  }
   // dt : secondes de l'intervalle d'image ; ms : intervalle en millisecondes (ou ms GPU mesurés si disponibles).
-  function regler(g, dt, ms, cibleMs) {
+  // sansBaisse : aucune réduction (voir l'en-tête, 0.2.512) ; le plancher vaut dès l'appel, même pour une image écartée.
+  function regler(g, dt, ms, cibleMs, sansBaisse) {
     if (!g) return 1;
+    const bas = sansBaisse ? 1 : MIN;
+    if (sansBaisse) plancher(g);
     // Un retour d'onglet ou un chargement ne décrit pas la scène affichée.
     if (!(dt > 0) || !(ms > 0 && ms < 250)) return g.applique;
     const cible = cibleMs > 0 ? cibleMs : CIBLE_MS[g.cible] || CIBLE_MS.medium;
@@ -58,7 +72,7 @@
     const ecart = g.msLisse / cible - 1;
     const charge = ecart > MORNEET;
     if (charge) {
-      g.lambda += (MIN - g.lambda) * (1 - Math.exp(-dt / TAU_BAISSE)) * Math.min(1, 3 * ecart);
+      g.lambda += (bas - g.lambda) * (1 - Math.exp(-dt / TAU_BAISSE)) * Math.min(1, 3 * ecart);
       g.reserve = 0;
     } else {
       g.reserve = ms <= cible * 1.35 ? g.reserve + dt : Math.max(0, g.reserve - .5);
@@ -68,7 +82,7 @@
       }
     }
     g.repos = Math.max(0, g.repos - dt);
-    if (!g.repos) {
+    if (!g.repos && !sansBaisse) {
       // La dette s'efface dans les portions fluides. Une image lente ne suffit pas à changer de cible GPU.
       g.pression = Math.min(.35, Math.max(0, g.pression + dt * (charge ? Math.min(2, ecart * 4) : -.7)));
       if (g.pression >= .35 && g.niveau < 3) {
@@ -77,7 +91,7 @@
         g.niveau--; g.pression = 0; g.reserve = 0; g.repos = 5;
       }
     }
-    if (g.lambda < MIN) g.lambda = MIN;
+    if (g.lambda < bas) g.lambda = bas;
     if (g.lambda > MAX) g.lambda = MAX;
     g.suite += dt;
     const q = Math.round(g.lambda / PAS) * PAS;
@@ -85,7 +99,7 @@
     // seizième, quelle que soit la distance à la cible — c'est anti-pop, pas seulement anti-pompage.
     if (Math.abs(q - g.applique) > 1e-9 && g.suite >= PAS_DUREE) {
       g.applique += q > g.applique ? PAS : -PAS;
-      if (g.applique < MIN) g.applique = MIN;
+      if (g.applique < bas) g.applique = bas;
       if (g.applique > MAX) g.applique = MAX;
       g.suite = 0;
     }

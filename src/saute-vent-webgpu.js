@@ -259,12 +259,15 @@ fn aspect(f:V)->Aspect {
   }
   function signalerPerte(etat){etat.perdu=true;}
   // rendu : le moteur FERRO de la vue, dont le verre suit la courbe d'affichage et l'exposition (stats).
-  function creer(gpu, triangles, rendu) {
+  function creer(gpu, triangles, rendu, galbe) {
     if(!gpu?.device || !triangles?.length)return null;
     const device=gpu.device, nombre=triangles.length*3;
-    const donnees=new Float32Array(triangles.length*18);
+    // Les deux surfaces partagent le même tampon. Le pipeline lit déjà les
+    // deux faces, il faut seulement la première moitié de chaque coque.
+    const courbe=galbe ? galbe.tri.slice(0,galbe.tri.length/2) : [];
+    const donnees=new Float32Array((triangles.length+courbe.length)*18);
     let offset=0;
-    for(const t of triangles)for(let k=0;k<3;k++){
+    for(const t of triangles.concat(courbe))for(let k=0;k<3;k++){
       donnees.set(t[k],offset);donnees.set(t[k+3],offset+3);offset+=6;
     }
     const geometrie=device.createBuffer({label:'BITUME · géométrie saute-vent',size:donnees.byteLength,
@@ -378,8 +381,16 @@ fn aspect(f:V)->Aspect {
       }else{vue.vueScene=vue.groupeScene=null;}
       pass.setVertexBuffer(1,vue.buffer);
       pass.setVertexBuffer(0,geometrie);
-      pass.draw(nombre,n,0,0);
-      const drawCalls=1, triangles=n;
+      // Ne pas casser le tri de transparence lors d'une grille mixte.
+      let drawCalls=0, triangles=0;
+      for(let debut=0;debut<n;){
+        const moderne=!!galbe && vue.ordre[debut].mesh.shape===galbe.nom;
+        let fin=debut+1;
+        while(fin<n && (!!galbe && vue.ordre[fin].mesh.shape===galbe.nom)===moderne)fin++;
+        const sommets=moderne?courbe.length*3:nombre;
+        pass.draw(sommets,fin-debut,moderne?nombre:0,debut);
+        drawCalls++;triangles+=(fin-debut)*sommets/3;debut=fin;
+      }
       return {drawCalls,instances:n,triangles};
     }
     function liberer(){
@@ -394,8 +405,11 @@ fn aspect(f:V)->Aspect {
   const peauxPreparees = new Set(), instancesVerre = new WeakMap();
   const pluieGL = [.62,.77,.87], neigeGL = [.91,.95,.99];
   function preparerWebGL() {
-    const forme = B.voiture?.FORMES.bulle;
-    if (!forme || peauxPreparees.has(0)) return;
+    for (const [index, forme] of [B.voiture?.FORMES.bulle, B.voiture?.FORMES['robe-bulle']].entries()) {
+      if (forme && !peauxPreparees.has(index)) preparerPeau(forme, index);
+    }
+  }
+  function preparerPeau(forme, index) {
     const faces = forme.tri.slice(0,forme.tri.length/2);
     const aires = []; let total = 0, seed = 808;
     const hasard = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -422,18 +436,20 @@ fn aspect(f:V)->Aspect {
         const face=[extremites[0],extremites[2],extremites[1],envers,envers,envers], dos=[extremites[0],extremites[1],extremites[2],n,n,n];
         empreintes.push(face,dos);
       }
-      globalThis.FRender.forme('bitume-verre-0-'+Number(neige),empreintes);
+      globalThis.FRender.forme('bitume-verre-'+index+'-'+Number(neige),empreintes);
     }
-    peauxPreparees.add(0);
+    peauxPreparees.add(index);
   }
   function ajouterWebGL(sortie, etat) {
     if (!etat || !(etat.mouillage>.008 || etat.neige>.008)) return;
-    if (!peauxPreparees.has(0)) return;
+
     const vitre=sortie.find(o=>o.surfaceVerre===etat);
     if (!vitre) return;
+    const index=vitre.shape===B.voiture?.FORMES['robe-bulle']?.nom?1:0;
+    if (!peauxPreparees.has(index)) return;
     let couches=instancesVerre.get(etat);
     if (!couches) {
-      couches=[pluieGL,neigeGL].map((color,i)=>({shape:'bitume-verre-0-'+i,color,
+      couches=[pluieGL,neigeGL].map((color,i)=>({shape:'bitume-verre-'+index+'-'+i,color,
         mat:i?7:19,fx:true,alpha:0,overlay:false,fxPriority:'hazard'}));
       instancesVerre.set(etat,couches);
     }
