@@ -206,7 +206,7 @@
     if (!Number.isInteger(graine) || graine < 0 || graine > 0xffffffff) throw new RangeError('arbres : graine entière non signée sur 32 bits');
     const e = ESSENCES[essence], s = charpente(e, graine);
     const pieces = [
-      { nom: essence + '-tronc', tri: [], mat: 26.375, couleur: [.10, .075, .055], groupe: 'arbre' },
+      { nom: essence + '-tronc', tri: [], mat: B.catalogueFerro?.decor.tronc.mat ?? 26.375, couleur: [.10, .075, .055], groupe: 'arbre' },
       { nom: essence + '-or', tri: [], mat: 27.25, couleur: [.46, .27, .045], groupe: 'arbre' },
       { nom: essence + '-orange', tri: [], mat: 27.25, couleur: [.42, .15, .025], groupe: 'arbre' },
       { nom: essence + '-olive', tri: [], mat: 27.25, couleur: [.13, .15, .035], groupe: 'arbre' }

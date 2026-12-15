@@ -20,6 +20,7 @@
   const unit = a => { const d = Math.hypot(...a); return d > 1e-14 ? mul(a, 1 / d) : [0, 1, 0]; };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const UP = [0, 1, 0];
+  const GALVANISE = B.catalogueFerro?.decor.galvanise.mat ?? .25;
   const LAMES = [0.30, 0.31, 0.31], SUPPORTS = [0.19, 0.19, 0.185], VIS = [0.36, 0.35, 0.34];
 
   function graine32(graine) {
@@ -142,7 +143,7 @@
     }
 
     function tole(module, lame, debut, bout) {
-      const p = piece('lame-' + lame + '-' + module, .25, LAMES);
+      const p = piece('lame-' + lame + '-' + module, GALVANISE, LAMES);
       let ss;
       if (niveau === 0) {
         // Les deux tôles partagent les mêmes sections aux deux bords du joint :
@@ -193,7 +194,7 @@
       }
     }
     function poteau(s, indice) {
-      const p = piece('poteau-' + indice, .25, SUPPORTS), f = route.repere(s, cote);
+      const p = piece('poteau-' + indice, GALVANISE, SUPPORTS), f = route.repere(s, cote);
       if (niveau === 0) {
         boite(p, s, -.055, -.049, 0, .91, .17, .29);
         boite(p, s, -.049, .055, 0, .91, .17, .176);
@@ -211,7 +212,7 @@
       }
       pieces.push(p);
       if (niveau === 2) return;
-      const e = piece('ecarteurs-' + indice, .25, SUPPORTS);
+      const e = piece('ecarteurs-' + indice, GALVANISE, SUPPORTS);
       for (let lame = 0; lame < 3; lame++) {
         // Contact avec le maillage réellement dessiné, aussi en N1 (cordes de 2 m).
         const module = Math.min(fin - 1, Math.floor(s / 4)), ss = sections[module];
@@ -255,7 +256,7 @@
 
     // Petits retours de tôle des deux bouts, conservés jusque dans la silhouette N2.
     function terminaisons() {
-      const p = piece('terminaisons', .25, LAMES);
+      const p = piece('terminaisons', GALVANISE, LAMES);
       for (const s of [0, longueur]) for (let lame = 0; lame < 3; lame++) {
         const f = route.repere(s, cote), a = surface(s, lame, 0, 0, 0, 0), b = surface(s, lame, 1, 0, 0, 0);
         const q = [a, b, add(b, mul(f.r, niveau === 1 ? .0712 : .068)), add(a, mul(f.r, niveau === 1 ? .0712 : .068))];

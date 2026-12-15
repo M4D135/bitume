@@ -318,7 +318,7 @@
       const site = terrain.lagon?.rive || trouverSite(c, outils, 0.35, 55, 110);
       if (!site) return compte;
       const objs = [], loin = [];
-      const ilot = { shape: galetShape, p: [site.x, site.y + 1.5, site.z], s: [24, 5, 22], r: [0, 0, 0], mat: 9, color: [.74, .68, .54] };
+      const ilot = { shape: galetShape, p: [site.x, site.y + 1.5, site.z], s: [24, 5, 22], r: [0, 0, 0], mat: B.catalogueFerro?.sols.sable ?? 9, color: [.74, .68, .54] };
       const f1 = { shape: 'cylinder', p: [site.x, site.y + 9, site.z], s: [5.2, 12, 5.2], r: [0, 0, 0], mat: 13.2, color: [.94, .94, .92] };
       const f2 = { shape: 'cylinder', p: [site.x, site.y + 18, site.z], s: [4.5, 8, 4.5], r: [0, 0, 0], mat: 13.2, color: [.84, .14, .10] };
       const f3 = { shape: 'cylinder', p: [site.x, site.y + 25, site.z], s: [3.8, 7, 3.8], r: [0, 0, 0], mat: 13.2, color: [.94, .94, .92] };

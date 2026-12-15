@@ -5,6 +5,9 @@
 (function (B) {
   'use strict';
 
+  const FINITIONS = B.catalogueFerro?.decor;
+  const PONTON = FINITIONS?.ponton.mat ?? 26.125, GALVANISE = FINITIONS?.galvanise.mat ?? .25;
+  const CALCAIRE = FINITIONS?.calcaire.mat ?? 23.25;
   const FLOATS_VERT = 13;
   const PI = Math.PI;
   const NIVEAU_MER = -0.35;
@@ -683,7 +686,7 @@
     const gr = _buildGrilleRoute(c);
     const objets = [];
     const w = (c.largeur || 12) * 0.5;
-    const rocheForme = g => (B.lieux && B.lieux.rocherPour ? B.lieux.rocherPour('cote', g >>> 0) : 'bitume-lieu-rocher-alpin');
+    const rocheForme = g => (B.lieux && B.lieux.rocherPour ? B.lieux.rocherPour('calanques', g >>> 0) : 'bitume-lieu-rocher-alpin');
 
     function add(obj, loin, x, z) {
       if (!obj) return;
@@ -879,7 +882,7 @@
         const px = p.x + p.rx * 36, pz = p.z + p.rz * 36;
         if (degage(px, pz, 12)) {
           // Bois gris vieilli (26.125) pour le platelage des pontons flottants du Vieux-Port.
-          add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: 26.125, color: [0.46, 0.34, 0.22] }, false, px, pz);
+          add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: PONTON, color: [0.46, 0.34, 0.22] }, false, px, pz);
         }
       }
       // 28 voiliers et yachts du Vieux-Port (strictement dans l'eau d >= 18 m)
@@ -1289,9 +1292,9 @@
         const lx = p.x + p.rx * (w + 2.45), lz = p.z + p.rz * (w + 2.45);
         if (!degage(lx, lz, 1.8)) continue;
         // Acier galvanisé (.25) pour le fût et la crosse métalliques des lampadaires de la promenade.
-        add({ shape: 'cylinder', p: [lx, p.y + 3.1, lz], s: [0.14, 6.2, 0.14], r: [0, 0, 0], mat: .25, color: [0.16, 0.19, 0.22] }, false, lx, lz);
+        add({ shape: 'cylinder', p: [lx, p.y + 3.1, lz], s: [0.14, 6.2, 0.14], r: [0, 0, 0], mat: GALVANISE, color: [0.16, 0.19, 0.22] }, false, lx, lz);
         const gx = lx - p.rx * 0.75, gz = lz - p.rz * 0.75;
-        add({ shape: 'box', p: [lx - p.rx * 0.35, p.y + 6.1, lz - p.rz * 0.35], s: [0.10, 0.10, 0.9], r: [0, -p.cap, 0], mat: .25, color: [0.16, 0.19, 0.22] }, false, lx, lz);
+        add({ shape: 'box', p: [lx - p.rx * 0.35, p.y + 6.1, lz - p.rz * 0.35], s: [0.10, 0.10, 0.9], r: [0, -p.cap, 0], mat: GALVANISE, color: [0.16, 0.19, 0.22] }, false, lx, lz);
         add({ shape: 'sphere', p: [gx, p.y + 6.0, gz], s: [0.46, 0.46, 0.46], r: [0, 0, 0], mat: 5, color: [1.0, 0.88, 0.62], emissive: 1.55 }, false, lx, lz);
       }
 
@@ -1330,7 +1333,7 @@
             p: [rx, ry + sy * 0.14 - 0.45, rz],
             s: [sx, sy, sz],
             r: [(hache(r, 743) - 0.5) * 0.3, hache(r, 751) * PI * 2, (hache(r, 757) - 0.5) * 0.3],
-            mat: 23.25,
+            mat: CALCAIRE,
             color: [0.80 + hache(r, 761) * 0.08, 0.77 + hache(r, 769) * 0.08, 0.70 + hache(r, 773) * 0.07]
           }, true, rx, rz);
         }

@@ -8,6 +8,7 @@
   const PAS_PHYSX = 1 / 120;
   const MODULES_WORKER = [
     'moteur/renderer.js',
+    'world/ferro-world.js', 'world/ferro-surfaces.js', 'catalogue-ferro.js',
     'circuit.js',
     'couverts.js',
     'circuit-raccords-data.js',

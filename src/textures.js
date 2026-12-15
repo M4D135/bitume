@@ -1,4 +1,4 @@
-/* BITUME — réglages des 43 couches de la bibliothèque WebGPU.
+/* BITUME — réglages des 46 couches de la bibliothèque WebGPU.
    Chaque famille choisit son niveau le plus fin et son échelle dans le monde.
    0.2.512 (15/12/2026) : FERRO 0.3.91 range les couches en groupes de résolution, trois définitions au plus ; une
    matière réduite n'occupe plus que sa définition. Au réglage par défaut, un seul groupe, comme avant. */
@@ -6,25 +6,31 @@
   'use strict';
   const groupes = [
     ['piste','Asphalte et gravier',[43]], // seconde lecture du gravier dans la chaussée
-    ['terrain','Sol, roche et neige',[0,1,2,3,4,5,14]],
+    ['terrain','Sol, roche et neige',[0,1,2,3,4,5,14,44,45,46]],
     ['bois','Feuilles et écorces',[6,7,8,9,41,42]],
     ['roues','Pneus et plastiques',[15,16]],
     ['tissu','Cuir et textiles',[19,20,21,34,35,36,37]],
     ['metal','Métaux et carbone',[17,18,22,23,31,32,33]],
     ['decor','Façades, dalles et bois',[10,11,12,13,24,25,26,27,28,29,30,38,39,40]]
   ];
-  // Indices du catalogue FERRO, identiques à ceux des lectures du nuanceur.
+  // Clés persistées des profils de BITUME. La clé 43 appartient au granulat depuis
+  // la première version du panneau. Elle doit rester indépendante de la litière.
   const noms = ['Sable','Terre','Roche','Prairie','Gravier','Neige','Écorce en plaques','Écorce fissurée',
     'Feuilles','Aiguilles de pin','Enduit','Moellons','Pierre de taille','Tuiles canal','Calcaire',
     'Gomme des pneus','Plastique grainé','Acier galvanisé','Fibre de carbone','Suédine','Harnais',
     'Combinaison','Inox brossé','Inox poli','Béton','Dalles calcaires','Pavés','Brique','Bois grisé',
     'Planches','Bois peint','Aluminium brossé','Acier rouillé','Tôle peinte','Denim','Jersey','Laine',
-    'Cuir grainé','Zinc','Ardoise','Tuiles de Marseille','Palmier','Olivier','Granulat du bitume'];
+    'Cuir grainé','Zinc','Ardoise','Tuiles de Marseille','Palmier','Olivier','Granulat du bitume',
+    'Litière forestière','Argile ocre','Sable corallien'];
+  // FERRO place le granulat virtuel après toutes les vraies couches, dont les
+  // trois nouvelles (43 à 45). Seuls le plan GPU et les motifs utilisent cet ordre.
+  const couchesGPU=noms.length-1;
+  const lecture=i=>i===43?couchesGPU:i>43?i-1:i;
   const borner=(v,d,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;
   const taille=v=>Number.isSafeInteger(v)&&v>=64&&Number.isInteger(Math.log2(v))?v:0;
   // Deux tableaux RGBA8 avec tous leurs niveaux : le catalogue entier à une seule définition.
   function octets(n){
-    return 43*8*(4*n*n-1)/3;
+    return couchesGPU*8*(4*n*n-1)/3;
   }
   // 0.2.512 (15/12/2026) : octets d'un groupe de couches à une définition (couleur et détail, tous leurs niveaux).
   // Une couche de chaque, cuite à la source, est aussi la mémoire temporaire d'un changement.
@@ -33,7 +39,7 @@
   }
   // 0.2.512 (15/12/2026) : plan de résidence de FERRO 0.3.91 (FRenderWebGPU.materialResidence) quand le moteur WebGPU
   // est chargé ; sinon la même règle, recopiée ici (verifications/textures.test.mjs compare les deux). Chaque couche
-  // réside à la puissance de deux qui contient sa limite (16 à la source), la couche 4 au moins à celle du granulat (43).
+  // réside à la puissance de deux qui contient sa limite (16 à la source), la couche 4 au moins à celle du granulat.
   // Au-delà de trois définitions, la source reste et deux autres sont choisies au moindre total d'octets.
   function residence(layers,size,limite=8192){
     const moteur=globalThis.FRenderWebGPU?.materialResidence;
@@ -42,8 +48,8 @@
       return {definitions:p.groups.map(g=>({taille:g.size,couches:g.layers.slice(),octets:g.bytes})),octets:p.bytes,residentes:Array.from(p.resident)};
     }
     const ajuste=v=>Math.min(size,Math.max(16,2**Math.ceil(Math.log2(v)))),borne=v=>Number.isFinite(v)?Math.max(1,Math.min(size,v)):size;
-    const voulu=Array.from({length:43},(_,i)=>ajuste(borne(layers[i]?.size)));
-    voulu[4]=Math.max(voulu[4],ajuste(borne(layers[43]?.size)));
+    const voulu=Array.from({length:couchesGPU},(_,i)=>ajuste(borne(layers[i]?.size)));
+    voulu[4]=Math.max(voulu[4],ajuste(borne(layers[couchesGPU]?.size)));
     const tailles=[...new Set(voulu)].sort((a,b)=>b-a),nombre=n=>voulu.filter(w=>w===n).length;
     const cout=choix=>tailles.reduce((somme,n)=>somme+octetsGroupe(Math.min(...choix.filter(c=>c>=n)),nombre(n)),0);
     let choix=tailles.slice(0,3),meilleur=cout(choix);
@@ -99,7 +105,7 @@
       // définition. Une source explicite reste suivie par toutes les matières sans définition propre.
       for(const i of indices){
         const f=r.couches[i]||r.familles[cle],base=!r.source&&!f.taille?Math.min(size,auto):size;
-        layers[i]={size:Math.min(base,f.taille||base),tile:f.motif/100,near:2**f.pres,far:2**f.loin};
+        layers[lecture(i)]={size:Math.min(base,f.taille||base),tile:f.motif/100,near:2**f.pres,far:2**f.loin};
       }
     }
     const plan=residence(layers,size,m.limite);
@@ -147,9 +153,9 @@
       const definitions=c.definitions.length>1?' en '+c.definitions.map(d=>d.taille).join(' + ')+' px':'';
       el('etat').textContent=!dispo?'Bibliothèque indisponible sur ce moteur. Les préférences sont conservées.':
         info||('Source '+c.size+' px · '+c.mio+' Mio'+definitions+' · filtrage '+c.anisotropy+'×'+limite);
-      const specifique=!!v().couches[el('couche').value];
-      const indice=specifique?+el('couche').value:groupes.find(([k])=>k===el('groupe').value)[2][0];
-      el('effective').textContent=(specifique?'Personnalisé':'Détail maximal')+' · '+c.layers[indice].size+' px';
+      const choix=el('couche').value,specifique=!!v().couches[choix];
+      const indice=choix==='toutes'?groupes.find(([k])=>k===el('groupe').value)[2][0]:Number(choix);
+      el('effective').textContent=(specifique?'Personnalisé':'Détail maximal')+' · '+c.layers[lecture(indice)].size+' px';
       el('suivre').disabled=!specifique;
     };
     function afficher(){
@@ -174,7 +180,10 @@
       a.style.setProperty('--progression',(x-Number(a.min))*100/(Number(a.max)-Number(a.min))+'%');
     }
     function unite(n,x){
-      if(n==='motif')return x+' %';
+      if(n==='motif'){
+        const m=B.catalogueFerro?.motifs[lecture(Number(el('couche').value))];
+        return x+' %'+(m?' · '+(m*x/100).toLocaleString('fr-FR',{maximumFractionDigits:3})+' m':'');
+      }
       if(n==='proche'||n==='loin')return x+' m';
       return x===0?'Neutre':(2**(-x)).toLocaleString('fr-FR',{maximumFractionDigits:2})+'×';
     }
@@ -226,5 +235,5 @@
     el('suivre').addEventListener('click',()=>{delete v().couches[el('couche').value];afficher();sauver();appliquer();});
     return {afficher,appliquer};
   }
-  B.textures=Object.freeze({normaliser,calculer,installer,machine,groupes,noms,octets,octetsGroupe,residence});
+  B.textures=Object.freeze({normaliser,calculer,installer,machine,groupes,noms,lecture,octets,octetsGroupe,residence});
 })(globalThis.BITUME=globalThis.BITUME||{});

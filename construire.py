@@ -24,6 +24,8 @@ DIST = ICI / 'dist'
 MODULES = [
     'ferro/surface.js',  # taille physique et plafond de pixels, copie FERRO verrouillée
     'moteur/renderer.js',  # registre partagé et backend WebGL2 de FERRO
+    'world/ferro-world.js', 'world/ferro-surfaces.js', 'world/ferro-nature.js',
+    'catalogue-ferro.js',  # finitions résolues avant les maillages du jeu et de FerroView
     'ferro/backends.js',
     'ferro/effects.js',  # explosion de FERRO (celle d'EMPRISE) : la voiture en feu qui saute (28/11)
     'ferro/webgpu-shaders.js',
@@ -226,6 +228,7 @@ ICONE = f'<link rel="icon" href="data:image/svg+xml,{quote(ICONE_SVG)}">\n'
 def main():
     import subprocess,sys
     subprocess.run([sys.executable,str(ICI/'tools/check-ferro-lock.py'),str(ICI)],check=True)
+    subprocess.run([sys.executable,str(ICI/'tools/check-world-lock.py'),str(ICI)],check=True)
     gabarit = (SRC / 'index.html').read_text(encoding='utf-8')
     styles = {nom: (SRC / nom).read_text(encoding='utf-8')
               for nom in ('style.css', 'ferroview-ui.css')}

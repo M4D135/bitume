@@ -618,6 +618,7 @@
     // Fougères : générées sur leur propre maille, côté opposé aux herbes, avec leur terreau.
     if (!sousNeige && palier.fougeres && biome.familles.includes('fougères')) {
       const rf = hasard((c.graine ^ 0x2c1f9a17) >>> 0);
+      const litiere = organique && (c.theme === 'foret' || c.theme === 'pacifique') ? B.catalogueFerro?.sols.litiere : null;
       const stationsDenses = Math.max(1, Math.round(PALIERS.high.stations * biome.stations * (options.densiteTroncon ?? 1)));
       const stationsF = Math.max(1, Math.round(stationsDenses * .82 * biome.densite));
       const pasF = Math.max(1, Math.ceil(c.n / stationsF));
@@ -647,7 +648,7 @@
           const lot = groupes.get(Math.floor(j * c.pas / 420));
           const couronne = { ...plant, shape: 'humus-val',
             p: [plant.p[0], plant.p[1] - plant.s[1] / 2 + .03, plant.p[2]],
-            s: [plant.s[0] * .8, .06, plant.s[2] * .8], mat: palier.sol, color: biome.humus };
+            s: [plant.s[0] * .8, .06, plant.s[2] * .8], mat: litiere ?? palier.sol, color: biome.humus };
           lot.objets.push(couronne); lot.loin.push({ ...couronne, shape: 'humus-val-loin' });
         }
       }

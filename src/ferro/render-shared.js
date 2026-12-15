@@ -45,13 +45,20 @@
     ['marseilleTiles',23.75,40,2.00,3,1,0],
     ['palmBark',25.875,41,1.00,1,1,0],
     ['oliveBark',25.75,42,.80,1,1,0],
+    ['leafLitter',25.375,43,1.31,0,1,0],
+    ['ochreClay',24.875,44,1.72,0,1,0],
+    ['coralSand',24.75,45,1.81,0,1,0],
     // Reprises après toutes les couches : carbone verni, la trame cuite du carbone (couche 18) sous le vernis
     // brillant de la famille laquée.
     ['varnishedCarbon',16.375,18,.12,2,.25,0],
     // Feuilles découpées (0.3.70) : la couche des feuillus, rejetée hors des limbes.
     ['cutLeaves',27.125,8,.70,2,.8,0],
   ].map(([name,id,layer,tile,mode,relief,near])=>Object.freeze({name,id,layer,tile,mode,relief,near})));
-  const MATERIALS = Object.freeze({weatheredAsphalt:21,weatheredConcrete:22,weatheredStone:23,weatheredPaint:24,
+  const MATERIALS = Object.freeze({
+    faceSkin:18.03125,leftPalm:18.05859375,rightPalm:18.06640625,bodySkin:18.09375,
+    coastalGround:25.25,coastalStrata:25.3125,leafLitter:25.375,ochreClay:24.875,coralSand:24.75,
+    linenCanvas:29.0625,weatheredBrass:1.0625,
+    weatheredAsphalt:21,weatheredConcrete:22,weatheredStone:23,weatheredPaint:24,
     organicSoil:25,fibrousBark:26,botanicalFoliage:27,fineLeather:28,wovenFabric:29,
     plateBark:26.25,fissuredBark:26.375,broadLeaves:27.25,cutLeaves:27.125,pineNeedles:27.375,limeStucco:22.25,
     rubbleMasonry:23.375,ashlarStone:23.125,canalTiles:24.25,limestoneRock:23.25,
@@ -1308,6 +1315,6 @@
       effectPart:'',fxFire:false,fxSmoke:false,fxSpark:false,fxPriority:undefined,ground:undefined,
       innerRatio:undefined,region:undefined,windResponsive:false,groundCover:false,groundShear:0,fog:undefined,lit:false};
   }
-  globalThis.FRender={foliageTriangles,forme,shared,mesh,materials:MATERIALS};
+  globalThis.FRender={foliageTriangles,forme,shared,mesh,materials:MATERIALS,materialLibrary:MATERIAL_LIBRARY};
   if(typeof window!=='undefined')window.FRender=globalThis.FRender;
 })();

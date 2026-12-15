@@ -138,6 +138,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
   // (WebGL 2), chaque variante retombe sur sa famille : béton, pierre, peinture, bois.
   // Les matières pilotes restent les familles calculées (béton 22, pierre 23, peinture 24) : des contrôles les ciblent.
   // Les variantes du catalogue se posent objet par objet.
+  const FINITIONS = B.catalogueFerro?.decor;
+  const CALCAIRE = FINITIONS?.calcaire.mat ?? 23.25, PLANCHES = FINITIONS?.planches.mat ?? 10.125;
+  const GALVANISE = FINITIONS?.galvanise.mat ?? .25, BROSSE = FINITIONS?.brosse.mat ?? 1.125;
   const MATIERES_PILOTES = Object.freeze({ asphalte: 21, beton: 22, roche: 23, metalPeint: 24 });
   // M1 : les ouvrages rocheux de montagne ont des identités explicites. Les fossés, rochers libres et
   // parements en béton ne sont pas sélectionnés par leur seule matière historique.
@@ -2076,7 +2079,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const a = [x + lx * .24, y + 1.02, z + lz * .24], b = [x + lx * .66 + fx * .12, y + 1.5, z + lz * .66 + fz * .12];
           const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], lg = Math.hypot(dx, dy, dz);
           ob.push({ shape: 'cylinder', p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], s: [.035, lg, .035],
-            r: [Math.acos(Math.max(-1, Math.min(1, dy / lg))), Math.atan2(dx, dz), 0], mat: 10.125, color: BOIS_DECOR });
+            r: [Math.acos(Math.max(-1, Math.min(1, dy / lg))), Math.atan2(dx, dz), 0], mat: PLANCHES, color: BOIS_DECOR });
         }
         ob.push({ shape: 'cylinder', p: [x, y + 1.20, z], s: [.40, .09, .40], mat: 16, color: [.70, .10, .08] });
         ob.push({ shape: 'cylinder', p: [x, y + 1.60, z], s: [.44, .035, .44], mat: 7, color: [.08, .08, .09] });
@@ -2091,7 +2094,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         if (!m) continue;
         const { x, y, z } = m, h = 2.8 + r() * 1.8;
         const ob = [], lo = [];
-        ob.push({ shape: 'cylinder', p: [x, y + h * .16, z], s: [h * .055, h * .32, h * .055], mat: 10.125, color: [.30, .21, .13] });
+        ob.push({ shape: 'cylinder', p: [x, y + h * .16, z], s: [h * .055, h * .32, h * .055], mat: PLANCHES, color: [.30, .21, .13] });
         const vert = [.10, .24, .11].map(v => v * (.88 + r() * .24));
         for (const [diam, haut, hauteur] of [[.50, .36, .36], [.38, .32, .58], [.26, .30, .78]])
           ob.push({ shape: 'foliage', p: [x, y + h * hauteur, z], s: [h * diam, h * haut, h * diam], r: [0, r() * 6, 0], mat: 11, color: vert });
@@ -2223,7 +2226,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
     const toit={ shape: 'box', collision: 'toit', p: vers(recul + cote * marches * profondeur * .5, hToit), s: [longueur + 2, .3, marches * profondeur + 2.4], r: rot, mat: 24.125, color: site.toitAlizes || [.80, .82, .84] };
     liste.push(dossier,toit); loin.push(dossier,toit);
     for (let k = -longueur / 2; k <= longueur / 2; k += 12) {
-      const pilier={ shape: 'cylinder', collision: 'pilier', p: vers(recul - cote * .3, hToit/2, k), s: [.22, hToit, .22], mat: .25, color: [.7, .72, .74] };
+      const pilier={ shape: 'cylinder', collision: 'pilier', p: vers(recul - cote * .3, hToit/2, k), s: [.22, hToit, .22], mat: GALVANISE, color: [.7, .72, .74] };
       liste.push(pilier);
       if (k===-longueur/2 || k+12>longueur/2) loin.push(pilier);
     }
@@ -2880,8 +2883,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
         // passe en traînes selon le tronçon ; l'oracle historique garde son métal clair.
         const patine = organique ? .80 + .30 * bruit(f0.s / 29, 31, c.graine + 1061) : 1;
         const objets = [
-          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: .25, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
-          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: .25, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
+          { shape: 'box', p: [milieu[0], milieu[1] + .62, milieu[2]], s: [long + .25, .34, .07], r: rot, mat: GALVANISE, color: [.74 * patine, .76 * patine * .99, .78 * patine * .95], detail: 1 },
+          { shape: 'box', p: [p0[0], p0[1] + .4, p0[2]], s: [.09, .8, .09], r: rot, mat: GALVANISE, color: [.5 * patine, .52 * patine * .97, .54 * patine * .92], detail: 2 }
         ];
         const troisLames = organique && B.bordPiste, boiteDe = o => troisLames ? { p: o.p, s: o.s } : null;
         marquerSolide(objets[0], 'glissiere', 2, null, null, boiteDe(objets[0])); marquerSolide(objets[1], 'poteau-glissiere', 2, null, null, boiteDe(objets[1]));
@@ -2898,7 +2901,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             const o = objets[j], proche = B.bordPiste.poser(role, cote, 1, pied, ax, ay, az, long, rot), eloigne = B.bordPiste.poser(role, cote, 2, pied, ax, ay, az, long, rot);
             // Le damier de virage reste lisible, mais son blanc presque pur brûlait au soleil du soir.
             o.color = o.color.map(v => v * (o.repereVirage ? (o.color[1] > .5 ? .50 : .85) : j ? .10 : .085));
-            if (!o.repereVirage) o.mat = 1.125;   // acier brossé : il accroche le soleil bas au lieu de lire comme du béton
+            if (!o.repereVirage) o.mat = BROSSE;   // acier brossé : il accroche le soleil bas au lieu de lire comme du béton
             if (j === 0 && eloigne) loin[0] = Object.assign({}, o, eloigne);
             if (proche) Object.assign(o, proche);
           }
@@ -3600,7 +3603,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
           const yBas = Math.min(y, terrain.sol(x - sx * .45, z - sz * .45), terrain.sol(x + sx * .45, z - sz * .45),
             terrain.sol(x - sx * .45, z + sz * .45), terrain.sol(x + sx * .45, z + sz * .45));
           const teinteR = varier(th.roche, tirerRoche, .35);
-          ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: 23.25, color: teinteR }], [], x, z);
+          ajouter([{ shape: shapeM, p: [x, yBas + t * .22, z], s: [sx, t * 1.15, sz], r: [rx * .25, ry, rz * .25], mat: CALCAIRE, color: teinteR }], [], x, z);
         } else {
           ajouter([{ shape: shapeM, p: [x, y + t * .2, z], s: [sx, t, sz], r: [rx, ry, rz], mat: 9, color: th.roche }], [], x, z);
         }
@@ -3620,7 +3623,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
             if (organique) {
               const formeV = B.lieux.rocherPour('islande', (g ^ Math.imul(k * 7 + j + 1, 2654435761)) >>> 0);
               const lOrg = largeur * 1.35, hOrg = hauteur * .82;
-              objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: 23.25, color: couleur });
+              objets.push({ shape: formeV, collision: 'roche', p: [x, y + hOrg * .38, z], s: [lOrg, hOrg, lOrg * .86], r: [0, a, 0], mat: CALCAIRE, color: couleur });
               objets.push({ shape: 'bitume-lieu-rocher-volcan', p: [x, y + hOrg * .68, z], s: [lOrg * .82, hOrg * .32, lOrg * .72], r: [0, a + .4, 0], mat: saison && saison.neige ? 3 : 25,
                 color: saison && saison.neige ? [.90, .93, .96] : melange(couleur, th.herbe, mousse) });
             } else {
@@ -3657,7 +3660,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.lieux
               const hOrg = estButte ? largeur * .72 : h * niveaux * .78;
               const formeD = B.lieux.rocherPour(estButte ? 'montagne' : 'desert', gr);
               const tiltX = (rocheR() - .5) * .16, tiltZ = (rocheR() - .5) * .16;
-              objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: 23.25, color: couleur });
+              objets.push({ shape: formeD, collision: 'roche', p: [x, bas + hOrg * .46, z], s: [largeur * (estButte ? 1.45 : 1.15), hOrg, profondeur * (estButte ? 1.35 : 1.15)], r: [tiltX, a, tiltZ], mat: estButte && FINITIONS ? FINITIONS.argile.mat : CALCAIRE, color: couleur });
             } else {
               for (let etage = 0; etage < niveaux; etage++) {
                 const taille = 1 - etage * .16, couleur = melange(th.roche, etage % 2 ? th.sable : th.terre, .38 + rocheR() * .25);

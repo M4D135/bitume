@@ -221,6 +221,15 @@
   // 5. Rocher alpin érodé (arrondi et dissymétrique)
   enregistrer('bitume-lieu-rocher-alpin', rocherOrganique([[2.1, 1.1, .28], [3.9, 2.6, .16], [5.7, .8, .09]], .38, 1.18, 2));
 
+  // Corniche de Marseille. Deux blocs à strates du catalogue Nature entre les galets.
+  // Une seule forme par graine avant create. Le relief et les teintes restent ceux du circuit.
+  const calanques = ['bitume-lieu-galet-a', 'bitume-lieu-galet-b', 'bitume-lieu-galet-c'];
+  if (globalThis.FerroNature) for (const [i, seed] of [13007, 13008].entries()) {
+    const bloc = FerroNature.generate('nature.rocher-calcaire', { seed, lod: 1 });
+    calanques[i] = 'bitume-lieu-calanque-' + seed;
+    enregistrer(calanques[i], normaliserBoite(bloc.parts.flatMap(p => p.triangles)));
+  }
+
   // 5b. Lac / bassin organique asymétrique (18 sommets, 3 harmoniques déphasées, fermé)
   enregistrer('bitume-lieu-lac-organique', (function () {
     const N = 18, rand = prng(0xAC1D0001), verts = [], faces = [];
@@ -484,6 +493,7 @@
 
   // ================================================================ sélection de rochers et pyramides
   const ROCHERS_THEME = Object.freeze({
+    calanques: Object.freeze(calanques),
     desert: Object.freeze(['bitume-lieu-galet-a', 'bitume-lieu-galet-b', 'bitume-lieu-galet-c', 'bitume-lieu-dune']),
     islande: Object.freeze(['bitume-lieu-rocher-volcan', 'bitume-lieu-galet-b', 'bitume-lieu-galet-c']),
     montagne: Object.freeze(['bitume-lieu-rocher-alpin', 'bitume-lieu-galet-a', 'bitume-lieu-galet-c']),
