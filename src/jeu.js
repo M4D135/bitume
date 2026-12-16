@@ -9450,7 +9450,7 @@
         // Si le repli WebGL est interdit, conserver aussi la cause du premier échec.
         const pilote = window.BITUME_WEBGPU_LOGICIEL;
         if ((pilote === 'vulkan-mesa' || pilote === 'swiftshader') && demande !== 'webgl2') {
-          optionsRendu.initTimeoutMs = 120000;
+          optionsRendu.initTimeoutMs = 180000;
           const creer = fournisseurs.webgpu || window.FRenderWebGPU?.create, debut = performance.now();
           let etape = 'WebGPU indisponible', incident;
           const observer = suite => info => {

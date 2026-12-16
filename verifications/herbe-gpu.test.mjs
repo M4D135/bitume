@@ -389,14 +389,28 @@ test('À 7 images/s constantes, le fondu rejoint sa portée sans attendre une im
   assert.equal(image(vue.x+1300,null).pas.w,0,'aucun retard hérité après un changement de caméra');
 });
 
-test('À 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la cadence chute à 7 images/s', () => {
+test('Max à 204 km/h, une chute de cadence ouvre la réserve par demi-mètre', () => {
+  const image=prairieInstrumentee('ultra');
+  let vue=image(0,null), dernier=36;
+  for (const d of [4,6.6,5.3,6.1,5.9,6.6,6.6,6.6,6.6,6.6,6.6]) {
+    vue=image(vue.x+d,null,204/3.6/d);
+    const portee=Math.max(vue.pas.x,vue.pas.z)-vue.pas.w;
+    assert.ok(portee>=dernier-1e-5 && portee<=dernier+.50001,'ouverture trop rapide de la réserve');
+    dernier=portee;
+  }
+  assert.ok(Math.abs(dernier-40.2)<1e-4,'la réserve finit de s’ouvrir');
+});
+
+test('À 204 et 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la cadence chute à 7 images/s', () => {
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   function smoothstep(a,b,x) {
     const t=clamp((x-a)/(b-a),0,1);
     return t*t*(3-2*t);
   }
-  for (const qualite of ['ultra','high']) for (const surcharge of (qualite==='ultra'?[false,true,'fixe']:[false,true])) {
-    const cadence = surcharge==='fixe' ? Array(8).fill(7) : surcharge ? [7,30,12,30,7,7,12,30] : [15,60,30,24,15,20,45,60];
+  for (const qualite of ['ultra','high']) for (const surcharge of (qualite==='ultra'?[false,true,'fixe','pluie']:[false,true])) {
+    const vitesse = surcharge==='pluie' ? 204/3.6 : 90;
+    const cadence = surcharge==='pluie' ? [4.1,6.5,2.7,6.3,6.5,5.7,5.9,6.6].map(d=>vitesse/d)
+      : surcharge==='fixe' ? Array(8).fill(7) : surcharge ? [7,30,12,30,7,7,12,30] : [15,60,30,24,15,20,45,60];
     const image=prairieInstrumentee(qualite);
     let avant=image(0,null);
     const {code,graine}=avant;
@@ -410,7 +424,7 @@ test('À 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la cadence c
     }`,{f32:Number,max:Math.max,clamp,smoothstep,mix:(a,b,t)=>a+(b-a)*t,teinte:{w:1}});
     const alea=h=>({x:((h&255)+.5)/256,y:(((h>>>8)&255)+.5)/256});
     for (let t=1;t<=2*cadence.length;t++) {
-      const fps=cadence[t%cadence.length], apres=image(avant.x+90/fps,null,fps);
+      const fps=cadence[t%cadence.length], apres=image(avant.x+vitesse/fps,null,fps);
       const pousse=new Float64Array(16), effectifs=new Uint16Array(16);
       // Le champ entièrement semé de cette sonde atteint 1 888 tuiles avec
       // la rampe de 36 m. En surcharge, le plafond précédent reste valable.
@@ -434,6 +448,7 @@ test('À 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la cadence c
           pousse[tranche]+=ap-av; effectifs[tranche]++;
           assert.ok(av>=0 && av<=1 && ap>=0 && ap<=1,'largeur relative invalide');
           if (av<.05 && ap>=.35) assert.fail(qualite+' : saut à '+d+' m, '+av+' → '+ap);
+          if (surcharge==='pluie') assert.ok(ap-av<=.20,'hausse de '+(ap-av)+' à '+d+' m');
           if (d<=22) {
             assert.ok(ap===1,qualite+' : lame amincie à '+d+' m');
             if(qualite==='ultra')assert.ok(ap-av<=.20,'épaississement brusque au premier plan à '+fps+' i/s, '+d+' m');

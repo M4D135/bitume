@@ -362,18 +362,27 @@ fn preparerLame(id:u32)->Lame {
   let entree=mix(debut,max(limite,.60*limite+plage),u.pas.y*(.98+.02*rnd.y));
   var largeurVue=1.-smoothstep(.60*portee,entree,dist);
   if(u.pas.y>.5){
-    // Le premier plan reste plein à 22 m en Fine comme en Extra.
-    // Étaler la montée sur la portée déjà couverte par la tuile. Les
-    // premiers 16 m absorbent une image à 7 i/s (12,86 m à 324 km/h).
-    // Plus la plage est longue, plus la pointe peut rester fine.
+    // Le premier plan reste plein à 22 m. Sur les petites portées, avancer le
+    // plateau de pleine largeur d'une fraction du pas de référence (6 m).
+    // Une rampe uniforme répartit alors la variation sur toute la distance.
     let pleine=max(22.,.60*portee);
-    let r=dist-pleine;
-    let corps=entree-pleine-16.;
-    let pointe=clamp((r-corps)/16.,0.,1.);
-    let q=clamp(r/corps,0.,1.);
-    let ease=max(.54,.95-.125*(pleine-22.))*clamp((40.-corps)/16.,0.,1.);
-    let ratio=mix(.35,.245,clamp((plage-36.)/12.,0.,1.));
-    largeurVue=mix(1.-mix(q,q*q*(1.5-.5*q),ease),1.-pointe,ratio);
+    let proche=.95-.125*(pleine-22.);
+    let plateau=pleine+6.*max(0.,proche);
+    largeurVue=1.-clamp((dist-plateau)/(entree-plateau),0.,1.);
+
+    // Entre 6,6 et 7,5 m par image, rejoindre la courbe de forte charge.
+    // La condition est uniforme. Les 16 derniers mètres restent réservés
+    // à la pointe quand un seul pas peut atteindre 12,86 m à 324 km/h.
+    if(u.pas.x>26.4){
+      let r=dist-pleine;
+      let corps=entree-pleine-16.;
+      let pointe=clamp((r-corps)/16.,0.,1.);
+      let q=clamp(r/corps,0.,1.);
+      let ease=max(.54,proche)*clamp((40.-corps)/16.,0.,1.);
+      let ratio=mix(.35,.245,clamp((plage-36.)/12.,0.,1.));
+      let charge=mix(1.-mix(q,q*q*(1.5-.5*q),ease),1.-pointe,ratio);
+      largeurVue=mix(largeurVue,charge,clamp((u.pas.x-26.4)/3.6,0.,1.));
+    }
   }
   let fade=largeurVue*smoothstep(.0,.32,teinte.w)*fonduCarte;
   if(fade<.001){return vide;}
@@ -594,7 +603,10 @@ fn sommet(vi:u32,lame:Lame)->V {
         // sur le trajet suivant, avec au moins 50 cm si le pas est long.
         if (grand) reserve = reserveFondu(pas.pointe);
         const plage = Math.max(reserve, 4 * pas.pointe);
-        const rattrapage = Math.min(6, d, Math.max(.5, 13.85 - d));
+        // L'ouverture de la réserve ne doit pas ajouter 4,2 m au pas
+        // de 6,6 m. La lisser de 50 cm par image jusqu'à ce pas,
+        // sans changer la cible ni le rattrapage à 324 km/h et 7 i/s.
+        const rattrapage = Math.min(6, d, Math.max(.5, 13.85 - d), Math.max(.5, d - 6.1));
         pas.retard = grand && d < 30 ? Math.max(0, plage - (precedente - pas.retard) - rattrapage) : 0;
         pas.x = v.oeil[0]; pas.z = v.oeil[2]; pas.temps = v.temps;
       }

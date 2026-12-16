@@ -8,8 +8,11 @@
   document.querySelector('[data-aller="course"]').click();
   const depart = document.getElementById('b-depart');
   const erreur = document.getElementById('erreur');
+  // Sur machine sans GPU, le premier rendu compile les variantes de course
+  // sur CPU. Les mêmes contrôles et les mêmes commandes doivent aboutir.
+  const logiciel = ['vulkan-mesa', 'swiftshader'].includes(window.BITUME_WEBGPU_LOGICIEL);
   const attendre = async (condition, message) => {
-    const limite = performance.now() + 90000;
+    const limite = performance.now() + (logiciel ? 180000 : 90000);
     while (!condition()) {
       if (!erreur.hidden) throw new Error(erreur.textContent);
       if (moteur.stats.deviceLost) throw new Error('Périphérique WebGPU perdu');

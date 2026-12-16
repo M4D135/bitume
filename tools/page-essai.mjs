@@ -84,9 +84,23 @@ try {
   }
   jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
-  const fin = Date.now() + (logiciel ? 180000 : 60000);
+  const fin = Date.now() + (logiciel ? 300000 : 60000);
+  let detectionVue = false;
   for (;;) {
-    const e = await evaluer(`(() => { if (!(window.BITUME_JEU && BITUME_JEU.rendu)) return null; const a = document.getElementById('autodetection'); if (a && !a.hidden) { document.getElementById('detection-annuler').click(); return 'detection'; } return BITUME_JEU.ecran; })()`).catch(() => null);
+    // Le jeu expose BITUME_JEU après la détection. Le vérifier en premier
+    // empêchait le banc de cliquer sur Passer pendant la mesure du GPU.
+    const e = await evaluer(`(() => {
+      const a = document.getElementById('autodetection');
+      if (a && !a.hidden) {
+        document.getElementById('detection-annuler').click();
+        return 'detection';
+      }
+      return window.BITUME_JEU?.rendu ? BITUME_JEU.ecran : null;
+    })()`).catch(() => null);
+    if (e === 'detection' && !detectionVue) {
+      detectionVue = true;
+      jalon('Bouton Passer de la détection activé');
+    }
     if (!e) {
       const message = await evaluer("document.querySelector('#erreur:not([hidden])')?.textContent");
       if (message) throw new Error(message);

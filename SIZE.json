@@ -1,8 +1,8 @@
 {
-  "version": "0.2.523",
-  "raw": 24791497,
-  "gzip": 6540730,
-  "sha256": "034bf91596376789475690f36303647b3e9ae5d97271188fa43d9b8b52231e3b",
+  "version": "0.2.524",
+  "raw": 24792155,
+  "gzip": 6540986,
+  "sha256": "280b3fb0437530e0613ef6fe2249326b03c71c7436cf056f894f311e0671d8e1",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 488182,
@@ -103,7 +103,7 @@
     "pilote-anatomie.js": 153,
     "public-shaders.js": 133225,
     "public-gpu.js": 7012,
-    "herbe-gpu.js": 45084,
+    "herbe-gpu.js": 45742,
     "public.js": 85991,
     "main.js": 142717,
     "cockpit-matieres.js": 1948,

@@ -271,7 +271,8 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
   const a = lancer();
   // La p65 de la 0.2.480 archivait le numéro de Node mais pas la machine.
   // Comme en p64, rejouer les vrais modules du commit historique sous le
-  // même V8. Ne pas confondre une variation de libm avec un changement d'IA.
+  // même V8. Le même Node 24.18.0 produit des empreintes distinctes sur
+  // macOS et Linux arm64, y compris avec les sources originales.
   const commitP65 = '2c9540b67dd44ab46f0370e9a965f6d5cb9528c4';
   const commitTemoin = {p65:commitP65,p64:'ccb386ffc219e95a588f388f89c4a39bde77e5b9',p62:'3c9089f53c1766eecb983f15069b399da5b22f54',p61:'f6b2d9aba5ef416c84086684128fa74ce7a2fc7c',p60:'76e6c7c15e0d6817a9a21231a2f2e394c85d15e2',p59:'503afe8f08b1512587c23281d0f60666dfdca960',p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca',p58:'c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469'}[physique];
   if (commitTemoin) {
@@ -308,7 +309,15 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     // sur le Node d'origine, en plus du replay indépendant de 2c9540b.
     assert.equal(createHash('sha256').update(contenuHistorique).digest('hex'),
       '857aa0d26bd72a42887b061ca7b03f90b2f70109de362eec5ed557dbfe526fa9');
-    if (reference.node === process.version) comparer(reference, a, 'Référentiel ' + physique, scenes);
+    if (reference.node === process.version && process.arch === 'arm64') {
+      if (process.platform === 'darwin') comparer(reference, a, 'Référentiel ' + physique, scenes);
+      if (process.platform === 'linux') {
+        // SHA-256 des trois cas complets rejoués depuis 2c9540b sur le Spark.
+        assert.equal(createHash('sha256').update(JSON.stringify(a.cas)).digest('hex'),
+          '9588493472c201ae8b904837e9816e2c6f3d99585e65500049a80de5850a674e',
+          'Référentiel p65 Linux arm64 différent');
+      }
+    }
   } else {
     if (commitTemoin) assert.equal(reference.temoin, commitTemoin);
     if (!commitTemoin || machineOrigine) comparer(reference, a, 'Référentiel ' + physique, scenes);
