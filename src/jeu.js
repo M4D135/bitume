@@ -9449,7 +9449,10 @@
         // Sur le banc logiciel, Mesa et SwiftShader compilent à froid sur CPU.
         // Si le repli WebGL est interdit, conserver aussi la cause du premier échec.
         const pilote = window.BITUME_WEBGPU_LOGICIEL;
-        if ((pilote === 'vulkan-mesa' || pilote === 'swiftshader') && demande !== 'webgl2') {
+        const logiciel = pilote === 'vulkan-mesa' || pilote === 'swiftshader';
+        if (demande !== 'webgl2' && texturesImage?.tailleInitiale)
+          optionsRendu.groundSize = texturesImage.tailleInitiale(logiciel);
+        if (logiciel && demande !== 'webgl2') {
           optionsRendu.initTimeoutMs = 180000;
           const creer = fournisseurs.webgpu || window.FRenderWebGPU?.create, debut = performance.now();
           let etape = 'WebGPU indisponible', incident;
@@ -9460,7 +9463,7 @@
           diagnosticGPU = () => `${pilote} après ${Math.round(performance.now() - debut)} ms — ${incident || etape}`;
           if (creer) fournisseurs.webgpu = async (c, options) => {
             etape = `initialisation WebGPU inachevée (limite ${options.initTimeoutMs} ms)`;
-            console.info('[BITUME qualification]', `Initialisation WebGPU sur ${pilote}`);
+            console.info('[BITUME qualification]', `Initialisation WebGPU sur ${pilote}, atlas initial ${optionsRendu.groundSize} px`);
             try {
               const moteur = await creer(c, { ...options, onError: observer(options.onError), onDeviceLost: observer(options.onDeviceLost) });
               etape = 'création WebGPU terminée';
@@ -9501,7 +9504,9 @@
       }
       if (contexteRenduPerdu || rendu.stats.deviceLost) { signalerPerteGPU(); return; }
       texturesImage?.afficher();
+      if (diagnosticGPU) console.info('[BITUME qualification]', `Profil ${reglages.qualite}, préparation des matières`);
       await texturesImage?.appliquer();
+      if (diagnosticGPU) console.info('[BITUME qualification]', `Atlas prêt, ${rendu.stats.bootBake?.groundSize} px`);
       // Résoudre le profil avant la première séance :
       // un téléphone ne passe pas brièvement par le profil Auto plus coûteux.
       B.graphismes.stabiliser(etatProfils, reglages.qualite, palier.n, horlogeProfils());

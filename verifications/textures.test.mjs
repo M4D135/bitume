@@ -146,3 +146,26 @@ test('une allocation refusée rétablit le dernier réglage appliqué, sinon gar
   await ui2.appliquer();
   assert.equal(reglages2.textures.source,512);assert.equal(el2('etat').textContent,'Réglage impossible · source conservée à 512 px');
 });
+test('le premier atlas suit les petits profils homogènes, sans plafonner les matières finales',async()=>{
+  const {champ}=panneau(),r=moteurFactice();
+  const reglages={qualite:'auto',sansReduction:'non',textures:T.normaliser(),texturesMax:T.normaliser({source:1024})};
+  const m={...machine};
+  const ui=T.installer({champ,reglages,materiel:()=>m,moteur:()=>r,sauver(){}});
+  assert.equal(ui.tailleInitiale(),512);
+  assert.equal(ui.tailleInitiale(true),256);
+  m.modeste=true;
+  assert.equal(ui.tailleInitiale(),256);
+  reglages.qualite='low';
+  m.modeste=false;
+  assert.equal(ui.tailleInitiale(),256);
+  reglages.textures=T.normaliser({source:128});
+  assert.equal(ui.tailleInitiale(),128);
+  reglages.textures=T.normaliser({source:256,familles:{terrain:{taille:128}}});
+  assert.equal(ui.tailleInitiale(),512,'le catalogue mixte conserve la base de secours');
+  reglages.qualite='high';reglages.sansReduction='oui';
+  assert.equal(ui.tailleInitiale(true),512);
+  assert.equal(r.appels.length,0);
+  await ui.appliquer();
+  assert.equal(r.appels.at(-1).size,1024);
+  assert.equal(r.appels.at(-1).anisotropy,16);
+});

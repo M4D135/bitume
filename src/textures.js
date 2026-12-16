@@ -233,7 +233,16 @@
     });
     el('reset').addEventListener('click',()=>{reglages[cle()]=normaliser();afficher();sauver();appliquer();});
     el('suivre').addEventListener('click',()=>{delete v().couches[el('couche').value];afficher();sauver();appliquer();});
-    return {afficher,appliquer};
+    // Créer directement l'atlas uniforme d'un petit profil. Sinon la cuisson
+    // de toutes les couches en 512 puis en 256 bloque deux fois le premier écran.
+    // Les grands atlas et les tailles mixtes gardent la base de secours du moteur.
+    // appliquer() arbitre toujours la définition finale après la détection réelle.
+    function tailleInitiale(logiciel=false){
+      const m=materiel();
+      const c=calculer(v(),reglages.qualite,max(),logiciel?{...m,modeste:true}:m);
+      return c.size<=512&&c.layers.every(l=>l.size===c.size)?c.size:512;
+    }
+    return {afficher,appliquer,tailleInitiale};
   }
   B.textures=Object.freeze({normaliser,calculer,installer,machine,groupes,noms,lecture,octets,octetsGroupe,residence});
 })(globalThis.BITUME=globalThis.BITUME||{});
