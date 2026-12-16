@@ -42,7 +42,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends xvfb xauth
           fi
           # Même chemin X11 que les captures de qualification SwiftShader.
-          xvfb-run -a node tools/page-essai.mjs dist/bitume.html verifications/demarrage-course.js --fenetre --dpr 1 --webgpu-logiciel swiftshader --sans-webgl --taille 800,600 --journal-chrome "$RUNNER_TEMP/chrome-webgpu.log"
+          xvfb-run -a node tools/page-essai.mjs dist/bitume.html verifications/demarrage-course.js --au-chargement --fenetre --dpr 1 --webgpu-logiciel swiftshader --sans-webgl --taille 800,600 --journal-chrome "$RUNNER_TEMP/chrome-webgpu.log"
       - name: Mesurer la construction à froid sur l’image Linux courante
         if: success()
         run: node tools/qualification/temps-decor.mjs | tee -a "$GITHUB_STEP_SUMMARY"

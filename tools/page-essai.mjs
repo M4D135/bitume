@@ -87,9 +87,18 @@ try {
   }
   jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
+  // Un test de l'ouverture du menu doit pouvoir observer le premier titre
+  // avant la préparation de PhysX et le déclenchement de la démo automatique.
+  const auChargement = opt('au-chargement');
   const fin = Date.now() + (logiciel ? 420000 : 60000);
   let detectionVue = false, etape = null;
   for (;;) {
+    if (auChargement) {
+      if (await evaluer("document.readyState !== 'loading' && !!document.getElementById('jeu')").catch(() => false)) break;
+      if (Date.now() > fin) throw new Error('document du jeu absent');
+      await dormir(100);
+      continue;
+    }
     // BITUME_JEU est publié après la détection. Sur carte physique, Passer
     // doit être cliqué avant de tester sa présence. En rendu logiciel, laisser
     // le jeu calibrer les variantes sur ce CPU comme au premier lancement.
@@ -119,7 +128,7 @@ try {
     }
     if (e === 'titre') { jalon('Titre prêt'); break; } if (Date.now() > fin) throw new Error('écran titre jamais atteint'); await dormir(100);
   }
-  await evaluer('BITUME_JEU.pauseAuto = false; true');
+  if (!auChargement) await evaluer('BITUME_JEU.pauseAuto = false; true');
   const valeur = await evaluer(readFileSync(fichier, 'utf8'));
   if (opt('capture')) { const s = await envoyer('Page.captureScreenshot', { format: 'png' }); writeFileSync(opt('capture'), Buffer.from(s.data, 'base64')); }
   console.log(JSON.stringify({ valeur, erreurs }, null, 1));
