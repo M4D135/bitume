@@ -441,7 +441,7 @@
   // Humérus et avant-bras : profils d'EMPRISE (moyenne des deux demi-axes, mêmes facteurs que le torse) étirés aux os
   // de l'IK, calotte sphérique à chaque articulation (même rayon des deux côtés du coude : aucun jour quel que soit
   // l'angle). Axe y de l'articulation de départ (y = 0) vers celle d'arrivée (y = longueur).
-  const PROFIL_MANCHE = [[.955, .039, .041], [1.04, .044, .049], [1.12, .050, .055], [1.19, .044, .048], [1.30, .069, .076],
+  const PROFIL_MANCHE = [[.955, .039, .041], [1.04, .039, .043], [1.12, .044, .048], [1.19, .044, .048], [1.30, .069, .076],
     [1.40, .070, .076], [1.43, .061, .068]];
   const rayonManche = y => {
     const P = POSE_PILOTE, p = PROFIL_MANCHE;
@@ -3271,7 +3271,7 @@
     const centre = Math.max(0, Math.min(1, (.177 - cote * A[j + 8]) / .027));
     const hautGant = Math.max(0, Math.min(1, (A[j + 7] - .762) / .041));
     const enRetrait = Math.max(0, Math.min(1, (.690 - A[j + 6]) / .05));
-    const ouvertureHaute = court ? .058 + .040 * hautGant * centre - (.066 - .030 * centre * (1 - hautGant)) * enRetrait : -.110;
+    const ouvertureHaute = court ? .058 + .026 * hautGant * centre - (.066 - .030 * centre * (1 - hautGant)) * enRetrait : -.110;
     const ouvertureBasse = court ? .037 + .028 * Math.max(0, Math.min(1, (.080 - cote * A[j + 8]) / .046)) : .008;
     const z = cote * (.170 - .010 * passageLevier + ouvertureBasse * bas * bas * (3 - 2 * bas)
       + ouvertureHaute * levee * levee * (3 - 2 * levee));

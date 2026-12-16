@@ -6,6 +6,7 @@ import {test} from 'node:test';
 import vm from 'node:vm';
 const require = createRequire(import.meta.url);
 require('../src/son.js');
+require('../src/ombres.js');
 for (const f of ['graphismes','pneus','ambiance','saisons','chaussee','meteo','conditions-course','cadence','menu-arcade','championnat',
   'camera-transition','carene','main','ferro/vehicle-dynamics','usure-pneus','conduite','voiture']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8');
@@ -67,7 +68,7 @@ test('un cycle complet et un choix direct changent seulement le joueur concerné
 });
 test('changer la vue d’un pilote laisse la transition des autres à son point de départ',()=>{
   const {api,S,reglages}=jeu({secousses:.5,vue3:'poursuite',vue4:'poursuite'});
-  S.champsFaune=[];S.camTransition=B.cameraTransition.creer();
+  S.champsFaune=[];S.camTransition=B.cameraTransition.creer();S.etatOmbres=B.ombres.creer();
   const creer=new Function('B','S','reglages',`
     const i=0, joueursLocauxVoitures=[0,1,2,3].map(id=>({id})), course={voitures:joueursLocauxVoitures};
     const graine32=v=>v, creerVisibiliteActeurs=()=>({});
@@ -75,6 +76,7 @@ test('changer la vue d’un pilote laisse la transition des autres à son point 
     return creerVue;
   `)(B,S,reglages);
   const vuesJoueurs=S.vuesJoueurs=[S,creer(1),creer(2),creer(3)];
+  assert.equal(new Set(vuesJoueurs.map(v=>v.etatOmbres)).size,4);
   for(const [n,V] of vuesJoueurs.entries())V.camera={pos:[10*n,2,0],yaw:0,fov:64};
   for(const n of [1,3,2,0]){
     api.cycle(n);

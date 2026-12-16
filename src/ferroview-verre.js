@@ -1,7 +1,7 @@
 /* BITUME — verre liquide des menus FerroView (David, 14/12/2026 : « je veux pixel perfect notre modele d'interface et
    avec liquid glass »). Une toile transparente posée sur la scène reçoit tous les panneaux : le fond vient de l'image du
    jeu, floutée sous la face et réfractée dans la tranche. Contours, arêtes et lueurs sont calculés au pixel depuis la
-   distance au bord ; aucune image, aucune police, aucun réseau. Sans WebGL2, la scène garde ses panneaux en volume. */
+   distance au bord ; aucune image, aucune police, aucun réseau. Le verre utilise le même moteur graphique que la scène. */
 (function (B) {
   'use strict';
   const POINTS = 224, SEPARATEURS = 6, FENETRES = 4, POINTS_FENETRE = 40, FLOU = 4, FEUX = 8;
@@ -430,10 +430,61 @@ void main() {
     return pieces.map((p, i) => [p, i]).sort((a, b) => a[0].couche - b[0].couche || a[1] - b[1]).map(x => x[0]);
   }
 
+  function suivi() {
+    // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
+    // Un mouvement de chevron ne doit pas relancer le shader de distance
+    // sur les bandeaux entiers. Réunir les anciennes et nouvelles emprises,
+    // y compris le débord des ombres. Le fond animé exige un dessin complet.
+    let precedent = null;
+    function zoneModifiee(pieces, vue, ratio, echelle, partiel, largeur, hauteur) {
+      const suite = new Map(), ancien = precedent;
+      let g = largeur, d = 0, h = hauteur, b = 0;
+      function inclure(p) {
+        const marge = 2 + Math.max((p.ombre || 0) * 2.2, p.lueur ? 46 : 0) * echelle;
+        for (const [x, y] of p.contour) {
+          const u = (x - vue.x) * ratio, v = (y - vue.y) * ratio;
+          g = Math.min(g, u - marge); d = Math.max(d, u + marge);
+          h = Math.min(h, v - marge); b = Math.max(b, v + marge);
+        }
+      }
+      for (const piece of pieces) {
+        const cle = JSON.stringify(piece);
+        suite.set(cle, piece);
+        if (partiel && !ancien?.has(cle)) inclure(piece);
+      }
+      precedent = suite;
+      if (!partiel || !ancien) return null;
+      for (const [cle, piece] of ancien) if (!suite.has(cle)) inclure(piece);
+      return [Math.max(0, Math.floor(g)), Math.max(0, Math.floor(h)), Math.min(largeur, Math.ceil(d)), Math.min(hauteur, Math.ceil(b))];
+    }
+    return { zoneModifiee, oublier() { precedent = null; } };
+  }
+  function ouvertures(etat, vue, ratio) {
+    const fenetres = (etat.fenetres || []).slice(0, FENETRES), tailles = new Int32Array(FENETRES), bords = new Float32Array(FENETRES * POINTS_FENETRE * 2);
+    fenetres.forEach((f, i) => { if (f.reduce((t, q, k) => { const r = f[(k + 1) % f.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0) < 0) f = f.slice().reverse(); const n = tailles[i] = Math.min(POINTS_FENETRE, f.length); for (let k = 0; k < n; k++) { const q = f[Math.floor(k * f.length / n)]; bords[(i * POINTS_FENETRE + k) * 2] = (q[0] - vue.x) * ratio; bords[(i * POINTS_FENETRE + k) * 2 + 1] = (q[1] - vue.y) * ratio; } });
+    return { fenetres, tailles, bords };
+  }
+  function empreinte(piece, vue, ratio, echelle, zone, l, h, donnees) {
+    const brut = piece.contour, geometrie = B.ferroviewGeometrie;
+    const contour = (brut.length > POINTS && geometrie?.echantillonnerContour ? geometrie.echantillonnerContour(brut, POINTS) : brut).map(q => [(q[0] - vue.x) * ratio, (q[1] - vue.y) * ratio]);
+    const n = contour.length, nn = normales(contour); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < n; i++) { const [x, y] = contour[i]; donnees.set([x, y, nn[i][0], nn[i][1]], i * 4); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0 || y1 < 0 || x0 > l || y0 > h) return null;
+    if (zone) {
+      const marge = 2 + Math.max((piece.ombre || 0) * 2.2, piece.lueur ? 46 : 0) * echelle;
+      if (x1 + marge < zone[0] || y1 + marge < zone[1] || x0 - marge > zone[2] || y0 - marge > zone[3]) return null;
+    }
+    return { n, x0, y0, x1, y1 };
+  }
+
   function creer(options = {}) {
     const doc = options.document, source = options.source;
     if (!doc?.createElement || !source?.parentElement) return null;
     const toile = doc.createElement('canvas'); toile.id = 'fv-verre'; toile.setAttribute?.('aria-hidden', 'true');
+    if (options.gpu?.device) {
+      // Ne pas ouvrir un second moteur ou rapatrier le décor sur le CPU.
+      return B.verreWebGPU?.(options.gpu, source, toile, { suivi, ouvertures, empreinte }) || null;
+    }
     const gl = toile.getContext?.('webgl2', { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!gl) return null;
     const programme = (v, f) => {
@@ -477,32 +528,7 @@ void main() {
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
-    // À appeler dans la même tâche que le dessin de la scène : la toile du jeu n'est lisible qu'avant sa présentation.
-    // Un mouvement de chevron ne doit pas relancer le shader de distance
-    // sur les bandeaux entiers. Réunir les anciennes et nouvelles emprises,
-    // y compris le débord des ombres. Le fond animé exige un dessin complet.
-    let precedent = null;
-    function zoneModifiee(pieces, vue, ratio, echelle, partiel, largeur, hauteur) {
-      const suite = new Map(), ancien = precedent;
-      let g = largeur, d = 0, h = hauteur, b = 0;
-      function inclure(p) {
-        const marge = 2 + Math.max((p.ombre || 0) * 2.2, p.lueur ? 46 : 0) * echelle;
-        for (const [x, y] of p.contour) {
-          const u = (x - vue.x) * ratio, v = (y - vue.y) * ratio;
-          g = Math.min(g, u - marge); d = Math.max(d, u + marge);
-          h = Math.min(h, v - marge); b = Math.max(b, v + marge);
-        }
-      }
-      for (const piece of pieces) {
-        const cle = JSON.stringify(piece);
-        suite.set(cle, piece);
-        if (partiel && !ancien?.has(cle)) inclure(piece);
-      }
-      precedent = suite;
-      if (!partiel || !ancien) return null;
-      for (const [cle, piece] of ancien) if (!suite.has(cle)) inclure(piece);
-      return [Math.max(0, Math.floor(g)), Math.max(0, Math.floor(h)), Math.min(largeur, Math.ceil(d)), Math.min(hauteur, Math.ceil(b))];
-    }
+    const zones = suivi();
     function dessiner(elements, vue, etat) {
       if (gl.isContextLost()) return false;
       // Pendant qu'un écran s'anime, le verre se dessine aux trois quarts de la définition ; l'image immobile reprend la pleine.
@@ -516,7 +542,7 @@ void main() {
         preparer(l, h);
       }
       const echelle = etat.echelle * ratio, pieces = composer(elements, etat.echelle, etat), u = verre.u;
-      const zone = zoneModifiee(pieces, vue, ratio, echelle, etat.fondConserve, l, h);
+      const zone = zones.zoneModifiee(pieces, vue, ratio, echelle, etat.fondConserve, l, h);
       if (zone) {
         const [g, haut, d, bas] = zone;
         if (d <= g || bas <= haut) return true;
@@ -527,19 +553,12 @@ void main() {
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tampons[1].t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, points);
       gl.uniform2f(u.uEcran, l, h); gl.uniform1f(u.uEchelle, echelle); gl.uniform3fv(u.uFiltre, etat.filtre);
-      const fenetres = (etat.fenetres || []).slice(0, FENETRES), tailles = new Int32Array(FENETRES), bords = new Float32Array(FENETRES * POINTS_FENETRE * 2);
-      fenetres.forEach((f, i) => { if (f.reduce((t, q, k) => { const r = f[(k + 1) % f.length]; return t + q[0] * r[1] - r[0] * q[1]; }, 0) < 0) f = f.slice().reverse(); const n = tailles[i] = Math.min(POINTS_FENETRE, f.length); for (let k = 0; k < n; k++) { const q = f[Math.floor(k * f.length / n)]; bords[(i * POINTS_FENETRE + k) * 2] = (q[0] - vue.x) * ratio; bords[(i * POINTS_FENETRE + k) * 2 + 1] = (q[1] - vue.y) * ratio; } });
+      const { fenetres, tailles, bords } = ouvertures(etat, vue, ratio);
       gl.uniform1i(u.uFenetres, fenetres.length); gl.uniform1iv(u.uTailleFenetre, tailles); gl.uniform2fv(u.uFenetre, bords);
       for (const piece of pieces) {
-        const brut = piece.contour, geometrie = B.ferroviewGeometrie;
-        const contour = (brut.length > POINTS && geometrie?.echantillonnerContour ? geometrie.echantillonnerContour(brut, POINTS) : brut).map(q => [(q[0] - vue.x) * ratio, (q[1] - vue.y) * ratio]);
-        const n = contour.length, nn = normales(contour); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-        for (let i = 0; i < n; i++) { const [x, y] = contour[i]; donnees.set([x, y, nn[i][0], nn[i][1]], i * 4); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-        if (x1 < 0 || y1 < 0 || x0 > l || y0 > h) continue;
-        if (zone) {
-          const marge = 2 + Math.max((piece.ombre || 0) * 2.2, piece.lueur ? 46 : 0) * echelle;
-          if (x1 + marge < zone[0] || y1 + marge < zone[1] || x0 - marge > zone[2] || y0 - marge > zone[3]) continue;
-        }
+        const limites = empreinte(piece, vue, ratio, echelle, zone, l, h, donnees);
+        if (!limites) continue;
+        const { n, x0, y0, x1, y1 } = limites;
         gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, POINTS, 1, 0, gl.RGBA, gl.FLOAT, donnees);
         gl.uniform1i(u.uNombre, n); gl.uniform1i(u.uGenre, piece.genre); gl.uniform4f(u.uCadre, x0, y0, x1 - x0, y1 - y0);
         gl.uniform1f(u.uTranche, piece.tranche); gl.uniform1f(u.uTrancheDroite, piece.trancheDroite); gl.uniform1f(u.uSurvol, piece.survol || 0); gl.uniform1f(u.uEteint, piece.eteint || 0); gl.uniform1f(u.uOmbre, piece.ombre || 0);
@@ -556,8 +575,8 @@ void main() {
       images++; dernieres = pieces.length;
       return true;
     }
-    return { toile, dessiner, effacer() { precedent = null; if (!gl.isContextLost()) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
+    return { toile, dessiner, effacer() { zones.oublier(); if (!gl.isContextLost()) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
       detruire() { toile.remove?.(); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, stats: () => ({ images, pieces: dernieres, erreur: gl.getError() }) };
   }
-  B.ferroviewVerre = { creer, composer, arrondir, biais, normales, GENRES, POINTS };
+  B.ferroviewVerre = { creer, composer, arrondir, biais, normales, GENRES, POINTS, SEPARATEURS, FENETRES, POINTS_FENETRE, FLOU, FEUX };
 })(globalThis.BITUME = globalThis.BITUME || {});

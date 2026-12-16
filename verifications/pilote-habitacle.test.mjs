@@ -346,6 +346,11 @@ test('dans le siège court, la direction ne traverse pas le torse aux trois nive
       assert.equal(gants.length, 2);
       for (const gant of gants)
         assert.ok(!traversee(gant.objet, jante), detail + ' ' + gant.role + ' à ' + i / 10);
+      // En butée, ramener le coude sous le jonc rapproche la manche haute du tube.
+      const manches = pieces.filter(p => /^avant-bras-[01]$/.test(p.role));
+      assert.equal(manches.length, 2);
+      for (const manche of manches)
+        assert.ok(!traversee(manche.objet, jante), detail + ' ' + manche.role + ' à ' + i / 10);
       for (const p of direction)
         assert.ok(!crossing(triangles(p.objet), torse), detail + ' ' + p.role + ' à ' + i / 10);
     }

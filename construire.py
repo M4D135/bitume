@@ -166,6 +166,7 @@ MODULES = [
     'ferroview-ui.js',  # véritables commandes DOM, coordonnées communes avec les volumes FERRO
     'ferroview-releves.js',  # contours, coins et textes relevés sur les maquettes
     'ferroview-verre.js',  # verre liquide des panneaux, posé au pixel sur la scène
+    'ferroview-verre-webgpu.js',  # verre composé sur le GPU de la scène, sans second contexte WebGL
     'ferroview-carte.js',  # maquettes WebGPU du carrousel
     'ferroview-scene.js',  # présentation 3D expérimentale des cinq maquettes approuvées
     'banc-configuration.js', 'autoconfig.js',

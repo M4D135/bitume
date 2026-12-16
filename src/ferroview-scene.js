@@ -14,10 +14,13 @@
   // Soleil de la maquette 01 : posé dans les feuilles à (1555, 50) pour la caméra fixe de l'Accueil.
   const LUMIERE = Object.freeze({ sunDirection: [-.8632, .2146, -.6437], sunColor: [4.34, 2.48, 1.18], ambient: [.240, .230, .254],
     skyTop: [.34, .36, .43], skyBottom: [1.55, .97, .59], fog: [.23, .172, .118], fogDensity: .00015, night: 0 });
+  // Sur l'accueil, la voûte filtre le soleil. Le ciel débouche la gomme et les creux du capot.
+  const LUMIERE_ACCUEIL = Object.freeze({ ...LUMIERE, sunColor: [3.7324, 2.1672, 1.0836], ambient: [.2688, .2677, .3035] });
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
     accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0018, contact: { force: 1.12, court: .075, ample: .44, limite: 60 }, halo: .0095, courbe: .128, saturation: 1.05, grain: .014 }),
+    titre: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0018, contact: { force: .75, court: .075, ample: .44, limite: 60 }, halo: .011, courbe: .105, saturation: 1.04, grain: .014 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0032, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0019, avant: .004, contact: { force: 1, court: .064, ample: .45, limite: 14 }, halo: .024, courbe: .085, saturation: 1.06, grain: .015 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
@@ -223,7 +226,8 @@
     // La pose du véhicule reste commune ; seuls l'œil et le regard changent.
     // Accueil : caméra calculée sur les trois pneus et l'horizon de la maquette 01 (focale 1 800 pixels, plus longue et plus haute).
     if (ecran !== 'circuit' && ecran !== 'reglages') return {
-      pos: [6.262, .788, 2.342], yaw: -1.310, pitch: -.019, roll: 0,
+      pos: [6.262, ecran === 'titre' ? .787 : .788, 2.342],
+      yaw: ecran === 'titre' ? -1.3114 : -1.310, pitch: ecran === 'titre' ? -.020 : -.019, roll: 0,
       fov: Math.min(78, 29.31 * Math.max(1, 1.3 / (largeur / hauteur))), near: .04, overlayNear: .008, far: 230, allStatic: true };
     // Pilotage : la voiture occupe le tiers droit de la maquette 03 sans être vue de côté. L'objectif y est décentré, comme à la
     // chambre photographique ; l'œil et la focale sont résolus sur les pneus, les ailerons, l'arceau et le museau (4,7 pixels d'écart).
@@ -766,7 +770,7 @@
     function verreDe(toile) {
       if (verre === undefined) {
         verre = null;
-        try { verre = B.ferroviewVerre?.creer({ document: doc, source: toile || options.canvas }) || null; }
+        try { verre = B.ferroviewVerre?.creer({ document: doc, gpu: options.renderer?.gpu, source: toile || options.canvas }) || null; }
         catch (e) { console.warn('FerroView : panneaux en volume,', String(e?.message || e)); }
         if (racine?.dataset) racine.dataset.fvVerre = verre ? 'oui' : 'non';
       }
@@ -820,7 +824,8 @@
       const fixes = !(etat.ecran === 'preparation' && Number(etat.etape) === 1);
       const k = fixes ? CONDITIONS_FIXES : etat.conditions || etat.reglages || {}, saison = B.saisons?.normaliser(k.saison) || k.saison || 'ete';
       const moment = B.ambiance?.normaliser(k.moment) || k.moment || 'jour';
-      const surIle = etat.ecran === 'preparation' && Number(etat.etape) === 0, cle = [fixes, surIle, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.vent || 'naturel', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
+      const accueil = etat.ecran === 'titre';
+      const surIle = etat.ecran === 'preparation' && Number(etat.etape) === 0, cle = [fixes, accueil, surIle, saison, moment, k.meteo || 'soleil', k.forcePluie || 'forte', k.vent || 'naturel', k.mReelle?.pluie, k.mReelle?.nuage, k.mReelle?.mouille, k.mReelle?.neige].join('|');
       if (cle === cleConditions) return false;
       cleConditions = cle;
       const profil = B.saisons?.profil(saison, 'foret');
@@ -840,7 +845,7 @@
         B.ambiance.appliquer(ambiance, moment, moment === 'cycle' ? 115 : 0, undefined, meteo.nuage);
         environnement = ambiance.atmosphere;
       } else environnement = base;
-      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(surIle ? LUMIERE_ILE : meteo.pluie > 0 ? (etat.ecran === 'preparation' ? LUMIERE_CONDITIONS : LUMIERE_PLUIE) : LUMIERE) };
+      if (fixes || moment === 'crepuscule') environnement = { ...environnement, ...(surIle ? LUMIERE_ILE : meteo.pluie > 0 ? (etat.ecran === 'preparation' ? LUMIERE_CONDITIONS : LUMIERE_PLUIE) : accueil ? LUMIERE_ACCUEIL : LUMIERE) };
       if (saison !== saisonPresentee && decor && profil && B.saisons?.teinte) {
         for (const objet of decor) {
           const famille = objet.mat === 25 ? 'sol' : objet.mat === 27 ? (objet.shape.includes('conifere') ? 'feuillage-persistant' : 'feuillage-caduque') : null;
@@ -996,7 +1001,7 @@
       // La diffusion est maximale sur l’axe d’une trouée. Cinq lames
       // imbriquées à chaque ouverture atténuent les bords et les extrémités.
       // Six ouvertures gardent les trente instances de la scène initiale.
-      const intensite = ecran === 'titre' ? .036 : .066;
+      const intensite = ecran === 'titre' ? .037 : .066;
       for (const [a,b,largeur,debut,gain] of [
         [-2.7,-1.34,.73,15,.53], [-2.8,-1.76,.39,15,.78], [-2.4,-1.85,.94,12,1],
         [-2.1,-1.95,.35,14,.62], [-1.77,-2.14,.68,13,.83], [-.91,-2.6,.57,16,.47],
@@ -1188,7 +1193,7 @@
             torch: false, bloom: etat.profil?.effets?.halo ?? true, brightness: 1, adaptive: false,
             // Voûte d'arbres : au sec, les vernis renvoient la lisière et ses trouées, pas un ciel uni. Mouillée, la route garde son horizon dégagé.
             photo: meteo?.mouille || meteo?.pluie > 0 ? 1.5 : 1.94,
-            optique: pause ? null : OPTIQUE[circuitVisible ? 'ile' : conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'pilotage' : 'accueil'] });
+            optique: pause ? null : OPTIQUE[circuitVisible ? 'ile' : conditionsVisibles ? 'conditions' : etat.ecran === 'reglages' ? 'pilotage' : ecran === 'titre' ? 'titre' : 'accueil'] });
           etalonner(etat.canvas || options.canvas); confirmer(renderer, { mode: 'menu' });
           cleImage = cle; cleFond = fond; dessinsFond++;
         }

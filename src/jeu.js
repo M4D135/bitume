@@ -9438,6 +9438,7 @@
       if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie)
         B.ferroviewGeometrie.enregistrer(window.FRender);
       else B.ferroviewGeometrie?.enregistrerMonoplace?.(window.FRender);
+      let diagnosticGPU;
       try {
         const demande = new URLSearchParams(location.search).get('moteur') || 'auto';
         const fournisseurs = { webgl2(c, options) {
@@ -9445,11 +9446,36 @@
           return window.FRender.create(c, recoMateriel.xbox ? { ...options, resolution: 'native' } : options);
         } };
         if (recoMateriel.xbox) fournisseurs.webgpu = (c,options) => window.FRenderWebGPU.create(c, { ...options, resolution: 'native' });
+        // Sur le banc logiciel, Mesa et SwiftShader compilent à froid sur CPU.
+        // Si le repli WebGL est interdit, conserver aussi la cause du premier échec.
+        const pilote = window.BITUME_WEBGPU_LOGICIEL;
+        if ((pilote === 'vulkan-mesa' || pilote === 'swiftshader') && demande !== 'webgl2') {
+          optionsRendu.initTimeoutMs = 120000;
+          const creer = fournisseurs.webgpu || window.FRenderWebGPU?.create, debut = performance.now();
+          let etape = 'WebGPU indisponible', incident;
+          const observer = suite => info => {
+            incident ??= 'incident WebGPU — ' + String(info?.message || info);
+            return suite?.(info);
+          };
+          diagnosticGPU = () => `${pilote} après ${Math.round(performance.now() - debut)} ms — ${incident || etape}`;
+          if (creer) fournisseurs.webgpu = async (c, options) => {
+            etape = `initialisation WebGPU inachevée (limite ${options.initTimeoutMs} ms)`;
+            console.info('[BITUME qualification]', `Initialisation WebGPU sur ${pilote}`);
+            try {
+              const moteur = await creer(c, { ...options, onError: observer(options.onError), onDeviceLost: observer(options.onDeviceLost) });
+              etape = 'création WebGPU terminée';
+              return moteur;
+            } catch (e) {
+              etape = 'échec WebGPU — ' + String(e?.message || e);
+              throw e;
+            } finally { console.info('[BITUME qualification]', diagnosticGPU()); }
+          };
+        }
         const moteur = await window.FRenderBackends.create(canvas, { ...optionsRendu, backend: demande, onDeviceLost: signalerPerteGPU }, fournisseurs);
         rendu = moteur.renderer; canvas = moteur.canvas; moteur.activate();
         rendu.plafondInitial = recoMateriel.xbox ? 1280 * 720 : recoMateriel.mobile ? plafondMobile : (gpuModeste ? 1600 * 900 : 2560 * 1440);
       } catch (e) {
-        if (!contexteRenduPerdu) erreur('Rendu 3D indisponible', String(e?.message || e));
+        if (!contexteRenduPerdu) erreur('Rendu 3D indisponible', [diagnosticGPU?.(), String(e?.message || e)].filter(Boolean).join(' — '));
         return;
       }
       if (contexteRenduPerdu || rendu.stats.deviceLost) { signalerPerteGPU(); rendu.dispose(); return; }

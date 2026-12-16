@@ -45,9 +45,10 @@ const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '
 // Le siège, le thorax, les épaules et le casque ont été ajustés au poste. La traverse
 // est plus étroite et les branches du volant changent d'angle. Les gants et les manches
 // suivent le nouveau centre du volant, la prise et la trajectoire jusqu'au levier.
+// Les avant-bras ont été affinés et les coudes hauts rentrés pour dégager la jante.
 // 132 groupes sur 134 changent par configuration. Pour les 408 414 objets, seules
 // les positions, rotations et tailles changent. Effectifs, teintes, matières, roues,
-// fantôme et glaces restent identiques. Vérifié sur Node 24.18.0 arm64 et x64.
+// fantôme et glaces restent identiques. Témoin calculé sur Node 24.18.0 arm64.
 const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0522.json');
 const figer = process.env.BITUME_FIGER === '1';
 

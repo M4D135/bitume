@@ -269,7 +269,11 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     return resultat;
   };
   const a = lancer();
-  const commitTemoin = {p64:'ccb386ffc219e95a588f388f89c4a39bde77e5b9',p62:'3c9089f53c1766eecb983f15069b399da5b22f54',p61:'f6b2d9aba5ef416c84086684128fa74ce7a2fc7c',p60:'76e6c7c15e0d6817a9a21231a2f2e394c85d15e2',p59:'503afe8f08b1512587c23281d0f60666dfdca960',p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca',p58:'c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469'}[physique];
+  // La p65 de la 0.2.480 archivait le numéro de Node mais pas la machine.
+  // Comme en p64, rejouer les vrais modules du commit historique sous le
+  // même V8. Ne pas confondre une variation de libm avec un changement d'IA.
+  const commitP65 = '2c9540b67dd44ab46f0370e9a965f6d5cb9528c4';
+  const commitTemoin = {p65:commitP65,p64:'ccb386ffc219e95a588f388f89c4a39bde77e5b9',p62:'3c9089f53c1766eecb983f15069b399da5b22f54',p61:'f6b2d9aba5ef416c84086684128fa74ce7a2fc7c',p60:'76e6c7c15e0d6817a9a21231a2f2e394c85d15e2',p59:'503afe8f08b1512587c23281d0f60666dfdca960',p16:'c38a28c34921447e9025b55457587ac92476c795',p57:'da06e73a5c163ed403259436302f9e31071cdbca',p58:'c8e0d1d4f1cc97a2747e29b34f0ffd5a8624d469'}[physique];
   if (commitTemoin) {
     const temoin = rejouerPhysiqueDeReference(physique);
     comparer(temoin, a, 'Témoin indépendant '+commitTemoin+' sur '+process.platform+'/'+process.arch);
@@ -299,8 +303,16 @@ export async function controlerDeterminismePhysX({ Ecrivain, etatCourse, fixture
     JSON.parse(readFileSync(new URL('../fixtures/determinisme-scenes-0260.json', import.meta.url), 'utf8')), contenuHistorique) : null;
   if (physique !== 'p14') assert.deepEqual(reference.archivesConservees, archives, 'provenance des archives p14 différente');
   const machineOrigine = reference.plateforme === process.platform && reference.architecture === process.arch && reference.v8 === process.versions.v8;
-  if (commitTemoin) assert.equal(reference.temoin, commitTemoin);
-  if (!commitTemoin || machineOrigine) comparer(reference, a, 'Référentiel ' + physique, scenes);
+  if (physique === 'p65') {
+    // Référentiel original non réécrit. Contrôle bit à bit supplémentaire
+    // sur le Node d'origine, en plus du replay indépendant de 2c9540b.
+    assert.equal(createHash('sha256').update(contenuHistorique).digest('hex'),
+      '857aa0d26bd72a42887b061ca7b03f90b2f70109de362eec5ed557dbfe526fa9');
+    if (reference.node === process.version) comparer(reference, a, 'Référentiel ' + physique, scenes);
+  } else {
+    if (commitTemoin) assert.equal(reference.temoin, commitTemoin);
+    if (!commitTemoin || machineOrigine) comparer(reference, a, 'Référentiel ' + physique, scenes);
+  }
   assert.deepEqual(archivesAnterieures(physique), archives, 'les archives p14 ont changé pendant la vérification');
   for (const [nom, r] of Object.entries(a.cas)) console.log(`ok  ${nom} : ${r.empreintes.length} empreintes exactes, 12 corps dynamiques, ${r.scene.statistiques.trianglesSol} triangles de sol`);
   console.log(physique === 'p14'

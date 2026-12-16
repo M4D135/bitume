@@ -25,9 +25,10 @@ const args = ['--no-sandbox', '--remote-debugging-port=0', '--user-data-dir=' + 
   '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
 if (!fenetre) args.unshift('--headless=new');
 if (opt('angle')) args.push('--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=' + opt('angle'));
-if (opt('webgpu-logiciel')) {
-  const pilote = opt('webgpu-logiciel');
-  args.push(...argumentsWebGPU(pilote === true ? 'swiftshader' : pilote));
+const selection = opt('webgpu-logiciel'), pilote = selection === true ? 'swiftshader' : selection;
+const logiciel = pilote === 'swiftshader' || pilote === 'vulkan-mesa';
+if (pilote) {
+  args.push(...argumentsWebGPU(pilote));
   // Le shader de démarrage travaille sur CPU avec un pilote logiciel. Le délai du smoke et
   // celui du job encadrent la progression ; laisser ce pilote terminer sa compilation.
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
@@ -63,6 +64,11 @@ try {
     else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') erreurs.push((m.params.args || []).map(a => a.value ?? a.description).join(' ').slice(0, 500)); };
   await envoyer('Runtime.enable'); await envoyer('Page.enable');
   if (!fenetre || opt('dpr')) await envoyer('Emulation.setDeviceMetricsOverride', { width: taille[0], height: taille[1], deviceScaleFactor: Number(opt('dpr') || 1), mobile: false });
+  // Seul le banc à pilote logiciel demande une compilation à froid plus longue.
+  // Le jeu publié et les mesures sur carte physique conservent leurs délais.
+  if (logiciel) await envoyer('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.BITUME_WEBGPU_LOGICIEL = ${JSON.stringify(pilote)};`
+  });
   if (opt('sans-webgl')) {
     await envoyer('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
       window.contextesWebGLDemandes = [];
@@ -78,7 +84,7 @@ try {
   }
   jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
-  const fin = Date.now() + 60000;
+  const fin = Date.now() + (logiciel ? 180000 : 60000);
   for (;;) {
     const e = await evaluer(`(() => { if (!(window.BITUME_JEU && BITUME_JEU.rendu)) return null; const a = document.getElementById('autodetection'); if (a && !a.hidden) { document.getElementById('detection-annuler').click(); return 'detection'; } return BITUME_JEU.ecran; })()`).catch(() => null);
     if (!e) {

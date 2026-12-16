@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { chargerPhysX } from './helpers/physx-runtime.mjs';
 const require = createRequire(import.meta.url);
 for (const f of ['circuit', 'route-des-cimes', 'conduite', 'degats', 'contacts', 'obstacles', 'course', 'solides-physx', 'physique',
-  'carene', 'humain-donnees', 'humain-corps', 'main', 'voiture', 'traces', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords', 'decor', 'ambiance', 'meteo', 'son']) require('../src/' + f + '.js');
+  'carene', 'humain-donnees', 'humain-corps', 'main', 'voiture', 'ombres', 'traces', 'botanique', 'ecologie', 'saisons', 'vegetation', 'bords', 'decor', 'ambiance', 'meteo', 'son']) require('../src/' + f + '.js');
 const B = globalThis.BITUME, X = globalThis.FPhysX = await chargerPhysX();
 const source = readFileSync(new URL('../src/jeu.js', import.meta.url), 'utf8'), rapports = [];
 const catalogue = vm.runInNewContext(source.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
@@ -28,7 +28,7 @@ c.obstacles = B.obstacles.creer(decor.obstacles);
 for (const panne of ['modele', 'prechauffage']) test('PhysX : une exception de ' + panne + ' libère ancienne et nouvelle séance', () => {
   const ancienne = B.course.creer(c, { mode: 'chrono', rivaux: 0, tours: 3, graine: 1 });
   const ancienMontage = B.physique.installer(ancienne, decor), ancienFx = B.traces.creer(1, 1, ancienMontage.world);
-  const ancienneSession = { type: 'vitrine', i: 0, course: ancienne, fx: ancienFx };
+  const ancienneSession = { type: 'vitrine', i: 0, course: ancienne, fx: ancienFx, etatOmbres: B.ombres.creer() };
   const ph = ancienne.joueur.etat._physx, pose = { x: ph.x, y: ph.y, z: ph.z, cap: ph.cap, tangage: 0, roulis: 0 };
   B.traces.pas(ancienFx, ancienne, [pose], 0, 0, [{ type: 'roue', id: 0, roue: 0 }]);
   assert.equal(B.traces.compter(ancienFx).corps, 1, 'la vieille séance doit aussi rendre un vrai débris');
@@ -49,9 +49,13 @@ for (const panne of ['modele', 'prechauffage']) test('PhysX : une exception de '
     prechargerSeance(S) {
       assert.equal(contexte.session, S, 'la panne doit arriver après publication de la nouvelle séance');
       assert.equal(S.fx.monde, S.course.physique.world); assert.equal(X.status().worlds, 1);
+      assert.notEqual(S.etatOmbres, ancienneSession.etatOmbres, 'la séance a gardé les ombres de la précédente');
+      assert.notEqual(S.etatOmbres.contacts.boites, ancienneSession.etatOmbres.contacts.boites);
+      assert.equal(S.etatOmbres.contacts.nombre, 0);
+      assert.equal(B.ombres.journal(S.etatOmbres).changements, 0);
       sessions.push(S); ordre.push('panne:prechauffage'); throw erreur;
     },
-    B: { ...B, ombres: { carte() {}, ombresPossibles: () => false },
+    B: { ...B,
       course: { ...B.course, creer(...args) { const co = B.course.creer(...args); courses.push(co); return co; } },
       physique: { ...B.physique,
         installer(...args) {
