@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { trianglesThorax } from '../tools/qualification/pilote-thorax.mjs';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contexte = vm.createContext({ console });
@@ -161,7 +162,10 @@ function traversee(objet, arbre, marge = .001) {
   if (!query(arbre, borne).length) return false;
   return !!crossing(triangles(objet), arbre);
 }
-const creer = (numero = 27) => V.modele({ couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero });
+const creer = (numero = 27, robe = 'maquette') => V.modele({ couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero, robe });
+function testerDeuxRobes(nom, controle) {
+  for (const robe of ['maquette', 'ancienne']) test(nom + ' (' + robe + ')', () => controle(robe));
+}
 const pose = () => ({ p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 20,
   pilote: { volant: 0, rapportAvant: 2, rapport: 3, passage: 1 } });
 function dessiner(modele, ev, detail = 'complet') {
@@ -176,8 +180,14 @@ const piecesCoque = {
   moyen: ['robe-goutte-claire', 'robe-goutte-vive', 'cuve', 'assise-pilote', 'siege-supports'],
   simple: ['robe-goutte-claire', 'robe-goutte-vive', 'cuve', 'assise-pilote', 'siege-supports']
 };
+const piecesLongues = {
+  complet: ['goutte', 'goutte-dedans', 'jonc', 'bulle', 'cuve-longue', 'assise-pilote', 'siege-supports'],
+  moyen: ['goutte', 'bulle', 'cuve-longue', 'assise-pilote', 'siege-supports'],
+  simple: ['loin-caisse', 'loin-dessus', 'loin-quille', 'cuve-longue', 'assise-pilote', 'siege-supports']
+};
 function coque(sortie, detail = 'complet') {
-  const obstacles = piecesCoque[detail].map(nom => {
+  const coqueAffichee = sortie.some(o => o.shape === 'bitume-cuve-longue') ? piecesLongues : piecesCoque;
+  const obstacles = coqueAffichee[detail].map(nom => {
     const objet = sortie.find(o => o.shape === 'bitume-' + nom || o.shape === 'bitume-' + nom + '-pilote');
     assert.ok(objet, 'pièce de cockpit toujours présente : ' + nom);
     return { nom, arbre: build(triangles(objet)) };
@@ -271,8 +281,8 @@ test('traverse de la robe : montants intérieurs, sans traversée de la peau, du
   }
 });
 
-test('rétroviseurs communs : chaque patte relie son boîtier à la carrosserie dans les trois LOD', { skip: 'anciens rétroviseurs sur patte : la robe des maquettes porte les siens (robe-retro, robe-retro-patte) depuis le 14/12/2026 ; contrôle à réécrire pour eux' }, () => {
-  const modele = creer(), ev = pose();
+test('ancienne robe : chaque patte relie son rétroviseur à la carrosserie dans les trois LOD', () => {
+  const modele = creer(27, 'ancienne'), ev = pose();
   for (const detail of ['complet', 'moyen', 'simple']) {
     const { pieces, sortie } = dessiner(modele, ev, detail), obstacles = coque(sortie, detail);
     for (let k = 0; k < 2; k++) {
@@ -280,6 +290,42 @@ test('rétroviseurs communs : chaque patte relie son boîtier à la carrosserie 
       const patte = triangles(piece('retro-patte'));
       assert.ok(crossing(patte, build(triangles(piece('retro-boitier')))), `patte du rétro ${k} fixée à son boîtier en ${detail}`);
       assert.ok(obstacles.some(o => crossing(patte, o.arbre)), `patte du rétro ${k} fixée à la carrosserie en ${detail}`);
+    }
+  }
+});
+
+test('robe courte : les deux rétroviseurs rejoignent la carrosserie par leur propre patte', () => {
+  const { sortie } = dessiner(creer(), pose());
+  const de = nom => triangles(sortie.find(o => o.shape === 'bitume-robe-' + nom));
+  const coques = de('retro'), pattes = de('retro-patte'), peau = build(de('goutte-claire'));
+  // Les deux côtés sont regroupés dans un même maillage. Vérifier les
+  // ancrages séparément pour ne pas se contenter d'une patte sur deux.
+  for (const cote of [-1, 1]) {
+    const duCote = t => t.every(p => p[2] * cote > 0), patte = pattes.filter(duCote);
+    assert.ok(crossing(patte, build(coques.filter(duCote))), 'boîtier côté ' + cote);
+    assert.ok(crossing(patte, peau), 'carrosserie côté ' + cote);
+  }
+});
+
+test('robe courte : casque sous l’arceau, dégagé du torse et de l’appuie-tête', () => {
+  const modele = creer(), ev = pose();
+  const { sortie } = dessiner(modele, ev);
+  const peau = nom => triangles(sortie.find(o => o.shape === 'bitume-robe-' + nom));
+  const appui = peau('appui'), cadre = build(peau('poste'));
+  assert.ok(crossing(appui, cadre), 'appuie-tête ancré au cadre');
+  const sommet = Math.max(...peau('arceau').flat().map(p => p[1]));
+  const coussin = build(appui);
+  for (const [detail, indice] of [['complet', 0], ['moyen', 12], ['simple', 4]]) {
+    const thorax = build(trianglesThorax(dessiner(modele, ev, detail).sortie, triangles));
+    for (const volant of [-1, 0, 1]) for (const passage of [1, .5]) for (const regard of [-.32, 0, .32]) {
+      Object.assign(ev.pilote, { volant, passage, regard });
+      const rendu = dessiner(modele, ev, detail);
+      const table = modele.objetsRendu.tables[indice];
+      const tete = table.objets.filter((o, i) => table.tete[i] && rendu.sortie.includes(o)).flatMap(o => triangles(o));
+      assert.ok(tete.length, 'casque affiché en ' + detail);
+      assert.ok(tete.every(t => t.every(p => p[1] < sommet)), 'sommet du casque sous la barre');
+      for (const obstacle of [thorax, cadre, coussin])
+        assert.ok(!crossing(tete, obstacle), 'casque libre en ' + detail + ' à ' + [volant, passage, regard]);
     }
   }
 });
@@ -306,14 +352,14 @@ test('dans le siège court, la direction ne traverse pas le torse aux trois nive
   }
 });
 
-test('assise basse : appui du thorax, coussin, traverses et fond de cuve forment une liaison réelle', () => {
-  const modele = creer(), ev = pose();
+test('ancienne robe : assise basse : appui du thorax, coussin, traverses et fond de cuve forment une liaison réelle', () => {
+  const modele = creer(27, 'ancienne'), ev = pose();
   for (const detail of ['complet', 'moyen', 'simple']) {
     const { sortie } = dessiner(modele, ev, detail);
     const trouver = nom => sortie.find(o => o.shape === 'bitume-' + nom);
-    const torse = triangles(sortie.find(o => /^bitume-pilote-buste(?:-|$)/.test(o.shape)));
+    const torse = trianglesThorax(sortie, triangles);
     const assise = triangles(trouver('assise-pilote')), supports = triangles(trouver('siege-supports'));
-    const fond = build(triangles(trouver('cuve'))), bas = Math.min(...torse.flat().map(p => p[1]));
+    const fond = build(triangles(trouver('cuve-longue'))), bas = Math.min(...torse.flat().map(p => p[1]));
     const bordInferieur = torse.flat().filter(p => Math.abs(p[1] - bas) < 1e-8);
     const appui = [0, 1, 2].map(k => (Math.min(...bordInferieur.map(p => p[k])) + Math.max(...bordInferieur.map(p => p[k]))) / 2);
     for (let k = 0; k < 3; k++) assert.ok(Math.abs(appui[k] - V.PILOTE_ASSISE[k]) < 1e-8, 'repère d’assise mesuré sur le bas affiché du thorax');
@@ -323,20 +369,49 @@ test('assise basse : appui du thorax, coussin, traverses et fond de cuve forment
     assert.ok(crossing(supports, build(assise)), 'traverses fixées sous le coussin');
     assert.ok(crossing(supports, fond), 'traverses fixées au vrai fond de cuve');
     assert.ok(Math.max(...supports.flat().map(p => p[1])) < bas - .02, 'les supports restent sous le thorax');
-    assert.ok(bas < .30 && bas > .24, 'appui physiquement bas dans la cellule');
+    // L'axe du bassin passe au milieu de sa zone la plus large ; le point
+    // de charge, vérifié au-dessus, est à la surface du coussin.
+    const bassin = torse.flat().filter(p => p[1] < .40);
+    const largeur = Math.max(...bassin.map(p => Math.abs(p[2])));
+    const bord = bassin.filter(p => Math.abs(Math.abs(p[2]) - largeur) < 1e-8).map(p => p[1]);
+    const hanche = (Math.min(...bord) + Math.max(...bord)) / 2;
+    assert.ok(hanche < .30 && hanche > .24, 'bassin physiquement bas dans la cellule');
   }
 });
 
-test('gestes : surfaces des mains et bras sans traversée de la coque, du casque ni de la direction', () => {
-  const modele = creer(), ev = pose();
+testerDeuxRobes('moyeux braqués : les deux boutons suivent le volant et le centre reste sur la colonne', robe => {
+  const modele = creer(27, robe), ev = pose();
+  function centres(volant) {
+    ev.pilote.volant = volant;
+    const { pieces } = dessiner(modele, ev);
+    return [0, 1, 2, 3].map(n => Array.from(pieces.find(p => p.role === 'moyeu-' + n).objet.p));
+  }
+  const neutre = centres(0);
+  for (const volant of [-1, -.5, .5, 1]) {
+    const pose = centres(volant);
+    for (const i of [0, 1]) assert.ok(d2(pose[i], neutre[i]) < 1e-14, 'centre fixe');
+    for (const i of [2, 3]) {
+      assert.ok(d2(pose[i], neutre[i]) > .04 ** 2, 'le bouton suit le braquage');
+      assert.ok(Math.abs(d2(pose[i], pose[0]) - d2(neutre[i], neutre[0])) < 1e-10, 'rayon constant');
+    }
+    assert.ok((pose[2][1] - pose[3][1]) * volant > 0, 'sens de rotation des boutons');
+  }
+});
+
+testerDeuxRobes('gestes : surfaces des mains et bras sans traversée de la coque, du casque ni de la direction', robe => {
+  const modele = creer(27, robe), ev = pose();
   const reference = dessiner(modele, ev), obstacles = coque(reference.sortie);
-  for (const p of reference.pieces.filter(p => p.role === 'planche' || p.role === 'casquette' || p.role.startsWith('support-volant-') || p.role.startsWith('moyeu-')))
+  for (const p of reference.pieces.filter(p => p.role === 'planche' || p.role === 'casquette' || p.role.startsWith('support-volant-')))
     obstacles.push({ nom: p.role, arbre: build(triangles(p.objet)) });
   let poses = 0;
   for (const geste of ['majeur', 'poing', 'salut']) for (const gesteCote of [-1, 1]) for (const volant of [-1, -.5, 0, .5, 1])
     for (const regard of Math.abs(volant) === 1 ? [-.32, 0, .32] : [0]) {
     Object.assign(ev.pilote, { volant, regard, geste, gesteCote, gestePhase: .43 });
     const rendu = dessiner(modele, ev), obstaclesPose = obstacles.slice();
+    // Les deux boutons latéraux tournent avec la jante. Une position de
+    // référence au neutre créerait un obstacle fictif au braquage maximal.
+    for (const p of rendu.pieces.filter(p => p.role.startsWith('moyeu-')))
+      obstaclesPose.push({ nom: p.role, arbre: build(triangles(p.objet)) });
     for (const nom of ['pilote-casque', 'pilote-visiere']) {
       const o = rendu.sortie.find(o => o.shape === 'bitume-' + nom);
       if (o) obstaclesPose.push({ nom, arbre: build(triangles(o)) });
@@ -356,8 +431,8 @@ test('gestes : surfaces des mains et bras sans traversée de la coque, du casque
   console.log('gestes : ' + poses + ' poses, surfaces Float32 des mains/bras et obstacles réellement affichés');
 });
 
-test('un rapport interrompt le geste sans téléporter les poignets ni traverser le cockpit', () => {
-  const X = contexte.BITUME.expressionsPilote, modele = creer(), graines = new Map();
+testerDeuxRobes('un rapport interrompt le geste sans téléporter les poignets ni traverser le cockpit', robe => {
+  const X = contexte.BITUME.expressionsPilote, modele = creer(27, robe), graines = new Map();
   function seance(cote, graine) {
     const co = { phase: 'course', termine: false, voitures: [0, 1].map(id => ({ id, progression: 100,
       tPassage: -100, etat: { v: 30, rapport: 3 } })) };
@@ -474,8 +549,8 @@ test('la tige du levier ne traverse plus le carénage à son pied', () => {
   }
 });
 
-test('volant, levier, gants et bras restent séparés des triangles du cockpit pendant les passages', () => {
-  const modele = creer(), ev = pose(), obstacle = coque(dessiner(modele, ev).sortie);
+testerDeuxRobes('volant, levier, gants et bras restent séparés des triangles du cockpit pendant les passages', robe => {
+  const modele = creer(27, robe), ev = pose(), obstacle = coque(dessiner(modele, ev).sortie);
   let poses = 0;
   for (const volant of [-1, -.5, 0, .5, 1]) for (const [rapportAvant, rapport] of passages) for (const passage of etapes) {
     Object.assign(ev.pilote, { volant, rapportAvant, rapport, passage });
@@ -493,16 +568,14 @@ test('volant, levier, gants et bras restent séparés des triangles du cockpit p
   console.log('cockpit : ' + poses + ' poses, commandes/gants/bras sans traversée de la coque ni du support (ancrage de tige exclu)');
 });
 
-test('la jante laisse au moins huit centimètres devant le buste rendu', () => {
-  const modele = creer(), ev = pose();
+test('ancienne robe : la jante laisse au moins huit centimètres devant le buste rendu', () => {
+  const modele = creer(27, 'ancienne'), ev = pose();
   let minimum = Infinity;
   for (const volant of [-1, -.5, 0, .5, 1]) {
     ev.pilote.volant = volant;
     const { pieces, sortie } = dessiner(modele, ev);
     const volantObjet = pieces.find(p => p.role === 'volant').objet;
-    const buste = sortie.find(o => o.shape === 'bitume-pilote-buste');
-    assert.ok(buste, 'buste humain conservé');
-    const avantBuste = Math.max(...triangles(buste).flat().map(p => p[0]));
+    const avantBuste = Math.max(...trianglesThorax(sortie, triangles).flat().map(p => p[0]));
     const arriereVolant = Math.min(...triangles(volantObjet).flat().map(p => p[0]));
     minimum = Math.min(minimum, arriereVolant - avantBuste);
   }
@@ -510,8 +583,8 @@ test('la jante laisse au moins huit centimètres devant le buste rendu', () => {
   console.log('cockpit : jeu longitudinal jante/buste minimal = ' + minimum.toFixed(6) + ' m');
 });
 
-test('joueur et rival, LOD et attitude de caisse conservent les dégagements des commandes', () => {
-  const joueur = creer(27), rival = creer(12), ev = pose();
+testerDeuxRobes('joueur et rival, LOD et attitude de caisse conservent les dégagements des commandes', robe => {
+  const joueur = creer(27, robe), rival = creer(12, robe), ev = pose();
   Object.assign(ev, { p: [3, 2, -4], cap: .8, tangage: .3, roulis: -.25 });
   let poses = 0;
   for (const modele of [joueur, rival]) for (const detail of ['complet', 'moyen', 'simple']) {

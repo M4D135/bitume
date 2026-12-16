@@ -1021,21 +1021,131 @@
   function reglageDe(palier, niveauMin) {
     return { bande0: palier.bande0, bande1: palier.bande1, plafond0: palier.plafond0, plafond1: palier.plafond1, niveauMin: Math.max(niveauMin || 0, palier.niveauMin) };
   }
-  /** options : { niveauMin (0 : tous ; 2 : silhouettes seules), ombre (selon le palier par défaut), proche (m) }. */
+  // La silhouette d'une tribune très loin peut encore coûter plus d'un demi-million de triangles.
+  // Seul le terrain régulier opaque de decor.js peut servir d'écran. En cas de doute on dessine.
+  function ecranRelief(nappes, cpu, n) {
+    const pas = 18, taille = 32, terrain = a => a.surfaceType === 'terrain' && !a.horizon;
+    // decor.js active les UV monde du même sol opaque lorsque la végétation est demandée.
+    const sol = m => m === 25 || m === 25.125;
+    if (n < 128 || !nappes?.some(a => terrain(a) && sol(a.sommets?.[9]))) return null;
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const a of nappes) if (terrain(a)) {
+      const s = a.sommets;
+      if (!s || s.length % 13 || !a.indices) return null;
+      for (let j = 0; j < s.length; j += 13) {
+        x0 = Math.min(x0, s[j]); x1 = Math.max(x1, s[j]);
+        z0 = Math.min(z0, s[j + 2]); z1 = Math.max(z1, s[j + 2]);
+      }
+    }
+    const nx = Math.round((x1 - x0) / pas) + 1, nz = Math.round((z1 - z0) / pas) + 1;
+    if (!(nx > 1 && nz > 1 && nx * nz < 500000)) return null;
+    const N = nx * nz, y = new Float32Array(N).fill(NaN), formes = new Uint8Array(N);
+    const nappe = new Int32Array(N).fill(-1), bas = new Float32Array(N), haut = new Float32Array(N);
+    const xs = new Float32Array(nx).fill(NaN), zs = new Float32Array(nz).fill(NaN);
+    for (let id = 0; id < nappes.length; id++) {
+      const a = nappes[id];
+      if (!terrain(a)) continue;
+      const s = a.sommets, I = a.indices, indices = new Int32Array(s.length / 13);
+      for (let j = 0; j < s.length; j += 13) {
+        const i = Math.round((s[j] - x0) / pas), k = Math.round((s[j + 2] - z0) / pas), p = k * nx + i;
+        if (Math.abs(x0 + pas * i - s[j]) > .01 || Math.abs(z0 + pas * k - s[j + 2]) > .01 || !Number.isFinite(s[j + 1])) return null;
+        if ((!isNaN(xs[i]) && xs[i] !== s[j]) || (!isNaN(zs[k]) && zs[k] !== s[j + 2]) || (!isNaN(y[p]) && y[p] !== s[j + 1])) return null;
+        xs[i] = s[j]; zs[k] = s[j + 2]; y[p] = s[j + 1];
+        indices[j / 13] = p;
+      }
+      // Les deux diagonales sont possibles. On exige une paire de triangles de la même nappe
+      // (donc soumis ensemble), avec les mêmes sommets aux frontières des nappes voisines.
+      for (let j = 0; j < I.length; j += 3) {
+        if (!sol(s[I[j] * 13 + 9]) || !sol(s[I[j + 1] * 13 + 9]) || !sol(s[I[j + 2] * 13 + 9])) continue;
+        const u = indices[I[j]], v = indices[I[j + 1]], w = indices[I[j + 2]];
+        let p = u, masque = 0;
+        if (v === u + nx + 1 && w === u + 1) masque = 1;
+        if (v === u + nx && w === u + nx + 1) masque = 2;
+        if (v === u + nx && w === u + 1) masque = 4;
+        if (v === u + nx - 1 && w === u + nx) { masque = 8; p--; }
+        if (!masque || p % nx === nx - 1) continue;
+        if (formes[p] && nappe[p] !== id) return null;
+        formes[p] |= masque; nappe[p] = id;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      if (formes[i] !== 3 && formes[i] !== 12) { nappe[i] = -1; continue; }
+      bas[i] = Math.min(y[i], y[i + 1], y[i + nx], y[i + nx + 1]);
+      haut[i] = Math.max(y[i], y[i + 1], y[i + nx], y[i + nx + 1]);
+    }
+    const nombre = Math.ceil(n / taille), blocs = new Float64Array(nombre * 6), masques = new Uint8Array(nombre);
+    for (let j = 0; j < nombre; j++) {
+      const o = j * 6;
+      for (let k = 0; k < 3; k++) {
+        let lo = Infinity, hi = -Infinity;
+        for (let i = j * taille; i < Math.min(n, (j + 1) * taille); i++) {
+          lo = Math.min(lo, cpu[i * 4 + k]); hi = Math.max(hi, cpu[i * 4 + k]);
+        }
+        // Inclure les extrémités animées et les accessoires levés.
+        blocs[o + k] = lo - 4; blocs[o + k + 3] = hi + 4;
+      }
+    }
+    // Ne jamais compacter sur place la liste du cache des tribunes ou celle des ombres.
+    const visibles = { liste: new Uint32Array(n), debut: new Int32Array(3), compte: new Int32Array(3), total: 0 };
+    return function retenir(L, v, cache) {
+      if (L.total < 128 || L.compte[0] || L.compte[1] || !(v.near > 0 && v.near <= 1 && v.far > 300)) return L;
+      const ex = v.oeil[0], ey = v.oeil[1], ez = v.oeil[2], f = v.avant;
+      masques.fill(0);
+      for (let j = 0; j < nombre; j++) {
+        const o = j * 6, x = blocs[o] - ex, h = blocs[o + 1] - ey, z = blocs[o + 2] - ez;
+        const X = blocs[o + 3] - ex, H = blocs[o + 4] - ey, Z = blocs[o + 5] - ez;
+        if (Math.min(x * f[0], X * f[0]) + Math.min(h * f[1], H * f[1]) + Math.min(z * f[2], Z * f[2]) < 300) continue;
+        if (Math.max(x * f[0], X * f[0]) + Math.max(h * f[1], H * f[1]) + Math.max(z * f[2], Z * f[2]) > v.far - 10) continue;
+        const dt = pas * 2 / Math.max(Math.abs(x), Math.abs(z), Math.abs(X), Math.abs(Z));
+        // Depuis la boîte du bloc vers l'œil, chercher une section entière sous le terrain
+        // puis une autre au-dessus. Entre les deux, vérifier toutes les cellules balayées :
+        // la continuité garantit une intersection pour chaque rayon, même aux coins de la boîte.
+        let dessous = false, a = 0, b = 0, c = 0, d = 0;
+        for (let t = 1 - dt; t > .1; t -= dt) {
+          const i0 = Math.floor((ex + t * x - x0 - .2) / pas), i1 = Math.floor((ex + t * X - x0 + .2) / pas);
+          const k0 = Math.floor((ez + t * z - z0 - .2) / pas), k1 = Math.floor((ez + t * Z - z0 + .2) / pas);
+          if (i0 < 0 || i1 >= nx - 1 || k0 < 0 || k1 >= nz - 1) { dessous = false; continue; }
+          const ia = dessous ? Math.min(a, i0) : i0, ib = dessous ? Math.max(b, i1) : i1;
+          const ka = dessous ? Math.min(c, k0) : k0, kb = dessous ? Math.max(d, k1) : k1;
+          let valide = true, yMin = Infinity, yMax = -Infinity;
+          for (let k = ka; k <= kb && valide; k++) for (let i = ia; i <= ib; i++) {
+            const l = k * nx + i, m = nappe[l];
+            if (m < 0 || cache?.[m]) { valide = false; break; }
+            if (k >= k0 && k <= k1 && i >= i0 && i <= i1) {
+              yMin = Math.min(yMin, bas[l]); yMax = Math.max(yMax, haut[l]);
+            }
+          }
+          if (!valide) { dessous = false; continue; }
+          if (dessous && ey + t * h > yMax + .45) { masques[j] = 1; break; }
+          if (ey + t * H < yMin - .45) dessous = true;
+          a = i0; b = i1; c = k0; d = k1;
+        }
+      }
+      let nb = 0;
+      for (let i = 0; i < L.total; i++) {
+        const code = L.liste[i];
+        if (!masques[Math.floor((code & 65535) / taille)]) visibles.liste[nb++] = code;
+      }
+      visibles.total = visibles.compte[2] = nb;
+      return visibles;
+    };
+  }
+
+  /** options : { nappes (terrain opaque de la vue principale), niveauMin (0 : tous ; 2 : silhouettes seules), ombre (selon le palier par défaut), proche (m) }. */
   function vue(renderer, pub, options = {}) {
     const gpu = renderer?.gpu;
     if (!gpu?.device || !pub) throw new Error('Public : périphérique WebGPU indisponible');
     const M = maillages(), liste = creerListe(pub), niveauMin = options.niveauMin || 0, proche = options.proche ?? 20;
+    const retenir = ecranRelief(options.nappes, pub.cpu, pub.n);
     let palier = pub.palier, reglage = reglageDe(palier, niveauMin), ombres = options.ombre ?? palier.ombre;
     const oeil = new Float32Array(3), compteRendu = { appels: 0, triangles: 0, instances: 0 };
     const mesure = { listeMs: 0, ombreMs: 0, vus: 0, niveaux: [0, 0, 0], triangles: 0, appels: 0, ombreInstances: 0, ombreTriangles: 0, plafonne: 0 };
     const temps = new Float32Array(4), cadrage = new Float64Array(4), cadrageOmbre = new Float64Array(4);
     let oeilConnu = false, imageOmbre = -1, libere = false;
     const vueGPU = B.publicGPU.creer(gpu, pub, M, SOMMET, LARGEUR_TEX, liste.resultat.liste.byteLength);
-    function dessiner(pass, matrice, vue, ombre) {
+    function dessiner(pass, matrice, vue, ombre, L = liste.resultat) {
       const E = pub.etat;
       temps[0] = E.temps; temps[1] = E.couverture; temps[2] = E.mouille;
-      const L = liste.resultat;
       vueGPU.preparer(pass, matrice, vue, ombre, temps, E, L);
       let appels = 0, triangles = 0, instances = 0;
       for (let k = 0; k < NIVEAUX; k++) {
@@ -1050,6 +1160,7 @@
       return compteRendu;
     }
     const fx = {
+      nappes: null, masqueNappes: null,
       /** Passe d'ombre du soleil (une par tuile de l'atlas) : cadre, biais et programme de profondeur posés par le moteur. */
       gpuShadow(pass, lumiere) {
         if (libere || !ombres || !pub.n || renderer.stats.contextLost) return null;
@@ -1072,11 +1183,13 @@
         oeil[0] = v.oeil[0]; oeil[1] = v.oeil[1]; oeil[2] = v.oeil[2]; oeilConnu = true;
         cadrage[0] = v.tangente * v.largeur / Math.max(1, v.hauteur); cadrage[1] = v.tangente; cadrage[2] = v.focale; cadrage[3] = pub.etat.presence;
         liste.lister(v.oeil, v.avant, v.droite, v.haut, cadrage, reglage);
-        mesure.vus = liste.resultat.vus; mesure.plafonne = liste.resultat.plafonne;
+        const L = retenir && fx.nappes === options.nappes ? retenir(liste.resultat, v, fx.masqueNappes) : liste.resultat;
+        mesure.occultees = liste.resultat.total - L.total;
+        mesure.vus = liste.resultat.vus - mesure.occultees; mesure.plafonne = liste.resultat.plafonne;
         mesure.niveaux[0] = mesure.niveaux[1] = mesure.niveaux[2] = 0; mesure.triangles = mesure.appels = 0;
         let r = null;
-        if (liste.resultat.total) {
-          r = dessiner(pass, v.vp, v, false);
+        if (L.total) {
+          r = dessiner(pass, v.vp, v, false, L);
           mesure.triangles = r.triangles; mesure.appels = r.appels;
         }
         mesure.listeMs = performance.now() - t0;

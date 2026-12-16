@@ -11,14 +11,44 @@ for (const f of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-huma
   'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', f), 'utf8'), contexte, { filename: f });
 const V = contexte.BITUME.voiture;
-const creer = () => V.modele({ couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero: 27 });
+const robes = ['maquette', 'ancienne'];
+function creer(robe) {
+  const mod = V.modele({ robe, couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero: 27 });
+  assert.equal(!!mod.robe, robe === 'maquette', 'carrosserie rendue : ' + robe);
+  return mod;
+}
 const pose = () => ({ p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 20,
   pilote: { volant: 0, rapportAvant: 2, rapport: 3, passage: 1 } });
 const snapshot = H => JSON.stringify({ joints: Array.from(H.articulations), pieces: H.volant.map(p =>
   [p.objet.shape, Array.from(p.o), Array.from(p.objet.s), p.rep ? Array.from(p.rep.m) : null]) });
 
-test('490 poses : mêmes gants, commandes et manches dans les deux vues et les trois LOD', () => {
-  const mod = creer(), ev = pose(), ancien = { ...ev }; delete ancien.pilote;
+// Les calottes débordent de part et d’autre des pivots. On reconstruit ces derniers
+// depuis les matrices envoyées au rendu, en tenant compte du centre propre à chaque forme.
+function verifierManches(variante, sortie, R) {
+  let maximum = 0;
+  for (let h = 0; h < 2; h++) {
+    const j = h * 9;
+    for (const [role, nom, de, longueur] of [['bras-', 'humerus', j, .33], ['avant-bras-', 'avant-bras', j + 3, .27]]) {
+      const p = variante.pieces.find(p => p.role === role + h);
+      assert.ok(p?.segment && sortie.includes(p.objet), 'segment rendu : ' + role + h);
+      assert.equal(p.de, de);
+      assert.equal(p.a, de + 3);
+      const f = V.FORMES['pilote-' + nom + (variante.niveau ? '-simple' : '')];
+      const o = p.objet, axe = V.euler(...o.r)[1];
+      assert.equal(o.shape, f.nom);
+      for (let k = 0; k < 3; k++) {
+        const depart = o.p[k] - axe[k] * f.centre[1] + (k === 1 ? R.abaisse : 0);
+        maximum = Math.max(maximum, Math.abs(o.s[k] - f.taille[k]),
+          Math.abs(depart - R.articulations[de + k]),
+          Math.abs(depart + axe[k] * longueur - R.articulations[de + 3 + k]));
+      }
+    }
+  }
+  return maximum;
+}
+
+for (const robe of robes) test(robe + ' — 490 poses : mêmes gants, commandes et manches dans les deux vues et les trois LOD', () => {
+  const mod = creer(robe), ev = pose(), ancien = { ...ev }; delete ancien.pilote;
   const passages = [[-1, 0], [0, -1], [0, 1], [1, 0]];
   for (let i = 1; i < 6; i++) passages.push([i, i + 1], [i + 1, i]);
   let maximum = 0, poses = 0;
@@ -28,22 +58,32 @@ test('490 poses : mêmes gants, commandes et manches dans les deux vues et les t
       const R = mod.objetsRendu.pilote, H = R.habitacle, reference = snapshot(H), etat = { ...ev.pilote, regime: 9000, kmh: 150 };
       assert.equal(R.articulations, H.articulations, 'un seul tableau d’articulations');
       for (const [detail, index] of [['complet', 0], ['moyen', 6], ['simple', 2]]) {
-        V.poser(mod, ev, [], { detail });
+        const sortie = [];
+        V.poser(mod, ev, sortie, { detail });
         for (const p of R.variantes[index].pieces) if (p.source && p.source.visible !== false) {
           assert.equal(p.objet.shape, p.simple || p.source.objet.shape, 'même forme, sauf simplification LOD déclarée');
+          const recul = p.source.recule ? H.reculVolant : 0;
+          const abaisse = p.role === 'levier' || p.role === 'pommeau' ? 0 : R.abaisse;
           const rotation = V.euler(...p.objet.r), attendue = p.source.rep?.m || [1, 0, 0, 0, 1, 0, 0, 0, 1];
           for (let k = 0; k < 3; k++) {
-            maximum = Math.max(maximum, Math.abs(p.objet.p[k] - p.source.o[k]),
+            maximum = Math.max(maximum, Math.abs(p.objet.p[k] - p.source.o[k] + (k === 0 ? recul : k === 1 ? abaisse : 0)),
               Math.abs(p.objet.s[k] - p.source.objet.s[k]));
             for (let j = 0; j < 3; j++) maximum = Math.max(maximum, Math.abs(rotation[j][k] - attendue[j * 3 + k]));
           }
         }
-        for (let h = 0; h < 2; h++) for (const source of [...H.mains[h].tubes, ...H.mains[h].boules])
-          assert.ok(R.variantes[index].pieces.some(p => p.source === source), 'manche provenant du modèle commun');
+        maximum = Math.max(maximum, verifierManches(R.variantes[index], sortie, R));
+        for (const main of H.mains) for (const source of main.pieces)
+          assert.ok(R.variantes[index].pieces.some(p => p.source === source && sortie.includes(p.objet)), 'gant du modèle commun');
       }
-      for (let h = 0; h < 2; h++) for (let k = 0; k < 3; k++)
-        maximum = Math.max(maximum, Math.abs(R.articulations[h * 9 + 3 + k] - H.mains[h].boules[5].o[k]));
-      V.cockpit(mod, ev, [], etat); assert.equal(snapshot(H), reference, 'extérieur puis intérieur');
+      for (let h = 0; h < 2; h++) for (let k = 0; k < 3; k++) {
+        const main = H.mains[h];
+        maximum = Math.max(maximum, Math.abs(R.articulations[h * 9 + 3 + k] - (main.coude[k] * V.K + V.ORIGINE_HABITACLE[k])),
+          Math.abs(R.articulations[h * 9 + 6 + k] - main.poignet[k]));
+      }
+      const cockpit = [];
+      V.cockpit(mod, ev, cockpit, etat);
+      maximum = Math.max(maximum, verifierManches(R.cockpit, cockpit, R));
+      assert.equal(snapshot(H), reference, 'extérieur puis intérieur');
       V.cockpit(mod, ancien, [], etat); V.poserRetro(mod, ev, []); assert.equal(snapshot(H), reference, 'ancien cadrage puis rétroviseur');
       V.cockpit(mod, ev, [], etat); V.poser(mod, ev, []); assert.equal(snapshot(H), reference, 'intérieur puis extérieur');
       poses++;
@@ -101,8 +141,8 @@ test('le contrôle du pommeau détecte aussi une face ou une arête dont les som
   assert.equal(pointTriangle2([0, 0, 2], ...face), 4);
 });
 
-test('mode réel : sommets dégagés de la jante et surfaces dégagées du pommeau pendant le passage', () => {
-  const mod = creer(), ev = pose(), { centre: C, rayon: R, inclinaison: tau } = V.VOLANT;
+for (const robe of robes) test(robe + ' — mode réel : sommets dégagés de la jante et surfaces dégagées du pommeau pendant le passage', () => {
+  const mod = creer(robe), ev = pose(), { centre: C, rayon: R, inclinaison: tau } = V.VOLANT;
   const wn = [-Math.cos(tau), Math.sin(tau), 0], rayonTube = .0225 * (R / .105) / 2;
   const phases = [...new Set([...Array.from({ length: 51 }, (_, i) => i / 50), .001, .002, .003, .004, .005, .006, .008, .01, .015, .985, .99, .992, .994, .995, .996, .997, .998, .999])];
   let pireJante = 0, pirePommeau = 0, casJante = null, casPommeau = null, poses = 0;
@@ -110,7 +150,9 @@ test('mode réel : sommets dégagés de la jante et surfaces dégagées du pomme
     for (const passage of phases) {
       Object.assign(ev.pilote, { volant, rapportAvant, rapport, passage });
       V.cockpit(mod, ev, [], { ...ev.pilote, regime: 9000, kmh: 140 });
-      const H = mod.objetsRendu.habitacle, pommeau = apparent(H.pommeau.o), rayonPommeau = H.pommeau.objet.s[0] / (2 * V.K);
+      const H = mod.objetsRendu.habitacle;
+      // Sur la coque courte, la colonne recule. Mesurer le tore là où il est rendu.
+      const centreX = C[0] - H.reculVolant / V.K, pommeau = apparent(H.pommeau.o), rayonPommeau = H.pommeau.objet.s[0] / (2 * V.K);
       for (const main of H.mains) for (const piece of main.pieces) {
         const o = piece.objet, m = V.euler(...o.r);
         const points = locaux(o.shape).map(p => {
@@ -118,7 +160,7 @@ test('mode réel : sommets dégagés de la jante et surfaces dégagées du pomme
           return [0, 1, 2].map(i => (o.p[i] + m[0][i] * x + m[1][i] * y + m[2][i] * z - V.ORIGINE_HABITACLE[i]) / V.K);
         });
         for (const q of points) {
-          const dx = q[0] - C[0], dy = q[1] - C[1], dz = q[2] - C[2], h = dx * wn[0] + dy * wn[1];
+          const dx = q[0] - centreX, dy = q[1] - C[1], dz = q[2] - C[2], h = dx * wn[0] + dy * wn[1];
           const rho = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - h * h));
           const penetrationJante = rayonTube - Math.hypot(rho - R, h);
           const penetrationPommeau = rayonPommeau - Math.hypot(q[0] - pommeau[0], q[1] - pommeau[1], q[2] - pommeau[2]);
@@ -140,8 +182,8 @@ test('mode réel : sommets dégagés de la jante et surfaces dégagées du pomme
   console.log('mains et commandes : ' + poses + ' poses du mode réellement utilisé par le jeu');
 });
 
-test('le poignet suit un trajet continu et les doigts utilisent seulement leurs prises préparées', () => {
-  const mod = creer(), ev = pose(), variantes = new Set(), nombreFormes = Object.keys(V.FORMES).length;
+for (const robe of robes) test(robe + ' — le poignet suit un trajet continu et les doigts utilisent seulement leurs prises préparées', () => {
+  const mod = creer(robe), ev = pose(), variantes = new Set(), nombreFormes = Object.keys(V.FORMES).length;
   let maximum = 0, maximumCoude = 0, poses = 0;
   for (const volant of [-1, -.5, 0, .5, 1]) for (const [rapportAvant, rapport] of [[2, 3], [6, 5]]) {
     Object.assign(ev.pilote, { volant, rapportAvant, rapport });

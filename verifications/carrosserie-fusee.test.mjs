@@ -403,12 +403,14 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  // Le vitrage commun remplace le fond opaque (480 triangles) et son filet (96).
  // La vitre galbée et son jonc gardent respectivement 960 et 1 376 triangles.
  // La peau et sa doublure épousent la coque du poste. Le jonc d'ouverture suit
- // les 32 arêtes réelles du pourtour, sans courbe intermédiaire.
+ // les arêtes réelles du pourtour, sans courbe intermédiaire.
  // Traverse et lèvre aux trois niveaux. Le casque ajoute 664 triangles de près,
  // 608 à mi-distance (sans les rondelles, mais bandeau conservé), aucun de loin.
  // Le cylindre plein du volant lointain est remplacé par un anneau ouvert.
  assert.equal(V.FORMES['jante-simple'].tri.length,384);
- const attendu={complet:[170,130884],moyen:[95,41689],simple:[44,22035+384]};
+ // 0.2.522. La découpe de la coque et son jonc suivent le passage des mains.
+ // Le pilote, le dossier et les harnais épousent la cuve courte.
+ const attendu={complet:[170,130057],moyen:[95,41269],simple:[44,21669+384]};
  assert.equal(V.FORMES['robe-bulle'].tri.length,960);
  assert.equal(V.FORMES['robe-jonc-bulle'].tri.length,1376);
  for(const detail of ['complet','moyen','simple']){
@@ -437,8 +439,10 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
    assert.equal(n,V.FORMES['pilote-'+nom].tri.length,nom);
    secondePosture+=n;
  }
- assert.equal(secondePosture,8924);
- assert.equal(total-secondePosture-384,706221,'autres formes inchangées');
+ // Les deux postures perdent 120 triangles chacune. Le dossier et le
+ // harnais en perdent 320, la peau avec son joint en perd 283.
+ assert.equal(secondePosture,8924-120);
+ assert.equal(total-secondePosture-384,706221-120-320-283,'reste du registre');
 });
 
 test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{

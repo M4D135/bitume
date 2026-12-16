@@ -38,7 +38,7 @@ test('formes et dimensions inchangées, y compris gants, jante et instruments',(
 });
 
 test('cuir, tissu, métal brossé et peinture restent distincts dans les objets rendus',()=>{
-  const m=V.modele(livres[0]),h=m.objetsRendu.habitacle;
+  const m=V.modele({...livres[0],robe:'ancienne'}),h=m.objetsRendu.habitacle;
   const M=candidat.FRender.materials;
   assert.equal(A.cuir,M.alcantara??M.fineLeather??7);
   assert.equal(A.tissu,M.nomexSuit??M.wovenFabric??18);
@@ -47,18 +47,35 @@ test('cuir, tissu, métal brossé et peinture restent distincts dans les objets 
   assert.equal(h.branches.objet.mat,0);assert.equal(h.tige.objet.mat,0);assert.equal(h.pommeau.objet.mat,0);
   for(const main of h.mains){
     for(const piece of main.pieces) {assert.equal(piece.objet.mat,A.tissu);assert.deepEqual(Array.from(piece.objet.color),Array.from(candidat.BITUME.main.couleurGant));}
-    for(const piece of [...main.tubes,...main.boules])assert.equal(piece.objet.mat,A.tissu);
+    assert.equal(main.pieces.length,1,'une peau monobloc par gant');
   }
-  for(const variant of m.objetsRendu.pilote.variantes){
-    const pieces=variant.pieces;
-    assert.equal(pieces.find(p=>p.role==='volant').objet.mat,A.cuir);
-    for(const piece of pieces)if(/^(bras-|avant-bras-|coude-|buste$)/.test(piece.role))assert.equal(piece.objet.mat,A.tissu);
+  // Les manches sont deux segments articulés par côté. Le même costume doit être attribué
+  // au poste classique, à la carrosserie courte et aux trois modèles extérieurs de chacun.
+  for (const modele of [m,V.modele(livres[0])]) {
+    const pilote=modele.objetsRendu.pilote;
+    for(const variant of [...pilote.variantes,pilote.cockpit]){
+      const pieces=variant.pieces;
+      if(variant!==pilote.cockpit) {
+        assert.equal(pieces.find(p=>p.role==='volant').objet.mat,A.cuir);
+        for (const h of [0,1]) assert.equal(pieces.find(p=>p.role==='gant-'+h+'-0').objet.mat,A.tissu);
+      }
+      for(const h of [0,1]) for(const role of ['bras-','avant-bras-']) {
+        const segment=pieces.find(p=>p.role===role+h);
+        assert.ok(segment?.segment, role+h);
+        assert.equal(segment.objet.mat,A.tissu);
+        assert.deepEqual(Array.from(segment.objet.color),livres[0].combinaison);
+      }
+      if(variant.niveau>0)assert.equal(pieces.find(p=>p.role==='buste').objet.mat,A.tissu);
+    }
   }
-  const capot=m.corps.find(p=>p.shape===V.FORMES.fleche.nom);
-  const casque=m.corps.find(p=>p.shape===V.FORMES['pilote-casque'].nom);
-  // Mission, lot 4 : la caisse (flèche, goutte, quille) est en inox poli — MATIERES_VARIANTES.fusee de
-  // mission/carro.py ; l'ancienne valeur 17.125 (émail de livrée) décrivait la carrosserie peinte d'avant mission.
-  assert.equal(capot.mat,1.25);assert.equal(casque.mat,16);
+  // Comme sur la 0.2.501, la flèche est en émail et l'arceau en inox poli.
+  // La peinture, l'inox et la laque du casque doivent être trois familles distinctes.
+  for (const modele of [m,V.modele(livres[0])]) {
+    const matiere=nom=>modele.corps.find(p=>p.shape===V.FORMES[nom].nom).mat;
+    assert.equal(matiere('fleche'),17.125);
+    assert.equal(matiere(modele.robe?'robe-arceau':'arceau'),1.25);
+    assert.equal(matiere('pilote-casque'),16);
+  }
 });
 
 test('la peinture des livrées du catalogue suit le même rouge au garage et aux trois distances',()=>{

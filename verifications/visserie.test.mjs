@@ -75,9 +75,10 @@ const mm = v => (v * 1000).toFixed(2) + ' mm';
 test('pièces, noms, matières et couleurs conservés', () => {
   const noms = pieces.map(p => p.nom);
   assert.equal(new Set(noms).size, noms.length, 'nom de pièce en double');
-  const connus = /^coque-(capot-rouge|bande-(gauche|droite)|flanc-(gauche|droit)-rouge|interieur-mat|jonc-aluminium|plaque-grise|rivets|vis-creuses|fonds-vis|joints-vis|joints-toles|patine-(gauche|droite)-[012])$/;
+  const connus = /^coque-(retour-laque|capot-rouge|bande-(gauche|droite)|flanc-(gauche|droit)-rouge|interieur-mat|jonc-aluminium|plaque-grise|rivets|vis-creuses|fonds-vis|joints-vis|joints-toles|patine-(gauche|droite)-[012])$/;
   for (const nom of noms) assert.match(nom, connus, 'pièce inconnue : ' + nom);
-  for (const nom of ['coque-capot-rouge', 'coque-bande-gauche', 'coque-bande-droite', 'coque-flanc-gauche-rouge',
+  assert.equal(parNom('coque-retour-laque').mat, 17.125);
+  for (const nom of ['coque-retour-laque', 'coque-capot-rouge', 'coque-bande-gauche', 'coque-bande-droite', 'coque-flanc-gauche-rouge',
     'coque-flanc-droit-rouge', 'coque-interieur-mat', 'coque-jonc-aluminium', 'coque-plaque-grise', 'coque-joints-toles']) {
     assert.ok(parNom(nom) && parNom(nom).tri.length, 'pièce manquante : ' + nom);
   }

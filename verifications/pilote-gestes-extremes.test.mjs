@@ -17,11 +17,13 @@ for (const gesteCote of [-1, 1]) for (const gesteIntensite of [.775, .776])
   scenes.push({ nom: 'pire-coude-audit', geste: 'salut', gesteCote, volant: gesteCote,
     gesteIntensite, gestePhase: .75, passage: 1 });
 
-test('poing/salut extrêmes : thorax, coque, tête et autre bras dégagés aux trois LOD', () => {
-  const rapport = qualifier({ scenes });
+for (const robe of ['ancienne','maquette']) test(robe + ' : poing/salut extrêmes, dégagement des trois LOD', () => {
+  const rapport = qualifier({ scenes, robe });
   // Conserver aussi les poses et les empreintes en cas d'échec, avant les assertions.
-  if (process.env.BITUME_RAPPORT_GESTES_EXTREMES)
-    fs.writeFileSync(process.env.BITUME_RAPPORT_GESTES_EXTREMES, JSON.stringify(rapport, null, 2) + '\n');
+  const destination = process.env.BITUME_RAPPORT_GESTES_EXTREMES;
+  if (destination)
+    fs.writeFileSync(robe === 'ancienne' ? destination + '.ancienne.json' : destination, JSON.stringify(rapport, null, 2) + '\n');
+  assert.equal(rapport.robe, robe);
   assert.equal(scenes.length, 20, 'matrice bornée à vingt poses ciblées');
   assert.equal(rapport.qualite, false, 'primitives réellement utilisées par le rendu WebGL2');
   assert.deepEqual(Object.keys(rapport.lod), ['complet', 'moyen', 'simple']);
@@ -38,8 +40,8 @@ test('poing/salut extrêmes : thorax, coque, tête et autre bras dégagés aux t
   console.log('gestes extrêmes : 60 poses de surfaces, trois LOD, aucun contact hors attache');
 });
 
-test('le pire intervalle de coude reste continu quand le pas d’intensité est divisé par deux', () => {
-  const { V, modele } = preparerBanc();
+for (const robe of ['ancienne','maquette']) test(robe + ' : le pire intervalle de coude reste continu quand le pas d’intensité est divisé par deux', () => {
+  const { V, modele } = preparerBanc(false, robe);
   const ev = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 20,
     pilote: { rapportAvant: 2, rapport: 3, passage: 1, geste: 'salut', gestePhase: .75 } };
   const distance = (a, j, k) => Math.hypot(a[j] - a[k], a[j + 1] - a[k + 1], a[j + 2] - a[k + 2]);

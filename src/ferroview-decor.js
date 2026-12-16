@@ -1040,6 +1040,15 @@
           const trait = q[1] > 2 && d > 9 && d < 46 ? dansDroite(q) : -9, blanc = trait > -.17 && trait < .02;
           if (vallee && mouillee && d > 12) { const [vx, vy] = pixelConditions(...p), f = .74 + .5 * bruit(vx * .03, vy * .9), or = Math.exp(-(((vx - 1466) / 34) ** 2)) * (.5 + bruit(vx * .12, vy * 1.3));
             poser(p, 18.125, ton([164, 114, 86].map((v, k) => v * f + or * [110, 88, 40][k]))); continue; }
+          if (accueil && !pilotage && !blanc) {
+            // Le granulat casse la lumière entre deux trouées. Son échelle
+            // est métrique et son contraste s'atténue au-delà de la voiture.
+            const grain = 1 + .68 * (bruit(p[0] * 37, p[2] * 42) - .5) * (1 - lisser(4, 10, d));
+            const ciel = 1 - .34 * lisser(4.8, 6.6, d);
+            const k = use * grain * ciel * (1 - .42 * lisser(22, 60, d));
+            poser(p, 21.125, [(.151 + t * .454) * k, (.14 + t * .273) * k, (.175 + t * .185) * k]);
+            continue;
+          }
           poser(p, 21.125, blanc ? [.42, .36, .29].map(v => v * (.72 + .28 * bruit(p[0] * 2.3, p[2] * 2.3))) : [.166, .148, .160].map((v, k) => (v + t * [.512, .298, .162][k]) * use * (1 - .42 * lisser(22, 60, d))));
         }
       }

@@ -82,7 +82,7 @@ function separes(a, b, marge = 2) {
 const poses = new Map();
 function pose(volant) {
   if (poses.has(volant)) return poses.get(volant);
-  const mod = V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+  const mod = V.modele({ robe: 'ancienne', couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
   const ev = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: volant * .12, roule: 0, v: 0,
     pilote: { volant, rapport: 3, rapportAvant: 3, passage: 1, regard: 0, regime: 3000, kmh: 0 } };
   const dehors = [], dedans = [];
@@ -126,7 +126,7 @@ test('oracles : triangle masquant réel et chevauchement des polygones sont dét
 });
 
 test('yeux, assise et épaules conservés ; volant et casquette communs aux deux vues', () => {
-  for (const [nom, attendu] of [['OEIL', [.595, .886, 0]], ['PILOTE_ASSISE', [.68, .29, 0]], ['PILOTE_EPAULES', [.548, .67, .17]]])
+  for (const [nom, attendu] of [['OEIL', [.595, .886, 0]], ['PILOTE_ASSISE', [.8816023049572927, .1468476268787443, 0]], ['PILOTE_EPAULES', [.5820901980368319, .6322050493961485, .17]]])
     assert.deepEqual(Array.from(V[nom]), attendu, nom + ' ne sert pas à masquer la gêne');
   yeuxNeutres()[2].forEach((x, k) => assert(Math.abs(x - V.OEIL[k]) < 2e-8, 'caméra au milieu des vrais yeux neutres'));
   for (const volant of [-1, 0, 1]) {

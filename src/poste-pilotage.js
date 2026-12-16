@@ -60,7 +60,8 @@
   const BANDE_SECHE = 1.94, BANDE_MOUILLEE = 1.62;
   const REGLAGES = {
     coque: { metal: .71, noir: [.041, .032, .027] }, cuve: { metal: .5, noir: [.114, .087, .069] }, cadrans: { metal: 1.3, noir: [.245, .213, .182] },
-    volant: { metal: 1.24, noir: [.12, .09, .07] }, gants: { metal: 1, clair: [2.41, 1.84, 1.47], noir: [.020, .016, .013] },
+    // Le satin des branches reste plus sombre que le bord poli, même en lumière diffuse.
+    volant: { metal: .64, noir: [.12, .09, .07] }, gants: { metal: 1, clair: [1.94, 1.53, 1.32], noir: [.020, .016, .013] },
     retroviseurs: { metal: .62 }, suspension: { metal: .45 }, pneus: { metal: .22 }
   };
   const ABSENTES = /amortisseur|combine|ressort|disque|etrier|vis-bol|grains-usure/;   // cachées par le capot ou dans l'ombre de la jante sur la maquette
@@ -77,8 +78,18 @@
       // Conserver les trois degrés de patine du volant. Un même plancher de noir
       // sur les trois peaux effacerait la trace des mains au sommet de la jante.
       const bandage = nom === 'volant' && p.mat === 28;
+      const instrument = nom === 'cadrans';
+      const lunette = instrument && p.nom.endsWith('-lunette');
+      const vis = instrument && p.nom.endsWith('-tete');
+      const cadran = instrument && /^(tours|eau|huile)-fond$/.test(p.nom);
+      // La tôle grenée, ses cuvettes et le rehaut étaient ramenés au même
+      // noir. La couronne du compte-tours est polie, les satellites sont brunis.
+      const tablier = instrument && p.nom.startsWith('planche-grain');
       const couleur = p.couleur.map((v, k) => {
         if (bandage) return v * [2.25, 2.02, 1.86][k];
+        if (nom === 'volant' && p.mat === 1.25) return v * 1.24;
+        if (lunette) return v * (p.nom === 'tours-lunette' ? 2.15 : .96);
+        if (instrument && noir && !cadran) return tablier ? [.34, .27, .21][k] : [.078, .060, .046][k];
         if (laque) return [.037, .033, .030][k];
         if (nom === 'cuve' && p.nom === 'cuve-nervures') return v * 1.82;
         if (bras) return v * 2.4;
@@ -90,20 +101,22 @@
         return v * (metal ? r.metal : r.clair ? r.clair[k] : 1);
       });
       const cuir = (nom === 'gants' || nom === 'volant') && (p.mat === 28.125 || p.mat === 28);
-      const poli = nom === 'cadrans' && /lunette$|-tete$/.test(p.nom) || nom === 'volant' && p.mat === 1.25 ||
+      const poli = lunette || nom === 'volant' && p.mat === 1.25 ||
         nom === 'retroviseurs' && /-(jonc|collier)-/.test(p.nom);
       const moyeu = nom === 'volant' && /-bouchon$/.test(p.nom);
-      const brosse = nom === 'volant' && metal || nom === 'coque' && /rivets|vis-creuses/.test(p.nom);
-      // Chaque cadran a son propre repère radial pour la glace et l'ombre du rehaut.
-      const cadran = nom === 'cadrans' && /^(tours|eau|huile)-fond$/.test(p.nom);
+      const brosse = vis || nom === 'volant' && metal || nom === 'coque' && /rivets|vis-creuses/.test(p.nom);
+      // Mat diffus à l'abri des glaces. La recette 7 ajouterait sur l'encre
+      // les gouttes et la bande brillante réservées à la gomme des pneus.
+      const matInstrument = instrument && !tablier && (p.mat === 7 || p.mat === 7.375);
       const retour = p.nom === 'coque-retour-laque';
-      const mat = retour ? 17.25 : cadran ? 18.0625 : moyeu ? 1.4375 : bras || poli ? 17.375 : brosse ? 1.375 : cuir ? 28.25 : laque ? 17 : p.mat === 28.125 ? 28 :
+      const mat = retour ? 17.25 : cadran ? 18.0625 : matInstrument ? 18 : moyeu ? 1.4375 : bras || poli ? 17.375 : brosse ? 1.375 : cuir ? 28.25 : laque ? 17 : p.mat === 28.125 ? 28 :
         nom === 'cuve' && p.mat === 16 ? 18.125 : p.mat === 16 && nom !== 'cadrans' ? 17.125 : p.mat;
       // Ivoire et aiguilles se lisent à l'ombre du volant, comme sur la maquette.
       const emissif = p.emissif || (nom === 'cadrans' && /graduations|chiffres|zone-rouge|aiguille$/.test(p.nom) ? .44 : 0);
       // Les bandes ivoire ont quatre degrés de patine. La luminance de
       // chacune module la seconde teinte du pilote, y compris au braquage.
       const bande = nom === 'coque' && /^coque-(bande|patine)-/.test(p.nom);
+      // Chaque cadran garde son propre centre de réflexion.
       const cle = [p.groupe || 'caisse', cadran ? p.nom : '', mat, couleur.map(v => v.toFixed(3)), emissif].join('|');
       let l = lots.get(cle);
       if (!l) lots.set(cle, l = { nom: 'poste-' + nom + '-' + lots.size, mat, couleur, emissif, livree: bande ? 'seconde' : p.livree, dedans: nom === 'cuve' && p.mat !== 16, groupe: p.groupe || 'caisse', tri: [] });
@@ -165,11 +178,14 @@
     return { k, coins: coins.map(q => q.map((v, j) => v + n[j] * .0015)), c: milieu, n, w, garantie: true, optique: norme(moins(renvoi, vue)) };
   }) : null;
 
-  // Laque profonde : la teinte de la livrée, assombrie et plus saturée, tient sous le soleil rasant sans virer au rose.
+  // Même conversion sRVB que la coque extérieure de voiture.js. Normaliser après
+  // la conversion préserve le pigment des tons sombres et le gain propre à chaque pièce.
+  const lineaire = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   const peindre = (c, p) => {
     const m = Math.max(...c) || 1;
     const gain = p.mat === 17.25 ? .46 : p.livree === 'seconde' && p.nom.startsWith('bitume-poste-coque-') ? .91 * p.couleur[0] / .42 : .76;
-    return c.map(v => gain * m * Math.pow(v / m, 2.4));
+    const echelle = gain * m / lineaire(m);
+    return c.map(v => echelle * lineaire(v));
   };
   const pivots = P.cadrans && P.cadrans.pivots || {};
   // Prise de chaque main : les doigts suivent la jante jusqu'en butée.
@@ -190,7 +206,22 @@
     const objets = liste => liste.map(p => ({ o: p.centre, g: groupe(p.groupe), objet: {
       shape: p.nom, p: [0, 0, 0], s: p.taille, r: groupe(p.groupe).r, mat: p.mat, surface: 'object', emissive: p.emissif, outdoor: p.dedans ? false : undefined,
       color: p.support ? teinte(p.support).map(v => .006 + .92 * v) : teinte(p) } }));
-    const H = { pieces: objets(PIECES), perles: gouttes ? objets(gouttes) : [], groupes, liste: null };
+    // Avec le modèle complet, les deux pneus, les jantes et les bras de
+    // suspension sont posés une seule fois par voiture.js. Les perles
+    // restent liées à la phase initiale et au gabarit de chaque roue.
+    const roues = B.voiture?.ROUES;
+    const train = modele?.robe && roues && [0, 1].map(i => modele.corps.find(p => p.roue === i && p.usureRoue === 1));
+    const commun = train && train.every(Boolean);
+    const pieces = commun ? PIECES.filter(p => !p.groupe.startsWith('roue-') && !p.nom.startsWith('bitume-poste-suspension-')) : PIECES;
+    const H = { pieces: objets(pieces), perles: gouttes ? objets(gouttes) : [], groupes, liste: null, train: !!commun };
+    if (commun) for (const e of H.perles) {
+      if (!e.g.nom.startsWith('roue-')) continue;
+      const i = GAUCHE.test(e.g.nom) ? 0 : 1, w = roues[i];
+      e.g.roue = w; e.g.phase = train[i].tourne;
+      const echelle = [w.r / ESSIEU.y, w.r / ESSIEU.y, w.l / .28];
+      e.o = e.o.map((v, k) => v * echelle[k]);
+      e.objet.s = e.objet.s.map((v, k) => v * echelle[k]);
+    }
     // Même origine, maillage et état d'eau que sur le modèle vu de dehors.
     // Les objets de pose, eux, restent privés à cette caméra.
     H.vitrage = [];
@@ -214,10 +245,10 @@
     return H;
   }
   const GAUCHE = /-g$/, n = new Float64Array(3);
-  function braquages(d) {
-    if (Math.abs(d) < 1e-5) return [d, d];
+  function braquage(d, iRoue) {
+    if (Math.abs(d) < 1e-5) return d;
     const R = ESSIEU.empattement / Math.tan(Math.abs(d)), i = Math.atan(ESSIEU.empattement / (R - ESSIEU.z)), e = Math.atan(ESSIEU.empattement / (R + ESSIEU.z));
-    return d > 0 ? [e, i] : [-i, -e];
+    return d > 0 ? (iRoue ? i : e) : (iRoue ? -e : -i);
   }
   const lisse = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); };
   const T1 = unite(), T2 = unite(), Z = [0, 0, 1], Y = [0, 1, 0];
@@ -292,7 +323,7 @@
   const calotte = (x, r, sens, teinte) => [0, .35, .65, .87, 1].map(u => [x + sens * r * .9 * u, r * Math.sqrt(Math.max(0, 1 - u * u)), teinte]);
   // Écru, passepoil rouge et surpiqûre en creux. La maille du sous-gant
   // reparaît sur les deux derniers centimètres, au fond de la manchette.
-  const TEINTES_BRAS = { toile: [.84, .68, .53], bande: [.54, .060, .034], bord: [.62, .48, .37], couture: [.37, .268, .20], fil: [.92, .78, .61] };
+  const TEINTES_BRAS = { toile: [.70, .58, .48], bande: [.44, .050, .030], bord: [.55, .43, .35], couture: [.33, .24, .19], fil: [.81, .70, .57] };
   if (actif && P.gants) for (const cote of ['g', 'd']) {
     const poser = (nom, profil) => {
       for (const [teinte, tri] of manche(profil, nom === 'avant-bras', cote)) PIECES.push(enregistrer({
@@ -350,11 +381,12 @@
       poserBras(g, groupes);
     } else if (nom.startsWith('roue-')) {
       const i = GAUCHE.test(nom) ? 0 : 1, rebond = ev.rebond ? ev.rebond[i] || 0 : 0;
-      if (etat.roues && etat.roues[i]) g.visible = false;
+      if (etat.casse || (etat.roues && etat.roues[i])) g.visible = false;
       const monte = MONTE.exec(nom); if (monte && monte[1] !== pneus) g.visible = false;
-      autour(T1, Y, -braquages(ev.braquage || 0)[i]); autour(T2, Z, -(ev.roule || 0) / ESSIEU.y);
+      const w = g.roue, rayon = w ? w.r : ESSIEU.y;
+      autour(T1, Y, -braquage(ev.braquage || 0, i)); autour(T2, Z, (g.phase || 0) - (ev.roule || 0) / rayon);
       produit(g.m, T1, T2);
-      place[0] = ESSIEU.x; place[1] = ESSIEU.y + rebond; place[2] = i ? ESSIEU.z : -ESSIEU.z;
+      place[0] = w ? w.x : ESSIEU.x; place[1] = rayon + rebond; place[2] = w ? w.z : i ? ESSIEU.z : -ESSIEU.z;
     } else if (pivots[nom]) {
       const q = pivots[nom], regime = Math.max(0, Math.min(1, (etat.regime || 0) / 13000));
       const u = nom === 'aiguille-tours' ? regime : nom === 'aiguille-eau' ? .56 : .30 + .42 * Math.sqrt(regime);

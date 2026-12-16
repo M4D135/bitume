@@ -99,11 +99,42 @@ verifier('les vues d’exposition partagent les mêmes profils sans changer le v
       return liste.filter(o => String(o.shape).startsWith(prefixe));
     };
     const titre = afficher('titre');
+    const piste = [];
+    const auto = V.modele(livree, { peintureSRVB: true });
+    assert.ok(!auto.corps.some(p => p.numeroNez), 'aucun segment de chiffre suspendu au-dessus du nez court');
+    const chiffres = auto.corps.filter(p => p.shape === 'box' && p.s[2] === .003 && !p.numeroNez);
+    for (const cote of [-1, 1]) assert.equal(chiffres.filter(p => p.o[2] * cote > .45).length, 2, 'numéro 1 sur le ponton');
+    V.poser(auto, { ...etat, p: [0, 0, 0] }, piste, { detail: 'complet', rouesDetail: 0 });
+    assert.equal(formes.size, 8);
+    for (const [nom, triangles] of formes) {
+      const match = o => o.shape === nom;
+      assert.equal(titre.filter(match).length, 1, nom);
+      assert.equal(piste.filter(match).length, 1, nom);
+      const course = piste.find(match), accueil = titre.find(match);
+      assert.equal(G.trianglesMonoplace(nom), triangles, 'pluie, affichage et ombres partagent le même maillage');
+      for (const cle of ['p', 's', 'r']) assert.deepEqual(course[cle], accueil[cle], nom + ' ' + cle);
+      if (nom.includes('avant-')) assert.ok(Math.abs(course.p[2]) < 1e-6, 'aileron centré entre les roues');
+    }
+    const second = new Map();
+    G.enregistrerMonoplace({ forme(nom, tri) { second.set(nom, tri); } });
+    for (const [nom, triangles] of formes) assert.equal(second.get(nom), triangles, 'restauration sans recalcul');
+
+    const lames = titre.find(o => o.shape === prefixe + 'avant-lames');
+    const levres = titre.find(o => o.shape === prefixe + 'avant-levres');
+    assert.ok(lames.mat !== levres.mat, 'la peinture des lames est distincte du jonc poli');
+    const vitre = liste.find(o => o.shape === 'bitume-robe-bulle');
+    assert.ok(vitre.fx && vitre.alpha > .5 && vitre.alpha < 1, 'saute-vent fumé et transparent');
     assert.deepEqual(new Set(titre.map(o => o.shape)), new Set(formes.keys()));
     assert.ok(!liste.some(o => o.shape === 'bitume-robe-avant-lames'), 'sans superposition');
     assert.equal(afficher('reglages')[0], titre[0], 'la même monoplace dans les réglages');
     assert.ok(!liste.some(o => o.shape === 'bitume-robe-avant-lames'));
-    assert.equal(afficher('titre')[0], titre[0], 'mêmes objets réutilisés');
+    const lamesReglages = liste.find(o => o.shape === lames.shape);
+    assert.deepEqual(lamesReglages.p, lames.p);
+    assert.deepEqual(lamesReglages.s, lames.s);
+    assert.notEqual(lamesReglages.mat, lames.mat, 'les réglages gardent leur propre vernis');
+    const retour = afficher('titre');
+    assert.equal(retour[0], titre[0], 'mêmes objets réutilisés');
+    assert.equal(retour.find(o => o.shape === lames.shape), lames, 'lames inchangées au retour');
     assert.equal(JSON.stringify(V.FORMES), empreinteFormes, 'modèle de course intact');
   } finally { scene.detruire(); }
 });

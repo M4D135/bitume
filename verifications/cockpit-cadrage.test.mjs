@@ -108,7 +108,7 @@ test('défaut 58° en 16:9 : rétros entiers au cadre (garantie du 21/11 préser
     assert(p[2] > cam.near && p[0] >= 0 && p[0] <= largeur && p[1] >= 0 && p[1] <= hauteur,
       `glace hors cadre au défaut : ${p} (fov ${cam.fov.toFixed(2)})`);
   }
-  const mod = V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+  const mod = V.modele({ robe: 'ancienne', couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
   const ev = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 0,
     pilote: { volant: 0, rapport: 3, rapportAvant: 3, passage: 1, regard: 0, regime: 3000, kmh: 0 } };
   const dedans = [];

@@ -141,6 +141,15 @@
   // Volumes lisses bâtis une fois au chargement (src/carene.js) et enregistrés comme formes libres du moteur. Une pièce
   // de carène porte le centre et la taille de sa forme (repère de la voiture) ; sa couleur est celle de la livrée.
   const C = B.carene, FORMES = {};
+  // Le passage de roue et les trains détaillés reprennent ces pièces après leur construction.
+  // Seul le maillage final entre dans le registre du moteur, y compris si aucun sommet ne bouge.
+  const PANNEAUX_A_CREUSER = new Set(['robe-caisson-claire', 'robe-caisson-vive', 'robe-caisson-bouche', 'robe-avant-derives', 'robe-avant-lames', 'robe-deflecteur']);
+  const TRAIN_A_REMPLACER = new Set(B.poste?.train
+    ? ['basculeurs', 'triangles', 'etriers-freins', 'suspension-arriere', 'cardans-arriere', 'freins-arriere'] : []);
+  function enregistrerForme(f) {
+    const R = globalThis.window && globalThis.window.FRender;
+    if (R && R.forme) R.forme(f.nom, f.tri);
+  }
   function forme(nom, triangles, bornes) {
     const large = CAISSE_LARGE.has(nom) ? largeZ : AILES_LARGES.has(nom) ? z => z * AILES_K : null;
     if (large) {
@@ -148,8 +157,7 @@
       if (bornes) bornes = Object.assign({}, bornes, { lo: [bornes.lo[0], bornes.lo[1], large(bornes.lo[2])], hi: [bornes.hi[0], bornes.hi[1], large(bornes.hi[2])] });
     }
     const n = C.normaliser(triangles, bornes), f = { nom: 'bitume-' + nom, centre: n.centre, taille: n.taille, triangles: n.triangles.length, tri: n.triangles };
-    const R = globalThis.window && globalThis.window.FRender;
-    if (R && R.forme) R.forme(f.nom, n.triangles);
+    if (!PANNEAUX_A_CREUSER.has(nom) && !TRAIN_A_REMPLACER.delete(nom)) enregistrerForme(f);
     return (FORMES[nom] = f);
   }
   const deuxCotes = t => t.concat(C.miroir(t));
@@ -280,13 +288,11 @@
   if (HUMAIN) for (const nom of ['casque', 'visiere', 'bande', 'visage', 'joint', 'attaches']) if (HUMAIN[nom].length) forme('pilote-' + nom, HUMAIN[nom]);
   // ---------------------------------------------------------------- pilote assis
   // David, 13/12 : « un vrai humain dedans avec des jambes et une position adaptée, des vrais membres non élastiques ».
-  // Le corps entier d'EMPRISE (torse, épaules, cuisses, jambes, bottines) est assis une fois pour toutes par habillage
-  // linéaire sur ses propres os et ses poids continus (hanches, genoux, haut des épaules). Le bassin repose au fond de
-  // la cuve et le dos s'incline de 40° : le milieu du col tombe sous le cou du casque, le regard (OEIL) ne bouge pas, les
-  // cuisses passent sous le volant et la planche, les pieds vont au pédalier dans le nez. Humérus et avant-bras ne sont
-  // pas dans ce maillage : deux segments rigides posés à chaque image sur les articulations, de longueur fixe (33 et
-  // 27 cm, ceux de l'IK). EMPRISE (x vers la gauche du pilote, y du sol, z vers l'avant) → voiture (x avant, y, z
-  // droite) ; largeur × 0,80 et épaisseur × 0,85 pour la cuve (épaules de 0,46 m hors tout).
+  // Les épaules, les jambes et les bottines d'EMPRISE sont posées une fois sur
+  // leurs os. La combinaison entre bassin et col suit le profil du baquet.
+  // Le casque et les yeux gardent leur repère. Les deux os de chaque bras
+  // (33 et 27 cm) portent les manches rigides, animées séparément.
+  // EMPRISE (x gauche, y hauteur, z avant) → voiture (x avant, y hauteur, z droite).
   const POSE_PILOTE = (() => {
     const deg = Math.PI / 180, LX = .80, LZ = .85, HANCHE_REPOS = .95, COU_REPOS = [0, 1.515, -.01];
     const hanche = [0, .27, 0], cou = [.515, .70];
@@ -307,8 +313,8 @@
   // Dans la coque courte, fléchir le dos au-dessus du bassin sans modifier
   // la longueur de la colonne. Au repos, y mesure la distance le long du dos.
   // Deux parties droites encadrent un arc de cercle tangent à leurs extrémités.
-  // La même rotation locale sert aux normales du costume et aux LOD du torse.
-  const ABAISSE_ROBE = .10;
+  // La même rotation locale sert aux normales aux raccords des membres.
+  const ABAISSE_ROBE = .10, RECUL_CASQUE_ROBE = .045, ABAISSE_CASQUE_ROBE = .010;
   const POSTURE_COURTE = (() => {
     const rad = Math.PI / 180, dossier = -rad;
     const hanche = [.704, .26 + ABAISSE_ROBE, 0];
@@ -328,6 +334,43 @@
     };
     return P;
   })();
+  // La combinaison serrée dans le baquet a une seule enveloppe fermée
+  // du bassin au col. Les profils donnent hauteur, dos, devant, demi-largeur.
+  // Le haut de manche recouvre la rotule, le tissu sous l'aisselle est rentré
+  // pour laisser pivoter le bras. Même axe des hanches et mêmes yeux.
+  const PILOTE_ASSISE = Object.freeze([POSE_PILOTE.hanche[0],
+    POSE_PILOTE.torse([-.108 * POSE_PILOTE.epaisseur, .87, 0])[1] - .003, 0]);
+  const [xAssis, yAssis] = PILOTE_ASSISE;
+  const DOS_LONG = [
+    [yAssis, xAssis - .026, xAssis + .026, .073], [.176, .788, .965, .116],
+    [.226, .748, .981, .141], [.292, .689, .955, .141], [.375, .623, .884, .128],
+    [.480, .543, .779, .115], [.550, .493, .716, .117], [.596, .476, .685, .121],
+    [POSE_PILOTE.epaule[1], .472, 2 * POSE_PILOTE.epaule[0] - .472, .151],
+    [.668, .470, .655, .129], [.702, .476, .612, .070], [.738, .492, .567, .051]
+  ];
+  // Le double fond de la coque courte remonte sous le bassin. La mousse,
+  // plus épaisse, garde sa face inférieure sur les traverses.
+  const REHAUSSE_COURTE = .023;
+  // Les coudes passent au niveau de la ceinture dans le baquet court.
+  // Rentrer les flancs sous les bras sans déplacer la hanche ni le dossier.
+  const DOS_COURT = [
+    [yAssis + ABAISSE_ROBE + REHAUSSE_COURTE, .678, .730, .073], [.298, .611, .771, .112],
+    [.325, .566, .790, .117], [.380, .503, .666, .097], [.433, .457, .587, .100],
+    [.510, .427, .557, .110], [.555, .409, .546, .107], [.610, .400, .526, .102],
+    [.649, .393, .491, .151], [.697, .401, .546, .123], [.755, .482, .565, .076],
+    [.809, .487, .571, .052]
+  ];
+  function torsePilote(cotes, pas, P = POSE_PILOTE) {
+    const dos = P === POSTURE_COURTE ? DOS_COURT : DOS_LONG;
+    // Au niveau de l'emmanchure, rabattre le coin antérieur de la
+    // combinaison. Le coude rentre vers l'axe du volant à plein braquage.
+    const epaule = P === POSTURE_COURTE ? .649 : POSE_PILOTE.epaule[1];
+    const sections = dos.map(([x, y0, y1, l]) =>
+      ({ x, y0, y1, l, n: Math.abs(x - epaule) < .053 ? 1.24 : 2 }));
+    const tourner = p => [p[1], p[0], p[2]];
+    return C.carene(sections, { cotes, pas, bouts: true }).map(t =>
+      [tourner(t[0]), tourner(t[2]), tourner(t[1]), tourner(t[3]), tourner(t[5]), tourner(t[4])]);
+  }
   function corpsPiloteAssis(b, P) {
     const LX = P.largeur, LZ = P.epaisseur;
     const repos = p => [p[2] * LZ, p[1], -p[0] * LX];
@@ -357,7 +400,7 @@
     }
     // Mains (matière 0) et avant-bras exclus ; des manches, seul le haut de l'épaule (raccord au torse) reste ici.
     const garder = i => { const b1 = b.bones[i][0];
-      return b.materials[i] !== 0 && (b1 === 0 || b1 === 4 || b1 === 5 || b1 === 20 || b1 === 21 ||
+      return b.materials[i] !== 0 && (b1 === 4 || b1 === 5 || b1 === 20 || b1 === 21 ||
         ((b1 === 2 || b1 === 3) && b.positions[i][1] >= P.coupeEpaule)); };
     const pos = [], nor = [];
     for (let i = 0; i < b.positions.length; i++) {
@@ -367,7 +410,7 @@
       pos.push([a[0] + (d[0] - a[0]) * w, a[1] + (d[1] - a[1]) * w, a[2] + (d[2] - a[2]) * w]);
       nor.push(norme([na[0] + (nd[0] - na[0]) * w, na[1] + (nd[1] - na[1]) * w, na[2] + (nd[2] - na[2]) * w]));
     }
-    const costume = [], bottines = [];
+    const costume = torsePilote(28, 3, P), bottines = [];
     for (let i = 0; i < b.indices.length; i += 3) {
       const t = [b.indices[i], b.indices[i + 1], b.indices[i + 2]];
       if (t.some(k => !pos[k])) continue;
@@ -382,35 +425,23 @@
     forme('pilote-corps-robe', court.costume);
     forme('pilote-bottines-robe', court.bottines);
   }
-  forme('pilote-cou-robe', C.tube([POSTURE_COURTE.torse([-.0085, 1.43, 0]), POSTURE_COURTE.torse([-.0085, 1.475, 0]), [.509, .810, 0], [.536, .845, 0]],
+  forme('pilote-cou-robe', C.tube([[.500, .755, 0], [.515, .795, 0], [.500, .860, 0], [.536 - RECUL_CASQUE_ROBE, .845 + ABAISSE_ROBE - ABAISSE_CASQUE_ROBE, 0]],
     .043, { cotes: 18, pas: 3 }));
   // Cagoule : du fond du col jusque dans le casque, sous l'ouverture du cou (rayon 5,7 cm) même tête tournée.
   // Le tube suit l'axe du torse dans le col puis se redresse vers l'ouverture du casque (cou porté en avant).
   forme('pilote-cou', C.tube([POSE_PILOTE.torse([-.0085, 1.47, 0]), POSE_PILOTE.torse([-.0085, 1.515, 0]), [.528, .760, 0], [.536, .805, 0]],
     .043, { cotes: 18, pas: 3 }));
-  // Torse des LOD (et repli sans EMPRISE) : la même silhouette d'EMPRISE (pantalon puis chemise, profils [y, ½ largeur,
-  // ½ épaisseur]) en carène le long du dos, posée par la même rotation que le corps détaillé.
-  const PROFIL_TORSE = [[.87, .158, .108], [.95, .185, .127], [1.035, .195, .140], [1.11, .197, .145], [1.24, .207, .150],
-    [1.36, .219, .143], [1.43, .216, .122], [1.475, .150, .088], [1.495, .077, .066], [1.532, .067, .061]];
-  function torsePilote(cotes, pas, P = POSE_PILOTE) {
-    const sections = PROFIL_TORSE.map(([y, rx, rz]) =>
-      ({ x: y, y0: -rz * P.epaisseur, y1: rz * P.epaisseur, l: rx * P.largeur, n: 2.3 }));
-    const poser = (p, n) => [P.torse([p[1], p[0], p[2]]), P.torseN([n[1], n[0], n[2]], [p[1], p[0], p[2]])];
-    return C.carene(sections, { cotes, pas, bouts: true }).map(t => {
-      const [a, na] = poser(t[0], t[3]), [b, nb] = poser(t[2], t[5]), [d, nd] = poser(t[1], t[4]);
-      return [a, b, d, na, nb, nd];
-    });
-  }
-  forme('pilote-buste', torsePilote(32, 2));
-  forme('pilote-buste-moyen', torsePilote(20, 1));
+  // Les enveloppes allégées et le repli sans EMPRISE partagent leurs sections avec la combinaison.
+  forme('pilote-buste', torsePilote(28, 2));
+  forme('pilote-buste-moyen', torsePilote(16, 1));
   forme('pilote-buste-simple', torsePilote(12, 1));
-  forme('pilote-buste-robe', torsePilote(32, 2, POSTURE_COURTE));
-  forme('pilote-buste-moyen-robe', torsePilote(20, 1, POSTURE_COURTE));
+  forme('pilote-buste-robe', torsePilote(28, 2, POSTURE_COURTE));
+  forme('pilote-buste-moyen-robe', torsePilote(16, 1, POSTURE_COURTE));
   forme('pilote-buste-simple-robe', torsePilote(12, 1, POSTURE_COURTE));
   // Humérus et avant-bras : profils d'EMPRISE (moyenne des deux demi-axes, mêmes facteurs que le torse) étirés aux os
   // de l'IK, calotte sphérique à chaque articulation (même rayon des deux côtés du coude : aucun jour quel que soit
   // l'angle). Axe y de l'articulation de départ (y = 0) vers celle d'arrivée (y = longueur).
-  const PROFIL_MANCHE = [[.955, .045, .049], [1.04, .053, .058], [1.12, .058, .063], [1.19, .057, .062], [1.30, .069, .076],
+  const PROFIL_MANCHE = [[.955, .039, .041], [1.04, .044, .049], [1.12, .050, .055], [1.19, .044, .048], [1.30, .069, .076],
     [1.40, .070, .076], [1.43, .061, .068]];
   const rayonManche = y => {
     const P = POSE_PILOTE, p = PROFIL_MANCHE;
@@ -419,10 +450,22 @@
     return ((p[i][1] + (p[i + 1][1] - p[i][1]) * u) * P.largeur + (p[i][2] + (p[i + 1][2] - p[i][2]) * u) * P.epaisseur) / 2;
   };
   function segmentPilote(longueur, yDepart, yArrivee, prolonge, cotes) {
-    const r0 = rayonManche(yDepart), r1 = rayonManche(yArrivee), sections = [];
-    for (let k = 1; k <= 6; k++) { const a = k / 6 * Math.PI / 2; sections.push([-r0 * Math.cos(a), r0 * Math.sin(a)]); }
-    for (let k = 1; k < 12; k++) { const u = k / 12; sections.push([u * longueur, rayonManche(yDepart + (yArrivee - yDepart) * u)]); }
-    if (prolonge > 0) sections.push([longueur, r1], [longueur + prolonge, r1]);
+    // L'épaulette dessine déjà le volume du deltoïde ; la rotule est cachée à l'intérieur.
+    const humerus = yDepart === POSE_PILOTE.epauleRepos;
+    const r0 = humerus ? .023 : rayonManche(yDepart), r1 = rayonManche(yArrivee), sections = [];
+    const subdivisions = humerus ? 4 : 6;
+    for (let k = 1; k <= subdivisions; k++) {
+      const a = k / subdivisions * Math.PI / 2;
+      sections.push([k === subdivisions ? 0 : -r0 * Math.cos(a), r0 * Math.sin(a)]);
+    }
+    // Bord roulé de l'épaulette sur le plan de joint. Les deux anneaux
+    // remplacent les deux derniers méridiens d'arrondi, à budget constant.
+    if (humerus) sections.push([0, .0325], [.012, .0235]);
+    for (let k = 1; k < 12; k++) {
+      const u = k / 12, r = rayonManche(yDepart + (yArrivee - yDepart) * u);
+      sections.push([u * longueur, humerus ? Math.min(r, r0 + .07 * u * u) : r]);
+    }
+    if (prolonge > 0) sections.push([longueur, r1], [longueur + prolonge, .031]);
     else for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI / 2; sections.push([longueur + r1 * Math.sin(a), r1 * Math.cos(a)]); }
     const tourner = p => [p[1], p[0], p[2]];
     return C.carene(sections.map(([x, r]) => ({ x, y0: -r, y1: r, l: r, n: 2 })), { cotes, pas: 1, bouts: true })
@@ -509,13 +552,13 @@
     { x: 1.40, y0: .295, y1: .68, l: .285, n: 3.4 }, { x: 1.30, y0: .28, y1: .705, l: .298, n: 3.5 },
     { x: .95, y0: .28, y1: .725, l: .30, n: 3.8 }, { x: .44, y0: .28, y1: .745, l: .298, n: 3.8 },
     { x: .35, y0: .35, y1: .84, l: .285, n: 3.6 }];
-  const OUVERTURE = { de: POSTE_126CK.ouvertureAvant, a: POSTE_126CK.ouvertureArriere, angle: 1.35 }, OUVERTURE_ROBE = { de: .74, a: POSTE_126CK.ouvertureArriere, angle: 1.35 };
+  const OUVERTURE = { de: POSTE_126CK.ouvertureAvant, a: POSTE_126CK.ouvertureArriere, angle: 1.35 }, OUVERTURE_ROBE = { de: .856, a: POSTE_126CK.ouvertureArriere, angle: 1.92 };
   // Robe d'exposition : coque des maquettes 01 et 04, stations relevées sur l'image. Nez carré plus court, capot qui plonge dès
   // le saute-vent, flancs droits jusqu'au plancher.
   const S_GOUTTE_ROBE = [{ x: 2.172, y0: .132, y1: .158, l: .050, n: 2.6 }, { x: 2.166, y0: .118, y1: .172, l: .082, n: 2.8 }, { x: 2.150, y0: .108, y1: .186, l: .104, n: 3.0 },
     { x: 2.120, y0: .102, y1: .204, l: .120, n: 3.1 }, { x: 2.00, y0: .100, y1: .276, l: .146, n: 3.2 }, { x: 1.80, y0: .100, y1: .392, l: .182, n: 3.1 }, { x: 1.55, y0: .105, y1: .505, l: .224, n: 3.1 },
     { x: 1.30, y0: .115, y1: .578, l: .255, n: 3.2 }, { x: 1.10, y0: .125, y1: .616, l: .272, n: 3.3 }, { x: .95, y0: .130, y1: .645, l: .285, n: 3.5 },
-    { x: .44, y0: .200, y1: .690, l: .298, n: 3.7 }, { x: .35, y0: .350, y1: .790, l: .285, n: 3.6 }];
+    { x: .44, y0: .145, y1: .690, l: .298, n: 3.7 }, { x: .35, y0: .350, y1: .790, l: .285, n: 3.6 }];
   // Capot moteur (mission, lot 4) : sections finales d'une seule peau lisse, de derrière l'arceau (x .32)
   // jusqu'aux tuyères. Le capot n'est pas dans CAISSE_LARGE : ces largeurs sont finales, sans étirement.
   const S_MOTEUR = [{ x: .24, y0: .40, y1: .862, l: .205, n: 3.0 }, { x: -.10, y0: .40, y1: .815, l: .215, n: 2.9 },
@@ -714,6 +757,13 @@
       return [x, y + force * (niveau - y), z];
     };
     let peauRobe = C.carene(S_GOUTTE_ROBE, { cotes: 36, pas: 5, ouverture: OUVERTURE_ROBE });
+    // Évaser le rebord autour des poignets. Le bas de caisse et la
+    // surface d'appui du pare-brise conservent leurs cotes.
+    peauRobe = peauRobe.map(t => t.slice(0, 3).map(p => {
+      const flanc = rampe((Math.abs(p[2]) - .146) / .070) * rampe((p[1] - .256) / .124);
+      const volume = rampe((p[0] - .38) / .14) * rampe((1.05 - p[0]) / .21);
+      return [p[0], p[1], p[2] + Math.sign(p[2]) * .037 * flanc * volume];
+    }));
     if (tole) {
       // Raffiner uniquement l'épaulement. Les deux triangles adjacents prennent
       // le même milieu d'arête afin de garder une peau continue.
@@ -734,7 +784,7 @@
       }
       for (const [a, b, c] of peauRobe) affiner(a, b, c);
       peauRobe = C.lisser(faces, 50);
-    }
+    } else peauRobe = C.lisser(peauRobe, 50);
     // Le haut du flanc droit, derrière le saute-vent, se confondait avec une bosse noire : les maquettes y montrent la forêt.
     const derriereVerre = f => f.slice(0, 3).every(p => p[0] < .66 && p[1] > .60 && p[2] < -.075);
     forme('robe-goutte-dedans', peauRobe.filter(f => !derriereVerre(f)).map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]));
@@ -764,11 +814,11 @@
     const pied = [], levre = [];
     for (let i = 0; i <= 40; i++) {
       const t = Math.PI * (i / 40 - .5), k = Math.cos(t), z = .197 * Math.sin(t);
-      const x = .765 + .274 * k;
-      // Le joint de 4 mm encastre le pied de verre de 3 mm dans la tôle.
-      const y = tole ? tole(x, z) - .003 : hautCoque(gr, x, z) - .014 - .084 * Math.pow(Math.abs(z)/.197, 1.8);
+      const x = OUVERTURE_ROBE.de + .007 + (1.032 - OUVERTURE_ROBE.de) * k;
+      // Le joint de 4 mm encastre le pied de verre de 2,8 mm dans la tôle.
+      const y = tole ? tole(x, z) - .0028 : hautCoque(gr, x, z) - .014 - .084 * Math.pow(Math.abs(z)/.197, 1.8);
       pied.push([x, y, z]);
-      levre.push([.765 + .066 * k, y + .002 + (.720 - y) * k, z]);
+      levre.push([OUVERTURE_ROBE.de + .007 + .066 * k, y + .002 + (.720 - y) * k, z]);
     }
     const pans = [];
     for (let j = 0; j <= 6; j++) {
@@ -786,19 +836,29 @@
     forme('robe-jonc-bulle', C.tube(levre, .00165, { cotes: 8, pas: 1 })
       .concat(C.tube(pied, .004, { cotes: 8, pas: 1 })));
     // Rétroviseurs : coques carrées aux coins ronds, une par côté, sur une patte noire.
-    const coqueRetro = (px, py, d, l, h) => { const c = alImage([px, py, d]), k = (x, e) => ({ x: c[0] + x, y0: c[1] - h * e, y1: c[1] + h * e, l: l * e, n: 6.5 }); return C.carene([k(-.052, .80), k(-.048, .92), k(-.020, 1), k(.018, 1), k(.030, .95), k(.036, .82)], { cotes: 40, pas: 2 }).map(f => f.map((p, i) => i < 3 ? [p[0], p[1], p[2] + c[2]] : p)); };
-    forme('robe-retro', coqueRetro(1017.5, 468.5, 5.70, .071, .0365).concat(coqueRetro(1181, 467.5, 5.92, .054, .0345)));
-    // Le rétroviseur garde sa place. Prolonger sa patte jusqu'au flanc reformé.
-    const patte = (points, rayon, cotes, pas) => {
-      const chemin = points.map(alImage), [x, y, z] = chemin[chemin.length - 1];
-      if (tole) {
-        const ancrage = raccorder([x, hautCoque(gr, x, z), z])[1] - .003;
-        for (let i = 1; i < chemin.length; i++) chemin[i][1] += (ancrage - y) * i / (chemin.length - 1);
+    // La perspective de la photo raccourcit le bras côté gauche. Dans le
+    // modèle, chaque miroir reprend l'écartement de la glace du poste.
+    const retro = (position, points, rayon, cotes, pas) => {
+      const c = alImage(position), zPoste = c[2] < 0 ? -.335 : .3377, dz = zPoste - c[2];
+      const section = (x, e) => ({ x: c[0] + x, y0: c[1] - .0365 * e, y1: c[1] + .0365 * e, l: .071 * e, n: 6.5 });
+      const boitier = C.carene([section(-.052, .80), section(-.048, .92), section(-.020, 1),
+        section(.018, 1), section(.030, .95), section(.036, .82)], { cotes: 40, pas: 2 })
+        .map(f => f.map((p, i) => i < 3 ? [p[0], p[1], p[2] + zPoste] : p));
+      const chemin = points.map(alImage), fin = chemin.length - 1;
+      // L'ancrage doit rester devant la découpe élargie pour le passage des mains.
+      chemin[fin][0] = .91;
+      const [x, y, z] = chemin[fin];
+      const ancrage = tole ? raccorder([x, hautCoque(gr, x, z), z])[1] - .003 : y;
+      for (let i = 0; i <= fin; i++) {
+        chemin[i][1] += (ancrage - y) * i / fin;
+        chemin[i][2] += dz * (1 - i / fin);
       }
-      return C.tube(chemin, rayon, { cotes, pas });
+      return { boitier, patte: C.tube(chemin, rayon, { cotes, pas }) };
     };
-    forme('robe-retro-patte', patte([[1026, 479, 5.73], [1032, 486, 5.76], [1038, 491, 5.80]], .0065, 10, 2)
-      .concat(patte([[1172, 478, 5.93], [1166, 480, 5.90]], .005, 8, 1)));
+    const droit = retro([1017.5, 468.5, 5.70], [[1026, 479, 5.73], [1032, 486, 5.76], [1038, 491, 5.80]], .0065, 10, 2);
+    const gauche = retro([1181, 467.5, 5.92], [[1172, 478, 5.93], [1166, 480, 5.90]], .005, 8, 1);
+    forme('robe-retro', droit.boitier.concat(gauche.boitier));
+    forme('robe-retro-patte', droit.patte.concat(gauche.patte));
     // Le jonc d'ouverture suit le bord réel de la peau. Les arêtes intérieures
     // se présentent deux fois en sens opposés, celles du bord une seule fois.
     const o = OUVERTURE_ROBE, bordRobe = new Map();
@@ -817,7 +877,7 @@
       for (let k = 0; k < etages.length - 1; k++) for (let i = 0; i < contour.length; i++) f.push([p(k, i), p(k, i + 1), p(k + 1, i + 1)], [p(k, i), p(k + 1, i + 1), p(k + 1, i)]);
       const fin = etages.length - 1; for (let i = 0; i < contour.length; i++) f.push([p(fin, i), p(fin, i + 1), [etages[fin][0] + .002, cy, cz]]);
       return C.lisser(deuxFaces(f), 60); };
-    forme('robe-appui', coussin(trapeze(.076, .112, .655, .868, .066, .026), [[.300, 1], [.440, 1], [.458, .975], [.468, .90], [.472, .70], [.474, .35]]));
+    forme('robe-appui', coussin(trapeze(.076, .112, .675, .890, 0, .026), [[.260, 1], [.317, 1], [.334, .975], [.343, .90], [.347, .70], [.349, .35]]));
     // Garniture latérale : le soleil y glisse à gauche de l'appuie-tête.
     forme('robe-garniture', C.lisser(deuxFaces(pan([[992, 455, 5.98], [996, 440, 6.0], [1000, 425, 6.02], [1005, 412, 6.04]].map(alImage), [[999, 455, 5.98], [1002, 440, 6.0], [1006, 425, 6.02], [1010, 412.5, 6.04]].map(alImage), 2)), 50));
     const demi = [[.104, .83], [.099, .91], [.089, .965], [.069, 1.010], [.038, 1.036]], cintre = [...demi.map(([z, y]) => [.08 - .06 * (y - .83), y, -z]), [.068, 1.044, 0], ...demi.slice().reverse().map(([z, y]) => [.08 - .06 * (y - .83), y, z])];
@@ -946,9 +1006,9 @@
     // suspension avant : basculeur supérieur noir, large à la coque et fin à la roue ; triangle inférieur et biellette
     const versZ = [[0, 0, 1], [0, 1, 0], [-1, 0, 0]];
     forme('basculeurs', deuxCotes(C.transformer(C.carene([{ x: 0, y0: .325, y1: .365, l: .075, n: 4 }, { x: .43, y0: .330, y1: .350, l: .028, n: 3 }], { cotes: 12, pas: 2 }), versZ, [1.35, 0, .28])));
-    // voi-7 : attaches intérieures posées sur la peau de la quille (x 1,52, z 0,145) et sur le flanc extérieur
-    // de la cuve avancée 126 CK (x 1,18, z 0,198, sans traversée intérieure du plancher de cockpit).
-    forme('triangles', deuxCotes([].concat(C.tube([[1.52, .15, .145], [1.35, .17, .71]], .011, { cotes: 6 }), C.tube([[1.18, .15, .198], [1.35, .17, .71]], .011, { cotes: 6 }),
+    // voi-7 : attaches intérieures posées sur la peau de la quille (x 1,52, y 0,25, z 0,145) et sur le flanc extérieur
+    // de la cuve avancée 126 CK (x 1,18, z 0,194, sans traversée intérieure du plancher de cockpit).
+    forme('triangles', deuxCotes([].concat(C.tube([[1.52, .25, .145], [1.35, .17, .71]], .011, { cotes: 6 }), C.tube([[1.18, .15, .194], [1.35, .17, .71]], .011, { cotes: 6 }),
       C.tube([[1.47, .29, .22], [1.45, .30, .70]], .008, { cotes: 6 }))));
   }
   // 126 CK — implantation estimée sur RenderBlade 09/29, 02/22 et photographies réelles.
@@ -1220,8 +1280,13 @@
       .concat(deuxCotes(plaque([[-.96, .082], [.96, .082], [.96, .112], [-.96, .112]], .725, .740)));
     forme('fond-plat', fondPlat);
     // Robe : l'essieu arrière avancé met ses pneus là où le plancher s'évasait. Il se resserre devant eux et file entre leurs flancs.
-    { const borne = x => .974 + (.656 - .974) * Math.max(0, Math.min(1, (-.50 - x) / .12));
-      forme('robe-fond-plat', fondPlat.map(t => t.map((v, i) => i < 3 ? [v[0], v[1], Math.sign(v[2]) * Math.min(Math.abs(v[2]), borne(v[0]))] : v))); }
+    // Décaler ensemble les deux parois de chaque jupe arrière, de .740 à .656 m.
+    // Les écrêter à la même cote écrasait leur tranche de 15 mm et annulait huit triangles.
+    const plancherCourt = fondPlat.map(t => t.slice(0, 3).map(([x, y, z]) => {
+      const retrait = x < -.50 && Math.abs(z) > .42 ? .740 - .656 : 0;
+      return [x, y, z - Math.sign(z) * retrait];
+    }));
+    forme('robe-fond-plat', C.lisser(plancherCourt, 55));
     const diffuseur = plaque([[-1.82, .195], [-1.14, .102], [-1.14, .122], [-1.82, .218]], -.42, .42);
     for (const z of [-.405, -.22, -.07, .07, .22, .405]) {
       diffuseur.push(...plaque([[-1.82, .102], [-1.20, .102], [-1.20, .130], [-1.82, .215]], z - .007, z + .007));
@@ -1582,41 +1647,39 @@
       .map(t => [t[0], t[2], t[1], t[3].map(v => -v), t[5].map(v => -v), t[4].map(v => -v)]);
     const longue = c.concat(cloison);
     forme('cuve-longue', longue);
-    // Sous le capot court, rabattre uniquement le haut des parois. Le siège et
+    // Évaser la cuve courte au-dessus du bassin et reculer sa paroi côté coude. Le siège et
     // la console reposent sur le même fond pour les trois niveaux de détail.
-    forme('cuve', longue.map(t => t.map((p, i) => {
-      if (t[i % 3][1] <= .36) return p;
-      if (i < 3) return [p[0], .36 + (p[1] - .36) * .48, p[2]];
-      const n = Math.hypot(p[0], p[1] / .48, p[2]) || 1;
-      return [p[0] / n, p[1] / (.48 * n), p[2] / n];
-    })));
+    forme('cuve', C.lisser(longue.map(t => t.slice(0, 3).map(p => {
+      const haut = Math.min(1, Math.max(0, (p[1] - .17) / .12));
+      const arriere = Math.max(0, (.6 - p[0]) / .21);
+      const cote = Math.min(1, Math.max(0, (1.25 - p[0]) / .25));
+      // Bossage embouti sous la console à droite. Rattraper le rayon du flanc
+      // sans rehausser l'assise ni repousser le pied du levier dans le capot.
+      const bossage = .019 * Math.max(0, 1 - Math.abs(1 - p[0]) / .16)
+        * Math.max(0, 1 - Math.abs(.13 - p[1]) / .055) * Math.max(0, Math.min(1, (p[2] - .06) / .05));
+      return [p[0] - .043 * haut * arriere, p[1] <= .36 ? p[1] + bossage : .36 + (p[1] - .36) * .48,
+        p[2] * (1 + .17 * haut * cote)];
+    })), 38));
   }
   const PROFIL_CUVE = C.profil(S_CUVE);
   function fondCuve(x, z) {
     const s = PROFIL_CUVE(x), h = (s.y1 - s.y0) / 2;
     return (s.y1 + s.y0) / 2 - h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(z) / s.l, s.n)), 1 / s.n);
   }
-  // Assise et dossier du corps assis : l'assise repose au fond de la cuve et porte le dessous du bassin et des
-  // cuisses (3 mm de jeu), le dossier épouse le dos à 4 mm. Mesurés sur le corps posé (ou le torse des LOD sans EMPRISE).
-  const PEAU_DOS = [];
-  for (const t of CORPS_ASSIS ? CORPS_ASSIS.costume : FORMES_TORSE_SECOURS()) for (let r = 0; r < 3; r++) if (Math.abs(t[r][2]) < .12) PEAU_DOS.push(t[r]);
-  function FORMES_TORSE_SECOURS() { return torsePilote(32, 2); }
-  const dessousCorps = x => { let m = 9; for (const q of PEAU_DOS) if (Math.abs(q[0] - x) < .025 && q[1] < m) m = q[1]; return m; };
-  const dosCorps = y => { let m = 9; for (const q of PEAU_DOS) if (Math.abs(q[1] - y) < .015 && q[0] < m) m = q[0]; return m; };
+  // Le bassin en charge aplatit le coussin au droit des hanches. Les
+  // traverses s'enfoncent dans le coussin, jamais dans la combinaison.
   const ASSISE_X = [.74, .80, .88, .96, 1.02];
-  const ASSISE_HAUT = ASSISE_X.map(x => Math.max(fondCuve(x, 0) + .014, Math.min(dessousCorps(x), .30) - .003));
-  const PILOTE_ASSISE = Object.freeze([POSE_PILOTE.hanche[0], Math.max(fondCuve(POSE_PILOTE.hanche[0], 0) + .014, dessousCorps(POSE_PILOTE.hanche[0]) - .003), 0]);
+  const ASSISE_HAUT = ASSISE_X.map(() => yAssis);
   forme('assise-pilote', C.carene(ASSISE_X.map((x, i) => ({ x, y0: fondCuve(x, 0) - .004, y1: ASSISE_HAUT[i],
     l: i === 0 || i === ASSISE_X.length - 1 ? .12 : .155, n: 4 })), { cotes: 24, pas: 1 }));
   forme('siege-supports', [].concat(...[.80, .96].map(x => C.carene([
-    { x: x - .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .012, l: .100, n: 4 },
-    { x: x + .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .012, l: .100, n: 4 }
+    { x: x - .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .006, l: .100, n: 4 },
+    { x: x + .012, y0: fondCuve(x, 0) - .004, y1: fondCuve(x, 0) + .006, l: .100, n: 4 }
   ], { cotes: 12, pas: 1 }))));
   // Dossier incliné comme le dos, coussins striés : ce siège appartient à la voiture, y compris sans pilote ; les
   // harnais posés sont préparés sur cette même surface. Au-dessus des épaules, le haut du dossier reste droit.
-  const DOSSIER_BAS = Math.min(...ASSISE_HAUT.slice(0, 2)) + .004, DOSSIER_EPAULES = .64, DOSSIER = [];
-  for (let y = DOSSIER_BAS; y < DOSSIER_EPAULES + 1e-9; y += (DOSSIER_EPAULES - DOSSIER_BAS) / 10) DOSSIER.push([y, dosCorps(y)]);
-  DOSSIER.push([.67, DOSSIER[DOSSIER.length - 1][1]], [.70, DOSSIER[DOSSIER.length - 1][1]]);
+  const DOSSIER_BAS = yAssis + .004, DOSSIER_EPAULES = POSE_PILOTE.epaule[1];
+  const DOSSIER = [[DOSSIER_BAS, .780], [.176, .779], ...DOS_LONG.slice(2, -1).map(([y, x]) => [y, x])];
   const dossierSections = DOSSIER.map(([y, x]) => ({ x: y, y0: x - .028, y1: x - .004, l: .170, n: 4 }));
   const permuterDossier = p => [p[1], p[0], p[2]];
   forme('siege-dossier', C.carene(dossierSections, { cotes: 24, pas: 2 }).map(t =>
@@ -1708,7 +1771,7 @@
           p = [w.x + x * k * co - z * si, w.r + c + y * k, w.z + x * k * si + z * co]; }
         return [p, touche]; };
       const mi = (a, b) => a.map((v, k) => (v + b[k]) / 2);
-      for (const nom of ['robe-caisson-claire', 'robe-caisson-vive', 'robe-caisson-bouche', 'robe-avant-derives', 'robe-avant-lames', 'robe-deflecteur']) {
+      for (const nom of PANNEAUX_A_CREUSER) {
         const f = FORMES[nom]; if (!f) continue; let touche = false;
         let mailles = f.tri.map(t => t.slice(0, 3).map(v => v.map((x, k) => x * f.taille[k] + f.centre[k])));
         // Les sommets sortent d'abord ; une face dont le milieu ou un milieu d'arête reste dans la gomme est recoupée en quatre, puis
@@ -1718,7 +1781,9 @@
             const long = Math.max(Math.hypot(...A.map((v, k) => v - Bq[k])), Math.hypot(...Bq.map((v, k) => v - Cq[k])), Math.hypot(...Cq.map((v, k) => v - A[k])));
             if (passe < 8 && long > .02 && [ab, bc, ca, G].some(p => dedans(p, .002))) { suite.push([A, ab, ca], [ab, Bq, bc], [ca, bc, Cq], [ab, bc, ca]); coupe = true; } else suite.push([A, Bq, Cq]); }
           mailles = suite; if (!coupe) break; }
-        if (touche) forme(nom, C.lisser(mailles, 50)); } }
+        enregistrerForme(touche ? forme(nom, C.lisser(mailles, 50)) : f);
+      }
+    }
     forme('robe-eclats', [['robe-goutte-claire', 620], ['robe-goutte-vive', 300], ['robe-avant-lames', 190], ['robe-avant-derives', 260], ['robe-caisson-claire', 320], ['robe-aile-claire', 160]]
       .flatMap(([nom, nombre], i) => semer(points(FORMES[nom]), nombre, 911 + i * 7919, .0011, .0052)));
     for (const essieu of ['av', 'ar']) {
@@ -1731,7 +1796,7 @@
 
   // Dehors, le pilote, son volant et ses bras descendent de dix centimètres dans le poste de la robe, plus bas que l'ancienne coque :
   // la jante passe sous la lèvre du saute-vent et le casque contre l'appuie-tête, comme on les voit de l'intérieur (David, 14/12/2026).
-  const RECUL_ROBE = POSTE_126CK.volant[0] - .704;
+  const RECUL_ROBE = POSTE_126CK.volant[0] - .745;
   const AVANCE_ROBE = .33;   // l'essieu arrière vu et la mécanique avancent d'autant sous le capot court de la robe
   const MECANIQUE_AVANCEE = new Set(['suspension-arriere', 'cardans-arriere', 'freins-arriere', 'ressorts-arriere', 'amortisseurs-arriere', 'boite-transversale', 'carter-arriere', 'nervures-boite',
     'platines-arriere', 'echappements-hauts', 'echappements-bas', 'echappements-interieurs', 'echappements-levres', 'diffuseur', 'feu-stop-boitier', 'feu-stop-lentille']);
@@ -1747,7 +1812,9 @@
     const corps = [], simples = [], moyennes = new Set();
     const P = (shape, o, s, mat, color, extra) => {
       let origine = extra && (extra.pilote || extra.tetePilote) ? originePilote(o, !!extra.tetePilote) : o;
-      if (robeVoulue && extra && (extra.pilote || extra.tetePilote)) origine = [origine[0], origine[1] - ABAISSE_ROBE, origine[2]];
+      if (robeVoulue && extra && (extra.pilote || extra.tetePilote))
+        origine = extra.tetePilote ? [origine[0] - RECUL_CASQUE_ROBE, origine[1] - ABAISSE_CASQUE_ROBE, origine[2]]
+          : [origine[0], origine[1] - ABAISSE_ROBE, origine[2]];
       const p = piece(shape, origine, s, mat, color, extra); corps.push(p); return p;
     };
     // Version moyenne (voir detailPour) : la silhouette sans ses détails de quelques centimètres. Carènes de la caisse,
@@ -1812,15 +1879,21 @@
     // Cuve, coque, jonc et saute-vent sont identiques depuis le siège et depuis l'extérieur.
     Moy(L(robe ? 'cuve' : 'cuve-longue', METAL_MAT, [.27, .28, .29]));
     const assise = Moy(L('assise-pilote', ALCANTARA, [.23, .035, .027]));
-    if (robe) assise.o = [assise.o[0] - .175, assise.o[1], assise.o[2]];
-    // La coque courte reçoit un dossier bas et plus étroit entre les deux
-    // bras. Garder la charnière sur l'assise et les surpiqûres sur le coussin.
+    if (robe) {
+      assise.o = [assise.o[0] - .175, assise.o[1] + REHAUSSE_COURTE / 2, assise.o[2]];
+      assise.s = [assise.s[0], assise.s[1] + REHAUSSE_COURTE, assise.s[2]];
+    }
+    // Rentrer les flancs du dossier pour dégager les coudes en rétrogradant.
+    // Stries et surpiqûres utilisent la même échelle que le coussin.
     const dossier = (nom, mat, couleur) => {
       const p = L(nom, mat, couleur);
+      const [x, y, z] = p.o, [l, h, b] = p.s, largeur = robe ? .53 : .68;
       if (robe) {
-        const [x, y, z] = p.o, [l, h, b] = p.s;
-        p.o = [.58 + .63 * (x - .805), DOSSIER_BAS + .80 * (y - DOSSIER_BAS), .62 * z];
-        p.s = [.63 * l, .80 * h, .62 * b];
+        p.o = [.395 + .43 * (x - .475), DOSSIER_BAS + .788 * (y - DOSSIER_BAS), largeur * z];
+        p.s = [.43 * l, .788 * h, largeur * b];
+      } else {
+        p.o = [x, y, largeur * z];
+        p.s = [l, h, largeur * b];
       }
       return p;
     };
@@ -1855,6 +1928,8 @@
     L('freins-arriere', trains ? MAT : METAL_MAT, trains ? [.085, .082, .077] : ACIER, AR());
     L('ressorts-arriere', METAL_MAT, ACIER, AR());
     L('amortisseurs-arriere', PEINTURE, [.42, .09, .06], AR());
+    const profil = robe && B.ferroviewGeometrie?.pieceAccueil;
+    const bord = profil && profil('avant-levres');
     // Numéro : grand chiffre penché, posé directement sur la caisse (lisible de face) et sur les flancs des pontons.
     // BITUME (voi-2) : blanc sur le rouge du joueur, noir sur les caisses claires — encre choisie pour un contraste ≥ 3
     if (livree.numero) {
@@ -1875,12 +1950,13 @@
       // hauteur du dessus d'une section en z, et largeur d'une section à la hauteur y (superellipse)
       const dessus = (sc, z) => { const c = Math.min(1, Math.abs(z - (sc.z || 0)) / sc.l) ** (sc.n / 2); return (sc.y0 + sc.y1) / 2 + (sc.y1 - sc.y0) / 2 * Math.sqrt(1 - c * c) ** (2 / sc.n); };
       const flanc = (sc, y) => { const h = (sc.y1 - sc.y0) / 2, t = Math.min(1, Math.abs(y - (sc.y0 + sc.y1) / 2) / h) ** (sc.n / 2); return sc.l * Math.sqrt(1 - t * t) ** (2 / sc.n); };
-      // Numéro du nez collé à la peau visible (tranché au lot 5) : depuis le lot 1 la flèche est enfouie
-      // dans le nez — à x 1,62 son haut (y .514) passe 66 mm sous la goutte (y .580) ; collé à la flèche,
-      // le chiffre était masqué. Il suit maintenant la goutte (inox poli clair), 4 mm au-dessus de la peau,
-      // le haut vers l'habitacle ; le saute-vent s'achève en x 1,500, le chiffre en x 1,62 est dégagé.
-      const f = C.profil(S_GOUTTE), xN = 1.62, s0 = f(xN + .1), s1 = f(xN - .1), ey = norme([-.2, s1.y1 - s0.y1, 0]);
-      chiffres([xN, f(xN).y1, 0], [0, 0, -1], ey, .18, c => [c[0], dessus(f(c[0]), c[2]) + .004, c[2]], { numeroNez:true });
+      // Le profil commun de l'accueil et de la course garde le nez nu.
+      // Les segments droits, calculés sur la goutte longue, flotteraient
+      // au-dessus du vernis. Les numéros latéraux restent dans la livrée.
+      if (!bord) {
+        const f = C.profil(S_GOUTTE), xN = 1.62, s0 = f(xN + .1), s1 = f(xN - .1), ey = norme([-.2, s1.y1 - s0.y1, 0]);
+        chiffres([xN, f(xN).y1, 0], [0, 0, -1], ey, .18, c => [c[0], dessus(f(c[0]), c[2]) + .004, c[2]], { numeroNez:true });
+      }
       const p = C.profil(S_PONTONS);
       // voi-3 : numéro de flanc calé entre la bande basse (haut y 0,17) et le filet (bas y 0,357)
       // Le ponton étant élargi en forme (ELARGIR), le numéro se cale sur la peau étirée, largeZ du flanc.
@@ -1920,7 +1996,7 @@
     // Chaque pneu porte sa vraie sculpture. La bande neuve d'un slick reste lisse ; pas de barrettes de craie
     // blanches sur ses flancs. Une petite valve arrondie reste un repère de rotation sur le côté extérieur.
     // L'orientation de montage varie d'une roue à l'autre, déterministe pour la livrée et sans hasard par image.
-    // Ombres de contact : sous chaque pneu et sous la caisse, des disques sombres translucides au ras du sol. Sans elles, à l'ombre
+    // Ombres de secours : sous chaque pneu et sous la caisse, des disques sombres translucides au ras du sol. Sans elles, à l'ombre
     // des arbres, la voiture semblait flotter et sa roue arrière « en l'air » (David, 14/12/2026). Posées avec la voiture, de près
     // et à mi-distance ; elles ne portent pas d'ombre et ne comptent pas dans la carrosserie.
     for (const w of ROUES) for (const [k, alpha] of [[1.9, .20], [1.35, .30], [.85, .42]])
@@ -1970,7 +2046,7 @@
         ['robe-avant-lames', EMAIL_CAISSE, email2], ['robe-avant-derives', EMAIL_CAISSE, email2], ['robe-poste', MAT, [.030, .028, .026]], ['pontons-conduits', MAT, [.025, .027, .030]],
         ['cuve', METAL_MAT, [.27, .28, .29]]]) { const f = FORMES[nom]; simples.push(piece(f.nom, f.centre, f.taille, mat, couleur, extra)); }
       simples.push(piece(assise.shape, assise.o, assise.s, ALCANTARA, [.030, .028, .026]), traverses, dos);
-      { const o = originePilote(casqueSimple.centre, true); simples.push(piece('sphere', [o[0], o[1] - ABAISSE_ROBE, o[2]], casqueSimple.taille, LAQUE, casque, { tetePilote: true })); }
+      { const o = originePilote(casqueSimple.centre, true); simples.push(piece('sphere', [o[0] - RECUL_CASQUE_ROBE, o[1] - ABAISSE_CASQUE_ROBE, o[2]], casqueSimple.taille, LAQUE, casque, { tetePilote: true })); }
     } else
     simples.push(loin('loin-caisse', EMAIL_CAISSE, email1), loin('loin-dessus', EMAIL_CAISSE, email1), loin('loin-quille', EMAIL_CAISSE, email1),
       piece(FORMES['pontons-conduits'].nom, FORMES['pontons-conduits'].centre, FORMES['pontons-conduits'].taille, MAT, [.025, .027, .030]),
@@ -1992,6 +2068,32 @@
     });
     // Après casse, ne reste que la cellule du pilote et l'arceau ; roues et carrosserie sont des débris.
     const epave = corps.filter(p => p.pilote || ['cuve', 'cuve-longue', 'goutte', 'goutte-dedans', 'robe-goutte-claire', 'robe-goutte-vive', 'robe-goutte-dedans', 'robe-poste', 'robe-jonc', 'robe-appui', 'robe-arceau', 'arceau', 'arceau-renforts', 'assise-pilote', 'siege-dossier', 'siege-stries', 'siege-coutures', 'harnais-poses', 'siege-supports'].some(n => p.shape === FORMES[n].nom));
+    // Un seul registre de triangles pour la piste, les reflets, le garage et
+    // l'accueil. Les tables de pose sont construites après le raccord des
+    // profils pour que la pluie et les ombres suivent les mêmes surfaces.
+    if (bord) {
+      const poserProfil = p => {
+        // Les renforts de l'ancien museau traversaient le nouveau vernis.
+        // On ne les voit qu'après un impact, sous la tôle déformée.
+        if (p.shape === 'bitume-quille' || p.shape === 'bitume-fleche') p.renfortNez = true;
+        if (!p.shape.startsWith('bitume-robe-')) return;
+        const cle = p.shape.slice('bitume-robe-'.length), volume = profil(cle);
+        if (volume) {
+          p.shape = volume.shape; p.o = volume.p; p.s = volume.s;
+        }
+        // Le chant poli et les lames ont des rugosités différentes. Les
+        // couleurs des concurrents restent celles de leur propre livrée.
+        if (cle === 'avant-lames') p.mat = 16.125;
+        if (cle === 'avant-fente') p.color = [.074, .059, .053];
+        if (cle === 'goutte-claire') p.mat = 15.875;
+        if (cle === 'goutte-vive') p.mat = 17.125;
+        if (cle === 'bras' || cle === 'rotules') { p.mat = 17; p.color = [.013, .013, .018]; }
+      };
+      for (const p of corps) poserProfil(p);
+      for (const p of simples) poserProfil(p);
+      const levre = piece(bord.shape, bord.p, bord.s, 17.375, [.32, .254, .246]);
+      corps.push(Moy(levre)); simples.push(levre);
+    }
     const mod = { corps, simples, epave, moyens: corps.filter(p => moyennes.has(p)), livree };
     Object.defineProperty(mod, 'surfaceVerre', { value: surfaceVerre }); Object.defineProperty(mod, 'robe', { value: !!robe });
     B.cockpitMatieres?.pilote(corps);
@@ -2187,7 +2289,11 @@
     const o = [], roues = [], decale = [], d = [], portee = [], lent = [], vite = [], tete = [], buste = [];
     for (const pc of liste) {
       if (cockpit && pc.tetePilote) continue;
-      const objet = { shape: pc.shape, p: trois(), s: pc.s, r: t.rotM, mat: pc.mat, color: pc.color, surface: 'object' };
+      // Alpha numérique dès la création, sinon V8 alloue un nombre
+      // temporaire pour chaque disque translucide pendant le fondu.
+      const objet = pc.ombreContact
+        ? { shape: pc.shape, p: trois(), s: pc.s, r: t.rotM, mat: pc.mat, color: pc.color, surface: 'object', fx: true, alpha: .5 }
+        : { shape: pc.shape, p: trois(), s: pc.s, r: t.rotM, mat: pc.mat, color: pc.color, surface: 'object' };
       const formesNez=PIECES_NEZ.get(pc.shape);
       if(formesNez || pc.numeroNez)t.nez.push({i:t.n,pc,formes:formesNez});
       // Une teinte locale à la table évite de salir la livrée des autres voitures.
@@ -2199,6 +2305,8 @@
       if (pc.usureRoue) objet.color = pc.color.slice();
       if (pc.usureRoue === 5) objet.s = pc.s.slice();
       if (pc.fx) { objet.fx = true; objet.alpha = pc.alpha; }
+      if (pc.renfortNez) (t.renforts || (t.renforts = []))[t.n] = true;
+      if (pc.ombreContact) (t.appuis || (t.appuis = []))[t.n] = { objet, alpha: pc.alpha };
       if (overlay) objet.overlay = true;
       const roue = pc.roue === undefined ? -1 : pc.roue;
       let groupe = null, fixe = null;
@@ -2331,7 +2439,8 @@
   // Pose d'une table : rotations partagées, puis place de chaque pièce. retro : seules les pièces qui passent le
   // filtre des rétroviseurs sont rendues, et seules leurs rotations sont calculées.
   const DEPOT_TERRE = [.19,.105,.051], DEPOT_NEIGE = [.73,.79,.84];
-  function poserTable(t, M, ev, sortie, roues, retro, detailRoues = 0, tete = null, sansPilote = false) {
+  function poserTable(t, M, ev, sortie, roues, retro, detailRoues = 0, tete = null, sansPilote = false, train = null, options = null) {
+    const contactSol = options && options.contactSol > 0 ? options.contactSol : 0;
     const px = ev.p[0], py = ev.p[1], pz = ev.p[2], v = ev.v || 0, rebond = ev.rebond;
     const depot = Math.round((ev.salissure || 0)*32) * (ev.depotNeige ? -1 : 1);
     if (t.salis && depot !== (t.depot || 0)) {
@@ -2370,7 +2479,17 @@
     t.faitG.fill(0); t.faitF.fill(0);
     const ca = retro ? Math.cos(ev.cap) : 0, sa = retro ? Math.sin(ev.cap) : 0;
     const borne = retro && Math.abs(px) < LOIN_RETRO && Math.abs(pz) < LOIN_RETRO;   // arrondis de px + a − px négligeables
-    for (let i = 0; i < t.n; i++) {
+    const n = train ? train.length : t.n;
+    for (let index = 0; index < n; index++) {
+      const i = train ? train[index] : index;
+      if (!t.profilNez && t.renforts && t.renforts[i]) continue;
+      if (t.appuis && t.appuis[i]) {
+        // La géométrie de secours est utile au loin. Les disques imbriqués
+        // ne doivent pas doubler les ombres analytiques des voitures proches.
+        if (contactSol >= .998) continue;
+        const disque = t.appuis[i];
+        disque.objet.alpha = disque.alpha * (1 - contactSol);
+      }
       if (sansPilote && (t.tete[i] || t.buste[i])) continue;
       if (t.tete[i] && t.cockpit && ev.pilote) continue;
       if (detailRoues > t.detailRoueMax[i]) continue;
@@ -2461,7 +2580,7 @@
     const detailRoues = o.rouesDetail === undefined ? li === SIMPLES ? 3 : li === MOYENS ? 2 : 0 : Math.max(0, Math.min(3, o.rouesDetail | 0));
     const pilote = !o.cockpit && !o.casse ? e.pilote : null, sans = sansPilote(mod, ev);
     if (pilote) preparerPiloteExterieur(pilote, ev.pilote || POSTE_NEUTRE);
-    poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans);
+    poserTable(t, M, ev, sortie, o.roues, false, detailRoues, pilote ? pilote.tete : null, sans, null, o);
     if (pilote) poserPiloteExterieur(pilote, li * 2 + (o.overlay ? 1 : 0), M, ev, sortie, false, sans);
     return imbriquee(e.M3, M);
   }
@@ -2548,10 +2667,10 @@
   // en mètres, autour de l'ancrage du volant dans la cellule. Les deux vues posent ces mêmes coordonnées.
   const K = .9, VOLANT_MONDE = POSTE_126CK.volant;
   // Géométrie de construction de la jante, avant conversion commune en mètres. Le haut s'écarte du pilote ;
-  // mains légèrement au-dessus des deux branches latérales, avec l'axe de prise perpendiculaire à la jante.
+  // mains à neuf et trois heures, avec l'axe de prise perpendiculaire à la jante.
   // Le cadrage depuis le siège se règle dans jeu.js, jamais en déformant ces pièces.
   // La face regarde vers le pilote et légèrement vers le haut ; la colonne descend vers la crémaillère.
-  const VOLANT = { centre: [.88, -.244, 0], rayon: .14, inclinaison: .12, course: 1.6, prise: Math.PI / 2 - .15 };
+  const VOLANT = { centre: [.88, -.244, 0], rayon: .14, inclinaison: .12, course: 1.6, prise: Math.PI / 2 };
   const ORIGINE_HABITACLE = VOLANT_MONDE.map((v, i) => v - K * VOLANT.centre[i]);
   // La planche a son propre ancrage métrique : avancer/abaisser la direction ne doit ni la rapprocher des yeux
   // ni l'entraîner sous l'écran. Les trois vues utilisent la même conversion dans le repère de construction.
@@ -2609,7 +2728,7 @@
       { x: .070 * e, y0: -.003, y1: .003, l: .014 * e, n: 4 },
       { x: R * .98, y0: -.003, y1: .003, l: .0115 * e, n: 4 }], { cotes: 12, pas: 2 });
     const autourY = a => [[Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)]];
-    forme('branches', [].concat(...[-Math.PI / 2 - .30, Math.PI / 2 + .30, Math.PI].map(a => C.transformer(branche, autourY(a)))));
+    forme('branches', [].concat(...[-Math.PI / 2 - .46, Math.PI / 2 + .46, Math.PI].map(a => C.transformer(branche, autourY(a)))));
     // Coussin circulaire épais, distinct du petit moyeu métallique de la variante RenderBlade.
     // La révolution en 48 côtés évite une tête hexagonale ; face centrale sobre, sans emblème importé.
     const coussin = [[-.010, .031], [-.004, .039], [.005, .040], [.018, .0385], [.026, .030]];
@@ -2683,7 +2802,21 @@
     const e = etatRendu(mod), M = actualiserPose(e.pose, ev);
     // Poste de pilotage FerroView (src/poste-pilotage.js) : remplace caisse et habitacle dans cette vue seulement.
     if (etat.poste && B.postePilotage && B.postePilotage.pour(mod)) {
-      B.postePilotage.poser(e.poste || (e.poste = B.postePilotage.creer(mod.livree, mod)), M, ev, sortie, etat, e.pneusService && e.pneusService.type || mod.livree.pneus);
+      const poste = e.poste || (e.poste = B.postePilotage.creer(mod.livree, mod));
+      if (poste.train && !etat.casse) {
+        // La variante siège a ses propres objets, déjà liés au changement
+        // de pneus du stand. Garder les indices de cette table uniquement.
+        const t = tableDe(e, mod, CORPS, 2);
+        if (!t.avant) {
+          t.avant = [];
+          for (let i = 0; i < t.n; i++) {
+            if (t.roue[i] === 0 || t.roue[i] === 1 ||
+                /^bitume-robe-(bras|rotules|fonds)$/.test(t.objets[i].shape)) t.avant.push(i);
+          }
+        }
+        poserTable(t, M, ev, sortie, etat.roues, false, 0, null, false, t.avant);
+      }
+      B.postePilotage.poser(poste, M, ev, sortie, etat, e.pneusService && e.pneusService.type || mod.livree.pneus);
       return imbriquee(e.M3, M);
     }
     if (ev.pilote) preparerPiloteExterieur(e.pilote, ev.pilote);
@@ -2852,17 +2985,16 @@
     }
     // Dans la robe courte, la planche haute et ses instruments restent propres au poste.
     // La colonne extérieure porte sur une traverse mince, avec une lèvre antireflet.
-    // Les pieds portent sur les flancs réels de la cuve, une fois la colonne reculée
-    // et abaissée. Déplacer les montants entiers avec la jante les faisait sortir sous le fond plat.
+    // Deux longerons rejoignent la cloison du pédalier, au-dessus des jambes.
+    // Les anciens pieds latéraux coupaient la manche au passage de la cinquième.
     if (mod.robe) {
       const centre = plus(PLANCHE_MONDE, [PU, -.046]);
-      const traverse = dans('bevel', centre, [.316, .048, .016], MAT, [.045, .045, .05], cadre);
-      const levre = dans('bevel', plus(centre, [PU, .023], [PN, .003]), [.302, .008, .026], PLASTIQUE, NOIR, cadre);
+      const traverse = dans('bevel', centre, [.240, .048, .016], MAT, [.045, .045, .05], cadre);
+      const levre = dans('bevel', plus(centre, [PU, .023], [PN, .003]), [.230, .008, .026], PLASTIQUE, NOIR, cadre);
       H.traverseRobe = [traverse, levre];
       H.piedsRobe = [-1, 1].map(k => {
-        const haut = plus(centre, [PU, -.016], [WR, k * .142]);
-        // Collet juste à l'intérieur de la paroi (demi-largeur 250 mm à cette section).
-        const pied = [.844, .30, k * (PROFIL_CUVE(.844).l - .002)];
+        const haut = plus(centre, [PU, -.016], [WR, k * .058]);
+        const pied = [1.345, .417, k * .068];
         const axe = [haut[0] - RECUL_ROBE - pied[0], haut[1] - ABAISSE_ROBE - pied[1], haut[2] - pied[2]];
         return dans('cylinder', plus(haut, [axe, -.5]), [.020, Math.hypot(...axe) + .004, .020], METAL_MAT, SOMBRE, selonAxe(axe));
       });
@@ -2917,7 +3049,7 @@
   const PILOTE_COU = [.486, .714, 0], PILOTE_TETE_ORIGINE = [.517, -.034, 0];
   const PILOTE_EPAULES = POSE_PILOTE.epaule;
   // Pivot dans la partie postérieure du deltoïde, avant abaissement du pilote.
-  const EPAULE_ROBE = [.480, .649, PILOTE_EPAULES[2]];
+  const EPAULE_ROBE = [.442, .649, PILOTE_EPAULES[2]];
   // Le thorax est construit directement dans le siège 126 CK. La tête source reste verticale pour regarder
   // la piste ; cette translation unique place le cou sous le casque et les yeux dans le vrai visage.
   // La pose statique, la pose animée, le cockpit et les LOD utilisent ces mêmes ancrages métriques.
@@ -2925,7 +3057,8 @@
   // Le levier commun est sous la jante et en avant du trajet de l'avant-bras droit : les rapports pairs
   // ne ramènent pas le pommeau sous la manche quand la main retrouve le volant abaissé.
   // La cible de la main suit ce même ancrage physique ; le gant garde sa forme et sa prise.
-  const PILOTE_LEVIER = [.93, .47, .205];
+  // Le pommeau passe devant la planche pour que le coude ne revienne pas dans le dossier.
+  const PILOTE_LEVIER = [1.03, .46, .165];
   const PILOTE_LEVIER_DECALAGE = PILOTE_LEVIER.map((v, i) => v - ORIGINE_HABITACLE[i] - K * LEVIER[i]);
   // La tige descend du pommeau au pivot près du siège et au vrai fond de cuve.
   const PILOTE_PIED_LEVIER = [PILOTE_LEVIER[0], .27, PILOTE_LEVIER[2] + .0108];
@@ -2944,14 +3077,13 @@
   ], { cotes: 16, pas: 3 })));
 
   function construirePiloteExterieur(mod, H) {
-    // L'ouverture du capot court s'arrête à x = .74. Reculer la colonne entière,
-    // puis calculer la prise et les deux bras depuis cette nouvelle position de jante.
+    // Reculer la colonne courte entière, puis calculer la prise et les deux bras depuis la jante.
     H.reculVolant = mod.robe ? RECUL_ROBE : 0;
     H.epaule = mod.robe ? EPAULE_ROBE : PILOTE_EPAULES;
     for (const piece of [H.jante, H.branches, H.ruban, ...H.moyeu, ...H.caches, ...H.vis, ...H.supportVolant])
-      piece.reculVolant = H.reculVolant;
+      piece.recule = mod.robe;
     const supports = mod.robe ? [...H.supportVolant.slice(0, 3), ...H.piedsRobe] : H.supportVolant;
-    if (mod.robe) for (const piece of [...H.traverseRobe, ...H.piedsRobe]) piece.reculVolant = RECUL_ROBE;
+    if (mod.robe) for (const piece of [...H.traverseRobe, ...H.piedsRobe]) piece.recule = true;
     const liv = mod.livree, combi = liv.combinaison || liv.couleur.map(v => v * .7);
     const tissuPilote = B.cockpitMatieres ? B.cockpitMatieres.tissu : TISSU;
     const R = { habitacle: H, tete: new Float64Array(9), articulations: H.articulations, variantes: [], cockpit: null, abaisse: mod.robe ? ABAISSE_ROBE : 0 };
@@ -2979,7 +3111,7 @@
         } else o.r = V.rotM;
         // Les pièces de la colonne ont toutes le même recul fixe. Lire le
         // nombre optionnel dans la boucle de pose allouait un HeapNumber par pièce.
-        V.pieces.push({ role, source, simple, objet: o, rotation, recule: !!source.reculVolant });
+        V.pieces.push({ role, source, simple, objet: o, rotation, recule: !!source.recule });
       };
       ajouter('volant', H.jante, niveau === 2 ? FORMES['jante-simple'].nom : null);
       if (niveau < 2) ajouter('branches', H.branches, null);
@@ -3126,13 +3258,23 @@
     const geste = H.cle[6] && H.cle[7] === cote ? portionGeste(H.cle[8], .44, .85) : 0;
     const passageLevier = h === 1 ? Math.max(0, Math.min(1, (PILOTE_LEVIER[0] + .09 - A[j + 6]) / .08)) * Math.max(0, Math.min(1, (PILOTE_LEVIER[1] + .18 - A[j + 7]) / .10)) : 0;
     const sansGeste = .30 * (1 - passageLevier);
-    const poleGeste = -.60 + .25 * Math.max(0, Math.min(1, (.190 - Math.abs(A[j + 8])) / .030));
+    const poleGeste = court ? -.08 : -.60 + .25 * Math.max(0, Math.min(1, (.190 - Math.abs(A[j + 8])) / .030));
     const lateral = cote * (sansGeste + (poleGeste - sansGeste) * geste);
     const produit = .40 * ux - uy + lateral * uz;
     let bx = .40 - ux * produit, by = -1 - uy * produit, bz = lateral - uz * produit;
-    // La main haute ramène le coude vers l'intérieur assez tôt pour garder toute la manche sous le jonc.
+    // Sur la colonne courte, ouvrir le coude en braquant pour libérer les branches.
+    // Quand le poignet passe devant le ventre, ouvrir aussi le coude bas.
     const levee = Math.max(0, Math.min(1, (A[j + 7] - (court ? .710 : .75)) / (court ? .070 : .08)));
-    const z = cote * (.190 + .015 * passageLevier - (court ? .160 : .075) * levee * levee * (3 - 2 * levee));
+    const bas = Math.max(0, Math.min(1, (.670 - A[j + 7]) / .125));
+    // Au passage du ponton, rentrer le coude si le poignet est déjà sorti.
+    // Près du centre, conserver la garde du tube de jante jusqu'à la levée.
+    const centre = Math.max(0, Math.min(1, (.177 - cote * A[j + 8]) / .027));
+    const hautGant = Math.max(0, Math.min(1, (A[j + 7] - .762) / .041));
+    const enRetrait = Math.max(0, Math.min(1, (.690 - A[j + 6]) / .05));
+    const ouvertureHaute = court ? .058 + .040 * hautGant * centre - (.066 - .030 * centre * (1 - hautGant)) * enRetrait : -.110;
+    const ouvertureBasse = court ? .037 + .028 * Math.max(0, Math.min(1, (.080 - cote * A[j + 8]) / .046)) : .008;
+    const z = cote * (.170 - .010 * passageLevier + ouvertureBasse * bas * bas * (3 - 2 * bas)
+      + ouvertureHaute * levee * levee * (3 - 2 * levee));
     // Cercle d'intersection des deux longueurs : sa projection latérale est bornée avant
     // de choisir la solution basse, sans basculer sur un autre pôle si la cible z est hors d'atteinte.
     const rayonCercle = Math.sqrt(Math.max(0, haut * haut - avance * avance));
@@ -3203,7 +3345,7 @@
           anglesPiloteProduit(rotation.r, M, source.rep.m); rotation.epoque = V.epoque;
         }
       } else if (e.segment) {
-        selonAxeDans(e.m, AXE); anglesProduit(objet.r, M, e.m);
+        selonAxeDans(e.m, AXE); anglesPiloteProduit(objet.r, M, e.m);
       } else if (e.de !== undefined) {
         const a = e.de, b = e.a;
         AXE[0] = A[b] - A[a]; AXE[1] = A[b + 1] - A[a + 1]; AXE[2] = A[b + 2] - A[a + 2];
@@ -3286,7 +3428,7 @@
   // Pose d'une pièce de l'habitacle : place dans le monde (P : ev.p), rotation de son repère (une fois par pose et par repère)
   function placer(H, e, M, P, sortie) {
     if (e.visible === false) return;
-    const o = e.o, p = e.objet.p, x = o[0] - (e.reculVolant || 0), y = o[1], z = o[2], rep = e.rep;
+    const o = e.o, p = e.objet.p, x = o[0] - (e.recule ? RECUL_ROBE : 0), y = o[1], z = o[2], rep = e.rep;
     p[0] = P[0] + (M[0] * x + M[3] * y + M[6] * z); p[1] = P[1] + (M[1] * x + M[4] * y + M[7] * z); p[2] = P[2] + (M[2] * x + M[5] * y + M[8] * z);
     if (rep !== null && rep.epoque !== H.epoque) { if (H.piloteReel) anglesPiloteProduit(rep.r, M, rep.m); else anglesProduit(rep.r, M, rep.m); rep.epoque = H.epoque; }
     sortie.push(e.objet);
@@ -3367,6 +3509,19 @@
     P[23] = ok ? hi : -1;
     return ok;
   }
+  // Loin des commandes, le bras balaie l'angle le plus important. Allonger
+  // cette partie du trajet et répartir le temps restant entre l'ouverture
+  // des doigts et la prise du levier. La phase de la boîte reste inchangée.
+  // Interpolation cubique monotone, vitesse commune aux deux côtés de chaque nœud.
+  const TEMPS_LEVIER = [0, .037, .106, .14, .171, .19, .219, .258, .295, .329, .390, .433,
+    .556, .594, .643, .667, .700, .740, .783, .827, .880, .907, .977, 1];
+  const PHASE_LEVIER = [0, .10, .24, .285, .31, .32, .33, .34, .35, .36, .39, .44,
+    .64, .67, .69, .70, .71, .72, .73, .74, .77, .80, .94, 1];
+  const PENTES_LEVIER = PHASE_LEVIER.map((v, i, p) => {
+    const pente = j => (p[j + 1] - p[j]) / (TEMPS_LEVIER[j + 1] - TEMPS_LEVIER[j]);
+    if (i === 0 || i === p.length - 1) return pente(i ? i - 1 : 0);
+    return 2 / (1 / pente(i - 1) + 1 / pente(i));
+  });
   // Volant (braquage phi), levier (passage t, grille de départ gA et d'arrivée gB) et mains, d'après H.cle = (phi, t,
   // gAx, gAy, gBx, gBy). lisse(a, b, x) et borner(x, a, b) (voir plus haut) y sont écrits en place, mêmes opérations.
   // Volant : jante gainée, trois branches d'aluminium ajourées, flasque, cache et vis, ruban blanc en haut de la jante.
@@ -3376,7 +3531,15 @@
   // L'ancien cadrage isolé conserve son coude sous l'image. Pendant un changement de rapport, la main droite
   // va au pommeau, s'y pose paume vers le bas, puis revient.
   function majVolant(H) {
-    const cle = H.cle, phi = cle[0], t = cle[1], gAx = cle[2], gAy = cle[3], gBx = cle[4], gBy = cle[5];
+    const cle = H.cle, phi = cle[0], gAx = cle[2], gAy = cle[3], gBx = cle[4], gBy = cle[5];
+    let t = cle[1];
+    if (H.piloteReel && t > 0 && t < 1) {
+      let i = 0;
+      while (t > TEMPS_LEVIER[i + 1]) i++;
+      const dt = TEMPS_LEVIER[i + 1] - TEMPS_LEVIER[i], u = (t - TEMPS_LEVIER[i]) / dt;
+      t = PHASE_LEVIER[i] + (PHASE_LEVIER[i + 1] - PHASE_LEVIER[i]) * u * u * (3 - 2 * u)
+        + dt * u * (1 - u) * ((1 - u) * PENTES_LEVIER[i] - u * PENTES_LEVIER[i + 1]);
+    }
     const cp = Math.cos(phi), sp = Math.sin(phi), J = H.rJante.m;
     for (let k = 0; k < 3; k++) { U[k] = WU[k] * cp + WR[k] * sp; RD[k] = -WU[k] * sp + WR[k] * cp; }
     J[0] = U[0]; J[1] = U[1]; J[2] = U[2]; J[3] = WN[0]; J[4] = WN[1]; J[5] = WN[2];                 // jante : [u, wn, u × wn]
@@ -3406,8 +3569,8 @@
     u = H.piloteReel ? (t - .24) / (.44 - .24) : t / .3; u = u < 0 ? 0 : u > 1 ? 1 : u;
     let u2 = H.piloteReel ? (t - .64) / (.80 - .64) : (t - .65) / (1 - .65); u2 = u2 < 0 ? 0 : u2 > 1 ? 1 : u2;
     const vl = u * u * (3 - 2 * u) * (1 - u2 * u2 * (3 - 2 * u2)), cP = Math.cos(PRISE), sP = Math.sin(PRISE);
-    // Un passage dure .36 s : 36 ms pour déplier les doigts, puis recul doux du poignet avant son trajet.
-    // Au retour, la main rejoint la jante avant de refermer la prise. Les deux vues lisent ces mêmes phases.
+    // Déplier les doigts avant de reculer le poignet. Au retour, rejoindre la jante
+    // avant de refermer la prise. Les deux vues lisent les mêmes phases.
     let ouvrir = t / .10, fermer = (t - .94) / .06, sortir = (t - .10) / .04, rentrer = (t - .90) / .04;
     ouvrir = ouvrir < 0 ? 0 : ouvrir > 1 ? 1 : ouvrir; fermer = fermer < 0 ? 0 : fermer > 1 ? 1 : fermer;
     sortir = sortir < 0 ? 0 : sortir > 1 ? 1 : sortir; rentrer = rentrer < 0 ? 0 : rentrer > 1 ? 1 : rentrer;
@@ -3444,7 +3607,8 @@
         // Quand la prise droite est sous le moyeu, contourner la jante par l'arrière au retour du levier.
         // Les doigts ouverts gardent leur longueur : dans le braquage qui place
         // la main droite en bas, leur retour contourne la jante côté pilote.
-        const reculTrajet = H.piloteReel ? .125 * Math.max(0, sp) : 0, hauteurTrajet = H.piloteReel ? .23 : .15;
+        const reculTrajet = H.piloteReel ? .125 * Math.max(0, sp) + .065 * Math.max(0, -sp) : 0;
+        const hauteurTrajet = H.piloteReel ? .23 - .204 * Math.max(0, sp) + .046 * Math.max(0, -sp) : .15;
         // Courbe du poignet, puis pose du gant autour de ce poignet. La courbe de l'ancien cadrage portait
         // le point de prise : le pivot du gant emportait alors la manchette au travers du pommeau.
         const poignet = main.pivot;
@@ -3459,10 +3623,8 @@
         }
         // La main passe au-dessus et à l'intérieur du pommeau, puis repose sa paume dessus.
         const soX = cibleX + WU[0] * hauteurTrajet + WN[0] * reculTrajet, soY = cibleY + WU[1] * hauteurTrajet + WN[1] * reculTrajet;
-        // Au neutre, le poignet rentre de 13,5 mm au milieu du trajet pour passer à l'intérieur du jonc.
-        // Cette rentrée s'efface quand la prise tourne vers le bas de la jante, dont il faut rester écarté.
-        // Les deux extrémités (prise de jante et paume sur le pommeau) restent inchangées.
-        const soZ = cibleZ + WU[2] * hauteurTrajet + WN[2] * reculTrajet - (H.piloteReel ? .030 * cp * cp + .060*Math.max(0,sp) : 0);
+        // Rentrer sous le jonc suivant l'angle de prise sans déplacer les deux extrémités du trajet.
+        const soZ = cibleZ + WU[2] * hauteurTrajet + WN[2] * reculTrajet - (H.piloteReel ? .030 * cp * cp + .060 * Math.max(0, sp) - .046 * Math.max(0, -sp) : 0);
         gx = gx * (1 - vl) ** 2 + soX * 2 * vl * (1 - vl) + cibleX * vl ** 2; gy = gy * (1 - vl) ** 2 + soY * 2 * vl * (1 - vl) + cibleY * vl ** 2; gz = gz * (1 - vl) ** 2 + soZ * 2 * vl * (1 - vl) + cibleZ * vl ** 2;
         // cockpit-4 : le repère de départ porte déjà −phi ; sans le +phi, la paume restait tournée du braquage au
         // pommeau (91,5° du bas volant à fond)
@@ -3480,11 +3642,12 @@
         }
         // Le poignet s’oriente vers le coude autour de la poignée. La paume
         // reste couchée sur le pommeau tout au long de son déplacement.
-        AXE[0]=0; AXE[1]=1; AXE[2]=0; ANGLE[0]=-.98*vl;
+        AXE[0] = 0; AXE[1] = 1; AXE[2] = 0; ANGLE[0] = -.98 * vl - (H.reculVolant ? 1.24 - .34 * Math.max(0, sp) : .55) * vl * (1 - vl);
         tournerColonnes(F,AXE,ANGLE);
       }
       if (cle[6] && k === cle[7] && cle[8] > 0) {
-        const intensite = cle[8], mouvement = portionGeste(intensite, .42, 1), dehors = portionGeste(intensite, .16, .26), recul = portionGeste(intensite, .26, .44);
+        const intensite = cle[8], mouvement = portionGeste(intensite, .42, 1), dehors = portionGeste(intensite, .16, .26);
+        const recul = H.reculVolant ? portionGeste(intensite, .165, .34) : portionGeste(intensite, .26, .44);
         const releve = portionGeste(intensite, .36, .54);
         ecart = portionGeste(intensite, 0, .16);
         // Depuis la jante abaissée et avancée, dégager le poignet vers le haut et vers le pilote
@@ -3497,25 +3660,35 @@
         let wy = gy + F[1] * poignet[0] + F[4] * poignet[1] + F[7] * poignet[2];
         let wz = gz + F[2] * poignet[0] + F[5] * poignet[1] + F[8] * poignet[2];
         // La main haute est déjà devant la visière : son dégagement ne recule jamais la manchette dans le casque.
-        wx = Math.max(wx, (.780 - ORIGINE_HABITACLE[0]) / K);
+        const departX = H.reculVolant ? (.591 + (.059 + .028 * dehors) * Math.max(0, -k * sp)) + H.reculVolant : .780;
+        wx = Math.max(wx, (departX - ORIGINE_HABITACLE[0]) / K);
         // Poignet à côté du casque, au-dessus du jonc. Une seule main quitte le volant, l'autre garde sa prise.
         // Le salut oscille légèrement, le poing se lève de 8 mm : les modulations s'annulent avec le geste.
         const onde = Math.sin(cle[9] * Math.PI * 6) * mouvement;
-        const cibleX = (.760 - ORIGINE_HABITACLE[0]) / K;
-        const cibleY = (.930 + (cle[6] === 2 ? .008 * onde : 0) - ORIGINE_HABITACLE[1]) / K;
-        const cibleZ = (k * (.240 + (cle[6] === 3 ? .010 * onde : 0)) - ORIGINE_HABITACLE[2]) / K;
+        const cibleX = (H.reculVolant ? .695 + H.reculVolant - ORIGINE_HABITACLE[0] : .760 - ORIGINE_HABITACLE[0]) / K;
+        const cibleY = ((H.reculVolant ? .988 : .930) + (cle[6] === 2 ? .008 * onde : 0) - ORIGINE_HABITACLE[1]) / K;
+        const cibleZ = (k * ((H.reculVolant ? .224 : .240) + (cle[6] === 3 ? .010 * onde : 0)) - ORIGINE_HABITACLE[2]) / K;
         const contour = 4 * mouvement * (1 - mouvement);
+        if (H.reculVolant) {
+          const ouvrirCoude = portionGeste(intensite, .25, .54);
+          wz += (k * .121 / K - wz) * ouvrirCoude;
+          wy += (1 - mouvement) * (.012 - .012 * Math.max(0, k * sp) * (1 - releve)) * recul;
+        }
         // Au braquage, la main basse passe derrière celle restée sur le haut de la jante.
         // Le détour cesse avant la pose haute, pour conserver la garde devant le casque.
         const croisement = Math.max(0, k * phi / VOLANT.course) * (1 - portionGeste(mouvement, .45, .65));
-        wx += (cibleX - wx) * mouvement - (.015 + .040 * croisement) / K * contour;
+        wx += (cibleX - wx) * mouvement - (H.reculVolant ? .026 : .015 + .040 * croisement) / K * contour;
         wy += (cibleY - wy) * mouvement;
-        wz += (cibleZ - wz) * mouvement;
+        wz += (cibleZ - wz) * mouvement + (H.reculVolant ? k * .028 * contour / K : 0);
         // Annuler le braquage avant de redresser la main : matrices orthonormales et poignet fixe sous les doigts.
         ANGLE[0] = phi * mouvement; tournerColonnes(F, WN, ANGLE);
         AXE[0] = 0; AXE[1] = 0; AXE[2] = 1; ANGLE[0] = (Math.PI / 2 + TAU) * mouvement; tournerColonnes(F, AXE, ANGLE);
         AXE[0] = 1; AXE[1] = 0; AXE[2] = 0; ANGLE[0] = -k * Math.atan2(B.main.AXE[2], B.main.AXE[0]) * mouvement; tournerColonnes(F, AXE, ANGLE);
         AXE[0] = 0; AXE[1] = 1; AXE[2] = 0; ANGLE[0] = k * (.42 + (cle[6] === 3 ? .09 * onde : 0)) * mouvement; tournerColonnes(F, AXE, ANGLE);
+        if (H.reculVolant && k * sp > 0) {
+          ANGLE[0] = -k * .67 * (k * sp) * portionGeste(intensite, .16, .40) * (1 - portionGeste(intensite, .48, .70));
+          tournerColonnes(F, AXE, ANGLE);
+        }
         gx = wx - F[0] * poignet[0] - F[3] * poignet[1] - F[6] * poignet[2];
         gy = wy - F[1] * poignet[0] - F[4] * poignet[1] - F[7] * poignet[2];
         gz = wz - F[2] * poignet[0] - F[5] * poignet[1] - F[8] * poignet[2];
@@ -3525,12 +3698,33 @@
         : peau.prises[Math.min(ETAPES_MAIN,Math.round(ecart*ETAPES_MAIN))];
       // La colonne de la coque courte recule mais le levier garde son ancrage.
       // Contourner la jante par son bord droit avant de rejoindre le pommeau.
-      const recul = (H.reculVolant || 0) / K, trajet = k > 0 && recul ? portionGeste(vl, .52, 1) : 0;
-      GC[0] = gx - recul * (1 - trajet);
-      GC[1] = gy;
-      GC[2] = gz + .060 * 4 * trajet * (1 - trajet);
+      const recul = (H.reculVolant || 0) / K, debut = .28 + .12 * cp * cp;
+      const charge = k > 0 && recul ? Math.max(0, Math.min(1, (vl - debut) / (1 - debut))) : 0;
+      const trajet = charge * charge * (3 - 2 * charge);
+      // Retrouver la ligne du levier uniquement sur le dernier tiers du trajet.
+      const contourLevier = k > 0 && H.piloteReel ? (vl * (2 - vl) - portionGeste(vl, .64, 1)) / K : 0;
+      GC[0] = gx - recul * (1 - trajet) - .100 * contourLevier;
+      // Avec la main haute, passer sous le saute-vent avant de descendre sur le levier.
+      const descente = k > 0 && recul ? portionGeste(vl, .37, .71) * (1 - portionGeste(vl, .71, .97)) : 0;
+      // À la sortie de jante, le poignet haut remonte de 20 mm au maximum (vl = 0,1).
+      const lever = k > 0 && recul ? Math.max(0, -sp) * vl * (1 - vl) ** 9 : 0;
+      GC[1] = gy + .51 * lever - (.065 * Math.max(0, -sp) + .022 * cp * cp) * descente;
+      GC[2] = gz + (recul ? .040 : 0) * contourLevier + .046 * 4 * trajet * (1 - trajet) * (1 - .95 * cp * cp * (1 - portionGeste(trajet, .02, .38)));
+      // Le jonc de la coque longue est plus près de la paume à mi-trajet.
+      if (H.piloteReel && !recul && k > 0) GC[2] -= .026 * cp * cp * vl * (1 - vl) * 4;
       localDans(BOUT,F,GC,VERS_A,k);
       if (H.epaule === EPAULE_ROBE) {
+        if (k > 0 && vl > 0 && !cle[6]) {
+          const bord = .151 + (sp > 0 ? -.024 : .033) * sp * sp;
+          const rentree = (.007 + .053 * Math.max(0, -sp) ** 2) * portionGeste(vl, .66, .78);
+          const exces = K * BOUT[2] - (bord - rentree);
+          if (exces > 0) {
+            // Lissage aux deux extrémités. Garder les scalaires dans la boucle de pose.
+            const sortie = Math.min(1, vl / .05), arrivee = Math.max(0, Math.min(1, (vl - .75) / (.985 - .75)));
+            const rappel = exces * exces / (.016 + exces) / K * sortie * sortie * (3 - 2 * sortie) * (1 - arrivee * arrivee * (3 - 2 * arrivee));
+            GC[2] -= rappel; BOUT[2] -= rappel;
+          }
+        }
         // Avant la résolution du coude, dégager la prise de la poitrine.
         // Le poignet passe plus près du corps quand la main droite quitte
         // le volant, mais doit rester à plus de 33 - 27 cm de l'épaule.
@@ -3539,7 +3733,15 @@
         const retrait = k > 0 && !cle[6] ? 1 - portionGeste(z, .110, .152) : 0;
         const ecart2 = (y - EPAULE_ROBE[1]) ** 2 + (z - EPAULE_ROBE[2]) ** 2;
         const rayon = OS_BRAS - OS_AVANT_BRAS + .014;
-        const limite = Math.max(.579 - .049 * retrait, EPAULE_ROBE[0] + Math.sqrt(Math.max(0, rayon * rayon - ecart2)));
+        const arrivee = Math.max(0, Math.min(1, vl / .30)), hauteur = Math.max(0, Math.min(1, (y - .56) / .11));
+        const repli = k > 0 && !cle[6] ? .052 * Math.max(0, -sp) * arrivee * arrivee * (3 - 2 * arrivee) * hauteur * hauteur * (3 - 2 * hauteur) : 0;
+        const bas = Math.max(0, Math.min(1, (.65 - y) / .11));
+        const marge = cle[6] && cle[7] === k ? .021 * portionGeste(cle[8], .18, .34) : Math.max(.049 * retrait, repli);
+        const plancher = .579 - marge + (k > 0 && !cle[6] ? .116 * bas * bas * (3 - 2 * bas) * radial : 0);
+        // Du côté haut, limiter le recul seulement à hauteur et dans la largeur du casque.
+        const visiere = .515 + .130 * Math.max(0, Math.min(1, (y - .745) / .072))
+          * Math.max(0, Math.min(1, (.163 - z) / .073));
+        const limite = Math.max(visiere, plancher, EPAULE_ROBE[0] + Math.sqrt(Math.max(0, rayon * rayon - ecart2)));
         if (x < limite) {
           const avance = (limite - x) / K;
           GC[0] += avance; BOUT[0] += avance;

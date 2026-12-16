@@ -15,11 +15,25 @@ const registres = new Map(), contexte = vm.createContext({ console,
   } } }
 });
 for (const nom of ['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
-  'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js']) {
+  'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'poste/train.js', 'voiture.js']) {
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
 }
 const { main: M, voiture: V } = contexte.BITUME;
 const modele = V.modele({ couleur: [.8, .12, .1], combinaison: [.9, .85, .7], numero: 27 });
+
+test('les trains et passages de roue livrent chaque maillage définitif exactement une fois', () => {
+  // Le registre ci-dessus refuse la deuxième inscription, même si les triangles sont identiques.
+  for (const nom of ['basculeurs','triangles','etriers-freins','suspension-arriere','cardans-arriere','freins-arriere']) {
+    const f = V.FORMES[nom];
+    assert.ok(f.tri.length > 0, nom);
+    assert.equal(registres.get(f.nom), f.tri, nom + ' du train détaillé');
+  }
+  for (const nom of ['caisson-claire','caisson-vive','caisson-bouche','avant-derives','avant-lames','deflecteur']) {
+    const f = V.FORMES['robe-' + nom];
+    assert.ok(f.tri.length > 0, nom);
+    assert.equal(registres.get(f.nom), f.tri, nom + ' après dégagement des roues');
+  }
+});
 
 test('la F1 dessine le maillage des gants de la 205 avec des sommets partagés immuables', () => {
   let references = 0, uniques = 0;

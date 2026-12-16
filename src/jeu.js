@@ -647,7 +647,7 @@
       if (scene) for (const prairie of scene.prairies || []) prairie?.liberer();
       const pub = decor.gradins && fouleActive ? B.public.creer(c, decor, { qualite: ancre, saison }) : null;
       let vuePublic = null;
-      if (pub) try { vuePublic = B.public.vue(rendu, pub); } catch (e) { console.warn('BITUME : public indisponible', e); }
+      if (pub) try { vuePublic = B.public.vue(rendu, pub, { nappes: decor.nappes }); } catch (e) { console.warn('BITUME : public indisponible', e); }
       // plan du circuit pour l'affichage de course, dessiné une fois
       const fond = document.createElement('canvas'); fond.width = fond.height = 220;
       const trace = B.menuArcade.parcoursChronometre(c);
@@ -1107,7 +1107,7 @@
     // d'éclair et d'affichage, le reste vient de la séance. S.vueJ2 reste la référence du joueur 2 (compatibilité).
     const joueursLocauxVoitures = course.voitures.filter(v => v.joueur);
     if (duo) {
-      const creerVue = n => Object.assign(Object.create(S), { indexVue: n, raclement: B.son.creerRaclement(n), camCap: null, regardArriere: false, tete: null, secousse: 0, eclair: 0, lumiere: 1, sol: null, tele: { poste: null, alea: graine32(31 + n + i) },
+      const creerVue = n => Object.assign(Object.create(S), { indexVue: n, etatOmbres: B.ombres.creer(), raclement: B.son.creerRaclement(n), camCap: null, regardArriere: false, tete: null, secousse: 0, eclair: 0, lumiere: 1, sol: null, tele: { poste: null, alea: graine32(31 + n + i) },
         camTransition: B.cameraTransition?.creer() || null,
         distances: new Float64Array(course.voitures.length).fill(-1), vRel: new Float64Array(course.voitures.length),
         visibiliteActeurs: creerVisibiliteActeurs(),
@@ -1121,6 +1121,9 @@
       S.vueJ3 = nbLocaux >= 3 ? creerVue(2) : null;
       S.vueJ4 = nbLocaux >= 4 ? creerVue(3) : null;
     }
+    // Le temps de fondu et la sélection dépendent de la caméra. Créer la
+    // principale en dernier pour que le journal public reste le sien.
+    S.etatOmbres = B.ombres.creer();
     S.nbJoueurs = duo ? nbLocaux : 1;
     S.vuesJoueurs = duo ? [S, S.vueJ2, S.vueJ3, S.vueJ4] : [S];
     S.locaux = course.voitures.filter(v => v.joueur).map(v => v.id);   // voitures conduites ici (une à quatre à l'écran partagé)
@@ -4314,7 +4317,7 @@
     if (retro.principal !== principal) { libererRenduSecondaire(); retro.principal = principal; }
     if (retro.rendu) return Promise.resolve(retro.rendu);
     const creerSecondaire = principal.gpu ? window.FRenderWebGPU.create : (el, options) => Promise.resolve(window.FRender.create(el, options));
-    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, cullRigidEffects: true, indexRegisteredShapes: true, compactTerrainIndices: true,
+    retro.attente = creerSecondaire($('retro-rendu'), { sharedGpu: principal.gpu, cullRigidEffects: true, cullRigidActors: true, indexRegisteredShapes: true, compactTerrainIndices: true,
       msaa: 0, shadowMapScale: 1, reflections: false, sea: false, overlayLighting: 'world', tonemap: principal.stats?.tonemap || 'ferro' }).then(moteur => {
       if (principal !== rendu || principal !== retro.principal || principal.stats.deviceLost) { moteur.dispose(); return null; }
       try {
@@ -4800,7 +4803,6 @@
     return B.voiture.angles(m);
   };
   const tampons = { poses: [], mel: {} };
-  const etatOmbres = B.ombres.creer(); // contact, tuile et pénombre de chaque vue (src/ombres.js)
   let horlogeReelle = 0, dureeImage = 16;
 
   // Objets passés à voiture.js et au moteur, réécrits à chaque image au lieu d'être recréés (ramasse-miettes) :
@@ -4810,7 +4812,7 @@
   const nouvellePose = () => ({ p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, rebond: null, v: 0, etatPneus: null, zonesDegats: null,
     pilote: { volant: 0, rapport: 1, rapportAvant: 1, passage: 1, regime: 0, kmh: 0, alat: 0, along: 0, v: 0, t: 0,
       regard: 0, geste: null, gestePhase: 0, gesteCote: -1, gesteIntensite: 0, passageVisuel: null, dehors: false } });
-  const nouvellesOptions = () => ({ detail: 'complet', roues: undefined, casse: false, plafond: 'complet', rouesDetail: 0 });
+  const nouvellesOptions = () => ({ detail: 'complet', contactSol: 0, roues: undefined, casse: false, plafond: 'complet', rouesDetail: 0 });
   const POSES_RENDU = Array.from({ length: 16 }, nouvellePose), OPTIONS_POSE = Array.from({ length: 16 }, nouvellesOptions);
   const POSE_FANTOME = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0 };
   const ETAT_COCKPIT = { regime: 0, volant: 0, braquage: 0, rapport: 0, kmh: 0, roues: undefined, casse: false, passage: 1, rapportAvant: undefined,
@@ -5538,6 +5540,9 @@
       for (const prise of geometrieGlaces.voitures) prise.cle = -1;
     }
     S.iVoitures0 = sortie.length;   // repères de la liste pour celle des glaces (listeGlace)
+    // Sélectionner les appuis avant la pose pour fondre les disques de
+    // secours selon la force réellement transmise au moteur, par caméra.
+    const ombresVue = B.ombres.preparer(S.etatOmbres, P, cam, poses, co.voitures.length, suivie.id, null, null, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     let ombreDebut = 0, ombreFin = 0; // objets de la voiture filmée dans sortie : sa tuile d'ombre (src/ombres.js)
     for (let k = 0; k < co.voitures.length; k++) {
       // La lentille arrière classique filme la piste et les poursuivants.
@@ -5557,7 +5562,10 @@
       const ev = poseRendu(k, p, RV[k], co.voitures[k].etat, etatsPneus);
       const pilote = remplirPilote(S, k, ev);
       // Hystérésis propre à cette vue : ni la seconde moitié d'écran ni les deux miroirs ne la réécrivent.
-      const rouesDetail = S.detailsRoues[k] = B.voiture.detailRouesPour(B.voiture.distanceRoues2(ev, cam.pos, S.modeles[k]), tanDemi, hauteur, S.detailsRoues[k]);
+      // La voiture filmée conserve le maillage de présentation en Max,
+      // même si le champ ou la position de la caméra changent.
+      const modeleEntier = k === suivie.id && reglages.sansReduction === 'oui';
+      const rouesDetail = S.detailsRoues[k] = modeleEntier ? 0 : B.voiture.detailRouesPour(B.voiture.distanceRoues2(ev, cam.pos, S.modeles[k]), tanDemi, hauteur, S.detailsRoues[k]);
       if (k === suivie.id) ombreDebut = sortie.length;
       if (k === suivie.id && vue === 'cockpit') {
         const et = suivie.etat, atm = S.nature ? S.nature.ambiance.atmosphere : scene.decor.atmosphere, glaceVive = avecGlaces;
@@ -5584,11 +5592,12 @@
       const o = optionsPose(k);
       let plusProches = 0; if (k !== suivie.id) for (let m = 0; m < co.voitures.length; m++) if (m !== suivie.id && m !== k && DIST2_PELOTON[m] < d2) plusProches++;
       const plafondPeloton = k === suivie.id ? null : plusProches < 2 && d2 <= 1024 ? 'complet' : plusProches < 6 ? 'moyen' : 'simple';
-      o.plafond = k === suivie.id ? detailVoiture(d2, tanDemi, hauteur, null) : plusLeger(plafondPeloton, detailVoiture(d2, tanDemi, hauteur, P.palier));
+      o.plafond = modeleEntier ? 'complet' : k === suivie.id ? detailVoiture(d2, tanDemi, hauteur, null) : plusLeger(plafondPeloton, detailVoiture(d2, tanDemi, hauteur, P.palier));
       o.rouesDetail = rouesDetail;
-      o.detail = o.plafond === 'complet' && dx * avX + dz * avZ < -DERRIERE_CAMERA ? 'moyen' : o.plafond;
+      o.detail = !modeleEntier && o.plafond === 'complet' && dx * avX + dz * avZ < -DERRIERE_CAMERA ? 'moyen' : o.plafond;
       o.roues = rouesRendues(co.voitures[k]); o.casse = !!(co.voitures[k].degats && co.voitures[k].degats.casse);
       if (!visible) continue;
+      o.contactSol = ombresVue.appliquees[k];
       const debut = sortie.length, attitude = B.voiture.poser(S.modeles[k], ev, sortie, o);
       // L'eau conserve son propre détail par caméra. La plage ne couvre que la voiture.
       const prise = geometrieGlaces && geometrieGlaces.voitures[k];
@@ -5596,6 +5605,10 @@
       poserEauCarrosserie(S, k, ev, sortie, o.casse ? 'epave' : o.detail, false, attitude,
         d2, tanDemi, hauteur, P.palier);
       if (k === suivie.id) ombreFin = sortie.length;
+    }
+    if (ombresVue.ombreProche) {
+      if (ombreFin > ombreDebut) { ombresVue.ombreProche.debut = ombreDebut; ombresVue.ombreProche.fin = ombreFin; }
+      else ombresVue.ombreProche = null;
     }
     S.iVoitures1 = sortie.length;
     // fantôme du meilleur tour
@@ -5669,13 +5682,19 @@
     const aspectVue = canvas.width / Math.max(1, canvas.height);
     const fovea = vis && opt.foveal ? B.visibiliteRaycast.calculerFovea(vis, c, suivie?.etat, cam, aspectVue) : null;
     if (vis && opt.raycast) B.visibiliteRaycast.occulter(vis, cam, aspectVue, { vue, sousCouvert: sousVoute });
+    if (vuePublic) {
+      vuePublic.fx.nappes = scene.decor.nappes;
+      vuePublic.fx.masqueNappes = opt.raycast ? vis?.masqueNappes : null;
+    }
     const herbe = P.decor.vegetationQualite;
     let herbeActive = true, couverture = P.groundCover, tapisGPU = false;
     if (scene.decor.saison && scene.decor.saison.neige) { herbeActive = false; couverture = { density: [0, 1, 0], distance: [0, 1] }; }
     if (herbeActive && scene.enrichi && !saisonLocale?.neige && (herbe === 'ultra' || (herbe === 'high' && P.palier === 'high')) && rendu.gpu?.device) {
       const i = indexVue(S);
       const prairie = scene.prairies[i] || (scene.prairies[i] = B.herbeGPU.creer(rendu, scene.decor));
-      S.foulePublic = prairie.preparer(S.foulePublic, S.sillage?.sources, meteo, herbe, opt.foveal ? vis?.directionRegard : null, vue === 'cockpit');
+      // Ne pas payer l’amorçage complet pour les vues jetables de la chauffe.
+      const vueReelle = S.type !== 'vitrine' && (!prepa.enCours || prepa.etape === 'image');
+      S.foulePublic = prairie.preparer(S.foulePublic, S.sillage?.sources, meteo, herbe, opt.foveal ? vis?.directionRegard : null, vue === 'cockpit', vueReelle);
       // Le tapis GPU seul dessine les brins en Fine et Extra (mission du 6 décembre 2026) : les brins
       // maillés redondants sont coupés et prairieProche ne garde que le sous-bois par-dessus le tapis.
       tapisGPU = true;
@@ -5708,7 +5727,6 @@
         vues: 1 + (glacesVives(S, vue) ? 2 : 0),
       });
     }
-    const ombresVue = B.ombres.preparer(etatOmbres, P, cam, poses, co.voitures.length, suivie.id, ombreDebut, ombreFin, (S.banc ? S.banc.qualite : reglages.qualite) === 'auto' ? palier.n : -1, horlogeReelle);
     const tDraw = B.mesures.actif ? performance.now() : 0;
     // Le jeu fixe le budget de pixels par séance ; adaptive:false évite de le cumuler avec le réglage de FERRO.
     // La caméra de chaque joueur prépare ses propres branches périphériques. Les glaces et les
@@ -9404,7 +9422,7 @@
       // redonne la courbe de 0.3.38. Les rétroviseurs suivent le moteur principal (creerMoteurRetro) et le verre du
       // saute-vent la courbe de son moteur.
       const tonemap = /[?&]rendu=ferro(?:&|$)/.test(window.location?.search || '') ? 'ferro' : 'agx';
-      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cullRigidEffects: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, prepassMasked: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
+      const optionsRendu = { vehiclePaint: true, skyIrradiance: true, indexRegisteredShapes: true, compactTerrainIndices: true, cullRigidOverlay: true, cullRigidEffects: true, cullRigidActors: true, doubleTrees: true, doubleLeaves: true, cameraRelativeOverlay: true, prepassOpaqueOverlay: true, prepassMasked: true, occludeWorldByOverlay: true, cullRigidSunCasters: true, msaa: 4, shadowMapScale: 2, reflections: true, sea: false, overlayLighting: 'world', ombresPhoto: { tuile: 512, pcss: true }, tonemap };
       // L'interface garde sa définition CSS ; seule la scène Xbox est bornée
       // à 720p, y compris sur TV 4K et après redimensionnement. FSurface applique
       // ce budget avant l'allocation des cibles WebGPU, sans retouche de FERRO.
@@ -9419,6 +9437,7 @@
       gpuModeste = recoMateriel.selection === 'low';
       if (menusFerroview && B.ferroviewUi && B.ferroviewScene && B.ferroviewGeometrie)
         B.ferroviewGeometrie.enregistrer(window.FRender);
+      else B.ferroviewGeometrie?.enregistrerMonoplace?.(window.FRender);
       try {
         const demande = new URLSearchParams(location.search).get('moteur') || 'auto';
         const fournisseurs = { webgl2(c, options) {

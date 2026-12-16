@@ -813,14 +813,20 @@
   }
   // À l'arrêt, les lames ne demandent pas le dégagement de la roue en butée.
   // Profils fermés de l'accueil, en mètres, dans le repère du modèle de course.
-  const accueil = new Map();
+  const accueil = new Map(), surfacesMonoplace = new Map(), carrosseries = new WeakSet();
   function monoplaceAccueil(renderer) {
     const C = B.carene;
-    if (!C || !B.voiture?.FORMES?.['robe-avant-lames']) return;
+    if (!C || !B.voiture?.FORMES?.['robe-avant-lames'] || carrosseries.has(renderer)) return;
+    if (accueil.size) {
+      for (const [shape, triangles] of surfacesMonoplace) renderer.forme(shape, triangles);
+      carrosseries.add(renderer);
+      return;
+    }
     const ajouter = (nom, peau) => {
       const shape = PREFIXE + 'accueil-' + nom;
       const { centre, taille, triangles } = C.normaliser(peau);
       renderer.forme(shape, triangles);
+      surfacesMonoplace.set(shape, triangles);
       accueil.set(nom, { shape, p: centre, s: taille });
     };
     const panneaux = [], chants = [], dessous = [], aile = [], levres = [];
@@ -828,10 +834,10 @@
     // tangence. L'intrados se referme sur le bord de fuite, sans plan noir.
     function lame(profil, seuil) {
       for (const cote of [-1, 1]) {
-        const bord = cote > 0 ? .763 : .840;
+        const bord = .815;
         const point = ([x, y], t) => {
           const z = cote * (.052 + t * (bord - .052));
-          return [x + .044 * (1 - (z / bord) ** 2), y + z * .008, z];
+          return [x + .044 * (1 - (z / bord) ** 2), y + Math.abs(z) * .008, z];
         };
         for (let j = 0; j < profil.length; j++) for (let i = 0; i < 10; i++) {
           const p = profil[j], q = profil[(j + 1) % profil.length];
@@ -850,15 +856,15 @@
       [1.996,.218],[1.964,.227],[1.930,.238],[1.901,.248],
       [1.901,.243],[1.943,.220],[1.976,.203],[1.997,.196]], 9);
     // Dérive de 9 mm, coins arrondis et chant apparent sur toute la hauteur.
-    for (const z of [.766, -.840]) {
-      const bord = [[1.620,.082],[1.626,.081],[2.080,.106],[2.091,.109],[2.098,.116],
-        [2.098,.181],[2.094,.192],[2.085,.202],[2.068,.213],[1.747,.332],
-        [1.736,.334],[1.727,.330],[1.721,.321],[1.616,.091]];
+    for (const z of [.815, -.815]) {
+      const bord = [[1.753,.082],[1.761,.081],[2.080,.106],[2.091,.109],[2.098,.116],
+        [2.098,.181],[2.094,.192],[2.085,.202],[2.068,.213],[1.809,.332],
+        [1.798,.334],[1.789,.330],[1.783,.321],[1.749,.091]];
       const face = (i, dz) => [...bord[i % bord.length], z + dz];
       for (let i = 0; i < bord.length; i++) {
         const a = face(i, -.0045), b = face(i + 1, -.0045), c = face(i + 1, .0045), d = face(i, .0045);
         chants.push([a, b, c], [a, c, d]);
-        panneaux.push([a, [1.856, .172, z - .0045], b]);
+        (z < 0 ? panneaux : dessous).push([a, [1.856, .172, z - .0045], b]);
         (z > 0 ? panneaux : dessous).push([d, c, [1.856, .172, z + .0045]]);
       }
     }
@@ -882,8 +888,7 @@
           const u = Math.max(0, (x - 1.83) / .342), q = u * u;
           const sy = 1 - .09 * q, sz = 1 - .12 * q;
           const hauteur = .015 + .09 * (y - .145);
-          const assiette = x < -1.4 ? 0 : .019;   // l'aileron arrière garde son assiette
-          points.push([x + .035 * q, y + assiette - hauteur * q, z * sz]);
+          points.push([x + .035 * q, y - hauteur * q, z * sz]);
           // Inverse transposée pour ne pas casser le reflet sur le galbe.
           const [nx, ny, nz] = t[i + 3].map((v, k) => v / f.taille[k]);
           const dq = 2 * u / .342;
@@ -893,6 +898,7 @@
       }
       ajouter(nom, tri);
     }
+    carrosseries.add(renderer);
   }
 
   // Appel explicite, avant create(), exclusivement depuis la branche ?menus=ferroview.
@@ -921,6 +927,6 @@
     registres.add(renderer);
     return true;
   }
-  B.ferroviewGeometrie = { pieceAccueil: nom => accueil.get(nom), enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
+  B.ferroviewGeometrie = { pieceAccueil: nom => accueil.get(nom), enregistrerMonoplace: monoplaceAccueil, trianglesMonoplace: shape => surfacesMonoplace.get(shape), enveloppeConvexe, PANNEAUX, CONTOUR, SEGMENTS_TRACE, ILE_SOL, ILE_TRANCHE, ILE_ARBRES, PREFIXE, enregistrer, ruban, jupe, aplatir, axes, cadre, projeter, angles,
     traceCircuit, apercuVoisin, glissieresIle, ileCircuit, presentationCircuit, echantillonnerContour };
 })(globalThis.BITUME = globalThis.BITUME || {});

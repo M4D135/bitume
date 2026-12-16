@@ -1,5 +1,15 @@
 # Provenance du moteur de rendu
 
+BITUME 0.2.522 intègre FERRO 0.3.102 et World 0.4.0. Les ombres de contact partagent le gabarit de l’aileron des vues de présentation et de course. Les contacts des pneus agissent aussi sur la chaussée mouillée, la pénombre reste centrée sur la surface et les reflets du vernis dépendent du galbe de la coque.
+
+BITUME 0.2.521 intègre FERRO 0.3.101 (base locale `f318f18`) et World 0.4.0. Le moteur de la vue principale partage les triangles recto verso compatibles des couronnes et l’indexation de leurs ombres. Le pilote et les rétroviseurs filtrent leurs propres acteurs rigides. Les normales de chaque face, le vent, les transitions, la définition et le MSAA sont conservés. Le reflet mouillé suit les flancs du cockpit. Le générateur et les tests se trouvent dans le dépôt FERRO.
+
+BITUME 0.2.520 intègre FERRO 0.3.100 (base locale `f318f18`) et World 0.4.0. Les groupes de matière 27 ou 26,375 à drapeaux 2 gardent le même programme de lumière avec les constantes de leur lot. La prairie GPU de BITUME anticipe les changements de cadence. Le moteur évite le traitement des touffes maillées déjà hors de portée en couleur.
+
+BITUME 0.2.519 intègre FERRO 0.3.99 (base locale `f318f18`) et World 0.4.0. Les ombres de contact conservent leurs deux portées et leur définition native. Le programme photo ajuste la laque, le cuir, les gouttes et la chaussée mouillée.
+
+BITUME 0.2.518 intègre les 35 modules verrouillés de FERRO 0.3.98 (base locale `f318f18`) et World 0.4.0. Les deux programmes de ciel interpolent les mêmes coins de nuages calculés en entiers. Le champ des étoiles conserve son calcul historique.
+
 BITUME 0.2.514 intègre les 35 modules verrouillés de FERRO 0.3.94 construits le 15/12/2026 sur la base de `240579b` avec modifications locales. La prépasse des découpes allège les échanges entre sommets et fragments. Les feuilles doubles peuvent partager les positions en prépasse. Les empreintes de `FERRO.lock.json` identifient chaque module.
 
 BITUME 0.2.513 intègre les 35 modules verrouillés de FERRO 0.3.93 construits le 15/12/2026 sur la base de `240579b` avec modifications locales. La variante WebGPU de la passe photo pour les lots rigides à teinte lissée concerne notamment le sol et la chaussée. Les empreintes de `FERRO.lock.json` identifient chaque module.

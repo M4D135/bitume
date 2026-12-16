@@ -1,4 +1,4 @@
-// Vérifications de la monoplace (src/voiture.js) : cotes de la 312 T5, roues, braquage, cadrage du cockpit.
+// Vérifications des deux carrosseries, de la géométrie des trains et du cadrage du cockpit.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 const ici = path.dirname(fileURLToPath(import.meta.url));
 createRequire(import.meta.url)(path.join(ici, '..', 'src', 'carene.js'));
 createRequire(import.meta.url)(path.join(ici, '..', 'src', 'main.js'));
+createRequire(import.meta.url)(path.join(ici, '..', 'src', 'pneus.js'));
 createRequire(import.meta.url)(path.join(ici, '..', 'src', 'voiture.js'));
 createRequire(import.meta.url)(path.join(ici, '..', 'src', 'circuit.js'));
 createRequire(import.meta.url)(path.join(ici, '..', 'src', 'conduite.js'));
@@ -18,8 +19,8 @@ function verifier(nom, f) {
   try { f(); compte++; console.log(`ok  ${nom}`); } catch (e) { console.error(`FAIL ${nom}: ${e.message}`); process.exit(1); }
 }
 
-const livree = { couleur: [.86, .1, .08], seconde: [.95, .93, .88], casque: [.95, .93, .88], combinaison: [.95, .93, .88], numero: 27 };
-const mod = V.modele(livree);
+const livree = { robe: 'ancienne', couleur: [.86, .1, .08], seconde: [.95, .93, .88], casque: [.95, .93, .88], combinaison: [.95, .93, .88], numero: 27 };
+const mod = V.modele(livree), courte = V.modele({ ...livree, robe: 'courte' });
 const deg = r => r * 180 / Math.PI;
 
 // Boîte englobante d'une pièce dans le repère de la voiture (rotation comprise).
@@ -28,21 +29,33 @@ function boite(pc) {
   return [0, 1, 2].map(i => { const d = [0, 1, 2].reduce((s, j) => s + Math.abs(m[j][i]) * pc.s[j] / 2, 0); return [pc.o[i] - d, pc.o[i] + d]; });
 }
 
-verifier('cotes de la carrosserie : longueur 4,61 m, largeur 2,12 m, hauteur 1,02 m', () => {
-  const b = mod.corps.filter(p => !p.fx).map(boite);
-  const mini = i => Math.min(...b.map(x => x[i][0])), maxi = i => Math.max(...b.map(x => x[i][1]));
-  // Mission, lot 3 : plaque arrière à x −2.270, son liseré à −2.274 ; nez à 2.340 → longueur 4.614.
-  assert.ok(Math.abs(maxi(0) - mini(0) - 4.61) < .05, `longueur ${(maxi(0) - mini(0)).toFixed(3)}`);
-  assert.ok(Math.abs(maxi(2) - mini(2) - 2.12) < .07, `largeur ${(maxi(2) - mini(2)).toFixed(3)}`);
-  assert.ok(Math.abs(maxi(1) - 1.02) < .03, `hauteur ${maxi(1).toFixed(3)}`);
-  assert.ok(mini(1) > -1e-9, 'rien sous le sol');
+verifier('cotes hors tout des deux carrosseries, moyeux et liserés compris', () => {
+  // 126 CK : du liseré arrière au nez. Robe courte : de la dérive à la quille.
+  // Les moyeux des deux robes dépassent de 10 mm les flancs des pneus arrière.
+  for (const [modele, arriere, avant, hauteur] of [[mod, -2.274, 2.340, 1.049], [courte, -2.140, 2.200, 1.087]]) {
+    const b = modele.corps.filter(p => !p.fx && V.visible(p, false, 0)).map(boite);
+    const mini = i => Math.min(...b.map(x => x[i][0])), maxi = i => Math.max(...b.map(x => x[i][1]));
+    assert.ok(Math.abs(mini(0) - arriere) < .001 && Math.abs(maxi(0) - avant) < .001, `extrémités ${mini(0)} à ${maxi(0)}`);
+    assert.ok(Math.abs(maxi(2) - 1.113) < .001 && Math.abs(mini(2) + 1.113) < .001, `largeur ${maxi(2) - mini(2)}`);
+    assert.ok(Math.abs(maxi(1) - hauteur) < .001, `hauteur ${maxi(1)}`);
+    assert.ok(mini(1) > -1e-9, 'rien sous le sol');
+  }
 });
 
-verifier('empattement 2,70 m, voies 1,70 et 1,615 m, roues posées au sol', () => {
-  const [ag, ad, rg, rd] = V.ROUES;
-  assert.ok(Math.abs(ag.x - rg.x - 2.70) < 1e-9 && Math.abs(ad.z - ag.z - 1.70) < 1e-9 && Math.abs(rd.z - rg.z - 1.615) < 1e-9);
-  for (const w of V.ROUES) {
-    const pneu = mod.corps.find(p => p.roue !== undefined && V.ROUES[p.roue] === w && p.shape.startsWith('bitume-pneu'));
+verifier('empattement de 2,70 m en physique et de 2,37 m à l’image, quatre pneus au sol', () => {
+  // Le train arrière visible avance de 33 cm et s’élargit sans modifier la conduite.
+  const pneus = globalThis.BITUME.pneus;
+  assert.equal(V.ROUES, pneus.ROUES_VUES);
+  for (const [[ag, ad, rg, rd], empattement, voieAr] of [[pneus.ROUES, 2.70, 1.615], [V.ROUES, 2.37, 1.766]]) {
+    assert.ok(Math.abs(ag.x - rg.x - empattement) < 1e-9 && Math.abs(ad.x - rd.x - empattement) < 1e-9);
+    assert.ok(Math.abs(ad.z - ag.z - 1.70) < 1e-9 && Math.abs(rd.z - rg.z - voieAr) < 1e-9);
+  }
+  for (const modele of [mod, courte]) for (const [i, w] of V.ROUES.entries()) {
+    const pneusVus = modele.corps.filter(p => p.roue === i && p.shape.startsWith('bitume-pneu'));
+    assert.equal(pneusVus.length, 1);
+    const [pneu] = pneusVus;
+    assert.deepEqual(pneu.o, [w.x, w.r, w.z]);
+    assert.deepEqual(pneu.s, w.avant ? [.690, .340, .690] : [.738, .440, .738]);
     assert.ok(Math.abs(pneu.o[1] - pneu.s[0] / 2) < 1e-9, 'pneu tangent au sol');
   }
 });
@@ -205,8 +218,15 @@ verifier('valve : elle suit exactement la rotation de sa roue depuis son orienta
 });
 
 verifier('cockpit en carènes : habitacle sans boîte, jante d’un seul tube, pneus à épaules rondes', () => {
-  const habitacle = mod.corps.filter(p => ['goutte', 'goutte-dedans', 'jonc', 'cuve'].some(n => p.shape === V.FORMES[n].nom));
-  assert.ok(habitacle.length >= 4 && habitacle.every(p => p.shape.startsWith('bitume-')), habitacle.map(p => p.shape).join(' '));
+  for (const [modele, formes] of [
+    [mod, ['goutte', 'goutte-dedans', 'jonc', 'cuve-longue']],
+    [courte, ['robe-goutte-claire', 'robe-goutte-vive', 'robe-goutte-dedans', 'robe-jonc', 'cuve']]
+  ]) {
+    for (const nom of formes) {
+      assert.equal(V.FORMES[nom].nom, 'bitume-' + nom);
+      assert.equal(modele.corps.filter(p => p.shape === V.FORMES[nom].nom).length, 1, nom);
+    }
+  }
   const sortie = bord({});
   assert.equal(sortie.filter(m => m.shape === 'bitume-jante').length, 1, 'une seule jante');
   assert.equal(sortie.filter(m => m.shape === 'bitume-planche' || m.shape === 'bitume-casquette').length, 2, 'planche et casquette arrondies');
@@ -239,18 +259,31 @@ verifier('changement de rapport : la main droite va au pommeau, puis revient sur
 // Inverse de la conversion de construction ; aucune transformation entre les vues.
 const apparent = q => q.map((x, i) => (x - V.ORIGINE_HABITACLE[i]) / V.K);
 
+// Bissectrice de la section côté jante sur la branche réellement affichée.
+function angleBranche(branches, axe, droite, haut, cote, rayon) {
+  const sc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], angles = [];
+  for (const p of branches) {
+    const q = p.map((v, i) => v - axe[i]), x = cote * sc(q, droite), y = -sc(q, haut);
+    if (x > .70 * rayon && Math.hypot(x, y) > .97 * rayon) angles.push(Math.atan2(y, x));
+  }
+  assert.ok(angles.length >= 2, 'extrémité de branche visible');
+  return (Math.min(...angles) + Math.max(...angles)) / 2;
+}
+
 verifier('mains : aucun sommet des gants dans les branches de 3 h et 9 h, volant droit ou tourné', () => {
   const { centre: C, rayon: R, inclinaison: tau, course } = V.VOLANT, e = R / .105;
   const wn = [-Math.cos(tau), Math.sin(tau), 0], wu = [Math.sin(tau), Math.cos(tau), 0], wr = [0, 0, 1];
   for (const volant of [0, .6, -1]) {
     const phi = volant * course, u = wu.map((v, k) => v * Math.cos(phi) + wr[k] * Math.sin(phi)), r = wu.map((v, k) => -v * Math.sin(phi) + wr[k] * Math.cos(phi));
     const axe = C.map((v, i) => v - .004 * wn[i]), sc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const pieces = bord({ volant }).filter(m => m.shape.startsWith('bitume-main-'));
+    const sortie = bord({ volant }), pieces = sortie.filter(m => m.shape.startsWith('bitume-main-'));
+    const branches = sommets(sortie.find(m => m.shape === 'bitume-branches')).map(apparent);
     assert.equal(pieces.length, 2, 'une surface continue par main');
     for (const m of pieces) {
       const cote=m.shape.endsWith('-d')?1:-1;
-      const dir=r.map((v,i)=>cote*v*Math.cos(.30)-u[i]*Math.sin(.30));
-      const tangente=u.map((v,i)=>v*Math.cos(.30)+cote*r[i]*Math.sin(.30));
+      const a = angleBranche(branches, axe, r, u, cote, R);
+      const dir = r.map((v, i) => cote * v * Math.cos(a) - u[i] * Math.sin(a));
+      const tangente = u.map((v, i) => v * Math.cos(a) + cote * r[i] * Math.sin(a));
       const dedans = sommets(m).map(apparent).filter(p => {
         const q = p.map((v, i) => v - axe[i]), c = sc(q, dir);
         return c > .028 * e && c < .98 * R && Math.abs(sc(q, tangente)) < .0135 * e && Math.abs(sc(q, wn)) < .003;
@@ -263,8 +296,13 @@ verifier('mains : aucun sommet des gants dans les branches de 3 h et 9 h, volant
 verifier('les deux manches restent présentes : aucune suppression de géométrie pour le cadrage', () => {
   const sortie = bord({}), H = mod.objetsRendu.habitacle;
   for (const main of H.mains) {
-    assert.equal(main.tubes.length, 6); assert.equal(main.boules.length, 6);
-    for (const p of [...main.pieces, ...main.tubes, ...main.boules]) assert.ok(sortie.includes(p.objet));
+    for (const p of main.pieces) assert.ok(sortie.includes(p.objet));
+  }
+  const segments = mod.objetsRendu.pilote.cockpit.pieces.filter(p => p.segment);
+  assert.deepEqual(segments.map(p => p.role), ['bras-0', 'avant-bras-0', 'bras-1', 'avant-bras-1']);
+  for (const p of segments) {
+    assert.ok(sortie.includes(p.objet));
+    assert.equal(p.objet.shape, p.role.startsWith('avant-') ? 'bitume-pilote-avant-bras' : 'bitume-pilote-humerus');
   }
 });
 
@@ -314,6 +352,26 @@ verifier('silhouette : le flanc est fermé derrière la roue avant (voi-1)', () 
   let trous = 0;
   for (let y = .12; y <= .301; y += .02) for (let x = .60; x <= 1.001; x += .02) if (!touche(x, y)) trous++;
   assert.equal(trous, 0, `${trous} points percés à jour entre x 0,60 et 1,00, y 0,12 et 0,30`);
+});
+
+verifier('les deux jupes du fond plat court conservent leurs 15 mm entre les pneus arrière', () => {
+  const f = V.FORMES['robe-fond-plat'];
+  const plancher = courte.corps.find(p => p.shape === f.nom);
+  assert.ok(Math.abs(plancher.s[2] / f.taille[2] - .945) < 1e-9, 'échelle latérale du plancher en course');
+  const points = f.tri.flatMap(t => t.slice(0, 3).map(p => p.map((v, k) => v * f.taille[k] + f.centre[k])));
+  for (const cote of [-1, 1]) for (const [x, bord] of [[-.96, .656], [.96, .740]]) {
+    for (const y of [.082, .112]) {
+      const flancs = points.filter(p => Math.abs(p[0] - x) < 1e-9 && Math.abs(p[1] - y) < 1e-9 && p[2] * cote > 0)
+        .map(p => cote * p[2]);
+      assert.ok(Math.abs(Math.max(...flancs) - bord) < 1e-9);
+      assert.ok(Math.abs(Math.max(...flancs) - Math.min(...flancs) - .015) < 1e-9);
+      if (x < 0) {
+        const pneu = V.ROUES[cote < 0 ? 2 : 3];
+        const bordRendu = cote * plancher.o[2] + bord * plancher.s[2] / f.taille[2];
+        assert.ok(Math.abs(Math.abs(pneu.z) - pneu.l / 2 - bordRendu - .04308) < 1e-9, 'jeu de 43,08 mm au pneu arrière');
+      }
+    }
+  }
 });
 
 verifier('formes libres : chaque triangle est orienté vers l\'extérieur en vraie grandeur (garde rendu-1)', () => {
@@ -400,8 +458,8 @@ verifier('suspension avant : les attaches intérieures touchent la peau de la qu
   const sous = (a, b) => a.map((v, k) => v - b[k]);
   const croix = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const scal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  // 126 CK : la coque avancée (cuve) atteint x = 1,54 ; l'attache avant repose sur la quille et l'arrière sur la cuve.
-  const tris = ['quille', 'cuve'].flatMap(nom => {
+  // La cuve longue de la 126 CK se termine à x = 1,345 m. L'attache avant repose sur la quille.
+  const tris = ['quille', 'cuve-longue'].flatMap(nom => {
     const f = V.FORMES[nom];
     return f.tri.map(t => [0, 1, 2].map(r => [0, 1, 2].map(k => t[r][k] * f.taille[k] + f.centre[k])));
   });
@@ -418,13 +476,19 @@ verifier('suspension avant : les attaches intérieures touchent la peau de la qu
   };
   const g = V.FORMES['triangles'];
   const pts = g.tri.flatMap(t => [0, 1, 2].map(r => [0, 1, 2].map(k => t[r][k] * g.taille[k] + g.centre[k])));
-  const touche = (x, y) => { const anneau = [...new Set(pts.filter(p => Math.abs(p[0] - x) < .012 && Math.abs(p[1] - y) < .012 && p[2] > 0)
+  const touche = (x, y, cote) => { const anneau = [...new Set(pts.filter(p => Math.abs(p[0] - x) < .012 && Math.abs(p[1] - y) < .012 && p[2] * cote > 0)
     .map(p => p.map(v => v.toFixed(6)).join()))].map(s => s.split(',').map(Number));
     assert.ok(anneau.length >= 6, `pas d'attache à x ${x}`);
+    // La distance seule laissait passer une attache entièrement dans le vide.
+    // Les deux faces du tube doivent chevaucher la peau vue depuis l'extérieur.
+    const retraits = anneau.map(p => 1 - frappe([p[0], p[1], cote], [0, 0, -cote]) - Math.abs(p[2])).filter(Number.isFinite);
+    assert.ok(Math.min(...retraits) < 0 && Math.max(...retraits) > 0, `aucun contact à x ${x}, côté ${cote}`);
     return Math.min(...anneau.map(p => Math.min(frappe(p, [0, 0, 1]), frappe(p, [0, 0, -1])))); };
   // le tube d'attache (r 0,011) doit toucher la peau de la quille, sinon il flotte dans l'air
-  assert.ok(touche(1.52, .15) <= .011 + 1e-6, 'attache avant détachée de la quille');
-  assert.ok(touche(1.18, .15) <= .011 + 1e-6, 'attache arrière détachée de la quille');
+  for (const cote of [-1, 1]) {
+    assert.ok(touche(1.52, .25, cote) <= .011 + 1e-6, 'attache avant détachée de la quille');
+    assert.ok(touche(1.18, .15, cote) <= .011 + 1e-6, 'attache arrière détachée de la cuve');
+  }
 });
 
 verifier('rétroviseurs : le proche s\'enfonce plus que le lointain, reflet contenu dans la glace (cockpit-1/5)', () => {
@@ -596,6 +660,8 @@ verifier('trajet au pommeau : les doigts ne traversent ni la jante ni la branche
   const wn = [-Math.cos(tau), Math.sin(tau), 0], wu = [Math.sin(tau), Math.cos(tau), 0], wr = [0, 0, 1];
   const rtube = .0225 * e / 2, sc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const phi = 0, u = wu, r = wr, axe = C.map((v, i) => v - .004 * wn[i]);
+  const branches = sommets(bord({ volant: 0 }).find(m => m.shape === 'bitume-branches')).map(apparent);
+  const a = angleBranche(branches, axe, r, u, 1, R);
   let dansTore = 0, pireTore = 0, dansBranche = 0, dansBoule = 0;
   for (let t = 0; t <= 1.0001; t += .01) {
     const sortie = bord({ volant: 0, passage: t, rapportAvant: 2 });
@@ -607,8 +673,8 @@ verifier('trajet au pommeau : les doigts ne traversent ni la jante ni la branche
       const v = q.map((x, i) => x - C[i]), h = sc(v, wn), rho = Math.hypot(...v.map((x, i) => x - h * wn[i]));
       const d = Math.hypot(rho - R, h);
       if (d < rtube) { dansTore++; pireTore = Math.max(pireTore, rtube - d); }
-      const w = q.map((x, i) => x - axe[i]), c = sc(w,r)*Math.cos(.30)-sc(w,u)*Math.sin(.30);
-      if (c > .028 * e && c < .98 * R && Math.abs(sc(w,u)*Math.cos(.30)+sc(w,r)*Math.sin(.30)) < .0135 * e && Math.abs(sc(w, wn)) < .003) dansBranche++;
+      const w = q.map((x, i) => x - axe[i]), c = sc(w,r)*Math.cos(a)-sc(w,u)*Math.sin(a);
+      if (c > .028 * e && c < .98 * R && Math.abs(sc(w,u)*Math.cos(a)+sc(w,r)*Math.sin(a)) < .0135 * e && Math.abs(sc(w, wn)) < .003) dansBranche++;
       // Rayon réel de la boule : 0,040 / 2 = 0,020 en unités de construction (cf. ligne 226).
       if (Math.hypot(...q.map((x, i) => x - cBoule[i])) < .020) dansBoule++;
     }

@@ -1,8 +1,8 @@
 // Mission Spark SOLS-COCKPIT 10/12/2026 (partie B, cockpit) : les bras du pilote en vue cockpit.
 // Contrats mesurés sur la vraie géométrie de src/voiture.js, pas au jugé :
-//   - os longs humanoïmes : bras 33 cm, avant-bras 27 cm (les 27/29 précédaient étaient trop courts) ;
-//   - avant-bras droit : les six points de la manche suivent le segment manchette (+1,7 cm dans son
-//     axe) → coude articulé ; l'ancien tracé de Bézier en 6 tronçons pliait comme un élastique ;
+//   - longueurs des os du modèle 126CK, bras 33 cm et avant-bras 27 cm ;
+//   - depuis les manches rigides, les sections de la surface suivent le segment coude–poignet.
+//     On relève les anneaux de la pièce rendue et la pénétration réelle sous le gant ;
 //   - distance épaule–poignet sous 0,58 m sur tout le braquage (sinon avancer PILOTE_EPAULES) ;
 //   - dégagements du levier et plis de manche conservés ;
 //   - prise des mains : le poignet reste rigidement attaché à la jante sur tout le braquage.
@@ -20,7 +20,9 @@ for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-h
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', file), 'utf8'), c, { filename: file });
 const V = c.BITUME.voiture;
-const model = V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+// Les cotes POSTE_126CK correspondent à la carrosserie longue. La version courte utilise
+// un axe reculé et une autre géométrie de manches dans le poste de pilotage actif.
+const model = V.modele({ robe: 'ancienne', couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // Distance d'un point au segment [a, b].
@@ -77,77 +79,89 @@ test('distance épaule–poignet sous 0,58 m sur tout le braquage et au passage 
   assert(maxPassage < .58, `passage au levier : ${maxPassage.toFixed(4)} m ≥ 0,58 m`);
 });
 
-test('avant-bras droit : les six points de la manche suivent le segment manchette–coude', () => {
-  // Le dégagement du levier (conservé tel quel) repousse les points intérieurs de la main droite
-  // quand le segment passe dans la boîte du levier ; partout ailleurs, et pour la main gauche,
-  // le segment est strict. La boîte et la garde sont celles du code (PILOTE_LEVIER exporté).
-  const boite = q => {
-    const wx = q[0], wy = q[1], wz = q[2];
-    const lx = Math.max(V.PILOTE_LEVIER[0] - .024 * V.K, Math.min(V.PILOTE_LEVIER[0] + .024 * V.K, wx));
-    const lz = Math.max(V.PILOTE_LEVIER[2] - .017 * V.K, Math.min(V.PILOTE_LEVIER[2] + .017 * V.K, wz));
-    const dx = wx - lx, dy = wy - V.PILOTE_LEVIER[1], dz = wz - lz;
-    return Math.sqrt(dx * dx + Math.max(0, dy) ** 2 + dz * dz);
-  };
+// Le modèle actuel enregistre un seul segment par os. Son axe Y court du coude au
+// poignet et se prolonge de 15 mm sous la manchette. On déduit l'axe des angles envoyés
+// au moteur et les plans de coupe des sommets, indépendamment de l'IK de référence.
+function sectionsManche(h) {
+  const piece = model.objetsRendu.pilote.cockpit.pieces.find(p => p.role === 'avant-bras-' + h);
+  const o = piece.objet, f = V.FORMES['pilote-avant-bras'];
+  assert.equal(o.shape, f.nom);
+  assert.deepEqual(Array.from(o.s), Array.from(f.taille), 'manche sans étirement');
+  const axe = V.euler(...o.r)[1], anneaux = new Map();
+  for (const t of f.tri) for (const v of t.slice(0, 3)) {
+    const y = v[1] * o.s[1] + f.centre[1];
+    if (y < -1e-10) continue; // calotte du coude, en amont du pivot
+    if (!anneaux.has(y)) anneaux.set(y, []);
+    anneaux.get(y).push(v);
+  }
+  return [...anneaux].sort(([a],[b]) => a-b).map(([y, points]) => {
+    for (const k of [0,2]) {
+      const valeurs = points.map(p => p[k] * o.s[k]);
+      assert(Math.abs(Math.max(...valeurs) + Math.min(...valeurs)) < 1e-9, 'centre de section');
+      assert(Math.max(...valeurs) > .03, 'épaisseur réelle du membre');
+    }
+    return Array.from(o.p, (p, k) => p + axe[k] * (y - f.centre[1]));
+  });
+}
+
+test('les sections des deux manches rigides suivent le coude et entrent sous le gant', () => {
   for (const volant of [-1, -.5, 0, .5, 1]) {
     const H = habite(pose(volant));
     for (let h = 0; h < 2; h++) {
-      const main = H.mains[h], A = H.articulations, j = h * 9;
-      const coude = [A[j + 3], A[j + 4], A[j + 5]], poignet = Array.from(main.poignet);
-      const points = main.boules.map(b => Array.from(b.o));
-      // La dernière boule est le coude articulé ; la première, 1,7 cm (construction) entrés dans la
-      // manchette dans son axe ; le premier tronçon garde l'axe de la manchette.
-      assert(dist(points[5], coude) < 1e-9, `manche ${h} à volant ${volant} : la dernière boule n'est pas le coude`);
-      assert(Math.abs(dist(points[0], poignet) - .017 * V.K) < 1e-9, `manche ${h} : l'entrée de manchette n'est pas de 1,7 cm`);
-      const axe = main.tubes[0].rep.m, entree = points[0].map((v, k) => (v - poignet[k]) / (.017 * V.K));
-      for (let k = 0; k < 3; k++) assert(Math.abs(axe[k + 3] - entree[k]) < 1e-9, `manche ${h} : le premier tronçon ne suit pas l'axe de la manchette`);
-      // Prise fermée (naturel 1) : aucun creux. Chaque point intérieur est sur le segment, ou a été
-      // repoussé par le dégagement du levier : il quitte alors le segment vers l'extérieur de la boîte.
-      const rPom = H.pommeau.objet.s[0] * .5;
-      let pousse = false;
-      for (let n = 1; n <= 4; n++) {
-        const t = n / 5;
-        const ideal = points[0].map((v, k) => v + (points[5][k] - v) * t);
-        // Le code prend le rayon du tube suivant (tubes[n + 1] pour ICI n + 1), comme lui.
-        const garde = main.tubes[n + 1].objet.s[0] * .5 + rPom + .007;
-        const dansLaBoite = h === 1 && boite(ideal) < garde;
-        const ecart = versSegment(points[n], points[0], points[5]);
-        if (dansLaBoite) {
-          pousse = true;
-          assert(ecart > 0 && ecart < .13, `main droite à volant ${volant} : repoussement ${ecart.toFixed(4)} m hors budget du levier`);
-          assert(boite(points[n]) >= boite(ideal) - 1e-9, `main droite à volant ${volant} : le repoussement rapproche de la boîte du levier`);
-        } else assert(ecart < 1e-9, `manche ${h} à volant ${volant} : le point ${n + 1} quitte le segment (${ecart.toExponential(2)} m)`);
-      }
-      // Les six tronçons mesurent la longueur de la manche ; sans repoussement, leur somme est exactement
-      // le tracé droit (manchette +1,7 cm → coude) ; avec, elle ne peut que s'allonger.
+      const coude = H.articulations.slice(h*9 + 3, h*9 + 6), poignet = H.mains[h].poignet;
+      const points = sectionsManche(h);
+      assert(points.length >= 14);
+      assert(dist(points[0], coude) < 1e-9);
+      assert(dist(points.at(-2), poignet) < 1e-9);
+      assert(Math.abs(dist(points.at(-1), poignet) - .015) < 1e-9);
       let somme = 0;
-      for (let n = 0; n < 6; n++) somme += dist(n === 0 ? poignet : points[n - 1], points[n]);
-      const droit = dist(points[0], points[5]) + .017 * V.K;
-      assert(somme >= droit - 1e-9, `manche ${h} : tracé plus court que le segment (${somme} < ${droit})`);
-      if (!pousse) assert(Math.abs(somme - droit) < 1e-9, `manche ${h} : tracé non droit (${somme} pour ${droit})`);
+      for (let i = 1; i < points.length; i++) {
+        assert(versSegment(points[i], coude, points.at(-1)) < 1e-9);
+        somme += dist(points[i-1], points[i]);
+      }
+      assert(Math.abs(somme - .285) < 1e-9, 'ni étirement ni repli');
     }
   }
-  console.log('avant-bras : segments droits confirmés aux 5 braquages des deux mains ; repoussements du levier mesurés et bornés (élastique de 27/29 cm corrigé)');
 });
 
-test('plis de manche gardés : maillage plissé et creux doux centré quand la main s\'ouvre', () => {
-  const H = habite(pose(0));
-  for (const main of H.mains) for (const tube of main.tubes)
-    assert(tube.objet.shape === V.FORMES['manche-plis'].nom, 'la manche doit garder son maillage plissé MANCHE_PLI');
-  // Geste « majeur » à la main gauche, intensité médiane : doigts ouverts (naturel 0), la manche
-  // creuse de 1,9 cm (construction) au centre du segment, nul aux deux extrémités. La main gauche
-  // n'a pas de dégagement de levier (réservé à la droite) : le creux est mesuré sans interférence.
-  const HG = habite(pose(0, { geste: 'majeur', gesteCote: -1, gesteIntensite: .5, gestePhase: .5 }));
-  const main = HG.mains[0], points = main.boules.map(b => Array.from(b.o));
-  const a = points[0], b = points[5];
-  for (let n = 1; n <= 4; n++) {
-    const t = n / 5, p = points[n];
-    const segment = a[1] + (b[1] - a[1]) * t;
-    const creux = -.019 * Math.sin(Math.PI * t) * V.K;
-    assert(Math.abs((p[1] - segment) - creux) < 1e-9,
-      `creux du point ${n} : ${((p[1] - segment) / V.K).toExponential(3)} au lieu de ${(-.019 * Math.sin(Math.PI * t)).toExponential(3)} (construction)`);
-    assert(p[1] < segment, `le pli doit creuser vers le bas au point ${n}`);
+test('la main qui s’ouvre garde une manche rigide solidaire du coude et du poignet', () => {
+  const initiale = habite(pose(0)).mains[0].pieces[0].objet.shape;
+  const H = habite(pose(0, { geste: 'majeur', gesteCote: -1, gesteIntensite: .5, gestePhase: .5 }));
+  assert.notEqual(H.mains[0].pieces[0].objet.shape, initiale);
+  const points = sectionsManche(0);
+  assert(dist(points[0], H.articulations.slice(3,6)) < 1e-9);
+  assert(dist(points.at(-2), H.mains[0].poignet) < 1e-9);
+  // Les plis sont sculptés dans la manche du poste photo, contrôlée ci-dessous.
+  // Les anciens six tubes déformés en sinus ont été remplacés par des os rigides.
+  for (const p of points) assert(versSegment(p, points[0], points.at(-1)) < 1e-9);
+});
+
+test('les plis du poste photo restent en relief sur les deux avant-bras', () => {
+  const registres = new Map(), poste = vm.createContext({console,window:{FRender:{
+    forme(nom, tri) { registres.set(nom, tri); }
+  }}});
+  for (const nom of ['carene.js','poste/coque.js','poste/volant.js','poste/gants.js','poste-pilotage.js']) {
+    vm.runInContext(fs.readFileSync(path.join(racine,'src',nom),'utf8'),poste,{filename:nom});
   }
-  console.log('plis : MANCHE_PLI conservé aux 12 tubes ; creux de 1,9 cm (construction) au centre, nul aux extrémités');
+  const m = poste.BITUME.postePilotage.creer({});
+  for (const cote of ['g','d']) {
+    // Pour chaque anneau on suit le sommet le plus éloigné de l'axe du bras.
+    // Les plis en relief locaux survivent même quand le bras reste droit.
+    const rayons = new Map();
+    for (const {o, objet, g} of m.pieces) {
+      if (g.nom !== 'avant-bras-' + cote) continue;
+      for (const t of registres.get(objet.shape)) for (const p of t.slice(0,3)) {
+        const [x,y,z] = p.map((v,k) => o[k]+v*objet.s[k]);
+        if (x < .025 || x > .31) continue;
+        const cle = Math.round(x*1e6);
+        rayons.set(cle,Math.max(rayons.get(cle)||0,Math.hypot(y,z)));
+      }
+    }
+    const profil = [...rayons].sort(([a],[b]) => a-b).map(([,r]) => r);
+    const cretes = profil.filter((r,i) => r > profil[i-1] && r > profil[i+1]);
+    assert(profil.length >= 50, 'maillage du poignet au coude');
+    assert(cretes.length >= 6, 'plis de la manche ' + cote);
+  }
 });
 
 test('prise des mains : poignet rigidement attaché à la jante et ruban de 12 h sur la jante', () => {
@@ -172,14 +186,12 @@ test('prise des mains : poignet rigidement attaché à la jante et ruban de 12 h
 });
 
 test('dégagements du levier conservés : la manche droite ne traverse pas le pommeau au passage', () => {
-  // Balayage du passage (t de 0 à 1) aux braquages extrêmes et au neutre : chaque échantillon de
-  // la polyligne de la manche droite (manchette → 6 points → coude) doit rester hors du pommeau
-  // (sphère du levier) et de la grille ; les points intérieurs sont repoussés par les dégagements.
+  // Même balayage de la grille, neuf échantillons par intervalle entre sections réelles.
   let pire = Infinity, pirePhase = '';
   for (const volant of [-1, 0, 1]) for (let k = 0; k <= 20; k++) {
     const t = k / 20;
     const H = habite(pose(volant, { passage: t, rapportAvant: 2 }));
-    const main = H.mains[1], points = [Array.from(main.poignet), ...main.boules.map(b => Array.from(b.o))];
+    const points = sectionsManche(1);
     const pommeau = Array.from(H.pommeau.o), rayonPommeau = H.pommeau.objet.s[0] * .5;
     for (let n = 0; n < points.length - 1; n++) for (let s = 0; s <= 8; s++) {
       const q = points[n].map((v, i) => v + (points[n + 1][i] - v) * s / 8);

@@ -34,7 +34,7 @@
     return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
-  const peinte = p => (p.mat === 17 || p.mat === 17.125 || p.mat === 16.125) && !p.pilote && !p.tetePilote && p.roue === undefined && !p.fx;
+  const peinte = p => (p.mat === 17 || p.mat === 17.125 || p.mat === 16.125 || p.mat === 15.875) && !p.renfortNez && !p.pilote && !p.tetePilote && p.roue === undefined && !p.fx;
 
   // Même cube unité et mêmes faces que geometry().box du renderer. Seule primitive peinte du modèle courant.
   function boite() {
@@ -54,7 +54,7 @@
     const formes = new Map(Object.values(B.voiture.FORMES).map(f => [f.nom, f.tri]));
     const faces = [], candidates = []; let aire = 0;
     pieces.forEach((p, piece) => {
-      const source = formes.get(p.shape) || (p.shape === 'box' ? BOITE : null);
+      const source = formes.get(p.shape) || B.ferroviewGeometrie?.trianglesMonoplace?.(p.shape) || (p.shape === 'box' ? BOITE : null);
       if (!source) throw new Error('Eau : surface peinte non décrite : ' + p.shape);
       const m = p.m || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], masque = 1 | (moyens.has(p) ? 2 : 0) | (epave.has(p) ? 4 : 0);
       source.forEach((tri, indice) => {

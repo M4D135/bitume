@@ -17,18 +17,25 @@ for (const nom of ['poste/cuve.js', 'poste/cadrans.js', 'poste/volant.js', 'post
   'poste/retroviseurs.js', 'poste/suspension.js', 'poste/pneus.js', 'poste/gouttes.js', 'poste-pilotage.js']) {
   vm.runInContext(readFileSync(new URL('../src/' + nom, import.meta.url), 'utf8'), contexte, { filename: nom });
 }
-const V = contexte.BITUME.voiture, geo = contexte.FRender.shared.geometry(false);
+const V = contexte.BITUME.voiture;
 const modele = V.modele({ couleur: [.82, .12, .08], numero: 27 });
+// Poser aussi la version réellement enregistrée au lancement du jeu. La géométrie
+// des panneaux communs à l'accueil peut différer des formes de repli.
+vm.runInContext(readFileSync(new URL('../src/ferroview-geometrie.js', import.meta.url), 'utf8'), contexte);
+const G = contexte.BITUME.ferroviewGeometrie;
+G.enregistrerMonoplace(contexte.FRender);
+const integre = V.modele({ couleur: [.82, .12, .08], numero: 27 });
+const geo = contexte.FRender.shared.geometry(false);
 const pose = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 0,
   pilote: { volant: 0, rapport: 3, rapportAvant: 3, passage: 1, regime: 8000, kmh: 288 } };
 // 0.2.512 (15/12/2026) : les objets de pose sont partagés d'un appel à l'autre (une table et un poste par voiture).
 // Le contrôle du verre partagé, plus bas, les laisse à sa seconde pose : une liste prise ici au chargement mesurerait
 // la voiture déplacée. Chaque contrôle de vitrage repose donc la voiture à la pose de référence avant de mesurer.
-function vues() {
+function vues(modeleCourant = modele) {
   const exterieur = [], cockpit = [], poste = [];
-  V.poser(modele, pose, exterieur, { detail: 'complet' });
-  V.cockpit(modele, pose, cockpit, pose.pilote);
-  V.cockpit(modele, pose, poste, { ...pose.pilote, poste: true });
+  V.poser(modeleCourant, pose, exterieur, { detail: 'complet' });
+  V.cockpit(modeleCourant, pose, cockpit, pose.pilote);
+  V.cockpit(modeleCourant, pose, poste, { ...pose.pilote, poste: true });
   return { exterieur, cockpit, poste };
 }
 
@@ -46,7 +53,8 @@ function triangles(objet) {
   return faces;
 }
 const unique = (vue, nom) => {
-  const pieces = vue.filter(objet => objet.shape === V.FORMES[nom].nom);
+  const partagee = G.pieceAccueil(nom.replace(/^robe-/, ''))?.shape;
+  const pieces = vue.filter(objet => objet.shape === V.FORMES[nom].nom || objet.shape === partagee);
   assert.equal(pieces.length, 1, nom + ' à son ancrage réel');
   return pieces[0];
 };
@@ -61,6 +69,16 @@ test('la cuve reste sous le capot et le volant derrière le saute-vent au braqua
     assert(triangles(unique(dehors, 'cuve')).flat().every(p => p[1] < .53));
     for (const gant of dehors.filter(o => o.shape.startsWith('bitume-main-gant-')))
       assert(gant.p.every(Number.isFinite));
+  }
+});
+
+test('chaque boîtier extérieur est centré sur l’écartement de sa glace en cockpit', () => {
+  const { exterieur } = vues(integre);
+  const boite = triangles(unique(exterieur, 'robe-retro')).flat();
+  for (const glace of contexte.BITUME.postePilotage.glaces) {
+    const z = boite.filter(p => p[2] * glace.k > 0).map(p => p[2]);
+    assert.ok(z.length);
+    assert.ok(Math.abs((Math.min(...z) + Math.max(...z)) / 2 - glace.c[2]) < .0001);
   }
 });
 
@@ -92,6 +110,7 @@ test('le poste et la vue extérieure partagent le verre, son jonc et le film d�
   }
   const epave = [];
   V.cockpit(modele, pose, epave, { ...pose.pilote, poste: true, casse: true });
+  assert(!epave.some(p => /^(bitume-(pneu-av|matiere-pneu-av|jante-av|moyeu-roue-av|rayons-av|robe-(bras|rotules|fonds)$))/.test(p.shape)));
   assert(!epave.some(p => p.surfaceVerre || p.shape === V.FORMES['robe-jonc-bulle'].nom));
 });
 
@@ -218,8 +237,10 @@ function ecarts(aretes, peau) {
 // posée sur le nez peint (goutte). Formes porteuses : vue de dehors, la peau peinte de la robe, capot vif et museau aux
 // flancs clairs (robe-goutte-vive, robe-goutte-claire ; robe-goutte-dedans en est l'envers sombre, non peint) ; en vue
 // cockpit, la coque du poste (src/poste/coque.js), qui remplace alors la caisse sous le même verre (contrôle ci-dessus).
-for (const [nom, vue] of [['extérieur', 'exterieur'], ['cockpit', 'poste']]) test('continuité du saute-vent sur le nez peint en ' + nom, t => {
-  const v = vues()[vue], bulle = unique(v, 'robe-bulle');
+for (const [version, voiture] of [['repli', modele], ['FerroView', integre]])
+for (const [nom, vue] of [['extérieur', 'exterieur'], ['cockpit', 'poste']]) test('continuité du saute-vent sur le nez peint en ' + nom + ' (' + version + ')', t => {
+  const v = vues(voiture)[vue], bulle = unique(v, 'robe-bulle');
+  if (voiture === integre && vue === 'exterieur') assert.equal(unique(v, 'robe-goutte-claire').shape, G.pieceAccueil('goutte-claire').shape);
   const porteurs = vue === 'exterieur' ? ['robe-goutte-vive', 'robe-goutte-claire'].map(n => unique(v, n))
     : v.filter(o => o.shape.startsWith('bitume-poste-coque-'));
   assert(porteurs.length && bulle.fx && bulle.alpha > 0 && bulle.alpha < 1 && porteurs.every(o => !o.fx),
@@ -282,4 +303,25 @@ test('aucune nappe de verre entre les yeux et les trois cadrans ou les afficheur
   for (const [oeil, piece] of [[V.OEIL, cadrans[0]], [P.OEIL, fonds[0]]])
     assert(verreDevantInstrument(triangles(piece).map(tri => tri.map(p =>
       p.map((x, k) => (x + oeil[k]) / 2))), oeil, piece), 'une nappe à mi-chemin est détectée');
+});
+
+test('le poste reprend les deux roues extérieures, avec rebond, sculpture, changement de pneus et roue détachée', () => {
+  const mod = V.modele({ couleur: [.82, .12, .08], numero: 27, pneus: 'slicks' });
+  assert(V.preparerPneusService(mod));
+  const etatPneus = [0,1,2,3].map(i => ({ usure: .2 + .05*i, salete: .03, graine: i+12 }));
+  const ev = { ...pose, braquage: -.22, roule: 8.27, cap: .31, tangage: -.05, roulis: .06, rebond: [.022,-.031,0,0], etatPneus };
+  const avant = o => /^(bitume-(pneu-av|matiere-pneu-av|fond-sculpture-av|jante-av|moyeu-roue-av|rayons-av|robe-(bras|rotules|fonds)$))/.test(o.shape);
+  for (const monte of ['pluie', 'neige', 'inter', 'slicks']) {
+    assert(V.changerPneus(mod, monte));
+    for (const roues of [undefined, [false,true,false,false]]) {
+      const ext = [], int = [];
+      V.poser(mod, ev, ext, { detail: 'complet', rouesDetail: 0, roues });
+      V.cockpit(mod, ev, int, { ...ev.pilote, poste: true, roues, mouille: .85 });
+      assert(!int.some(o => /^bitume-poste-(pneus|sculpture|suspension)-/.test(o.shape)), 'aucune doublure de maquette');
+      const reference = ext.filter(avant), vue = int.filter(avant);
+      assert.equal(vue.filter(o => o.shape.includes('matiere-pneu-av-' + monte)).length, roues ? 4 : 8);
+      assert.deepEqual(vue, reference, monte);
+      for (let i = 0; i < vue.length; i++) assert.notEqual(vue[i], reference[i], 'pose indépendante');
+    }
+  }
 });

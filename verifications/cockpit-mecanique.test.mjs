@@ -14,7 +14,7 @@ for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-h
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), c, { filename: file });
 const V = c.BITUME.voiture, geometry = c.FRender.shared.geometry(false);
-const model = V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+const model = V.modele({ robe: 'ancienne', couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
 const pose = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 0,
   pilote: { volant: 0, rapport: 3, rapportAvant: 3, passage: 1, regime: 3000, kmh: 0 } };
 const out = []; V.cockpit(model, pose, out, pose.pilote);

@@ -14,7 +14,7 @@ for (const fichier of ['ferro/render-shared.js', 'carene.js', 'main.js', 'world/
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', fichier), 'utf8'), contexte, { filename: fichier });
 const V = contexte.BITUME.voiture, geometrie = contexte.FRender.shared.geometry(false);
-const modele = () => V.modele({ couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
+const modele = () => V.modele({ robe: 'ancienne', couleur: [.82, .12, .08], combinaison: [.88, .84, .72], numero: 27 });
 const copie = o => ({ shape: o.shape, p: Array.from(o.p), s: Array.from(o.s), r: Array.from(o.r),
   mat: o.mat, color: Array.from(o.color), emissive: o.emissive, surface: o.surface });
 const egal = (a, b, contexte) => {
@@ -139,7 +139,7 @@ test('les quatre coins de chaque image rétro coïncident avec la face réelle t
 test('coque commune, buste commun et propre tête seule masquée depuis les yeux', () => {
   const mod = modele(), ev = pose(), exterieur = [], dedans = [];
   V.poser(mod, ev, exterieur); V.cockpit(mod, ev, dedans, { ...ev.pilote, glaceVive: true });
-  for (const nom of ['goutte', 'goutte-dedans', 'jonc', 'bulle-pilote', 'cuve', 'assise-pilote', 'siege-supports', 'pilote-buste']) {
+  for (const nom of ['goutte', 'goutte-dedans', 'jonc', 'bulle-pilote', 'cuve-longue', 'assise-pilote', 'siege-supports', 'pilote-corps', 'pilote-bottines']) {
     const shape = V.FORMES[nom].nom, a = exterieur.find(o => o.shape === shape), b = dedans.find(o => o.shape === shape);
     assert.ok(a && b, 'forme commune : ' + nom); egal(copie(a), copie(b), nom);
   }

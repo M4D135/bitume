@@ -16,7 +16,7 @@
   // à défaut, avec la portée). Ce score est continu quand les voitures se doublent : une voiture n'entre jamais dans
   // la liste ni n'en sort d'un coup, et un échange de places dans la liste ne change aucune force.
   const ECART = 6;
-  // Part de la variation appliquée par préparation et seuil de fin du fondu.
+  // Part de la variation à 60 images par seconde et seuil de fin du fondu.
   const LISSAGE_CONTACT = .15, FORCE_MIN = 1e-3;
   // Caisse de la 312 T5 vue par l'occlusion : ellipsoïde de 4,2 × 0,68 × 1,26 m, centre 10 cm en arrière du milieu
   // des essieux et 38 cm au-dessus du sol (fond plat à 4 cm). Roues : celles de src/voiture.js.
@@ -53,7 +53,7 @@
       ombreProche: null, penombre: null,
       score: new Float64Array(16), pris: new Uint8Array(16), rang: new Int32Array(PLACES + 1), axes: new Float64Array(6),
       axesSuivie: new Float64Array(6),
-      forces: new Float32Array(16),
+      instant: -1, forces: new Float32Array(16), appliquees: new Float32Array(16),
       journal: { niveau: new Int8Array(JOURNAL), ombres: new Uint8Array(JOURNAL), t: new Float64Array(JOURNAL), tete: 0, compte: 0, cle: null },
       carte: null,
     };
@@ -73,7 +73,8 @@
 
   // Six vec4 par voiture, dans l'ordre que lit FERRO : centre de la caisse et force ; axe avant et demi-longueur ; axe
   // haut et demi-hauteur ; demi-largeur, hauteur du centre, essieux avant et arrière (depuis le centre) ; rayon,
-  // demi-voie et demi-largeur des roues avant ; idem à l'arrière. La force (b[o + 3]) est écrite par l'appelant : une
+  // demi-voie et demi-largeur des roues avant, puis arrière. Les derniers
+  // champs indiquent le centre de la lame avant et sa demi-envergure. La force (b[o + 3]) est écrite par l'appelant : une
   // fonction appelée à chaque image ne reçoit pas de nombre à virgule calculé (hors ligne, il serait mis en boîte).
   function ecrire(b, o, p, A, R) {
     b[o] = p.x + A[0] * CAISSE_X + A[3] * CAISSE_Y; b[o + 1] = p.y + A[1] * CAISSE_X + A[4] * CAISSE_Y;
@@ -81,8 +82,8 @@
     b[o + 4] = A[0]; b[o + 5] = A[1]; b[o + 6] = A[2]; b[o + 7] = DEMI_LONGUEUR;
     b[o + 8] = A[3]; b[o + 9] = A[4]; b[o + 10] = A[5]; b[o + 11] = DEMI_HAUTEUR;
     b[o + 12] = DEMI_LARGEUR; b[o + 13] = CAISSE_Y; b[o + 14] = R[0].x - CAISSE_X; b[o + 15] = R[2].x - CAISSE_X;
-    b[o + 16] = R[0].r; b[o + 17] = Math.abs(R[0].z); b[o + 18] = R[0].l / 2; b[o + 19] = 0;
-    b[o + 20] = R[2].r; b[o + 21] = Math.abs(R[2].z); b[o + 22] = R[2].l / 2; b[o + 23] = 0;
+    b[o + 16] = R[0].r; b[o + 17] = Math.abs(R[0].z); b[o + 18] = R[0].l / 2; b[o + 19] = 2.015 - CAISSE_X;
+    b[o + 20] = R[2].r; b[o + 21] = Math.abs(R[2].z); b[o + 22] = R[2].l / 2; b[o + 23] = .815;
   }
 
   // Voiture de présentation immobile. Même volume que sur la grille,
@@ -98,6 +99,7 @@
 
   // P : profil résolu de l'image (P.palier, P.effets.ombres) ; cam : caméra de la vue ; poses : poses interpolées des
   // voitures (x, y au sol, z, cap, tangage, roulis) ; n : nombre de voitures ; suivie : indice de la voiture filmée ;
+  // Bornes nulles si la liste est construite après la sélection des contacts.
   // [debut, fin) : ses objets dans la liste donnée à rendu.draw ; niveau : niveau de la qualité Auto (−1 hors Auto) ;
   // t : horloge (s), pour le journal. Rend O : O.contacts, O.ombreProche (ou null) et O.penombre (ou null).
   function preparer(O, P, cam, poses, n, suivie, debut, fin, niveau, t) {
@@ -107,10 +109,17 @@
     if (O.score.length < n) {
       O.score = new Float64Array(n * 2); O.pris = new Uint8Array(n * 2);
       const forces = new Float32Array(n * 2);
-      forces.set(O.forces); O.forces = forces;
+      forces.set(O.forces); O.forces = forces; O.appliquees = new Float32Array(n * 2);
     }
+    // Dès la grille, asseoir les véhicules sans superposer des disques à une
+    // ombre qui apparaîtrait en retard. Ensuite le fondu dure le même temps
+    // à 12 et 60 i/s. Borner le rattrapage après une suspension de la fenêtre.
+    const dt = t - O.instant;
+    const gain = O.instant < 0 ? 1 : dt > 0 ? 1 - Math.pow(1 - LISSAGE_CONTACT, Math.min(.1, dt) * 60) : LISSAGE_CONTACT;
+    O.instant = Number.isFinite(t) ? t : 0;
     const forces = O.forces;
     forces.fill(0, n);
+    O.appliquees.fill(0);
     const sc = O.score, pris = O.pris, rang = O.rang, A = O.axes, b = O.contacts.boites;
     const masquee = cam.regardArriere ? suivie : -1;
     const ex = cam.pos[0], ey = cam.pos[1], ez = cam.pos[2], vx = Math.sin(cam.yaw || 0), vz = -Math.cos(cam.yaw || 0);
@@ -139,7 +148,7 @@
     for (let i = 0; i < n + retenues && nombre < PLACES; i++) {
       const dejaVisible = i < n;
       const k = dejaVisible ? i : rang[i - n];
-      // Une autre vue peut voir cette voiture au même instant. Elle conserve son fondu.
+      // En regard arrière, conserver la force pour le retour en vue de face.
       if (k === masquee) continue;
       const retenue = pris[k] !== 0;
       if (dejaVisible ? forces[k] === 0 : !retenue) continue;
@@ -148,22 +157,22 @@
       if (!Number.isFinite(s)) { forces[k] = 0; continue; }
       const cible = retenue ? (1 - lisse(PLEINE, PORTEE, s)) * borne01((dehors - s) / ECART) : 0;
       let force = forces[k] ?? 0;
-      force += (cible - force) * LISSAGE_CONTACT;
+      force += (cible - force) * gain;
       forces[k] = cible === 0 && force < FORCE_MIN ? 0 : force;
       if (forces[k] === 0) continue;
       const p = poses[k], o = nombre * FLOTTANTS;
       const estSuivie = k === suivie;
       ecrire(b, o, p, axes(estSuivie ? O.axesSuivie : A, p), R);
       if (estSuivie) axesSuivieCalcules = true;
-      b[o + 3] = forces[k]; nombre++;
+      O.appliquees[k] = b[o + 3] = forces[k]; nombre++;
     }
     const c = O.contacts, r = ombres ? AVEC_OMBRES : SANS_OMBRES;
-    const alpha = c.ambiance === 0 ? 1 : LISSAGE_CONTACT;
+    const alpha = gain;
     c.soleil += (r[1] - c.soleil) * alpha;
     c.exposant += (r[2] - c.exposant) * alpha;
     c.nombre = nombre; c.ambiance = r[0]; c.marge = r[3];
 
-    const ps = ombres && suivie >= 0 && suivie !== masquee && fin > debut ? poses[suivie] : null;
+    const ps = ombres && suivie >= 0 && suivie !== masquee && (debut === null || fin > debut) ? poses[suivie] : null;
     if (ps && Number.isFinite(ps.x)) {
       const As = O.axesSuivie;
       if (!axesSuivieCalcules) axes(As, ps);

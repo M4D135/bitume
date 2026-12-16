@@ -17,7 +17,7 @@
   // Objectif des maquettes : la voiture est nette de la dérive avant à l'aileron arrière, la forêt part en disques dorés derrière
   // elle, les creux se ferment en noir et la lumière vive déborde un peu. Distances en mètres, flous en fraction de hauteur.
   const OPTIQUE = Object.freeze({
-    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0035, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .018, courbe: .13, saturation: 1.045, grain: .010 }),
+    accueil: Object.freeze({ net: [3.2, 9.2], lointain: .0036, avant: .0018, contact: { force: 1.12, court: .075, ample: .44, limite: 60 }, halo: .0095, courbe: .128, saturation: 1.05, grain: .014 }),
     pilotage: Object.freeze({ net: [4.0, 10.6], lointain: .0032, avant: .0030, contact: { force: 1, court: .06, ample: .42, limite: 60 }, halo: .012, courbe: .15, saturation: 1.03, grain: .012 }),
     conditions: Object.freeze({ net: [3.6, 10.2], lointain: .0019, avant: .004, contact: { force: 1, court: .064, ample: .45, limite: 14 }, halo: .024, courbe: .085, saturation: 1.06, grain: .015 }),
     // Circuit : la maquette du tracé est posée devant une forêt entièrement hors de la mise au point.
@@ -156,17 +156,7 @@
       }
       if (!volumeDisponible) return o;
       const nom = String(o.shape).replace(/^bitume-/, '');
-      const piece = nom.replace(/^robe-/, '');
-      const volume = nom.startsWith('robe-') && G().pieceAccueil?.(piece);
-      if (volume) Object.assign(o, volume);
-      else if (nom.startsWith('robe-') && !/^(aile-|brides|goujons|fonds|fond-plat)/.test(piece)) {
-        // La coque et ses accessoires remontent ensemble de 19 mm. Les roues
-        // restent en contact avec la route et le train suit le châssis.
-        o.p[1] += .019;
-      }
-      // Le train droit de la vue de face était décalé de 55 mm. Replacer
-      // tout le moyeu avec sa gomme pour garder l'axe des jantes au centre.
-      if (o.p[2] < -.60 && /^(pneu|jante|rayons|moyeu-roue)-av/.test(nom)) o.p[2] += .026;
+      const piece = nom.replace(/^(robe-|ferroview-accueil-)/, '');
       const roue = /^pneu-(av|ar)$/.exec(nom);
       if (roue) {
         // La gomme neuve réutilise la partition native. Les nervures latérales
@@ -186,9 +176,8 @@
       if (piece === 'jonc-bulle') o.mat = 17.375;
       if (piece === 'avant-lames') {
         o.mat = 16.125; o.color = [.396, .331, .33];
-        const bord = G().pieceAccueil?.('avant-levres');
-        if (bord) return [o, { ...o, ...bord, mat: 17.375, color: [.486, .391, .338] }];
       }
+      if (piece === 'avant-levres') { o.mat = 17.375; o.color = [.486, .391, .338]; }
       if (piece === 'avant-fente') { o.mat = 7; o.color = [.092, .081, .070]; }
       if (piece === 'avant-derives') { o.mat = 7; o.color = [.564, .471, .443]; }
       if (piece === 'caisson-claire') { o.mat = 17; o.color = [.81, .684, .613]; }
@@ -199,6 +188,27 @@
       if (piece === 'arceau') o.color = [.063, .056, .049];
       if (piece === 'retro') { o.mat = 17; o.color = [.95, .045, .022]; }
       return o;
+    });
+  }
+
+  // En contre-jour sur l'accueil, la lèvre métallique reçoit directement
+  // le soleil. Réserver son éclat au chant et garder la peinture satinée.
+  // Les pièces inchangées restent celles de la voiture d'exposition.
+  function finitionsAccueil(objets) {
+    return objets.map(o => {
+      switch (o.shape) {
+        case 'bitume-ferroview-accueil-avant-lames':
+          return { ...o, mat: 7, color: [.912, .861, .94] };
+        case 'bitume-ferroview-accueil-avant-levres':
+          return { ...o, mat: 17.375, color: [.32, .254, .246] };
+        case 'bitume-ferroview-accueil-avant-fente':
+          return { ...o, color: [.074, .059, .053] };
+        case 'bitume-robe-bulle':
+          // Le verre fumé laisse deviner l'appuie-tête sans refléter la
+          // clairière une deuxième fois sur la surface transparente.
+          return { ...o, mat: 7, alpha: .77, color: [.223, .223, .282] };
+        default: return o;
+      }
     });
   }
 
@@ -986,7 +996,7 @@
       // La diffusion est maximale sur l’axe d’une trouée. Cinq lames
       // imbriquées à chaque ouverture atténuent les bords et les extrémités.
       // Six ouvertures gardent les trente instances de la scène initiale.
-      const intensite = ecran === 'titre' ? .045 : .066;
+      const intensite = ecran === 'titre' ? .036 : .066;
       for (const [a,b,largeur,debut,gain] of [
         [-2.7,-1.34,.73,15,.53], [-2.8,-1.76,.39,15,.78], [-2.4,-1.85,.94,12,1],
         [-2.1,-1.95,.35,14,.62], [-1.77,-2.14,.68,13,.83], [-.91,-2.6,.57,16,.47],
@@ -1110,7 +1120,7 @@
               // La carrosserie et ses matériaux restent ceux de Fusée. La
               // livrée ne demande que les pigments : coque claire, plaques rouges.
               modele = B.voiture.modele({ couleur: [.84, .055, .030], seconde: [.66, .625, .575], casque: [.90, .91, .92], combinaison: [.84, .075, .025], pneus: 'slicks', robe: 'exposition' }, { peintureSRVB: true });
-              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0 });
+              B.voiture.poser(modele, etatVoiture, voiture, { detail: 'complet', rouesDetail: 0, contactSol: contacts ? 1 : 0 });
               B.ferroviewVoiture?.appliquer(voiture);
               // La robe porte ses propres rétroviseurs. Retirer le boîtier,
               // la patte et le miroir d’origine ensemble de chaque côté.
@@ -1120,22 +1130,16 @@
                 if (pieces.length !== 3) continue;
                 for (const o of pieces) o.sousCapot = true;
               }
-              // Train arrière de la maquette : roues de 74 cm, plus écartées, essieu avancé d'un tiers de mètre. Les pièces qui s'y
-              // rattachent avancent avec lui ; la ligne haute d'échappement, invisible sur le modèle, n'est pas posée.
+              // Le train garde les quatre mêmes appuis que la voiture en
+              // mouvement. Seules les pièces cachées sous la tôle sont omises.
               for (const o of voiture) {
-                if (/bitume-(quille|fleche)$/.test(o.shape)) { o.sousCapot = true; continue; }
-                // La roue avant droite est un peu plus écartée et plus étroite sur l'image.
-                if (/(pneu|jante|rayons|moyeu-roue|poussiere)/.test(o.shape) && o.p[0] - etatVoiture.p[0] > 1.2 && o.p[2] - etatVoiture.p[2] < -.6) { o.p = [o.p[0], o.p[1], o.p[2] - .055]; o.s = [o.s[0], o.s[1] * .88, o.s[2]]; }
-                const nom = String(o.shape), x = o.p[0] - etatVoiture.p[0], y = o.p[1] - etatVoiture.p[1], z = o.p[2] - etatVoiture.p[2];
-                // Sur les maquettes, la coque cache entièrement la roue arrière droite.
-                if (/(pneu|jante|rayons|moyeu-roue|poussiere|valve)/.test(nom) && x < -1 && z < -.6) { o.sousCapot = true; continue; }
-                if (/echappements-(hauts|interieurs|levres)/.test(nom)) { o.sousCapot = true; continue; }
+                if (/bitume-(quille|fleche|echappements-(hauts|interieurs|levres))$/.test(o.shape)) o.sousCapot = true;
               }
               // Le vernis (17,125) étale le soleil rasant sur tout le flanc et délave la livrée ; la peinture garde le reflet net.
               for (const o of voiture) {
                 const nom = String(o.shape), avance = o.p[0] - etatVoiture.p[0], haut = o.p[1] - etatVoiture.p[1];
                 // Le volant et la planche de bord se trouvent sous le capot prolongé de la robe : on ne les pose pas.
-                if (!/robe-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
+                if (!/robe-|ferroview-accueil-|retro/.test(nom) && avance > .85 && avance < 1.36 && o.s[0] < 1 && haut + o.s[1] / 2 > .55 && Math.abs(o.p[2] - etatVoiture.p[2]) < .26) o.sousCapot = true;
                 if (o.mat === 17.125) { o.mat = 17; o.vernisFerroview = true; }
                 // Jante de magnésium poli : le fond du barillet renvoie le sol, le jonc et l'écrou accrochent la lumière.
                 if (/^bitume-jante-(av|ar)/.test(nom)) { o.mat = 17.375; o.color = [.056, .044, .032]; }
@@ -1163,7 +1167,10 @@
             const pluie = !!(conditionsVisibles && meteo?.pluie > 0 && !meteo.precipitationsNeige);
             // Les précipitations animent le décor. La partition des roues et des
             // pigments reste fixe, sans allocations par image sous la pluie.
-            if (modele) liste.push(...(exposition[+pluie] ||= monoplaceExposition(voiture, pluie)));
+            if (modele) {
+              const auto = exposition[+pluie] ||= monoplaceExposition(voiture, pluie);
+              liste.push(...(ecran === 'titre' ? (exposition[2] ||= finitionsAccueil(auto)) : auto));
+            }
           }
         } else camera.overlayNear = Math.min(camera.overlayNear || camera.near || .04, .008);
         ileEnAttente = null;

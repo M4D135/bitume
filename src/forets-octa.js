@@ -386,6 +386,7 @@ fn reflet(n:vec3f,vue:vec3f,l:vec3f,r:f32,f0:vec3f)->vec3f {
     const fx = {
       lotsTransition,
       gpuShadow(p, v) { return precedent?.gpuShadow?.(p, v); },
+      gpuPrepare(p, v) { precedent?.gpuPrepare?.(p, v); },
       gpuColor(p, v) {
         const autre = precedent?.gpuColor?.(p, v); if (!mesure.arbres) return autre;
         Object.assign(base, {skyTop: v.cielHaut, skyBottom: v.cielBas, ambient: v.ambiance, sunColor: v.couleurSoleil,

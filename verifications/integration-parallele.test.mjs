@@ -332,7 +332,7 @@ const fabrique = new Function('B', 'canvas', 'reglages', 'estTactile', `
   ${extraire('cameraCockpit')}
   return cameraCockpit;
 `);
-const mod = V.modele({ couleur: [.8, .12, .1], numero: 27 });
+const mod = V.modele({ robe: 'ancienne', couleur: [.8, .12, .1], numero: 27 });
 const ev = { p: [0, 0, 0], cap: 0, tangage: 0, roulis: 0, braquage: 0, roule: 0, v: 0,
   pilote: { volant: 0, rapportAvant: 3, rapport: 3, passage: 1, regime: 3000, kmh: 0 } };
 const et = { alat: 0, along: 0, volant: 0, v: 0, surface: 'route' };

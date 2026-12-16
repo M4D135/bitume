@@ -135,6 +135,28 @@ test('le cuir mat, la patine et le lustre du volant restent distincts sans lumi�
   assert(volant.every(p => !p.emissive && p.color.every(c => c > 0 && c < .25)));
 });
 
+test('la laque et ses perles gardent la chromaticité de la livrée extérieure jusque dans les tons sombres', () => {
+  const lineaire = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const rouge = P.creer({ couleur: [1, 0, 0], seconde: [.9, .88, .8] });
+  const k = rouge.pieces.findIndex(({ objet: o }) => o.mat === 17.125 && o.shape.startsWith('bitume-poste-coque-') && o.color[1] === 0);
+  assert.ok(k >= 0);
+  for (const couleur of [[.86, .10, .08], [.03, .15, .95], [0, 0, 0]]) {
+    const h = P.creer({ couleur, seconde: [.9, .88, .8] });
+    const teinte = h.pieces[k].objet.color, m = Math.max(...couleur);
+    assert.ok(teinte.every(Number.isFinite));
+    assert.ok(Math.abs(Math.max(...teinte) - .76 * m) < 1e-10);
+    for (let j = 0; j < 3; j++) assert.ok(Math.abs(teinte[j] * lineaire(m) - .76 * m * lineaire(couleur[j])) < 1e-10);
+    assert.ok(h.perles.some(({ objet: o }) => o.mat === 19.375 && o.color.every((v, j) => Math.abs(v - (.006 + .92 * teinte[j])) < 1e-10)));
+  }
+});
+
+test('la face satinée des branches et le moyeu gardent de la marge pour les reflets des chanfreins', () => {
+  const volant = P.creer({}).pieces.map(p => p.objet).filter(o => o.shape.startsWith('bitume-poste-volant-'));
+  const pic = mat => Math.max(...volant.filter(o => o.mat === mat).map(o => o.color[0]));
+  const poli = pic(17.375);
+  for (const mat of [1.375, 1.4375]) assert.ok(pic(mat) > .4 * poli && pic(mat) < .7 * poli);
+});
+
 test('chaque glace renvoie son côté de piste et les deux couvrent le poursuivant', () => {
   for (const glace of Object.values(P.glaces)) {
     const d = glace.c.map((q, i) => q - P.OEIL[i]), l = Math.hypot(...d);
@@ -155,6 +177,25 @@ test('les trois fonds de cadran gardent chacun leur propre centre de réflexion'
     assert.ok(p.shape.startsWith('bitume-poste-cadrans-'));
     assert.ok(!p.emissive && p.s[1] > .035 && p.s[1] < .11);
   }
+});
+
+test('les trois lunettes et les cinq vis gardent leur relief sans film de gomme sur les instruments', () => {
+  const pieces = P.creer({}).pieces.map(p => p.objet).filter(o => o.shape.startsWith('bitume-poste-cadrans-'));
+  const sources = B.poste.cadrans.creer({});
+  const nombre = (liste, compter) => liste.reduce((s, p) => s + compter(p), 0);
+  const emis = liste => nombre(liste, o => formes.get(o.shape).length);
+  const prevus = re => nombre(sources.filter(p => re.test(p.nom)), p => p.tri.length);
+  assert.equal(emis(pieces), prevus(/./));
+  assert.ok(pieces.length <= 16 && pieces.every(o => o.mat !== 7 && o.mat !== 7.25));
+  const anneaux = pieces.filter(o => o.mat === 17.375).sort((a,b) => b.s[1] - a.s[1]);
+  assert.equal(anneaux.length, 2);
+  assert.equal(emis([anneaux[0]]), prevus(/^tours-lunette$/));
+  assert.equal(emis([anneaux[1]]), prevus(/^(eau|huile)-lunette$/));
+  assert.ok(anneaux[0].color.every((v,k) => v > anneaux[1].color[k]));
+  const vis = pieces.filter(o => o.mat === 1.375);
+  assert.equal(emis(vis), prevus(/-tete$/));
+  assert.equal(emis(pieces.filter(o => o.mat === 7.375)), prevus(/^planche-grain/));
+  assert.ok([...vis, ...anneaux].every(o => !o.emissive));
 });
 
 test('les deux poignets restent emboîtés dans les manchettes au braquage et au changement de rapport', () => {

@@ -229,16 +229,21 @@ test('branchement : pilote masqué, vues de bord dehors, boule de feu, voiture s
 // (node:24.24.0), empreinte identique au « actual » de la CI (run 48685140606), et diagnostic image par image
 // (docs/reprise/rapports/x3-ejection-piste-20261210/DIAGNOSTIC-ARCHITECTURE.md). Le garde reste exact : une
 // référence enregistrée par architecture, comparée bit à bit ; une autre architecture doit enregistrer les siennes.
+// Référence renouvelée sur 6bdfa240 (0.2.517), Node 24.18.0 arm64 et x64. La 0.2.501
+// (f3514771) dessinait trois volumes de casque. La 0.2.517 recalcule leurs centres et
+// dimensions et ajoute joint et attaches. Avec les trois seules anciennes boîtes dans
+// B.voiture.FORMES, les quatre arrêts retrouvent les empreintes exactes de f3514771.
+// La comparaison qui suit inclut toutes les pièces du nouveau casque à chaque image.
 const EMPREINTES_BOX = [
-  { feu: 1, k: 2, duree: 12, type: null, sha: { arm64: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a', x64: 'c5f4e8eabcab4675a76f806d749cb40962c8828118fb44c11055ecc37e958968' } },
-  { feu: .45, k: 5, duree: 12, type: null, sha: { arm64: 'cdaf97446357a02eeb13ac50eaa7e00ea8325ce4d9573545b83178019c65f9be', x64: 'e98b7d8ac4360cacc92058fe6da3de8c44a18edfb717cb568fe9a74d6b3fd4bc' } },
-  { feu: 1, k: 2, duree: 12, type: '205', sha: { arm64: '08ec0a702230393ad8298d25116b28b4963cbebbddd68d0356a4e79be508cb5a', x64: 'c5f4e8eabcab4675a76f806d749cb40962c8828118fb44c11055ecc37e958968' } },
-  { feu: .9, k: 0, duree: 9.5, type: null, sha: { arm64: 'b5f6bfea7313507e154d0cb6f6937fad30e9c935c21bfb74a353f53470db0e4e', x64: '50708d920ff5314827b7961eecb22729f9aff11e9eddf926560be218b2d0e0fb' } }
+  { feu: 1, k: 2, duree: 12, type: null, sha: { arm64: '0e18d45b2f11184c95cdff3622fd9b99125e88d22adafebc3bdf5db98a5ab691', x64: 'a9101f3f86bc74dd2938e599b7e6f35ee275f4617c32e931401dbf8b498c424c' } },
+  { feu: .45, k: 5, duree: 12, type: null, sha: { arm64: 'c2c2e1cbc83a03382eea03c4a8135712e174d7568b30127c139e753079128441', x64: 'ce85c5644e06f2bca549cfedca6a09593c2b3cb1f73711026f8d16f5451c1131' } },
+  { feu: 1, k: 2, duree: 12, type: '205', sha: { arm64: '0e18d45b2f11184c95cdff3622fd9b99125e88d22adafebc3bdf5db98a5ab691', x64: 'a9101f3f86bc74dd2938e599b7e6f35ee275f4617c32e931401dbf8b498c424c' } },
+  { feu: .9, k: 0, duree: 9.5, type: null, sha: { arm64: 'b30ea52c198def5f9382251709a9a1324e093d22a6e19342fa3dd2a0a1c1e6b3', x64: '2b62f576aebcf3c474ab7f30117ed56c1915b59aa624bbcd85154b272f9b285e' } }
 ];
 const empreintePiece = o => [o.shape, o.p, o.r, o.s, o.color ?? null, o.alpha ?? 0, o.emissive ?? 0,
   o.fxFire ? 1 : 0, o.fxSmoke ? 1 : 0, o.fxSpark ? 1 : 0];
 
-test('box inchangé : les mêmes bits après extraction de l\'assistant du pilote', () => {
+test('box et casque détaillé : les quatre arrêts gardent leurs empreintes au bit près', () => {
   const arch = process.arch;
   assert(arch === 'arm64' || arch === 'x64',
     'empreintes du box enregistrées pour arm64 et x64 seulement — cette machine (' + arch + ') doit enregistrer ses propres empreintes (méthode : preuves-pilote/outils/, DIAGNOSTIC-ARCHITECTURE.md)');
@@ -253,6 +258,6 @@ test('box inchangé : les mêmes bits après extraction de l\'assistant du pilot
       h.update('\n');
     } });
     assert.equal(h.digest('hex'), sha[arch], 'arrêt feu ' + feu + ', k ' + k + (type ? ' (' + type + ')' : '') +
-      ' : le box a changé de bits après l\'extraction');
+      ' : la scène diffère de la référence 0.2.517');
   }
 });

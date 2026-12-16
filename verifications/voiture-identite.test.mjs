@@ -2,7 +2,7 @@
 // 0.2.386 : teinte unie des gants dans toutes les poses ; référence 0.2.382 conservée.
 // 0.2.382 : disposition des afficheurs et manches plissées du pilote ; oracle précédent conservé.
 // Identité de la pose des voitures (src/voiture.js) : poser, cockpit, fantôme et glaces du cockpit, sur un jeu de
-// poses et d'états variés, en empreinte arrondie au nanomètre (1e-9), comparée à verifications/fixtures/voiture-identite.json.
+// poses et d'états variés, en empreinte arrondie au nanomètre (1e-9), comparée à la référence FIXTURE ci-dessous.
 // L'empreinte a été figée avec src/voiture.js du commit 54e98c9, qui créait des objets neufs à chaque pose : ce que
 // le moteur lit de chaque objet (forme, place, taille, rotation, matière, couleur, drapeaux, émission) ne doit pas
 // changer, même quand les appels s'entrelacent entre voitures et variantes (cockpit, rétroviseur, vue extérieure,
@@ -39,8 +39,16 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '..', 'src');
-// Les deux configurations sont figées sur dd0b19a (.372), avant la retouche de la 205.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0478.json');
+// 0.2.522. Comparaison avec la 0.2.517 (6bdfa240) sur les 2 630 appels de pose.
+// L'ouverture de la cuve modifie les joints et le saute-vent. Les deux boîtiers et leurs
+// pattes suivent désormais l'écartement des rétroviseurs de la vue cockpit.
+// Le siège, le thorax, les épaules et le casque ont été ajustés au poste. La traverse
+// est plus étroite et les branches du volant changent d'angle. Les gants et les manches
+// suivent le nouveau centre du volant, la prise et la trajectoire jusqu'au levier.
+// 132 groupes sur 134 changent par configuration. Pour les 408 414 objets, seules
+// les positions, rotations et tailles changent. Effectifs, teintes, matières, roues,
+// fantôme et glaces restent identiques. Vérifié sur Node 24.18.0 arm64 et x64.
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0522.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {
@@ -267,7 +275,7 @@ const attendu = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 for (const nom of Object.keys(CONFIGURATIONS)) {
   verifier(`${nom} : ${Object.keys(attendu.configurations[nom]).length} groupes de poses identiques à l'empreinte`, () => {
     const a = attendu.configurations[nom], o = obtenu[nom], differents = [];
-    for (const cle of Object.keys(a)) if (!o[cle] || o[cle].h !== a[cle].h || o[cle].objets !== a[cle].objets) differents.push(`${cle} (${o[cle] ? o[cle].objets : '—'} objets, ${a[cle].objets} attendus)`);
+    for (const cle of Object.keys(a)) if (!o[cle] || o[cle].h !== a[cle].h || o[cle].objets !== a[cle].objets || o[cle].appels !== a[cle].appels) differents.push(`${cle} (${o[cle] ? o[cle].objets : '—'} objets, ${a[cle].objets} attendus)`);
     assert.deepEqual(Object.keys(o).sort(), Object.keys(a).sort(), 'mêmes groupes');
     assert.equal(differents.length, 0, `${differents.length} groupes différents : ${differents.slice(0, 8).join(', ')}`);
   });
