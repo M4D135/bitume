@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Page d'essai de BITUME : ouvre la page construite dans Chrome (sans interface par défaut, processeur graphique réel),
-// passe la détection graphique du premier lancement, attend l'écran titre, évalue le fichier JavaScript donné (une
+// passe la détection sur carte physique et la laisse finir sur pilote logiciel. Attend le titre, évalue le fichier donné (une
 // expression, ou une fonction async appelée sur-le-champ) et imprime sa valeur en JSON avec les erreurs de la console.
 //
 //   node tools/page-essai.mjs dist/bitume.html mon-essai.js [--capture image.png] [--taille 1440,900] [--dpr 2]
@@ -84,22 +84,23 @@ try {
   }
   jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
-  const fin = Date.now() + (logiciel ? 300000 : 60000);
+  const fin = Date.now() + (logiciel ? 420000 : 60000);
   let detectionVue = false;
   for (;;) {
-    // Le jeu expose BITUME_JEU après la détection. Le vérifier en premier
-    // empêchait le banc de cliquer sur Passer pendant la mesure du GPU.
+    // BITUME_JEU est publié après la détection. Sur carte physique, Passer
+    // doit être cliqué avant de tester sa présence. En rendu logiciel, laisser
+    // le jeu calibrer les variantes sur ce CPU comme au premier lancement.
     const e = await evaluer(`(() => {
       const a = document.getElementById('autodetection');
       if (a && !a.hidden) {
-        document.getElementById('detection-annuler').click();
+        if (!${logiciel}) document.getElementById('detection-annuler').click();
         return 'detection';
       }
       return window.BITUME_JEU?.rendu ? BITUME_JEU.ecran : null;
     })()`).catch(() => null);
     if (e === 'detection' && !detectionVue) {
       detectionVue = true;
-      jalon('Bouton Passer de la détection activé');
+      jalon(logiciel ? 'Détection du pilote logiciel en cours' : 'Bouton Passer de la détection activé');
     }
     if (!e) {
       const message = await evaluer("document.querySelector('#erreur:not([hidden])')?.textContent");
