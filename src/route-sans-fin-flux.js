@@ -23,7 +23,7 @@
     'destinations.js',
     'virages.js',
     'chaussee.js',
-    'botanique.js',
+    'world/ferro-botany.js', 'botanique.js',
     'ecologie.js',
     'saisons.js',
     'vegetation.js',

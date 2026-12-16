@@ -12,16 +12,18 @@ if (!repo || !sortie) throw new Error('Usage : node mesurer-formes-nues.mjs DEPO
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
 const sha = x => createHash('sha256').update(x).digest('hex');
 const commits = { avant: git('rev-parse', avantRef + '^{commit}').trim(), apres: git('rev-parse', apresRef + '^{commit}').trim() };
-const fichiers = ['src/moteur/renderer.js', 'src/botanique.js'];
+const fichiers = ref => ['src/moteur/renderer.js',
+  ...(git('ls-tree', '--name-only', ref, 'src/world/ferro-botany.js').trim() ? ['src/world/ferro-botany.js'] : []),
+  'src/botanique.js'];
 const sources = Object.fromEntries(Object.entries(commits).map(([nom, ref]) => [nom,
-  Object.fromEntries(fichiers.map(f => [f, git('show', ref + ':' + f)]))]));
+  Object.fromEntries(fichiers(ref).map(f => [f, git('show', ref + ':' + f)]))]));
 if (sources.avant['src/moteur/renderer.js'] !== sources.apres['src/moteur/renderer.js'])
   throw new Error('Le renderer doit être identique pour isoler les formes nues.');
 
 function charger(source) {
   const contexte = { console, Math };
   vm.createContext(contexte);
-  for (const fichier of fichiers) vm.runInContext(source[fichier], contexte, { filename: fichier });
+  for (const fichier of Object.keys(source)) vm.runInContext(source[fichier], contexte, { filename: fichier });
   return contexte.FRender.shared.geometry(false);
 }
 const a = charger(sources.avant), b = charger(sources.apres);
@@ -51,7 +53,7 @@ const rapport = {
   environnement: { node: process.versions.node, v8: process.versions.v8, plateforme: process.platform, architecture: process.arch },
   methode: 'Deux VM indépendantes, mêmes sources FERRO ; geometry(false) après chargement botanique seulement ; comptage exact Float32Array/Uint32Array.',
   sources: Object.fromEntries(Object.entries(commits).map(([nom, commit]) => [nom,
-    { commit, arbre: git('rev-parse', commit + '^{tree}').trim(), fichiers: Object.fromEntries(fichiers.map(f => [f, { sha256: sha(sources[nom][f]) }])) }])),
+    { commit, arbre: git('rev-parse', commit + '^{tree}').trim(), fichiers: Object.fromEntries(Object.keys(sources[nom]).map(f => [f, { sha256: sha(sources[nom][f]) }])) }])),
   registreAvant, registreApres, delta, formes,
   coutDessin: { mesure: false, explication: 'Seules les instances caduques présentes et leur LOD sélectionné utilisent ces formes ; la somme des six formes enregistrées ne représente pas des triangles rendus à chaque image.' },
   limites: [

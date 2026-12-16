@@ -15,6 +15,7 @@ const contexte = vm.createContext({ FRender: registre, document: new Proxy({}, {
   setTimeout: interdit, setInterval: interdit, requestAnimationFrame: interdit, fetch: interdit,
   Math: Object.assign(Object.create(Math), { random: interdit }) });
 const charger = nom => vm.runInContext(readFileSync(new URL('../src/' + nom, import.meta.url), 'utf8'), contexte, { filename: nom });
+charger('world/ferro-botany.js');
 charger('botanique.js');
 const appelsBotaniques = appels, catalogueBotanique = [...catalogue];
 charger('ferroview-decor.js');
@@ -168,7 +169,7 @@ verifier('les normales retrouvent la pente physique après les échelles non uni
 verifier('les arbres modélisés gardent leur pigment en automne : verts sombres, dorés seulement près du soleil', () => {
   // Même décor, avec les arbres de src/poste que le jeu charge : ils remplacent alors les feuillus de la botanique.
   const c = vm.createContext({ FRender: { forme() {} } });
-  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'lisiere-route.js', 'ferroview-decor.js'])
+  for (const f of ['world/ferro-botany.js', 'botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'lisiere-route.js', 'ferroview-decor.js'])
     vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
   const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
   const source = [.68, .30, .075], nobles = D.construire().filter(o => o.pigmentFerroview);
@@ -183,7 +184,7 @@ verifier('les arbres modélisés gardent leur pigment en automne : verts sombres
 
 verifier('Conditions : sol peint pour sa caméra fixe, trouée sur la vallée, sans rien changer à l’Accueil', () => {
   const c = vm.createContext({ FRender: { forme() {} } });
-  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'lisiere-route.js', 'ferroview-decor.js'])
+  for (const f of ['world/ferro-botany.js', 'botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'poste/branche.js', 'lisiere-route.js', 'ferroview-decor.js'])
     vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
   const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
   // Le décor et la scène partagent la même caméra : un pixel de la maquette tombe au même endroit du sol.
@@ -239,7 +240,7 @@ verifier('palette et ambiance restent des valeurs privées sans mutation ni remp
 
 verifier('l’Accueil ouvre la chaussée autour de l’îlot relevé sur la maquette, sans toucher aux autres écrans', () => {
   const c = vm.createContext({ FRender: { forme() {} } });
-  for (const f of ['botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'lisiere-route.js', 'ferroview-decor.js'])
+  for (const f of ['world/ferro-botany.js', 'botanique.js', 'poste/arbres.js', 'poste/feuillage.js', 'poste/glissiere.js', 'poste/vibreur.js', 'poste/herbe.js', 'lisiere-route.js', 'ferroview-decor.js'])
     vm.runInContext(readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), c, { filename: f });
   const D = c.BITUME.ferroviewDecor; D.enregistrer(c.FRender);
   const objets = D.construire(), seuls = objets.filter(o => o.accueilSeul), retires = objets.filter(o => o.horsAccueil);

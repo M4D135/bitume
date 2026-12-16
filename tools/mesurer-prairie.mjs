@@ -30,7 +30,7 @@ const ecologyExists=ref==='WORKTREE'?existsSync(path.join(repo,'src/ecologie.js'
   execFileSync('git',['-C',repo,'ls-tree','--name-only',ref,'src/ecologie.js'],{encoding:'utf8'}).trim().length>0;
 const seasonsExist=ref==='WORKTREE'?existsSync(path.join(repo,'src/saisons.js')):
   execFileSync('git',['-C',repo,'ls-tree','--name-only',ref,'src/saisons.js'],{encoding:'utf8'}).trim().length>0;
-for(const name of ['graphismes','carene','circuit',...(ecologyExists?['ecologie']:[]),...(seasonsExist?['saisons']:[]),'vegetation','decor','botanique'])vm.runInThisContext(sourceOf('src/'+name+'.js'),{filename:'src/'+name+'.js'});
+for(const name of ['graphismes','carene','circuit',...(ecologyExists?['ecologie']:[]),...(seasonsExist?['saisons']:[]),'vegetation','decor',...(build.includes("'world/ferro-botany.js'")?['world/ferro-botany']:[]),'botanique'])vm.runInThisContext(sourceOf('src/'+name+'.js'),{filename:'src/'+name+'.js'});
 const fixtureFile=webgpu?'./qualification/commandes-prairie-webgpu.mjs':'../docs/reprise/rapports/herbe-sillage-2026-11-18/fixture-webgl.js';
 const fixtureSource=readFileSync(new URL(fixtureFile,import.meta.url),'utf8');
 const fixture=webgpu?null:new Function('assert','vm','source','registry',fixtureSource+'\nreturn fixture;')(assert,vm,rendererSource,registry);

@@ -68,7 +68,7 @@ MODULES = [
     'course.js',
     'poste/son-vent.js', 'poste/son-feuillage.js', 'poste/son-sifflement.js', 'poste/son-pluie-forte.js', 'poste/son-tonnerre-proche.js', 'poste/son-tonnerre-loin.js',  # synthèses du grand vent et de l'orage
     'son.js',
-    'botanique.js',
+    'world/ferro-botany.js', 'botanique.js',
     'ecologie.js',
     'saisons.js',
     'soleil.js',

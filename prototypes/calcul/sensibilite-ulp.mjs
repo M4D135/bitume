@@ -12,7 +12,7 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const CATALOGUE = [['foret', 11, 4200], ['cote', 29, 3600], ['montagne', 47, 5200], ['islande', 83, 4600], ['desert', 107, 4800], ['asie', 131, 5000], ['pacifique', 157, 5200]];
 const circuits = (process.argv[2] || '0,2,3,6').split(',').map(Number);
 vm.runInThisContext(readFileSync(path.join(racine, 'src/moteur/renderer.js'), 'utf8'));
-for (const m of ['graphismes', 'carene', 'circuit', 'botanique', 'ecologie', 'saisons', 'vegetation', 'decor', 'obstacles']) vm.runInThisContext(readFileSync(path.join(racine, 'src', m + '.js'), 'utf8'), { filename: m });
+for (const m of ['graphismes', 'carene', 'circuit', 'world/ferro-botany', 'botanique', 'ecologie', 'saisons', 'vegetation', 'decor', 'obstacles']) vm.runInThisContext(readFileSync(path.join(racine, 'src', m + '.js'), 'utf8'), { filename: m });
 const B = globalThis.BITUME;
 const origine = {}; for (const f of ['sin', 'cos', 'pow', 'exp', 'atan2', 'hypot', 'tan', 'log', 'acos', 'asin', 'atan']) origine[f] = Math[f];
 const f64 = new Float64Array(1), u64 = new BigInt64Array(f64.buffer);

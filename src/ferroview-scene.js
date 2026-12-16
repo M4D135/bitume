@@ -39,7 +39,7 @@
   // procéduraux déjà présents dans le HTML. Ni renderer, ni PhysX, ni réseau.
   const MODULES_ILE = new Set(['circuit.js', 'couverts.js', 'circuit-raccords-data.js', 'circuit-raccords.js', 'route-des-cimes.js', 'route-des-cimes-decor.js',
     'coniferes-alpins.js', 
-    'marseille.js', 'marseille-decor.js', 'destinations.js', 'virages.js', 'chaussee.js', 'botanique.js', 'ecologie.js', 'saisons.js', 'bords.js', 'baikal.js',
+    'marseille.js', 'marseille-decor.js', 'destinations.js', 'virages.js', 'chaussee.js', 'world/ferro-botany.js', 'botanique.js', 'ecologie.js', 'saisons.js', 'bords.js', 'baikal.js',
     'lieux.js', 'lagon.js', 'ovale-forges-decor.js', 'carene.js', 'decor.js', 'menu-arcade.js', 'ferroview-geometrie.js']);
   function programmeIle(doc) {
     const morceaux = ['globalThis.BITUME = {};\n'], presents = new Set();

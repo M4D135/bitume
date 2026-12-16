@@ -149,7 +149,7 @@ verifier('chaque grand tronc reste visible au loin avec une seule collision', ()
 verifier('la vraie botanique garde aussi les troncs proches et lointains identiques', () => {
   // Contexte séparé : activer les couronnes de production ne change pas les autres contrôles de cette suite.
   const contexte = createContext({});
-  for (const module of ['circuit', ...MODULES_DECOR, 'botanique']) {
+  for (const module of ['circuit', ...MODULES_DECOR, 'world/ferro-botany', 'botanique']) {
     runInContext(readFileSync(new URL('../src/' + module + '.js', import.meta.url), 'utf8'), contexte, { filename: module + '.js' });
   }
   const prod = contexte.BITUME, circuit = prod.circuit.creer(157, options);

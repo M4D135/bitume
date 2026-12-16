@@ -14,7 +14,7 @@ const scripts=html&&new Map(Array.from(html.matchAll(/<script>\n\/\/ ---- ([^\n]
 const source=nom=>scripts?scripts.get(nom):readFileSync(racine+nom,'utf8');
 const modules=['moteur/renderer','solides-physx','circuit','couverts','circuit-raccords-data','circuit-raccords','route-sans-fin','route-sans-fin-fenetre',
   'route-des-cimes','route-des-cimes-decor','coniferes-alpins',
-  'marseille','marseille-decor','destinations','virages','pneus','usure-pneus','chaussee','carene','botanique','ecologie','saisons','vegetation','prairie-proche','bosquets','forets','bords','baikal','batiments','lieux',
+  'marseille','marseille-decor','destinations','virages','pneus','usure-pneus','chaussee','carene','world/ferro-botany', 'botanique','ecologie','saisons','vegetation','prairie-proche','bosquets','forets','bords','baikal','batiments','lieux',
   'herbier-wasm','lagon','ovale-forges-decor','signalisation-course','decor','ambiance'];
 for(const f of modules){const s=source(f+'.js');if(s)runInThisContext(s,{filename:f+'.js'});}
 const B=globalThis.BITUME, jeu=source('jeu.js');
