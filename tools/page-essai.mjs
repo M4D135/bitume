@@ -28,7 +28,10 @@ if (opt('angle')) args.push('--enable-unsafe-swiftshader', '--use-gl=angle', '--
 const selection = opt('webgpu-logiciel'), pilote = selection === true ? 'swiftshader' : selection;
 const logiciel = pilote === 'swiftshader' || pilote === 'vulkan-mesa';
 if (pilote) {
-  args.push(...argumentsWebGPU(pilote));
+  if (pilote === 'swiftshader' && fenetre && process.platform === 'linux') {
+    const { argumentsPresentationWebGPU } = await import('./qualification/webgpu-presentation.mjs');
+    args.push(...argumentsPresentationWebGPU('swiftshader-vulkan-blit'));
+  } else args.push(...argumentsWebGPU(pilote));
   // Le shader de démarrage travaille sur CPU avec un pilote logiciel. Le délai du smoke et
   // celui du job encadrent la progression ; laisser ce pilote terminer sa compilation.
   if (process.platform === 'linux') args.push('--disable-gpu-watchdog');
@@ -85,7 +88,7 @@ try {
   jalon('Ouverture du jeu');
   await envoyer('Page.navigate', { url: page.startsWith('file:') || page.startsWith('http') ? page : pathToFileURL(path.resolve(page)).href });
   const fin = Date.now() + (logiciel ? 420000 : 60000);
-  let detectionVue = false;
+  let detectionVue = false, etape = null;
   for (;;) {
     // BITUME_JEU est publié après la détection. Sur carte physique, Passer
     // doit être cliqué avant de tester sa présence. En rendu logiciel, laisser
@@ -101,6 +104,14 @@ try {
     if (e === 'detection' && !detectionVue) {
       detectionVue = true;
       jalon(logiciel ? 'Détection du pilote logiciel en cours' : 'Bouton Passer de la détection activé');
+    }
+    if (!e && logiciel && journal) {
+      const info = await evaluer(`JSON.stringify({
+        page: document.readyState, mesure: document.getElementById('detection-texte')?.textContent,
+        ecran: document.getElementById('jeu')?.dataset.fvEcran, physique: window.FPhysX?.isReady?.(),
+        outils: !!Object.getOwnPropertyDescriptor(window, 'BITUME_JEU')
+      })`).catch(() => null);
+      if (info && info !== etape) { etape = info; jalon(info); }
     }
     if (!e) {
       const message = await evaluer("document.querySelector('#erreur:not([hidden])')?.textContent");

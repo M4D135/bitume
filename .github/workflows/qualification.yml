@@ -17,9 +17,8 @@ jobs:
   demarrage:
     name: Démarrage du jeu publié dans Chrome WebGPU
     runs-on: ubuntu-latest
-    # 6 minutes était juste : l'installation apt (mesa-vulkan-drivers, xvfb) dérive selon la charge
-    # des runners et la page a grossi ; le run 48280423364 (0.2.452) a été annulé à 6 min 15 avec
-    # les 4 lots de suites verts. Le plafond ne relâche aucun contrôle : l'étape doit toujours réussir.
+    # Lancement à froid du jeu autonome via le pilote logiciel livré avec Chrome.
+    # Le test doit toujours présenter la course, avancer et terminer les commandes GPU.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -38,16 +37,12 @@ jobs:
           google-chrome --version
           free -h
           df -h /dev/shm
-          sudo apt-get -qq update
-          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb xauth
-          # Ubuntu publie lvp_icd.json ou lvp_icd.x86_64.json selon sa version de Mesa.
-          shopt -s nullglob
-          pilotes=(/usr/share/vulkan/icd.d/lvp_icd*.json)
-          test "${#pilotes[@]}" -eq 1
-          export VK_DRIVER_FILES="${pilotes[0]}"
-          test -r "$VK_DRIVER_FILES"
-          echo "Pilote Mesa : $VK_DRIVER_FILES"
-          xvfb-run -a node tools/page-essai.mjs dist/bitume.html verifications/demarrage-course.js --fenetre --dpr 1 --webgpu-logiciel vulkan-mesa --sans-webgl --taille 800,600 --journal-chrome "$RUNNER_TEMP/chrome-webgpu.log"
+          if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends xvfb xauth
+          fi
+          # Même chemin X11 que les captures de qualification SwiftShader.
+          xvfb-run -a node tools/page-essai.mjs dist/bitume.html verifications/demarrage-course.js --fenetre --dpr 1 --webgpu-logiciel swiftshader --sans-webgl --taille 800,600 --journal-chrome "$RUNNER_TEMP/chrome-webgpu.log"
       - name: Mesurer la construction à froid sur l’image Linux courante
         if: success()
         run: node tools/qualification/temps-decor.mjs | tee -a "$GITHUB_STEP_SUMMARY"
