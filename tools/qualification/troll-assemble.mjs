@@ -14,7 +14,7 @@ const SHA = b => createHash('sha256').update(b).digest('hex');
 const COPIE = x => JSON.parse(JSON.stringify(x));
 const DT = 1 / 120;
 const CHOIX = Object.freeze([{ geste: 'salut', klaxon: 'ancien' }, { geste: 'poing', klaxon: 'mariage' }]);
-const MODULES = Object.freeze(['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+const MODULES = Object.freeze(['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js',
   'voiture.js', 'expressions-pilote.js', 'son.js', 'menu-arcade.js', 'autoconfig.js', 'commandes-manette.js']);
 const LIMITES = Object.freeze([

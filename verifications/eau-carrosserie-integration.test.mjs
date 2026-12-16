@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', contexte);
-for (const nom of ['moteur/renderer', 'carene', 'main', 'humain-donnees', 'humain-corps',
+for (const nom of ['moteur/renderer', 'carene', 'main', 'world/ferro-human', 'pilote-anatomie',
   'ferro/vehicle-dynamics', 'pneus', 'usure-pneus', 'chaussee', 'conduite', 'voiture', 'eau-carrosserie', 'meteo', 'sillage', 'saute-vent-webgpu'])
   vm.runInContext(readFileSync(new URL('../src/' + nom + '.js', import.meta.url), 'utf8'), contexte, { filename: nom });
 const B = contexte.BITUME, E = B.eauCarrosserie, V = B.voiture;

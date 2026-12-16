@@ -12,7 +12,7 @@ import { test } from 'node:test';
 const root = process.env.BITUME_RETROS_RACINE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const c = vm.createContext({ console });
 vm.runInContext('globalThis.window=globalThis;', c);
-for (const f of ['ferro/render-shared.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const f of ['ferro/render-shared.js', 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js', 'couverts.js'])
   vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8'), c, { filename: f });
 const B = c.BITUME, V = B.voiture;

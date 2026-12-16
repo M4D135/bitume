@@ -309,7 +309,7 @@ const fs = { readFileSync };
 
 const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', contexte);
-for (const f of ['moteur/renderer.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const f of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), contexte, { filename: f });
 }

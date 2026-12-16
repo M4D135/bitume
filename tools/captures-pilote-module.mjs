@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RENDU = ['ferro/render-shared.js', 'ferro/webgpu-shaders.js', 'ferro/webgpu-renderer.js'];
-export const MODULES_PILOTE = [...RENDU, 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+export const MODULES_PILOTE = [...RENDU, 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'];
 const empreinte = b => createHash('sha256').update(b).digest('hex');
 export const SCENARIOS_PILOTE = Object.freeze([
@@ -78,6 +78,11 @@ export async function scenePilote() {
 }
 
 function sourcesBanc(ref, modules = MODULES_PILOTE) {
+  // Chaque côté de la comparaison doit charger son propre générateur.
+  if (ref && modules.includes('world/ferro-human.js') &&
+      !execFileSync('git', ['ls-tree', '--name-only', ref, 'src/world/ferro-human.js'], { cwd: racine }).length) {
+    modules = modules.map(n => n === 'world/ferro-human.js' ? 'humain-donnees.js' : n === 'pilote-anatomie.js' ? 'humain-corps.js' : n);
+  }
   return modules.map(nom => {
     const source = ref && !RENDU.includes(nom) ? execFileSync('git', ['show', `${ref}:src/${nom}`], { cwd: racine, maxBuffer: 8 * 1024 * 1024 }) : readFileSync(path.join(racine, 'src', nom));
     return { nom: 'src/' + nom, source, sha256: empreinte(source) };

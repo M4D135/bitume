@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), contexte = vm.createContext({ console });
-for (const f of ['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js', 'ferro/vehicle-dynamics.js',
+for (const f of ['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js', 'ferro/vehicle-dynamics.js',
   'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', f), 'utf8'), contexte, { filename: f });
 const V = contexte.BITUME.voiture, M = contexte.BITUME.main;

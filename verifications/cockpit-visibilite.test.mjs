@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 const racine = process.env.BITUME_VISIBILITE_RACINE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', contexte);
-for (const f of ['moteur/renderer.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const f of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', f), 'utf8'), contexte, { filename: f });
 const B = contexte.BITUME, V = B.voiture, geometrie = contexte.FRender.shared.geometry(false);

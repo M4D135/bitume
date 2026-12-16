@@ -20,7 +20,7 @@ const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis;', contexte);
 for (const f of ['son.js', 'graphismes.js', 'pneus.js', 'ambiance.js', 'saisons.js', 'chaussee.js', 'meteo.js',
   'conditions-course.js', 'cadence.js', 'menu-arcade.js', 'championnat.js', 'moteur/renderer.js', 'carene.js',
-  'main.js', 'humain-donnees.js', 'humain-corps.js', 'ferro/vehicle-dynamics.js', 'usure-pneus.js',
+  'main.js', 'world/ferro-human.js', 'pilote-anatomie.js', 'ferro/vehicle-dynamics.js', 'usure-pneus.js',
   'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', f), 'utf8'), contexte, { filename: f });
 const B = contexte.BITUME, V = B.voiture;

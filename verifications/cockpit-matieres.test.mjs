@@ -13,7 +13,7 @@ const renderer=process.env.FERRO_RENDERER||path.join(root,'src/moteur/renderer.j
 function charger(adapter=true,moteur=true){
   const c=vm.createContext({console});vm.runInContext('globalThis.window=globalThis;',c);
   if(moteur)vm.runInContext(readFileSync(renderer,'utf8'),c,{filename:renderer});
-  const files=['carene.js','main.js','humain-donnees.js','humain-corps.js','ferro/vehicle-dynamics.js',
+  const files=['carene.js','main.js','world/ferro-human.js','pilote-anatomie.js','ferro/vehicle-dynamics.js',
     'pneus.js','usure-pneus.js','conduite.js',...(adapter?['cockpit-matieres.js']:[]),'voiture.js'];
   for(const file of files)vm.runInContext(readFileSync(path.join(root,'src',file),'utf8'),c,{filename:file});
   return c;

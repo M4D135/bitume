@@ -29,7 +29,7 @@ assert.deepEqual(fichiersRuntime, ['src/main.js', 'src/voiture.js'], 'seules les
 assert.equal(git(['ls-files', '--others', '--exclude-standard', '--', ...perimetreRuntime]).toString('utf8'), '',
   'aucune source runtime nouvelle hors suivi');
 
-const modules = ['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+const modules = ['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js',
   'conduite.js', 'cockpit-matieres.js', 'voiture.js'];
 function charger(base) {

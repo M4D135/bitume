@@ -8,7 +8,7 @@ import { test } from 'node:test';
 
 const contexte = vm.createContext({ console });
 vm.runInContext('globalThis.window = globalThis', contexte);
-for (const nom of ['ferro/render-shared.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const nom of ['ferro/render-shared.js', 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'poste/coque.js', 'voiture.js']) {
   const fichier = nom === 'voiture.js' && process.env.BITUME_VOITURE_SOURCE || fileURLToPath(new URL('../src/' + nom, import.meta.url));
   vm.runInContext(readFileSync(fichier, 'utf8'), contexte, { filename: fichier });

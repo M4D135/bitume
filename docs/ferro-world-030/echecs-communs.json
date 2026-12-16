@@ -1,0 +1,61 @@
+{
+  "cockpit-bras.test.mjs": [
+    "avant-bras droit : les six points de la manche suivent le segment manchette–coude",
+    "plis de manche gardés : maillage plissé et creux doux centré quand la main s'ouvre",
+    "prise des mains : poignet rigidement attaché à la jante et ruban de 12 h sur la jante",
+    "dégagements du levier conservés : la manche droite ne traverse pas le pommeau au passage"
+  ],
+  "cockpit-cadrage.test.mjs": [
+    "défaut 58° en 16:9 : rétros entiers au cadre (garantie du 21/11 préservée) et jante près d'un tiers"
+  ],
+  "cockpit-matieres.test.mjs": [
+    "cuir, tissu, métal brossé et peinture restent distincts dans les objets rendus"
+  ],
+  "cockpit-mecanique.test.mjs": [
+    "volant de taille physique conservée et éloigné des yeux"
+  ],
+  "cockpit-visibilite.test.mjs": [
+    "yeux, assise et épaules conservés ; volant et casquette communs aux deux vues",
+    "70° verticaux en 16:9 : la jante occupe entre un cinquième et trois dixièmes de la largeur",
+    "chaussée à 10/20/40/80 m : aucun triangle opaque sur les 324 rayons du corridor central"
+  ],
+  "habitacle-monde.test.mjs": [
+    "coque commune, buste commun et propre tête seule masquée depuis les yeux"
+  ],
+  "integration-parallele.test.mjs": [
+    "projection : horizon, mains, haut de jante et deux glaces en paysage, portrait et partage"
+  ],
+  "main-cache.test.mjs": [
+    "verifications/main-cache.test.mjs"
+  ],
+  "pilote-commun.test.mjs": [
+    "490 poses : mêmes gants, commandes et manches dans les deux vues et les trois LOD",
+    "le poignet suit un trajet continu et les doigts utilisent seulement leurs prises préparées"
+  ],
+  "pilote-en-feu.test.mjs": [
+    "box inchangé : les mêmes bits après extraction de l'assistant du pilote"
+  ],
+  "pilote-gestes-extremes.test.mjs": [
+    "poing/salut extrêmes : thorax, coque, tête et autre bras dégagés aux trois LOD"
+  ],
+  "pilote-habitacle.test.mjs": [
+    "assise basse : appui du thorax, coussin, traverses et fond de cuve forment une liaison réelle",
+    "gestes : surfaces des mains et bras sans traversée de la coque, du casque ni de la direction",
+    "un rapport interrompt le geste sans téléporter les poignets ni traverser le cockpit",
+    "volant, levier, gants et bras restent séparés des triangles du cockpit pendant les passages",
+    "la jante laisse au moins huit centimètres devant le buste rendu",
+    "joueur et rival, LOD et attitude de caisse conservent les dégagements des commandes"
+  ],
+  "pilote-poignets.test.mjs": [
+    "les manchettes des gants partagés enveloppent le poignet et suivent le départ de la manche"
+  ],
+  "pilote-thorax.test.mjs": [
+    "le thorax rendu reste fermé et ses deux épaules raccordées dans les trois LOD",
+    "une vraie manche déplacée entièrement dans le thorax est refusée sans traversée de surface",
+    "le dossier suit le dos rendu et aucun élément du siège ne pénètre le thorax",
+    "le vrai thorax déplacé hors de portée est refusé par le raccord géométrique"
+  ],
+  "voiture-identite.test.mjs": [
+    "verifications/voiture-identite.test.mjs"
+  ]
+}

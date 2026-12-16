@@ -881,8 +881,32 @@
         const p = getPos(s);
         const px = p.x + p.rx * 36, pz = p.z + p.rz * 36;
         if (degage(px, pz, 12)) {
-          // Bois gris vieilli (26.125) pour le platelage des pontons flottants du Vieux-Port.
-          add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: PONTON, color: [0.46, 0.34, 0.22] }, false, px, pz);
+          // Même emprise de 2,40 × 44 m, sommet à +52,5 cm sur la mer. Huit travées de 5,50 m.
+          // Seule la travée côté quai mérite lames et fixations. Aucun solide ne s'ajoute à la course.
+          if (globalThis.FerroObjects) {
+            const ponton = [];
+            for (let i = 0; i < 8; i++) {
+              const d = 14 + (i + .5) * 5.5;
+              const travee = FerroObjects.generate('object.pier', {
+                origin: [p.x + p.rx * d, NIVEAU_MER + .525 - .62, p.z + p.rz * d],
+                size: [2.4, .62, 5.5], yaw: -p.cap, seed: (graine + 8 * s + i) >>> 0,
+                lod: isLow || i > 0 ? 1 : 0
+              });
+              for (const o of travee.meshes) {
+                // Une patine plus chaude qu'en Atlantique sur le platelage marseillais.
+                if (o.mat === PONTON && o.s[0] > 2) {
+                  o.color[0] *= 1.09;
+                  o.color[2] *= .86;
+                }
+                ponton.push(o);
+              }
+            }
+            objets.push(...ponton);
+            if (ajouter) ajouter(ponton, [], px, pz);
+          } else {
+            // Les bancs du décor d'origine chargent ce fichier sans la bibliothèque World.
+            add({ shape: 'box', p: [px, NIVEAU_MER + 0.35, pz], s: [2.4, 0.35, 44], r: [0, -p.cap, 0], mat: PONTON, color: [0.46, 0.34, 0.22] }, false, px, pz);
+          }
         }
       }
       // 28 voiliers et yachts du Vieux-Port (strictement dans l'eau d >= 18 m)

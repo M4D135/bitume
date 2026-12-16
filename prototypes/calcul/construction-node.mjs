@@ -97,7 +97,7 @@ function enfant(spec) {
   vm.runInThisContext(sourceRendu, { filename: 'renderer.js' });
   const registre = new Map(), enregistrer = globalThis.FRender.forme;
   globalThis.FRender.forme = (nom, t) => { registre.set(nom, t); return enregistrer(nom, t); };
-  const MODULES = ['ferro/vehicle-dynamics', 'graphismes', 'carene', 'circuit', 'conduite', 'degats', 'contacts', 'obstacles', 'course', 'botanique', 'ecologie', 'saisons', 'vegetation', 'decor', 'faune', 'effets-saison', 'aurores', 'humain-donnees', 'humain-corps', 'main', 'voiture', 'traces', 'sillage', 'ambiance'];
+  const MODULES = ['ferro/vehicle-dynamics', 'graphismes', 'carene', 'circuit', 'conduite', 'degats', 'contacts', 'obstacles', 'course', 'botanique', 'ecologie', 'saisons', 'vegetation', 'decor', 'faune', 'effets-saison', 'aurores', 'world/ferro-human', 'pilote-anatomie', 'main', 'voiture', 'traces', 'sillage', 'ambiance'];
   const tempsModules = {};
   for (const m of MODULES) {
     let code = lire('src/' + m + '.js');

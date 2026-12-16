@@ -10,10 +10,9 @@
  *   - EMPRISE (M4D135/emprise, commit cc004826a506e6979eaaec217748fe85d5cd6ac5, version 0.6.8) :
  *     src/human-data.js (tête : profil, nez, pommettes, orbites, bouche, oreilles, cou ; yeux et sourcils) et
  *     src/body-data.js (chemise, bassin, bras, mains et doigts, jambes, chaussures, poids continus sur deux os).
- *     Ces deux fichiers sont identiques, octet pour octet, aux copies de BITUME src/humain-donnees.js et
- *     src/humain-corps.js : on appelle leurs fonctions exportées (RADE.proceduralHuman : surface, ellipsoid, profile,
- *     normalise) avec leurs profils recopiés ici, à des résolutions choisies pour chaque niveau de détail. Les formes
- *     sont celles d'EMPRISE ; seuls changent le nombre d'anneaux et de côtés, et les fonds cachés dans le corps.
+ *     FERRO World fournit ces profils via pilote-anatomie.js. Le public appelle les fonctions partagées
+ *     (RADE.proceduralHuman, dont surface, ellipsoid, profile et normalise) avec ses propres résolutions
+ *     et les profils repris ici. Il conserve les formes d'EMPRISE en adaptant les anneaux, côtés et fonds cachés.
  *   - EMPRISE src/human.js : trois visages par déformation de la mâchoire et du nez (repris ici en continu dans le
  *     shader), cheveux tirés du crâne (même règle de sélection, même gonflement de 2,5 %), ajustement féminin des
  *     épaules, palette de peaux, tailles et carrures tirées par spectateur.
@@ -188,7 +187,7 @@
   /** Corps et tête d'EMPRISE (profils de body-data.js et human-data.js, commit cc00482) à la résolution r. */
   function corpsEmprise(r) {
     const G = globalThis.RADE && globalThis.RADE.proceduralHuman;
-    if (!G) throw new Error('public : charger humain-donnees.js (RADE.proceduralHuman) avant public.js');
+    if (!G) throw new Error('public : charger FerroHuman et pilote-anatomie.js (RADE.proceduralHuman) avant public.js');
     const { surface, ellipsoid, profile, smooth, clamp: borne } = G;
     const corps = G.mesh(), tete = G.mesh();
     // Fonds supprimés là où ils sont cachés dans le corps (haut et bas de la chemise, du bras, de la jambe, du cou) ;

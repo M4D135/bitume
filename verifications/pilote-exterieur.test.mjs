@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const fichier = fileURLToPath(import.meta.url), racine = path.resolve(path.dirname(fichier), '..');
 function charger(humain = true) {
   const contexte = vm.createContext({ console });
-  const fichiers = ['carene.js', 'main.js', ...(humain ? ['humain-donnees.js', 'humain-corps.js'] : []),
+  const fichiers = ['carene.js', 'main.js', ...(humain ? ['world/ferro-human.js', 'pilote-anatomie.js'] : []),
     'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js'];
   for (const nom of fichiers) vm.runInContext(fs.readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
   return contexte.BITUME.voiture;

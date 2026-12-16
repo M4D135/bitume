@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {lireMaillages,trianglesObjet,surface,mesurerContacts,bornes,distanceSurface,raccordEpaule} from './pilote-surfaces.mjs';
 
 const racine=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const noms=['ferro/render-shared.js','carene.js','main.js','humain-donnees.js','humain-corps.js','ferro/vehicle-dynamics.js',
+const noms=['ferro/render-shared.js','carene.js','main.js','world/ferro-human.js','pilote-anatomie.js','ferro/vehicle-dynamics.js',
  'pneus.js','usure-pneus.js','chaussee.js','conduite.js','expressions-pilote.js','voiture.js'];
 const recouvre=(a,b)=>a.lo.every((x,k)=>x<=b.hi[k]+1e-9&&a.hi[k]+1e-9>=b.lo[k]);
 const membre=role=>/^(gant|bras|avant-bras|manche-joint|coude|epaule)-/.test(role);

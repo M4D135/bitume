@@ -1,6 +1,6 @@
 // BITUME lot 18 : le public des tribunes (src/public.js), de vrais corps d'EMPRISE à la place des boîtes.
 // Ce que les captures ne prouvent pas, vérifié sans navigateur :
-//   - provenance : les corps viennent des copies d'EMPRISE cc00482 (empreintes) ; ni Math.random, ni réseau ;
+//   - provenance : les corps de FERRO conservent les formes d'EMPRISE cc00482 (empreintes) ; ni Math.random, ni réseau ;
 //   - maillages : os, parties et sens des faces valides, budget de triangles par niveau, corps détaillé de près ;
 //   - placement : chaque spectateur assis ou debout est sur une marche du décor (primitives de collision du jeu),
 //     aucun n'entre dans un pilier ni dans un objet solide, ceux des glissières restent derrière elles ; sous les
@@ -75,12 +75,12 @@ const rapport = {};
 // 1. Provenance et hygiène du module
 // ------------------------------------------------------------------------------------------------------------------
 {
-  const sha = f => createHash('sha256').update(readFileSync(new URL(f, import.meta.url))).digest('hex');
-  // EMPRISE M4D135/emprise, commit cc004826a506e6979eaaec217748fe85d5cd6ac5 : src/human-data.js et src/body-data.js.
-  assert.equal(sha('../src/humain-donnees.js'), '4477d881c01414c6b89c3d838210172f5b643bca200e869c31e301f4a6a9720e',
-    'humain-donnees.js n’est plus la copie d’EMPRISE cc00482 (src/human-data.js) : revoir les profils de public.js');
-  assert.equal(sha('../src/humain-corps.js'), '7eeccbe7ed7746b51921696045808dfe20f4025c7117fdec8f10951a4615d1ad',
-    'humain-corps.js n’est plus la copie d’EMPRISE cc00482 (src/body-data.js) : revoir les profils de public.js');
+  // EMPRISE cc00482 via BITUME 0.2.515. Les profils et poids du squelette survivent au changement de générateur.
+  // Précision nanométrique comme le contrôle voiture-identite, indépendante des derniers bits des sinus.
+  const nm = (_, x) => typeof x === 'number' ? Math.round(x * 1e9) : x;
+  const sha = obj => createHash('sha256').update(JSON.stringify(obj, nm)).digest('hex');
+  assert.equal(sha(RADE.humanData), 'f73b51b8c9f176052cee9bd7af67ecc7841e4ee711be29c9231fdded4d00c341');
+  assert.equal(sha(RADE.bodyData), '8014c2c03e7a69fbc543a6caae0d4bac13fdf04b857b10a3ece180221cd3f5f3');
   assert.equal(P.provenance.depot, 'M4D135/emprise');
   assert.equal(P.provenance.commit, 'cc004826a506e6979eaaec217748fe85d5cd6ac5');
   const source = readFileSync(new URL('../src/public.js', import.meta.url), 'utf8');
@@ -93,9 +93,11 @@ const rapport = {};
     assert.match(shader.vertex, /@vertex/);
   }
   assert.match(B.shadersPublic.couleur.fragment, /@fragment/);
-  // Construction : public.js après les copies d'EMPRISE dont il appelle les fonctions (si le module est branché).
   const ordre = readFileSync(new URL('../construire.py', import.meta.url), 'utf8');
-  if (ordre.includes("'public.js'")) assert.ok(ordre.indexOf("'public.js'") > ordre.indexOf("'humain-corps.js'"), 'public.js se construit après humain-corps.js');
+  const humain = ordre.indexOf("'world/ferro-human.js'"), installation = ordre.indexOf("'pilote-anatomie.js'");
+  assert.ok(humain >= 0 && humain < installation && installation < ordre.indexOf("'public.js'"),
+    'le public se construit après le chargement de FerroHuman dans RADE');
+  assert.doesNotMatch(ordre, /'humain-(corps|donnees)\.js'/);
 }
 
 // ------------------------------------------------------------------------------------------------------------------

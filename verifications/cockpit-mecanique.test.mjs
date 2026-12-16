@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const root = process.env.BITUME_COCKPIT_RACINE || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const c = vm.createContext({ console });
 vm.runInContext('globalThis.window=globalThis;', c);
-for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const file of ['moteur/renderer.js', 'carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'cockpit-matieres.js', 'voiture.js'])
   vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), c, { filename: file });
 const V = c.BITUME.voiture, geometry = c.FRender.shared.geometry(false);

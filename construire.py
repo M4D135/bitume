@@ -24,7 +24,7 @@ DIST = ICI / 'dist'
 MODULES = [
     'ferro/surface.js',  # taille physique et plafond de pixels, copie FERRO verrouillée
     'moteur/renderer.js',  # registre partagé et backend WebGL2 de FERRO
-    'world/ferro-world.js', 'world/ferro-surfaces.js', 'world/ferro-nature.js',
+    'world/ferro-world.js', 'world/ferro-surfaces.js', 'world/ferro-nature.js', 'world/ferro-objects.js',
     'catalogue-ferro.js',  # finitions résolues avant les maillages du jeu et de FerroView
     'ferro/backends.js',
     'ferro/effects.js',  # explosion de FERRO (celle d'EMPRISE) : la voiture en feu qui saute (28/11)
@@ -106,8 +106,8 @@ MODULES = [
     'aurores.js',
     'carene.js',
     'trafic-civil.js',  # circulation bidirectionnelle de la Route sans fin
-    'humain-donnees.js',
-    'humain-corps.js',
+    'world/ferro-human.js',
+    'pilote-anatomie.js',
     'public-shaders.js',
     'public-gpu.js',
     'herbe-gpu.js',

@@ -14,7 +14,7 @@ const registres = new Map(), contexte = vm.createContext({ console,
     registres.set(nom, triangles);
   } } }
 });
-for (const nom of ['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+for (const nom of ['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js', 'conduite.js', 'voiture.js']) {
   vm.runInContext(fs.readFileSync(path.join(racine, 'src', nom), 'utf8'), contexte, { filename: nom });
 }

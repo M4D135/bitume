@@ -14,7 +14,7 @@ assert(/^[a-f0-9]{40}$/.test(reference || '') && destination, 'commit complet et
 const git = args => execFileSync('git', args, { cwd: root, maxBuffer: 32 * 1024 * 1024 });
 const source = (f, base) => base ? git(['show', `${reference}:${f}`]) : readFileSync(path.join(root, f));
 const sha = b => createHash('sha256').update(b).digest('hex');
-const modules = ['carene.js', 'main.js', 'humain-donnees.js', 'humain-corps.js',
+const modules = ['carene.js', 'main.js', 'world/ferro-human.js', 'pilote-anatomie.js',
   'ferro/vehicle-dynamics.js', 'pneus.js', 'usure-pneus.js', 'chaussee.js',
   'conduite.js', 'cockpit-matieres.js', 'voiture.js'];
 function charger(base) {
