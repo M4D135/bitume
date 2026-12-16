@@ -15,80 +15,80 @@
     "priorite": "0.2.343 déployé et vérifié en production sur https://bitume.estrasse.fr/ (7ba24a0, sha256 7f7a028fa7bd4ac6..., salon actif)."
   },
   "dernier_lot_verifie": {
-    "date": "2026-12-12",
-    "version": "0.2.466",
-    "sujet": "Hotfix bordure 0.2.465 (FERRO 0.3.56) + asphalte/densité faune-flore 0.2.466 (FERRO 0.3.57 + cherry-picks Codex) ; divergence render-shared corrigée, reconstruction depuis git vérifiée",
-    "build_sha256": "9afbb3d80554fe6193bd9841a008472a7c1f33f1aa97469824018da5dd56d9a5",
-    "rapport": "REPRISE.md 12/12 + ~/work/bitume-qwen-20261117/qualif-mac-asphalte-20261212/ (Codex)",
+    "date": "2026-12-16",
+    "version": "0.2.525",
+    "sujet": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
+    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
     "deploie_par_ce_lot": true,
-    "banc": "Suites Node 338/338 sous BITUME_HTML ; CI 48985658007 verte sur d7e0d654 ; relance 48981403040 verte ; mesures Mac Codex 46,2→51,3 ips 720p Fine et 39,1→42,0 ips 1080p Fine sec."
+    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 49922962657"
   },
-  "date": "2026-12-12",
+  "date": "2026-12-16",
   "etat_courant": {
-    "version_courante": "0.2.466",
-    "version_candidate": "0.2.466",
-    "version_publiee_signalee": "0.2.466",
-    "source_version_en_ligne": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
-    "physique": "p64",
-    "physique_205": "205-g2",
-    "moteur": "FERRO 0.3.57 (35 modules vérifiés)",
-    "circuits": 10,
+    "version_courante": "0.2.525",
+    "version_candidate": "0.2.525",
+    "version_publiee_signalee": "0.2.525",
+    "source_version_en_ligne": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "physique": "p65",
+    "moteur": "FERRO 0.3.102 (35 modules vérifiés)",
+    "circuits": 9,
     "statut": "en_production_verifie",
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "d7e0d654d6f429badfea2ee93aff7d344d74fa78",
-    "commit_sources_candidate": "abab6c9ba7ed71739ef54080cf1f52e83c2877f2",
+    "commit_base": "6bdfa240dd9926d848e2ac4683b8e455f401cb6d",
+    "commit_sources_candidate": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
     "branche_candidate": "main",
-    "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
-    "dernier_lot_clos": "Imposteurs octaédriques des houppiers lointains (T3)",
-    "lot_actif": "Aucun",
-    "prochaine_action": "Mesurer T3 et le parcours de référence sur un second GPU ; essayer Safari en WebGPU ; lot T4 de la fiche arbres.",
-    "preuve_candidate": "docs/reprise/rapports/t3-imposteurs-0.2.445/QUALIFICATION.json",
-    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/RECEPTION.md",
+    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+    "dernier_lot_clos": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
+    "lot_actif": "Performance Max sous la pluie",
+    "prochaine_action": "Mesurer le rendu du monde, les très grands déplacements de la prairie et les écarts de lumière avec les modèles. Préparer la parité Metal et PhysX sur macOS.",
+    "preuve_candidate": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
     "branche_courante": "main",
-    "runtime_main": "0.2.445",
+    "runtime_main": "0.2.525",
     "publication_candidate": null,
-    "commit_outils_reception": "6bd57f70d5b57d750eef89db3016605389b4f234",
+    "commit_outils_reception": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
-    "commit_livre": "6bd57f70d5b57d750eef89db3016605389b4f234"
+    "commit_livre": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "branche_travail": "codex/ciel-prairie-20261216"
   },
   "publication": {
-    "version_signalee": "0.2.445",
-    "source": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
+    "version_signalee": "0.2.525",
+    "source": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
     "portee_autorisation": "Décision permanente de David du 02/12/2026 : « go push deploy dès que tu finis, toujours » — pousser sur main et publier via ./deposer.sh dès la fin de la qualification de chaque lot.",
-    "commit_deploye": "6bd57f70d5b57d750eef89db3016605389b4f234",
-    "sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9"
+    "commit_deploye": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5"
   },
   "qualification": {
-    "version": "0.2.409",
+    "version": "0.2.525",
     "statut": "validee",
-    "commit_sources": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc",
-    "moteur": "FERRO 0.3.52",
+    "commit_sources": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "moteur": "FERRO 0.3.102",
     "moteur_modules_verifies": 35,
-    "build_octets": 20877524,
-    "build_sha256": "b37ae9f084045c4f80c85b050c6f2b3a0cf07e1848b48f9563345dbb4a737e89",
+    "build_octets": 24793202,
+    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
     "reconstruction_identique": true,
-    "node_suites": 291,
+    "node_suites": 397,
     "python_tests": 8,
-    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
+    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/46924063270"
+      "https://github.com/M4D135/bitume/actions/runs/49922962657"
     ],
     "limites": [
-      "Les mesures matérielles WebGPU portent sur le Grand Huit et le MacBook Air M5. Un deuxième GPU (Radeon) reste à mesurer.",
-      "Le vent hiérarchique déforme les sommets par hauteur et porte-à-faux radial continu ; les gros plans des feuillus de qualité moyenne gardent des limbes assez grands.",
-      "Les imposteurs octaédriques lointains (T3) restent un lot séparé à comparer aux dominants actuels."
+      "Max sous pluie modérée sur M5, 13,73 à 15,02 i/s en 3420 × 2146. En mode Déluge, 13,91 à 14,08 i/s.",
+      "De grands déplacements par image peuvent encore révéler une variation de largeur des brins au loin.",
+      "La photo et le rendu 3D divergent encore, notamment sur le capot et les feuillages."
     ],
     "github_statut": "success",
     "github_tentative": 1,
     "demarrage_webgpu": "PASS",
-    "github_rapport": "docs/reprise/rapports/vent-platane-0.2.409/GITHUB.json",
-    "commit_qualification": "ec90fca956a3bbbd69dbbda4ff9dab9eb56df4bc"
+    "github_rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "commit_qualification": "2470d12ca489b936db5ac66b74cb14ed9b2356db"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -121,12 +121,12 @@
       "seuil": 150
     },
     "terrain": "Lignes diagonales sur les pentes claires présentes avant/après, à diagnostiquer dans le lot rendu ; toute correction du moteur passe par FERRO canonique.",
-    "captures": "Vraies vues WebGL2 comparées sur M5. Les mesures de cadence viennent de passages distincts sous WebGPU Metal.",
+    "captures": "Cinq écrans de menu, cockpit et vue extérieure capturés sur M5 avec WebGPU Metal. Les mesures de cadence viennent de passages distincts.",
     "fps_materiels_qualifies": true,
     "manettes_physiques_qualifiees": false,
     "reseau_entre_machines_qualifie": false,
     "spark_disponible": true,
-    "projections_poursuite": "Pluie de lentille et précipitations du monde alternées en conduite. Réception à 0 et 288 km/h sur Larche dans le rapport courant.",
+    "projections_poursuite": "Pluie de lentille et précipitations du monde alternées en conduite. Réception à 0 et 288 km/h sur Larche dans un ancien rapport.",
     "lissage_S8_facultatif": {
       "obligatoire": false,
       "pire_deg_s2": 1031,
@@ -171,13 +171,13 @@
       "recu": "docs/reprise/rapports/COCKPIT-PLUIE-2026-11-20/reception-0275/PUBLICATION-0275.json",
       "limite": "Captures de poses prescrites, pas un essai matériel de conduite."
     },
-    "site_deploiement_verifie": false,
+    "site_deploiement_verifie": true,
     "ancienne_allocation_R4b": "Résolue en .79 ; ne pas rouvrir sans reproduction.",
     "ancien_contact_manche_pommeau_R4b": "Résolu en .79 ; conserver les contrôles de contact.",
-    "banc_materiel": "Apple M5, Chrome WebGPU Metal, séance Grand Huit 1280 × 800, avec et sans rétros. Détails et dispersion dans le rapport."
+    "banc_materiel": "Apple M5 avec Chrome WebGPU Metal. Douze voitures sur les Longues Ombres à 3 420 × 2 146 en Max natif, MSAA 4×. Objectif de 60 images/s non atteint."
   },
   "suite": {
-    "lot": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
+    "lot": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
     "statut": "livre_qualifie",
     "fiche": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "apres": [
@@ -191,11 +191,11 @@
       "F1",
       "G5–G7"
     ],
-    "prochaine_priorite": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon."
+    "prochaine_priorite": "Mesurer le rendu du monde, les très grands déplacements de la prairie et les écarts de lumière avec les modèles. Préparer la parité Metal et PhysX sur macOS."
   },
   "catalogue": {
     "jouables": 9,
-    "baikal": "Identifiant baikal, index 7 dans ce catalogue.",
+    "baikal": "Identifiant baikal, index 6 dans ce catalogue.",
     "ajouts_demandes": [
       "Grand circuit de montagne distinct de Haut-Col",
       "Monaco ultra fidèle",
@@ -212,9 +212,9 @@
       "sierra",
       "nord-atlantique",
       "route-des-cimes",
-      "larche",
       "baikal",
-      "ovale-des-forges"
+      "ovale-des-forges",
+      "grand-huit"
     ],
     "destinations_prevues_historiquement": 17,
     "decision_courante": "docs/reprise/NUIT-2026-11-22-23.md"
@@ -241,16 +241,16 @@
   "travaux_paralleles_a_preserver": {
     "pluie_abris": "PR #43 fusionnée, outils et correctifs repris sur main.",
     "decor": "Réserve construction <150 ms et préparations conservées",
-    "sources_circuits": "Marseille et Larche sont jouables. Monaco attend la résolution des incertitudes de chaussée.",
+    "sources_circuits": "Marseille et le Grand Huit figurent au catalogue. Larche reste dans les relevés historiques. Monaco attend la résolution des incertitudes de chaussée.",
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "lot_actif": "Vent hiérarchique des branches (FERRO 0.3.52) et platane de Marseille été/hiver",
-    "statut": "lot_livre_qualifie",
-    "prochain_lot": "Comparer au loin les dominants actuels à des imposteurs octaédriques générés au chargement (lot T3) et mesurer le parcours de référence sur Radeon.",
+    "lot_actif": "Performance Max sous la pluie",
+    "statut": "a_poursuivre",
+    "prochain_lot": "Mesurer le rendu du monde, les très grands déplacements de la prairie et les écarts de lumière avec les modèles. Préparer la parité Metal et PhysX sur macOS.",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/vent-platane-0.2.409/QUALIFICATION.json",
-    "priorite_utilisateur": "Vent hiérarchique des arbres et platane de Marseille été/hiver, poussés et déployés."
+    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "priorite_utilisateur": "60 images/s en Max à pleine résolution sous la pluie, continuité de la prairie, ombres et monoplace photoréaliste. Puis application macOS."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -1308,12 +1308,13 @@
     "reception_reprise": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
   },
   "derniere_publication": {
-    "date": "2026-12-04",
-    "version": "0.2.445",
-    "sujet": "Imposteurs octaédriques des houppiers lointains (T3)",
-    "build_sha256": "f8befbbc9c10da0f82eef1369ee156e68c1ff88c93c764acfb90414f3350c9b9",
-    "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
-    "deploie_par_ce_lot": true
+    "date": "2026-12-16",
+    "version": "0.2.525",
+    "sujet": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
+    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "deploie_par_ce_lot": true,
+    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 49922962657"
   },
   "lot_terrain_arbres_2026_12_01": {
     "version": "0.2.402",
@@ -1364,5 +1365,12 @@
     "rapport": "docs/reprise/rapports/t3-imposteurs-0.2.445/RECEPTION.md",
     "production": "docs/reprise/rapports/t3-imposteurs-0.2.445/PRODUCTION.json",
     "numerotation": "0.2.410 à 0.2.444 sont réservés par des candidats locaux du 3 décembre, non publiés ; 0.2.413 porte 27ef061."
+  },
+  "reference_macos": {
+    "date": "2026-12-16",
+    "source": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "version_web": "0.2.525",
+    "physique": "p65",
+    "precisions": "Les sections portage_natif_cpp et suivi_du_runtime du 22 novembre décrivent les anciens témoins. Le relevé courant contient 6 480 pas de physique sur trois circuits. Les bancs Metal sont des essais isolés. Le jeu natif reste à réaliser."
   }
 }

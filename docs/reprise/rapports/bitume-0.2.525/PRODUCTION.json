@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-16",
+  "version": "0.2.525",
+  "commit": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+  "commit_jeu": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+  "sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+  "html_octets": 24793202,
+  "site": "https://bitume.estrasse.fr/",
+  "salon": "https://bitume.estrasse.fr/salon/sante",
+  "sante": "salon BITUME : 0 partie(s), 0 machine(s)",
+  "verification": "Page reconstruite sur le Spark, page servie contrôlée sur le Mac, même SHA-256",
+  "precedent": "f35147719e78ce6d269db430f23eb5278cb157d4",
+  "qualification": "https://github.com/M4D135/bitume/actions/runs/49922962657",
+  "suites_node": 397,
+  "tests_python": 8,
+  "demarrage": "Chrome WebGPU",
+  "ferro": {
+    "version": "0.3.102",
+    "commit": "f0f10338a869993b16058879c999d4f7ee65dc6f",
+    "qualification": "https://github.com/M4D135/FERRO/actions/runs/49903159912"
+  },
+  "world": "0.4.0",
+  "physique": "p65",
+  "mac": {
+    "gpu": "Apple M5",
+    "definition": [
+      3420,
+      2146
+    ],
+    "profil": "Max sans réduction, MSAA 4×",
+    "course": "Longues Ombres, automne et pluie modérée, douze pilotes",
+    "images_par_passage": 156,
+    "images_s": [
+      15.02,
+      13.73
+    ],
+    "p95_ms": [
+      76.2,
+      83.6
+    ],
+    "prairie": {
+      "instrumentation": "Largeur reconstruite au centre de la touffe avec les données GPU",
+      "images": 156,
+      "parcours": 416.7686900241651,
+      "pasMax": 4.723355239204268,
+      "proches": 8500,
+      "couchesManquantes": 0,
+      "comparaisons": 661072,
+      "apparitions35": 0,
+      "hausses20": 0,
+      "maxHausse": 0.1270846464830977,
+      "maxHausseProche": 0
+    },
+    "deluge": {
+      "images_par_passage": 210,
+      "images_s": [
+        14.08,
+        13.91
+      ],
+      "p95_ms": [
+        81.7,
+        83.0
+      ],
+      "mouille": 1.0,
+      "pluie": 1.0,
+      "precision": "Trajectoires distinctes. La vitesse signée devient temporairement négative sur le deuxième passage."
+    },
+    "occultation": {
+      "version": "0.2.524",
+      "type": "Requêtes WebGPU sur les appels directs de la scène, sans estimation du gain GPU",
+      "releves": [
+        22,
+        43
+      ],
+      "triangles_soumis": [
+        64189140,
+        112971201
+      ],
+      "triangles_dans_appels_sans_echantillon": [
+        15650340,
+        27283664
+      ],
+      "dont_arbres": [
+        12431490,
+        21158485
+      ]
+    },
+    "metal": {
+      "triangles": 140323,
+      "instances": 145,
+      "paires": 128,
+      "paires_favorables_reference": 127,
+      "statut": "Vue isolée, éclairage simplifié et résolution de la couleur et de la profondeur en MSAA 4×. Conserver les deux passes."
+    },
+    "cartes": {
+      "clics": 18,
+      "traces": 9,
+      "circuits_fermes": 8,
+      "ouverts": [
+        "marseille"
+      ],
+      "attente_gpu_ms": {
+        "minimum": 17.2,
+        "mediane": 41.0,
+        "maximum": 69.1
+      }
+    },
+    "cible_images_s": 60,
+    "intervalles": 720,
+    "intervalles_tenant_la_cible": 0,
+    "images_s_medianes_pluie_moderee": 14.375
+  },
+  "bancs": "bancs/LIRE.md",
+  "verification_le": "2026-12-16T23:52:16+01:00",
+  "commit_deploye": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+  "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+  "sha256_public_identity": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+  "compression_verifiee_par_deposer": [
+    "br",
+    "gzip"
+  ],
+  "salon_url": "https://bitume.estrasse.fr/salon/sante",
+  "service": "active",
+  "cible": "releases/2470d12ca489b936db5ac66b74cb14ed9b2356db",
+  "deploie_par_ce_lot": true,
+  "branche_travail": "codex/ciel-prairie-20261216",
+  "branche_publiee": "main",
+  "controles": [
+    {
+      "nom": "Démarrage du jeu publié dans Chrome WebGPU",
+      "resultat": "success",
+      "fin": "2026-12-16T22:47:06Z"
+    },
+    {
+      "nom": "Suites Node · lot 3/4",
+      "resultat": "success",
+      "fin": "2026-12-16T22:44:55Z"
+    },
+    {
+      "nom": "Suites Node · lot 4/4",
+      "resultat": "success",
+      "fin": "2026-12-16T22:45:11Z"
+    },
+    {
+      "nom": "Suites Node · lot 1/4",
+      "resultat": "success",
+      "fin": "2026-12-16T22:46:30Z"
+    },
+    {
+      "nom": "Suites Node · lot 2/4",
+      "resultat": "success",
+      "fin": "2026-12-16T22:50:12Z"
+    },
+    {
+      "nom": "qualification",
+      "resultat": "success",
+      "fin": "2026-12-16T22:51:19Z"
+    }
+  ],
+  "catalogue": [
+    "forets-du-pacifique",
+    "marseille",
+    "karst-et-lagon",
+    "sierra",
+    "nord-atlantique",
+    "route-des-cimes",
+    "baikal",
+    "ovale-des-forges",
+    "grand-huit"
+  ]
+}

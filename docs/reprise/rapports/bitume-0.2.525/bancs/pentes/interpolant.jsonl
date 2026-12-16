@@ -1,0 +1,3 @@
+{"gpu":"Apple M5","largeur":3420,"hauteur":2146,"msaa":4,"paires":32,"variante":"interpolant","mire":"plat"}
+{"pixels":7339320,"partiels":157839,"echantillons":29357280,"couverts":16921248,"couleurs_distinctes":0,"minima_distincts":0,"minima_invalides":0,"couverture_distincte":0,"miroir_distinct":6102932,"dont_bords":123255,"hors_domaine":0,"ulp1":5097731,"ulp2":900936,"ulp_max":6,"erreur_z_max":1.78813934326e-07}
+{"blocs":459135,"lectures_bornees":1710,"prises_distinctes":381227,"carte_distincte":80045,"surestimes":16690,"sousestimes":63355,"erreur_max_m":0.000316619873047,"erreur_moyenne_m":3.41155892335e-08,"identique":false}

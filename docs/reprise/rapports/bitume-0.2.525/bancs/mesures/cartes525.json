@@ -1,0 +1,669 @@
+{
+  "bilan": [
+    {
+      "id": "forets-du-pacifique",
+      "stats": {
+        "points": 4854,
+        "segments": 4854,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45404,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.7860972550474254,
+        "sa": 0.6181028276968994,
+        "pente": 0.3748181783877391,
+        "s": 1113.3085085920613,
+        "dx": 0.028082460430813028,
+        "dy": -0.025916741759633988,
+        "largeurPixels": 1123.6395134609281,
+        "hauteurPixels": 481.61859521484377
+      },
+      "image": 2,
+      "nom": "Circuit des Longues Ombres",
+      "ile": "prete",
+      "dessin": true,
+      "ms": null,
+      "centrage": [
+        0.5266669106869756,
+        0.46551712902321885
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "marseille",
+      "stats": {
+        "points": 1442,
+        "segments": 1441,
+        "ouvert": true,
+        "arbres": 620,
+        "triangles": 34658,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.6994605013336266,
+        "sa": 0.7146712580439427,
+        "pente": 0.4353931528314617,
+        "s": 1128.374728484373,
+        "dx": -0.06062966203570816,
+        "dy": -0.09569094860951999,
+        "largeurPixels": 1123.274538188888,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 35,
+      "image": 36,
+      "nom": "Promenade de la Corniche",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 48,
+      "centrage": [
+        0.5266670033712547,
+        0.465516954009793
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "karst-et-lagon",
+      "stats": {
+        "points": 4892,
+        "segments": 4892,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45544,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.6235811945004559,
+        "sa": 0.7817585905286776,
+        "pente": 0.25535620714203466,
+        "s": 1307.1692293516571,
+        "dx": -0.0291211010532208,
+        "dy": -0.03195199235935563,
+        "largeurPixels": 1118.943287745195,
+        "hauteurPixels": 481.6185952148438
+      },
+      "avant": 67,
+      "image": 68,
+      "nom": "Boucle des Eaux Dormantes",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 18.899999976158142,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "route-des-cimes",
+      "stats": {
+        "points": 4849,
+        "segments": 4849,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45386,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.5466139935653489,
+        "sa": 0.8373847037285436,
+        "pente": 0.248,
+        "s": 1236.9633678508465,
+        "dx": -0.05367504248891536,
+        "dy": -0.02662417811147465,
+        "largeurPixels": 867.3016552875965,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 97,
+      "image": 98,
+      "nom": "Lacets de l’Aiglière",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 39.09999996423721,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "sierra",
+      "stats": {
+        "points": 2510,
+        "segments": 2510,
+        "ouvert": false,
+        "arbres": 270,
+        "triangles": 32064,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.4619054140083947,
+        "sa": 0.88692919024561,
+        "pente": 0.371592554882577,
+        "s": 1054.2050142682458,
+        "dx": -0.019186354550704332,
+        "dy": -0.03424375117488664,
+        "largeurPixels": 1125.0712802925264,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 128,
+      "image": 129,
+      "nom": "Circuit du Second Écho",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 69.10000002384186,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "nord-atlantique",
+      "stats": {
+        "points": 4998,
+        "segments": 4998,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45924,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.3668878185692025,
+        "sa": 0.9302651926120487,
+        "pente": 0.2654967250308474,
+        "s": 1226.095112801017,
+        "dx": -0.003987901808365196,
+        "dy": -0.02331708534459474,
+        "largeurPixels": 1120.907287205909,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 161,
+      "image": 162,
+      "nom": "Passe du Beau Temps",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 67.80000001192093,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "baikal",
+      "stats": {
+        "points": 2712,
+        "segments": 2712,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 37696,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.2678505095356899,
+        "sa": 0.963460484161894,
+        "pente": 0.248,
+        "s": 1313.8893793417412,
+        "dx": -0.019297164689297458,
+        "dy": -0.03524878800937657,
+        "largeurPixels": 1071.0734038385347,
+        "hauteurPixels": 481.6185952148438
+      },
+      "avant": 194,
+      "image": 195,
+      "nom": "Circuit de la Glace Vive",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 53.10000002384186,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "ovale-des-forges",
+      "stats": {
+        "points": 800,
+        "segments": 800,
+        "ouvert": false,
+        "arbres": 170,
+        "triangles": 24508,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.16901906175868253,
+        "sa": 0.9856127823654758,
+        "pente": 0.248,
+        "s": 1225.1868739507433,
+        "dx": 0,
+        "dy": -0.027,
+        "largeurPixels": 943.5007156898391,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 226,
+      "image": 227,
+      "nom": "Autodrome des Alizés",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 49.80000001192093,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "grand-huit",
+      "stats": {
+        "points": 767,
+        "segments": 767,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 30694,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": 0.06843479687891188,
+        "sa": 0.9976555911616705,
+        "pente": 0.248,
+        "s": 1215.6459111474903,
+        "dx": 2.730976708664734e-8,
+        "dy": -0.02699956129352955,
+        "largeurPixels": 898.8576570359595,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 258,
+      "image": 259,
+      "nom": "Le Grand Huit",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 20.099999964237213,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "forets-du-pacifique",
+      "stats": {
+        "points": 4854,
+        "segments": 4854,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45404,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.026508567609519865,
+        "sa": 0.9996485861758079,
+        "pente": 0.248,
+        "s": 1242.0837640170337,
+        "dx": 0.0036247303697799493,
+        "dy": -0.02657974265189883,
+        "largeurPixels": 781.8640017381429,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 288,
+      "image": 289,
+      "nom": "Circuit des Longues Ombres",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 66.69999998807907,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "marseille",
+      "stats": {
+        "points": 1442,
+        "segments": 1441,
+        "ouvert": true,
+        "arbres": 620,
+        "triangles": 34658,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.058132880627125426,
+        "sa": 0.9983088541077818,
+        "pente": 0.474656386201192,
+        "s": 1109.8174219953103,
+        "dx": 0.01727639186047747,
+        "dy": -0.03039579104520668,
+        "largeurPixels": 1123.7240841289179,
+        "hauteurPixels": 481.6185952148438
+      },
+      "avant": 298,
+      "image": 299,
+      "nom": "Promenade de la Corniche",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 19.19999998807907,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "karst-et-lagon",
+      "stats": {
+        "points": 4892,
+        "segments": 4892,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45544,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.08339570207140701,
+        "sa": 0.9965165110905173,
+        "pente": 0.49316849763189163,
+        "s": 1018.9463871355493,
+        "dx": 0.004699035990205991,
+        "dy": -0.027981222559558712,
+        "largeurPixels": 1125.9254113965128,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 306,
+      "image": 307,
+      "nom": "Boucle des Eaux Dormantes",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 17.200000047683716,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "route-des-cimes",
+      "stats": {
+        "points": 4849,
+        "segments": 4849,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45386,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.10546915261056891,
+        "sa": 0.9944225750894881,
+        "pente": 0.34113205459620966,
+        "s": 1207.7014539329145,
+        "dx": -0.006170843030821382,
+        "dy": -0.02687290443962884,
+        "largeurPixels": 1121.3528688247347,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 313,
+      "image": 314,
+      "nom": "Lacets de l’Aiglière",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 29,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "sierra",
+      "stats": {
+        "points": 2510,
+        "segments": 2510,
+        "ouvert": false,
+        "arbres": 270,
+        "triangles": 32064,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.13061837551039016,
+        "sa": 0.9914327208535265,
+        "pente": 0.3341863722038298,
+        "s": 994.1865787918648,
+        "dx": 0.005010631732068227,
+        "dy": -0.02865468127385267,
+        "largeurPixels": 1126.525211336411,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 321,
+      "image": 322,
+      "nom": "Circuit du Second Écho",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 49.5,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "nord-atlantique",
+      "stats": {
+        "points": 4998,
+        "segments": 4998,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45924,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.15881733927952407,
+        "sa": 0.9873079827207782,
+        "pente": 0.3714074966288936,
+        "s": 1113.8076178548486,
+        "dx": 0.006097377175245194,
+        "dy": -0.03444422420353857,
+        "largeurPixels": 1123.627422668396,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 330,
+      "image": 331,
+      "nom": "Passe du Beau Temps",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 67.09999996423721,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "baikal",
+      "stats": {
+        "points": 2712,
+        "segments": 2712,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 37696,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.19000346243128682,
+        "sa": 0.9817834202430404,
+        "pente": 0.25992845896078187,
+        "s": 1226.0541363256416,
+        "dx": 0.011220928583636047,
+        "dy": -0.02183008834958748,
+        "largeurPixels": 1120.9082798504046,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 340,
+      "image": 341,
+      "nom": "Circuit de la Glace Vive",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 42.19999998807907,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "ovale-des-forges",
+      "stats": {
+        "points": 800,
+        "segments": 800,
+        "ouvert": false,
+        "arbres": 170,
+        "triangles": 24508,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.21788479874825106,
+        "sa": 0.9759744947868434,
+        "pente": 0.248,
+        "s": 1221.6254404530102,
+        "dx": 0,
+        "dy": -0.027,
+        "largeurPixels": 979.7630192797466,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 349,
+      "image": 350,
+      "nom": "Autodrome des Alizés",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 39.80000001192093,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "grand-huit",
+      "stats": {
+        "points": 767,
+        "segments": 767,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 30694,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.24560782403551237,
+        "sa": 0.9693692778154983,
+        "pente": 0.248,
+        "s": 1215.2099550310672,
+        "dx": -0.0000010556542502371258,
+        "dy": -0.026999646338899622,
+        "largeurPixels": 1034.9410075858852,
+        "hauteurPixels": 481.61859521484377
+      },
+      "avant": 358,
+      "image": 359,
+      "nom": "Le Grand Huit",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 18.5,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    },
+    {
+      "id": "forets-du-pacifique",
+      "stats": {
+        "points": 4854,
+        "segments": 4854,
+        "ouvert": false,
+        "arbres": 620,
+        "triangles": 45404,
+        "largeurChaussee": 0.042
+      },
+      "cadre": {
+        "ca": -0.27007764585147437,
+        "sa": 0.9628385457652417,
+        "pente": 0.248,
+        "s": 1248.1214838296048,
+        "dx": 0.0029225980658861284,
+        "dy": -0.023579181301613125,
+        "largeurPixels": 911.4169165799542,
+        "hauteurPixels": 481.6185952148437
+      },
+      "avant": 366,
+      "image": 367,
+      "nom": "Circuit des Longues Ombres",
+      "ile": "prete",
+      "dessin": true,
+      "ms": 38.69999998807907,
+      "centrage": [
+        0.526667304062473,
+        0.4655171898082525
+      ],
+      "cible": true,
+      "rendu": "webgpu",
+      "perte": false,
+      "erreurs": 0
+    }
+  ],
+  "errors": []
+}

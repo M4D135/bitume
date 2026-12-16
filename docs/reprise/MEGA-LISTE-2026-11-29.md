@@ -1,5 +1,26 @@
 # BITUME — grande liste des demandes de David
 
+## 16 décembre 2026 · BITUME 0.2.525 en ligne
+
+[Qualification GitHub 49922962657](https://github.com/M4D135/bitume/actions/runs/49922962657) validée sur `2470d12ca489`. Publication depuis le Spark.
+[Reçu de mise en ligne](rapports/bitume-0.2.525/PRODUCTION.json), 397 suites Node, 8 tests Python et départ à douze en WebGPU.
+FERRO 0.3.102 `f0f10338a869`, World 0.4.0, PhysX p65. Le témoin historique est rejoué sur chaque plateforme.
+
+Le train avant reprend les pièces de la voiture en course. Les manches dégagent le volant.
+Le nez et l’aileron avant partagent leur géométrie avec l’accueil. Les contacts assombrissent
+aussi les reflets sous la voiture. Les panneaux utilisent le périphérique WebGPU de la scène.
+Les cinq écrans ont été capturés sur Metal. Les petits profils préparent directement un
+atlas uniforme à leur définition. Le profil Max conserve ses propres réglages.
+
+En Max sous pluie modérée à douze sur les Longues Ombres, 13,73 à 15,02 i/s sur M5,
+3 420 × 2 146 avec MSAA 4×. Les deux passages en mode Déluge donnent 14,08 et 13,91 i/s.
+L’objectif de 60 i/s reste ouvert. À 6,6 m par image,
+les hausses de largeur supérieures à 20 points passent de 65 166 à 0 en simulation.
+À 11 m par image elles persistent. Vérifier les pointes de déplacement et le défilement en virage.
+La suite concerne le rendu du monde, le capot et la préparation macOS. Les essais Metal
+sur mire, la monoplace de 140 323 triangles et les trajectoires p65 sur le Web servent de
+témoins pour le portage. [Sources des essais et résultats](rapports/bitume-0.2.525/bancs/LIRE.md).
+
 ## 13 décembre 2026 · Menus FerroView 3D : cinq maquettes approuvées, fidélité stricte à qualifier
 
 David approuve les cinq maquettes (accueil, circuit, pilotage, conditions et pause/pneus) : « je veux tout ça au pixel près, vraiment exactement ça », puis demande explicitement de tester et comparer. Références originales 1672×941 et SHA-256 figés dans `docs/design/ferroview-20261213/`. Travail isolé sur `agent/ferroview-menus-20261213`, base `21e3e50`, sans modifier la production .466 ni les candidats .468/FERRO .58. Les références ne sont jamais des ressources runtime : volumes procéduraux FERRO et vraies commandes, conservation de la navigation et de p64. Comparaison strictement pixel par pixel, sans masque, sans redimensionnement ni seuil approximatif ; captures réelles, différences et verdict explicite exigés. **État : implémentation en cours, aucune fidélité ni qualification visuelle annoncée.**
