@@ -22,7 +22,8 @@ struct EnteteDecor {
 };
 static_assert(sizeof(Tuile)==36&&sizeof(PoseDecor)==48&&sizeof(EnteteDecor)==48&&sizeof(Abri)==16);
 struct Decor {
-    id<MTLBuffer> sommets,indices,poses;
+    id<MTLBuffer> sommets,indices,poses,palettes;
+    NSUInteger pasPalette=0;
     std::vector<Tuile> lots;
     Abords abords;
     uint32_t nombreIndices=0;
@@ -94,14 +95,35 @@ struct Decor {
                 abords.bandes.push_back({suivant(),suivant(),suivant(),suivant()});
             abords.nx=h.nx;abords.nz=h.nz;abords.x0=h.x;abords.z0=h.z;abords.pas=h.pas;
             verifier(p==static_cast<const uint8_t*>(brut.bytes)+brut.length,"Données de décor incomplètes");
+            palettes=nil;pasPalette=0;
+            auto couleurs=fs::path(nom).replace_extension(".saisons");
+            if(fs::exists(couleurs)){
+                auto f=[NSData dataWithContentsOfFile:@(couleurs.c_str()) options:NSDataReadingMappedIfSafe error:&e];
+                auto tons=[f decompressedDataUsingAlgorithm:NSDataCompressionAlgorithmZlib error:&e];
+                pasPalette=sizeof(uint32_t)*h.sommets;
+                verifier(tons.length==8+3*pasPalette,"Longueur de palettes incorrecte");
+                uint32_t entete[2];
+                std::memcpy(entete,tons.bytes,8);
+                verifier(entete[0]==0x42545331&&entete[1]==h.sommets,"Palettes incompatibles");
+                if(gpu){
+                    palettes=[gpu newBufferWithBytes:static_cast<const uint8_t*>(tons.bytes)+8
+                        length:3*pasPalette options:MTLResourceStorageModeShared];
+                    verifier(palettes!=nil,"Allocation des palettes impossible");
+                }
+            }
         }
     }
     template<typename Visible> void afficher(id<MTLRenderCommandEncoder> enc,const Decor& formes,
-                                             Visible visible,bool ombres,bool reflet)const{
+                                             Visible visible,bool ombres,bool reflet,int saison=2)const{
         if(lots.empty())return;
         // Les plages restent regroupées par tampon. Conserver les bâtiments
         // et les volumes rocheux dans les reflets, jamais le dessous du sol.
         [enc setVertexBuffer:poses offset:0 atIndex:2];
+        // Le BTD porte l'automne et sert de repli aux anciennes archives.
+        // Un seul décalage par passe, aucune copie des sommets à la volée.
+        bool variante=palettes&&!ombres&&!reflet&&(saison==0||saison==1||saison==3);
+        NSUInteger debut=variante?pasPalette*(saison==3?2:saison):0;
+        [enc setVertexBuffer:(variante?palettes:sommets) offset:debut atIndex:4];
         uint32_t type=99;
         for(auto& l:lots){
             if((reflet||ombres)&&l.type<4)continue;
@@ -116,7 +138,8 @@ struct Decor {
             if(l.type!=type){
                 if(type==99||(type>=4)!=(l.type>=4))[enc setVertexBuffer:g.sommets offset:0 atIndex:1];
                 type=l.type;
-                [enc setVertexBytes:&type length:sizeof(type) atIndex:3];
+                uint32_t programme=type|((variante&&type<=1)?256u:0u);
+                [enc setVertexBytes:&programme length:sizeof(programme) atIndex:3];
             }
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:l.nombre indexType:MTLIndexTypeUInt32
                   indexBuffer:g.indices indexBufferOffset:l.premier*4ul instanceCount:l.instances baseVertex:0 baseInstance:l.origine];

@@ -108,6 +108,52 @@ void surfaces(){
     std::printf("Écarts efficaces du vibreur G/D %.5f/%.5f, pluie %.5f, chaussée %.5f, choc %.5f\n",
                 ecart(gauche,sec,0),ecart(gauche,sec,1),ecart(pluie,sec,0),ecart(eau,pluie,0),debut);
 }
+void avertisseurs(){
+    // Mesures de BITUME.son.synthKlaxons(48000). La longueur du timbre
+    // ancien reprend Math.ceil(.56 * 48000), soit 26 881 échantillons.
+    constexpr size_t longueurs[]={20160,26881,46080};
+    constexpr double efficaces[]={.26338794045544,.341368788274,.311031490310};
+    constexpr size_t positions[]={110,428,2500,5100,9111,11008,16432,20000};
+    constexpr float valeurs[][8]={
+        {-.1324099f,-.0021059f,-.0517186f,.3328482f,-.5883667f,.0266637f,-.1528799f,.0004925f},
+        {-.0013700f,.1538896f,-.1260869f,.1514418f,-.1050839f,-.1184172f,-.8450263f,-.3246588f},
+        {-.2065430f,.0007509f,-.0316304f,.0097302f,.0285543f,.1480824f,.7874250f,-.0080648f}};
+    const auto& sons=Pavillons::banque().sons;
+    Klaxons k;
+    Bloc b{};
+    for(int i=0;i<3;i++){
+        const auto& d=sons[i];
+        exiger(d.size()==longueurs[i]&&d.front()==0&&d.back()==0,"Durée ou enveloppe incorrecte");
+        double energie=0;float pic=0;
+        for(double x:d){energie+=x*x;pic=std::max(pic,float(std::abs(x)));}
+        exiger(std::abs(std::sqrt(energie/d.size())-efficaces[i])<1e-6&&std::abs(pic-.85f)<1e-6f,
+               "Niveau du klaxon différent du Web");
+        for(int j=0;j<8;j++)exiger(std::abs(d[positions[j]]-valeurs[i][j])<1e-6f,"Timbre différent du Web");
+        exiger(k.jouer(i+1,1,-1),"Impulsion refusée");
+        for(size_t j=0;j<d.size()+taille;j+=taille){
+            b.fill(0);k.melanger(b.data(),taille,true);
+            for(unsigned x=0;x<taille;x++){
+                const float attendu=j+x<d.size()?.32f*d[j+x]:0;
+                exiger(b[2*x]==attendu&&b[2*x+1]==0,"Klaxon répété, décalé ou mal localisé");
+            }
+        }
+    }
+    exiger(!k.jouer(0)&&!k.jouer(4)&&!k.jouer(2,0),"Commande de klaxon invalide acceptée");
+    Synthese s,temoin;
+    Bloc identique;
+    Consigne cible{5000,.4f,.6f,0,.7f,.15f};
+    for(int i=0;i<5;i++)exiger(s.klaxons.jouer(3),"Cinq voix simultanées attendues");
+    exiger(!s.klaxons.jouer(2),"Sixième voix surnuméraire");
+    s.rendre(b.data(),taille,cible);temoin.rendre(identique.data(),taille,cible);
+    exiger(ecart(b,identique,0)>.005f&&ecart(b,identique,1)>.005f,"Klaxons absents du mélange stéréo");
+    for(float x:b)exiger(std::abs(x)<=.15f,"Budget du mélange dépassé");
+    cible.gain=0;
+    s.rendre(b.data(),taille,cible);temoin.rendre(identique.data(),taille,cible);
+    cible.gain=.15f;
+    s.rendre(b.data(),taille,cible);temoin.rendre(identique.data(),taille,cible);
+    exiger(b==identique,"Sonnerie différée à la reprise");
+    std::puts("Trois timbres Web, cinq voix, impulsion unique, panoramique et coupure validés.");
+}
 void transmission(){
     Transmission t;
     constexpr int n=100000;
@@ -159,5 +205,5 @@ void budget(){
 }
 }
 int main()try{
-    passages();surfaces();transmission();budget();return 0;
+    passages();surfaces();avertisseurs();transmission();budget();return 0;
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

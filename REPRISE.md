@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.1 sur macOS
+
+- [Construire et jouer](natif/macos/README.md). Quatre saisons FERRO, ombres indexées, matériaux et végétation réglables séparément. Nouvelles commandes pour les conditions, les pneus par pilote et les réglages. Le client Web peut héberger les joueurs Mac par relais. Le test utilise le vrai serveur de salon en mémoire avec quatre clients.
+- Sur Apple M5, en cockpit sous la pluie à douze en MSAA 4×, deux passages sur écran actif ont donné 899 images présentées sur 900, 59,93 i/s, p95 de 16,67 ms, à 2 880 × 1 864 et 3 420 × 2 146. Le compteur F9 ou ⌘I suit les dates du compositeur. Ces essais de quinze secondes ne garantissent pas la cadence sur une course complète.
+- [Prairie](natif/macos/tests/prairie.md) en 3 420 × 2 146. Aucun écart sur les 504 poses de base et les 588 poses de `--limites` avec sept caméras. Les 1 092 témoins sans herbe sont tous sensibles. Les dix raccords de Route sans fin conservent 20 817 108 brins.
+- Restent à contrôler les parties entre machines distantes, les effets et la fidélité aux modèles photo. Le paquet Mac est signé ad hoc. Le jeu web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.0 sur macOS
 
 - [Construire, jouer et mesurer](natif/macos/README.md). À partir de `f82aa9a446a7`, le client Apple Silicon utilise AppKit, Metal et le PhysX p65 du jeu avec JavaScriptCore à 120 Hz sur les neuf circuits. La version web demeure en 0.2.526.

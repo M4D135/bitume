@@ -34,8 +34,24 @@ repère du ruban. Le son reste synthétique.
 `src/jeu.js` extraites à la construction. Le client macOS transmet les
 messages par le relais WebSocket du jeu, via `NSURLSessionWebSocketTask`.
 Une connexion ne s’ouvre que sur demande explicite de création ou de
-participation à un salon. Le salon reçoit un ou deux pilotes par appareil.
-La fermeture détache les rappels distants avant le prochain pas de conduite.
+participation à un salon. Le salon reçoit un ou deux pilotes par appareil
+et jusqu’à quatre pilotes au total. Le client natif utilise le relais WSS
+pour chaque paire. Il n’embarque pas de bibliothèque WebRTC.
+
+Un invité valide le départ après synchronisation sur l’horloge de l’hôte.
+Le salon affiche son temps aller-retour en millisecondes. Une rupture
+avant le départ entraîne jusqu’à trois tentatives de reconnexion au code
+saisi, après 0,5 s, 1 s et 2 s. Le serveur attribue un nouvel identifiant à
+chaque arrivée. L’invité doit donc confirmer sa présence à nouveau.
+L’hôte crée un nouveau salon s’il perd le précédent.
+
+Après le départ, chaque appareil déconnecté continue localement avec des
+adversaires pilotés par l’ordinateur. Le protocole public ne permet pas
+de récupérer en cours de manche l’autorité de l’ancien identifiant. Le
+départ d’un invité transfère ses voitures à l’hôte. L’annonce de la course,
+les montes, les horloges, la synchronisation PhysX et la météo variable
+réemploient les modules web. Les intensités de pluie fixes annoncées par
+un hôte macOS utilisent les valeurs du jeu web.
 
 ## Contrôles locaux
 
@@ -53,5 +69,13 @@ zsh tests/integration.zsh "$BUILD"
   un transport en mémoire. Il contrôle les horloges, les états, les pneus,
   le départ d’un invité et la fermeture. Aucune connexion au serveur public
   ni mesure de latence Internet n’est effectuée.
+- `tests/physique-relais.mm` utilise le banc Node `physique/serveur-test.cjs`.
+  Il exécute le traitement des trames et des salons de `serveur/salon.mjs`
+  en substituant à HTTP des sockets en mémoire, sans appel à `listen`.
+  Trois clients PhysX natifs et le module `src/reseau.js` vérifient les
+  échanges à quatre, les commandes, la reconnexion, puis le départ de
+  l’hôte. Un second cas donne le rôle d’hôte au module web et vérifie le
+  départ et le cycle météo. Le module web reçoit des commandes synthétiques,
+  sans navigateur, serveur public ni connexion TLS.
 - `tests/son.cpp` produit et mesure des blocs stéréo en mémoire sans ouvrir
   la sortie audio. Le coût affiché concerne le mélangeur sur le processeur.

@@ -106,15 +106,50 @@ function enregistrer(nom,R){
   formes.set(nom,prototype);
   return prototype;
 }
-function exporter(k){
+function circuit(k){
   const c=k.troncons?B.raccords.creer(k):k.id==='marseille'?B.marseille.creer(k.graine):
     B.circuit.creer(k.graine,{theme:k.theme,longueur:k.longueur,nom:k.nom,partition:k.partition});
   B.circuit.adoucirRelief(c,c.croisement?{garder:[{debut:c.croisement.haut-63,fin:c.croisement.haut+63}]}:undefined);
   if(k.sauts)B.circuit.poserSauts(c,typeof k.sauts==='number'?{nombre:k.sauts}:k.sauts);
   if(!c.ouvert)B.bords.limites(c,B.bords.planifier(c));
+  return c;
+}
+function paysage(c,saison){
   // Les arbres et les brins sont déjà créés sur place dans Monde.hpp.
-  const decor=B.decor.construire(c,{qualite:'high',saison:'automne',public:true,vegetation:false,arbres:0,organique:true,
+  return B.decor.construire(c,{qualite:'high',saison,public:true,vegetation:false,arbres:0,organique:true,
     matieres:true,solsProceduraux:true,pierresProcedurales:true,herbierWasm:false});
+}
+// Les masques de neige, les raccords du littoral et les mélanges des pistes
+// multibiomes sont calculés dans le module de terrain, avant l'export.
+// La position, le matériau et les indices restent ceux de l'unique BTD.
+function palettes(k,reference,n){
+  const nappes=reference.nappes.filter(t=>t.indices.length);
+  const brut=Buffer.alloc(8+12*n);
+  entier(brut,0,0x42545331);entier(brut,4,n);
+  let curseur=8;
+  for(const saison of ['printemps','ete','hiver']){
+    const autres=paysage(circuit(k),saison).nappes.filter(t=>t.indices.length);
+    assert.equal(autres.length,nappes.length);
+    for(let i=0;i<autres.length;i++){
+      const a=nappes[i],b=autres[i],s=b.sommets;
+      assert.equal(a.sommets.length,s.length);
+      assert.equal(a.indices.length,b.indices.length);
+      for(let j=0;j<a.indices.length;j++)assert.equal(a.indices[j],b.indices[j]);
+      for(let j=0;j<s.length;j+=13){
+        for(let l=0;l<6;l++)assert.equal(a.sommets[j+l],s[j+l]);
+        assert.equal(a.sommets[j+9],s[j+9]);
+        entier(brut,curseur,pigment(s[j+10],s[j+11],s[j+12],s[j+9]));
+        curseur+=4;
+      }
+    }
+  }
+  assert.equal(curseur,brut.length);
+  const donnees=zlib.deflateRawSync(brut,{level:6});
+  fs.writeFileSync(path.join(destination,k.id+'.saisons'),donnees);
+  console.log(JSON.stringify({id:k.id,palettes:3,octets:donnees.length}));
+}
+function exporter(k){
+  const c=circuit(k),decor=paysage(c,'automne');
   const archive=new Archive();
   const R=ctx.FRender.shared.geometry(false);
   const centres=[];
@@ -173,6 +208,7 @@ function exporter(k){
   const sections=[...(c.couverts||(c.tunnel?[c.tunnel]:[]))];
   if(c.stands)sections.push({...c.stands,type:'stands'});
   archive.ecrire(k.id,sections,sol);
+  palettes(k,decor,archive.n);
 }
 for(const k of catalogue)exporter(k);
 bibliotheque.ecrire('formes');

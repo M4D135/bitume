@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.0
+# BITUME sur macOS 0.2.1
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -43,10 +43,13 @@ Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le c
 | Pause puis choix du circuit | Échap | B |
 | Redémarrer la course | R | |
 | Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | |
+| Klaxon en course | G ou 1, 2, 3 pour le timbre | |
+| Afficher la cadence, le 95ᵉ percentile des intervalles et la définition | F9 ou ⌘I | |
+| Alterner 60 Hz et la fréquence de l’écran jusqu’à 120 Hz | F10 | |
 | Plein écran | F | |
 | Quitter | ⌘Q | |
 
-Le paramètre `--muet` désactive la sortie audio. Le rendu s’effectue à la définition de la fenêtre. Le menu Image et effets permet d’ajuster le champ de vision, les secousses, la résolution des ombres, des rétroviseurs et des reflets, la densité de la pluie et les instruments. Par défaut, le jeu utilise les valeurs maximales de ces ressources à la définition native avec MSAA 4×. Les commandes de mesure ne modifient aucun réglage personnel.
+Le paramètre `--muet` désactive la sortie audio. Le rendu s’effectue à la définition de la fenêtre. Dans **Réglages**, déplacer les curseurs à la souris ou avec les touches de direction. **Pilotage** règle le champ du cockpit de 45 à 105° (70° par défaut), les secousses, la présence de gouttes, la direction et le fantôme. **Image** sépare ombres, rétroviseurs, reflets, textures des matières (256, 512 ou 1 024 pixels), feuillage (512, 1 024 ou 2 048 pixels), filtrage anisotrope (2×, 4× ou 8×) et instruments. Le GPU choisit le niveau de détail des textures selon la taille de leur projection. Le réglage du feuillage conserve le nombre de brins et leur portée. Par défaut, le jeu utilise les valeurs maximales de ces ressources à la définition native avec MSAA 4×. Les commandes de mesure ne modifient aucun réglage personnel.
 
 ## Vérifier
 
@@ -55,12 +58,13 @@ zsh natif/macos/tests/verifier.sh "$BUILD"
 zsh natif/macos/tests/integration.zsh "$BUILD"
 zsh natif/macos/tests/prairie-ferro.zsh "$BUILD"
 zsh natif/macos/tests/pixels.zsh "$BUILD" > prairie.tsv
+zsh natif/macos/tests/pixels.zsh "$BUILD" --limites > limites.tsv
 node natif/macos/tests/rendu.cjs "$BUILD"
 JEU="$BUILD/BITUME.app/Contents/MacOS/BITUME"
 "$JEU" --test-fenetre
 ```
 
-Les tests d’intégration couvrent le championnat, la route, la simulation à 120 Hz, le relais avec deux machines simulées en mémoire, la conduite à plusieurs, le son et les transitions de l’interface. Ils n’ouvrent aucun salon distant. Fournir un deuxième argument à `integration.zsh` pour enregistrer les écrans de la séance dans un répertoire. Les tests de prairie couvrent le sol natif et les [bandes triangulées de FERRO](DECOR.md). Le [protocole](tests/prairie.md) détaille les pas et les bornes. Le test de rendu exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Vérifier la vitesse positive et la vue 1 en plus du nombre de dessins.
+Les tests d’intégration couvrent le championnat, la route, la simulation à 120 Hz, le serveur de salon en mémoire avec trois clients natifs et un client Web, avec alternance de l’hôte et reconnexion, la conduite à plusieurs, le son et les transitions de l’interface. Ils n’ouvrent aucun salon distant. Fournir un deuxième argument à `integration.zsh` pour enregistrer les écrans de la séance dans un répertoire. Les tests de prairie couvrent le sol natif et les [bandes triangulées de FERRO](DECOR.md). Le [protocole](tests/prairie.md) détaille les pas et les bornes. Le test de rendu exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Vérifier la vitesse positive et la vue 1 en plus du nombre de dessins.
 
 ## Capturer et mesurer
 
@@ -82,7 +86,7 @@ Les tests d’intégration couvrent le championnat, la route, la simulation à 1
 - **Capture**. Le pilote automatique avance à pas fixes de 1/120 s jusqu’à l’instant demandé. Le PNG présente directement les pixels de la cible Metal résolue après l’interface. L’empreinte SHA-256 couvre les octets BGRA bruts de chaque ligne, sans le remplissage mémoire. Elle peut différer sur une autre puce ou version du système.
 - **Hors écran**. Le programme charge la course complète à douze de cette version native. Par défaut, il utilise le cockpit, la pluie et le circuit des Longues Ombres à 3 420 × 2 146 avec MSAA 4×. Après la première image et dix images de chauffe, chaque image mesurée avance de deux pas physiques. Le temps GPU couvre les commandes Metal. Le temps écoulé inclut la simulation, le tableau de bord, l’encodage et l’attente de fin GPU. L’enregistrement PNG est exclu. À l’arrivée, le banc s’arrête pour exclure le classement fixe de la moyenne. Pour le tour complet, vérifier que le dernier enregistrement comporte `"terminee":true`, `"abandon":false` et un `temps_classe` positif. Le nombre de dessins réellement mesurés est indiqué par `mesurees`. Éviter les essais simultanés sur le GPU.
 - **Débit hors écran**. `--debit` autorise deux commandes Metal en cours, comme dans la fenêtre. Chaque image utilise deux pas de simulation et une cible complète. La durée inclut la vidange de la file. Les intervalles entre retours des commandes CPU et les durées GPU qui peuvent se chevaucher ne mesurent pas la cadence affichée.
-- **Présentation**. Une fenêtre sans activation exécute la simulation en temps réel avec un pilote automatique. La feuille de résultats distingue les dimensions réelles du drawable de celles de la fenêtre. La cadence est calculée depuis les dates positives de `CAMetalDrawable.presentedTime`. Vérifier les compteurs d’images soumises, présentées et absentes, ainsi que l’expiration. Une valeur nulle signale une image sans présentation et −1 un rappel manquant. Si l’écran principal est éteint ou inactif, le programme quitte avec le code 2 sans le réveiller. Seule une mesure sur écran actif renseigne la cadence affichée.
+- **Présentation**. Une fenêtre sans activation exécute la simulation en temps réel avec un pilote automatique. La feuille de résultats distingue les dimensions réelles du drawable de celles de la fenêtre. La cadence est calculée depuis les dates positives de `CAMetalDrawable.presentedTime`. Vérifier les compteurs d’images soumises, présentées et absentes, ainsi que l’expiration. Une valeur nulle signale une image sans présentation et −1 un rappel manquant. Si l’écran principal est éteint ou inactif, le programme quitte avec le code 2 sans le réveiller. Le compteur en course calcule la cadence glissante sur deux secondes avec les mêmes horodatages. Le jeu et le banc suivent le même lien de rafraîchissement. Sur les écrans compatibles, `--hz 120` demande une fréquence supérieure aux 60 Hz par défaut. Seule une mesure sur écran actif renseigne la cadence affichée.
 - Les options `--largeur` et `--hauteur` fixent la définition de rendu pour ces essais. En utilisation interactive ordinaire, MetalKit suit la taille physique de la vue.
 
 ## Résolution et partage des ombres
@@ -94,4 +98,4 @@ Les caméras proches partagent la carte d’ombre quand le soleil est identique 
 Les géométries proviennent de `export.cjs`. Les fichiers de tracé contiennent des points au format `Point` précédés de leur nombre sur 32 bits. Les consignes de trajectoire et de vitesse sont deux flottants par point. Les modèles sont exportés sous forme de triangles `Sommet`. Au chargement, le moteur indexe les sommets strictement identiques sur les 48 octets de chaque enregistrement. Chaque monoplace extérieure du peloton et du menu conserve ses 139 107 triangles, avec une vue embarquée de 141 794 triangles pour le joueur. Les champs sont décrits dans [Types.hpp](Types.hpp). Seuls les fichiers sources et scripts doivent être versionnés.
 
 
-Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. La simulation des neuf circuits reprend PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La comparaison au modèle photographique et la cadence réellement présentée restent à contrôler sur écran actif.
+Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. La simulation des neuf circuits reprend PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La fidélité à la photographie reste à améliorer. Les mesures sur écran actif dépendent du Mac et de la scène.

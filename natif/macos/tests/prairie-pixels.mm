@@ -8,7 +8,9 @@
 int main(int argc,char**argv){
  @autoreleasepool{
  try{
-  verifier(argc==2,"Indiquer le répertoire Contents/Resources de BITUME.app");
+  bool limites=argc==3&&std::string_view(argv[2])=="--limites";
+  verifier(argc==2||limites,"Indiquer le répertoire Contents/Resources de BITUME.app et éventuellement --limites");
+  const int vues[]={0,1,3,4,5,6,7};
   Options o(1,argv);o.ressources=argv[1];o.interactif=false;o.participants=1;o.tours=1;
   Jeu jeu(o);
   auto& r=jeu.rendu;
@@ -49,13 +51,21 @@ int main(int argc,char**argv){
    for(auto& l:vide)l.brins=0;
    auto& p=jeu.course.pilotes[0];
    for(int cote:{-1,1}){
-    for(int vue:{0,1}){
+    for(int vue:vues){
+     if(!limites&&vue>1)continue;
      jeu.plan=vue;
-     // Première pose, ligne droite ou secteur sinueux, arrêt, reprise.
+     // Deux scénarios. Départ, freinage et reprise, ou passage sur la
+     // ligne de bouclage à 324 km/h avec les champs de vision extrêmes.
+     if(limites)jeu.prefs.champ=cote>0?105:45;
+     r.fov=jeu.prefs.champ;
+     r.dimensions(w,h);
      p.s=vue?.33f*c.longueur:10.f;
-     for(int i=0;i<18;i++)@autoreleasepool{
-      float avance=i==0?0.f:i<9?90.f/7.f:i==9?7.f:i<13?0.f:i==13?11.f:13.f;
-      p.s+=avance;p.d=cote*(positionPiste(c,p.s).demiLargeur-.65f);
+     if(limites)p.s=c.ouvert?.64f*c.longueur:c.longueur-19.f;
+     for(int i=0;i<(limites?6:18);i++)@autoreleasepool{
+      float avance=i==0?0.f:(limites||i<9)?90.f/7.f:i==9?7.f:i<13?0.f:i==13?11.f:13.f;
+      p.s+=avance;
+      if(!c.ouvert&&p.s>=c.longueur)p.s-=c.longueur;
+      p.d=cote*(positionPiste(c,p.s).demiLargeur-.65f);
       p.vitesse=avance*7.f;p.rotation=p.s/.345f;
       jeu.course.temps=jeu.course.tempsTour=i/7.;
       auto cam=r.camera(orientation(c,p),jeu.course.temps,1,vue,p.vitesse);
@@ -76,7 +86,7 @@ int main(int argc,char**argv){
    r.lots=courant;
   }
   std::cerr<<mesures<<" images, "<<mesures*w*h<<" pixels, "<<diffs<<" différences, "<<sans<<" variations si herbe coupée, "<<signaux<<" témoins sensibles\n";
-  return diffs||mesures!=504||signaux!=mesures?2:0;
+  return diffs||mesures!=(limites?588:504)||signaux!=mesures?2:0;
  }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}
  }
 }

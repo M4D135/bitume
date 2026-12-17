@@ -51,6 +51,8 @@ const bloc=(debut,fin)=>{
 const protocole=[
   bloc('  const VERSION_CHOIX_PNEUS =','  const nomPilote =').replace('__REVISION_PISTES__',revision),
   bloc('  function pilotesSalle(', '  function majSalon('),
+  bloc('  function meteoPourConditions(', '  function surfaceAnnoncee('),
+  bloc('  function paireTroll(', '  function statutTrollEnLigne('),
   bloc('  function lireChoixPneusMessage(', '  function refuserVersionPneus('),
   bloc('  function humainsDepartValides(', '  function nouvelleLiaison('),
   bloc('  function envoyerBox(', '  for (const r of document.querySelectorAll(\'input[name="joueursIci"]\'))')

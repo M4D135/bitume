@@ -3,7 +3,7 @@
 #include <array>
 
 namespace bitume {
-enum Page {Accueil,Conditions,Garage,Reglages,Partage,Saisons,Classement,Arret,CommandesPage,ImagePage,EnLigne,Saisie,Salon,Parcours};
+enum Page {Accueil,Conditions,Garage,Reglages,Partage,Saisons,Classement,Arret,CommandesPage,ImagePage,EnLigne,Saisie,Salon,Parcours,SonPage};
 enum Discipline {GrandPrix,ChampionnatMode,Chrono,Infini};
 inline constexpr const char* pneus[]={"Slicks","Intermédiaires","Pluie","Neige"};
 inline constexpr const char* formules[]={"europe","monde","integral"};
@@ -14,9 +14,10 @@ inline int vueSuivante(int plan,int sens=1){
     return plan==2?plan+sens:plan;
 }
 struct Preferences {
-    int niveau=1,rivaux=1,boite=0,volume=8,sensibilite=10,champ=65,secousses=10;
+    int niveau=1,rivaux=1,boite=0,volume=8,sensibilite=10,champ=70,secousses=10;
     int saison=2,moment=1,meteo=1,intensite=4,vent=0,livree=0,ghost=1,info=1;
     int ombres=2,retro=2,reflets=2,pluvio=2;
+    int materiaux=2,vegetation=2,anisotropie=2;
     std::array<int,4> gommes={-1,-1,-1,-1};
     void stocker(bool ecrire){
         auto prefs=NSUserDefaults.standardUserDefaults;
@@ -30,11 +31,13 @@ struct Preferences {
         };
         appliquer(@"realisme",niveau,0,2);appliquer(@"rivaux",rivaux,0,2);
         appliquer(@"boite",boite,0,1);appliquer(@"volume",volume,0,10);
-        appliquer(@"sensibilite",sensibilite,1,20);appliquer(@"champ",champ,45,95);
+        appliquer(@"sensibilite",sensibilite,1,20);appliquer(@"champ",champ,45,105);
         appliquer(@"secousses",secousses,0,10);appliquer(@"livree",livree,0,11);
         appliquer(@"fantome",ghost,0,1);appliquer(@"info",info,0,1);
         appliquer(@"ombres",ombres,0,2);appliquer(@"retros",retro,0,2);
         appliquer(@"reflets",reflets,0,2);appliquer(@"pluvio",pluvio,0,2);
+        appliquer(@"materiaux",materiaux,0,2);appliquer(@"vegetation",vegetation,0,2);
+        appliquer(@"anisotropie",anisotropie,0,2);
         for(int i=0;i<4;i++)appliquer([NSString stringWithFormat:@"gomme%d",i],gommes[i],-1,3);
     }
     float eau(double temps)const{
@@ -50,6 +53,7 @@ inline const char* titre(Page page){
         case Conditions:return "Conditions de course";
         case Garage:return "Garage et pilotes";
         case Reglages:return "Réglages";
+        case SonPage:return "Son";
         case Partage:return "Multijoueur";
         case EnLigne:return "Course en ligne";
         case Saisie:return "Code de la partie";
@@ -87,3 +91,4 @@ inline Carte panneau(id<MTLDevice> gpu,Page page,const Lignes& liste,int ligne,f
     return p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H);
 }
 }
+#include "Controles.hpp"

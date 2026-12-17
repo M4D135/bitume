@@ -4,10 +4,14 @@ namespace bitume {
 // Synthèse à la sélection du circuit. Plusieurs tailles de branches et
 // d'amas forment une découpe stable, y compris dans la passe d'ombres.
 struct Ramure {
-    static constexpr int taille=1024;
+    const int taille;
+    const float echelle;
     std::vector<uint32_t> image;
     Hasard tirage{9059214};
     void tache(float x,float y,float a,float b,float clair,bool feuille) {
+        // Les branches utilisent la même géométrie à toutes les définitions.
+        // Rasteriser chaque ellipse dans l’atlas demandé.
+        x*=echelle;y*=echelle;a*=echelle;b*=echelle;
         uint32_t c=0xff000000u|(feuille?0xff00u:0u)|uint32_t(std::clamp(clair,0.f,1.f)*255);
         for(int j=std::max(0,int(y-b));j<=std::min(taille-1,int(y+b));++j){
             float d=(j+.5f-y)/b;
@@ -40,7 +44,7 @@ struct Ramure {
             branche(x-a*(1-u),y-b*(1-u),dx,dy,rayon*.53f,niveau-1,sapin);
         }
     }
-    explicit Ramure(bool sapin):image(taille*taille) {
+    explicit Ramure(bool sapin,int cote=1024):taille(cote),echelle(cote/1024.f),image(cote*cote) {
         for(int y=0;y<935;y++){
             float z=y/935.f,r=(sapin?16:21)*(1-.91f*z);
             tache(512+z*13+sinf(y*.017f)*7,float(y),r,1.5,.25f,false);

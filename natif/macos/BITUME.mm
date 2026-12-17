@@ -16,6 +16,7 @@
 #include "route/Decor.hpp"
 #include "Manette.hpp"
 #include "Presentation.hpp"
+#include "Cadence.hpp"
 #include <chrono>
 #include <memory>
 
@@ -25,7 +26,7 @@ struct Options {
     fs::path ressources,capture;
     int largeur=3420,hauteur=2146,images=0,presentation=0,circuit=0,plan=0,participants=12,tours=0;
     float pluie=1,instant=0;
-    int joueurs=1,saison=2,moment=1,coupe=-1;
+    int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     Page page=Accueil;
     bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
@@ -62,6 +63,7 @@ struct Options {
             else if(option=="--vue")plan=std::stoi(valeur());
             else if(option=="--pluie")pluie=std::stof(valeur());
             else if(option=="--saison")saison=std::stoi(valeur());
+            else if(option=="--hz")hz=std::stoi(valeur());
             else if(option=="--moment")moment=std::stoi(valeur());
             else if(option=="--parcours"){menu=true;page=Parcours;}
             else if(option=="--conditions"){menu=true;page=Conditions;}
@@ -73,6 +75,7 @@ struct Options {
             else if(option.starts_with("-psn_"))continue;
             else throw std::invalid_argument("Option inconnue "+option);
         }
+        verifier(hz==60||hz==120,"Fréquence attendue de 60 ou 120 Hz");
         verifier(joueurs>=1&&joueurs<=4&&coupe>=-1&&coupe<3&&plan>=0&&plan<=7&&plan!=2&&pluie>=0&&pluie<=1&&
                  saison>=0&&saison<4&&moment>=0&&moment<5,"Mode ou conditions hors domaine");
         verifier(int(joueurs>1)+int(participants==1)+int(coupe>=0)+int(route)<=1,"Modes incompatibles");
@@ -190,6 +193,14 @@ using namespace bitume;
 -(void)keyDown:(NSEvent*)e{
     if(e.isARepeat)return;
     if(self.jeu->saisirSalon(e.charactersIgnoringModifiers,e.keyCode))return;
+    if(e.keyCode==101||((e.modifierFlags&NSEventModifierFlagCommand)&&e.keyCode==34)){
+        auto& c=self.jeu->cadence;c.reinitialiser(!c.visible);return;
+    }
+    if(e.keyCode==109){
+        auto h=self.window.screen.maximumFramesPerSecond;
+        self.preferredFramesPerSecond=self.preferredFramesPerSecond==60?std::clamp(h,60L,120L):60;
+        self.jeu->cadence.reinitialiser(true);return;
+    }
     if(e.keyCode==3){[self.window toggleFullScreen:nil];return;}
     self.jeu->touche(e.keyCode,true);
 }
@@ -198,6 +209,11 @@ using namespace bitume;
     NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
     self.jeu->clic(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
+-(void)mouseDragged:(NSEvent*)e{
+    NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
+    self.jeu->glisser(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
+}
+-(void)mouseUp:(NSEvent*)e{(void)e;self.jeu->relacher();}
 -(void)flagsChanged:(NSEvent*)e{self.jeu->touche(56,(e.modifierFlags&NSEventModifierFlagShift)!=0);}
 -(void)keyUp:(NSEvent*)e{self.jeu->touche(e.keyCode,false);}
 @end
@@ -211,7 +227,7 @@ using namespace bitume;
     NSWindow* fenetre;
     PisteView* vue;
     dispatch_semaphore_t limite;
-    bool repeindre;
+    bool repeindre,enPiste;
 }
 @end
 @implementation LanceurMac
@@ -228,14 +244,15 @@ using namespace bitume;
     if(options->presentation||test){
         fenetre.collectionBehavior=NSWindowCollectionBehaviorMoveToActiveSpace|NSWindowCollectionBehaviorFullScreenAuxiliary|NSWindowCollectionBehaviorTransient;
         fenetre.ignoresMouseEvents=YES;
+        fenetre.animationBehavior=NSWindowAnimationBehaviorNone;
     }else{
         fenetre.contentMinSize=NSMakeSize(780,495);
         [fenetre center];
     }
     vue=[[PisteView alloc]initWithFrame:rect device:jeu->rendu.gpu];
     vue.jeu=jeu;vue.autoResizeDrawable=YES;vue.colorPixelFormat=format;
-    vue.preferredFramesPerSecond=std::max(60L,NSScreen.mainScreen.maximumFramesPerSecond);
-    vue.delegate=self;fenetre.contentView=vue;
+    vue.preferredFramesPerSecond=std::min(long(options->hz),std::max(60L,NSScreen.mainScreen.maximumFramesPerSecond));
+    vue.paused=YES;vue.delegate=self;fenetre.contentView=vue;
     [fenetre makeFirstResponder:vue];
     if(options->presentation){
         jeu->commencer();
@@ -258,11 +275,14 @@ using namespace bitume;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW,10*NSEC_PER_SEC),dispatch_get_main_queue(),^{[NSApp terminate:nil];});
     }
     else {[fenetre makeKeyAndOrderFront:nil];[NSApp activate];}
-    if(pres){
-        vue.paused=YES;
-        affichage=[fenetre.screen displayLinkWithTarget:self selector:@selector(rafraichir:)];
+    if(!test){
+        // Même horloge de balayage dans le jeu et dans la qualification.
+        // Le lien de la vue suit les changements de moniteur.
+        affichage=[vue displayLinkWithTarget:self selector:@selector(rafraichir:)];
+        float hz=vue.preferredFramesPerSecond;
+        affichage.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);
         [affichage addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
-    }else if(test){
+    }else{
         // Parcourir la boucle et les entrées sans dépendre de l'état de veille.
         // Seul --presentation exploite les horodatages du compositeur.
         vue.paused=YES;
@@ -273,16 +293,21 @@ using namespace bitume;
     }
     if(!muet)jeu->son.ouvrir();
 }
--(void)rafraichir:(CADisplayLink*)lien{[vue draw];}
+-(void)rafraichir:(CADisplayLink*)lien{
+    float hz=vue.preferredFramesPerSecond;
+    if(lien.preferredFrameRateRange.preferred!=hz)lien.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);
+    [vue draw];
+}
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
 -(void)windowDidResignKey:(NSNotification*)notification{if(!pres)jeu->pause();}
--(void)windowWillClose:(NSNotification*)notification{vue.paused=YES;jeu->pause();}
+-(void)windowWillClose:(NSNotification*)notification{[affichage invalidate];affichage=nil;vue.paused=YES;jeu->pause();}
 -(void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)taille{repeindre=true;}
 -(void)windowDidBecomeKey:(NSNotification*)notification{repeindre=true;}
 -(void)windowDidChangeOcclusionState:(NSNotification*)notification{repeindre=true;}
 -(void)drawInMTKView:(MTKView*)view{
     @autoreleasepool{
-        if(pres&&pres->pleine())return;
+        // Une fenêtre non composée ne peut pas présenter de drawable.
+        if(pres&&(pres->pleine()||!(fenetre.occlusionState&NSWindowOcclusionStateVisible)))return;
         if(!view.drawableSize.width||!view.drawableSize.height)return;
         if(!pres&&!test){
             jeu->actualiserSalon();
@@ -315,6 +340,18 @@ using namespace bitume;
             }];
         }
         jeu->miseAJour(bool(pres));
+        if(!pres&&!test){
+            bool roule=jeu->phase==Phase::Piste&&!jeu->reprise.active;
+            auto& c=jeu->cadence;
+            if(roule!=enPiste){c.reinitialiser(c.visible);enPiste=roule;}
+            if(roule&&c.visible){
+                unsigned epoch=c.serie;
+                [sortie addPresentedHandler:^(id<MTLDrawable> drawable){
+                    double t=drawable.presentedTime;
+                    dispatch_async(dispatch_get_main_queue(),^{self->jeu->cadence.noter(epoch,t);});
+                }];
+            }
+        }
         auto cmd=jeu->image(sortie.texture);auto s=limite;
         [cmd addCompletedHandler:^(id<MTLCommandBuffer> b){
             if(b.error)NSLog(@"Erreur de rendu %@",b.error);

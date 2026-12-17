@@ -29,9 +29,11 @@
 @end
 @implementation BTSalonSocket
 - (void)ouvrir {
-    _recus=[NSMutableArray new];
+    _recus=[NSMutableArray new];_perdu=NO;_volume=_attente=0;
     auto config=NSURLSessionConfiguration.ephemeralSessionConfiguration;
-    config.timeoutIntervalForRequest=15;
+    // L'hôte ne reçoit aucun message tant qu'il attend le premier invité.
+    // Les pings de contrôle du service sont espacés de 20 secondes.
+    config.timeoutIntervalForRequest=65;
     _session=[NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:NSOperationQueue.mainQueue];
     _socket=[_session webSocketTaskWithURL:[NSURL URLWithString:@"wss://bitume.estrasse.fr/salon"]];
     _socket.maximumMessageSize=65536;
@@ -49,9 +51,10 @@
 }
 - (void)lire {
     __weak BTSalonSocket *faible=self;
+    __weak NSURLSessionWebSocketTask *origine=_socket;
     [_socket receiveMessageWithCompletionHandler:^(NSURLSessionWebSocketMessage *m,NSError *e){
         BTSalonSocket *canal=faible;
-        if(!canal.socket)return;
+        if(!canal.socket||canal.socket!=origine)return;
         canal.volume+=m.data.length+2*m.string.length;
         if(e || !m || canal.volume>1024*1024 || canal.recus.count>=512){canal.perdu=YES;return;}
         [canal.recus addObject:m];
@@ -67,8 +70,10 @@
     if(_attente+taille>1024*1024){_perdu=YES;return;}
     _attente+=taille;
     __weak BTSalonSocket *faible=self;
+    __weak NSURLSessionWebSocketTask *origine=_socket;
     [_socket sendMessage:message completionHandler:^(NSError *err){
         BTSalonSocket *canal=faible;
+        if(!canal.socket||canal.socket!=origine)return;
         canal.attente-=taille;
         if(err)canal.perdu=YES;
     }];
@@ -83,6 +88,8 @@ namespace bitume {
 struct EtatSalon {
     bool ouvert=false,hote=false,connecte=false,confirmation=false,pret=false,depart=false,course=false;
     std::string code,message;
+    bool synchronise=false;
+    int rtt=0,reconnexion=0;
     int pilotes=0,machines=0,prets=0,joueurs=1,circuit=0,tours=3,difficulte=1,saison=2,vent=0,moment=1;
     float pluie=1;
 };
@@ -90,6 +97,15 @@ struct EtatSalon {
 class LiaisonSalon {
     id<BTCourrier> canal=nil;
     JSValue *gestion=nil;
+    std::string nomInitial,codeInitial;
+    int places=1,essais=0;
+    double prochainEssai=0,limite=0;
+    void connecter(){
+        salon={};salon.ouvert=true;salon.joueurs=places;salon.hote=codeInitial.empty();
+        salon.message="Connexion…";salon.reconnexion=essais;
+        appeler(@"ouvrir",@[@(nomInitial.c_str()),@(codeInitial.c_str()),@(places),pneusSalon()]);
+        [canal ouvrir];
+    }
     JSValue *appeler(NSString* fonction,NSArray* args=@[]) {
         JSValue *v=[gestion invokeMethod:fonction withArguments:args];
         if (JSValue *e=gestion.context.exception) {
@@ -146,27 +162,45 @@ public:
         }
         if(locaux<1||locaux>2){salon.message="Un ou deux pilotes locaux";return;}
         canal=transport?:[BTSalonSocket new];
-        salon.ouvert=true;salon.joueurs=locaux;salon.hote=code.empty();
-        salon.message="Connexion…";
-        appeler(@"ouvrir",@[@(nom.c_str()),@(code.c_str()),@(locaux),pneusSalon()]);
-        [canal ouvrir];
+        nomInitial=nom;codeInitial=code;places=locaux;
+        connecter();
     }
     void fermerSalon() {
         if(canal){
             [canal fermer];canal=nil;
             appeler(@"fermer");
         }
-        salon={};
+        salon={};essais=0;prochainEssai=limite=0;
     }
     void annoncer(int circuit,int tours,int difficulte,float pluie,int saison,int vent,int moment){
         appeler(@"annoncer",@[@(circuit),@(tours),@(difficulte),@(pluie),@(saison),@(vent),@(moment)]);
     }
-    void pretSalon(){if(canal)appeler(@"pret",@[pneusSalon()]);}
+    void pretSalon(){if(canal&&salon.connecte&&(salon.hote||salon.synchronise))appeler(@"pret",@[pneusSalon()]);}
     bool actualiserSalon(double t=maintenant()){
         if(!canal)return false;
         @autoreleasepool {
-            if(canal.perdu){fermerSalon();salon.message="Liaison interrompue";return true;}
-            for(NSURLSessionWebSocketMessage *m in [canal recevoir])livrer(m);
+            if(prochainEssai>0){
+                if(t<prochainEssai)return false;
+                prochainEssai=0;limite=t+15000;connecter();
+                return true;
+            }
+            if(!limite)limite=t+15000;
+            if(canal.perdu||(salon.code.empty()&&t>limite)){
+                // Le serveur attribue un nouvel identifiant à chaque arrivée.
+                // Seul un invité encore au salon peut revenir sous le même code.
+                if(!codeInitial.empty()&&!salon.course&&!salon.depart&&essais<3){
+                    [canal fermer];appeler(@"fermer");
+                    prochainEssai=t+(500<<essais);
+                    salon={};salon.ouvert=true;salon.reconnexion=++essais;
+                    salon.code=codeInitial;salon.joueurs=places;
+                    salon.message="Liaison interrompue, reconnexion…";
+                    return true;
+                }
+                fermerSalon();salon.message="Liaison interrompue";return true;
+            }
+            auto lot=[canal recevoir];
+            if(lot.count)appeler(@"dater",@[@(t)]);
+            for(NSURLSessionWebSocketMessage *m in lot)livrer(m);
             JSValue *v=appeler(@"actualiser",@[@(t),@(canal.ouvert),@(canal.attente)]);
             distribuer();
             if(v.isUndefined)return false;
@@ -178,6 +212,8 @@ public:
             salon.connecte=[v[@"connecte"] toBool];salon.confirmation=[v[@"confirmation"] toBool];
             salon.pret=[v[@"pret"] toBool];salon.depart=[v[@"depart"] toBool];salon.course=[v[@"course"] toBool];
             salon.code=v[@"code"].toString.UTF8String;salon.message=v[@"message"].toString.UTF8String;
+            salon.synchronise=[v[@"synchronise"] toBool];salon.rtt=[v[@"rtt"] toInt32];
+            if(salon.synchronise)salon.reconnexion=essais=0;
             salon.pilotes=[v[@"pilotes"] toInt32];salon.machines=[v[@"machines"] toInt32];
             salon.prets=[v[@"prets"] toInt32];salon.joueurs=[v[@"joueurs"] toInt32];
             salon.circuit=[v[@"circuit"] toInt32];salon.tours=[v[@"tours"] toInt32];

@@ -68,7 +68,7 @@ class Physique : public LiaisonSalon {
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
         course.position=int(t[3]);course.fini=bool(t[4]);pasEffectues=uint64_t(t[5]);
-        feuxAllumes=int(t[6]);chronoParti=bool(t[7]);ventX=t[12];ventZ=t[15];
+        feuxAllumes=int(t[6]);chronoParti=bool(t[7]);ventX=t[12];ventZ=t[15];pluiePiste=t[47];
         for (int i=0;i<course.participants;i++) {
             const double *u=t+debut+i*taille;
             Pilote& p=course.pilotes[i];Telemetrie& e=etats[i];
@@ -90,7 +90,7 @@ class Physique : public LiaisonSalon {
     }
 public:
     int niveau=1,difficulte=1,joueurs=1,saison=2,vent=0;
-    float ventX=0,ventZ=0;
+    float ventX=0,ventZ=0,pluiePiste=0;
     bool manuelle=false,stands=false,feux=false,chronoParti=false;
     int feuxAllumes=-1;
     uint32_t graine=42;

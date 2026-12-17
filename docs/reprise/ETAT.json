@@ -42,7 +42,7 @@
     "build_sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae",
     "dernier_lot_clos": "Continuité de la prairie au premier dessin et à grande vitesse, première version macOS Metal jouable",
     "lot_actif": "Parité du jeu natif et mesure de la cadence affichée sous la pluie",
-    "prochaine_action": "Contrôler la cadence présentée sous la pluie sur écran actif, les salons distants, la parité visuelle et les options restantes avec le Web.",
+    "prochaine_action": "Mesurer une course entière sur écran actif, contrôler les salons distants, la parité visuelle et les options restantes avec le Web.",
     "preuve_candidate": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "branche_courante": "main",
@@ -84,7 +84,7 @@
       "Le premier passage web sous déluge coïncide avec d’autres essais et comprend une vitesse négative. Les passages isolés C et D donnent 15,07 et 15,20 i/s.",
       "Les contrôles de brins portent sur leur géométrie avant projection et occultation. Le parcours web échantillonne au-delà de 24 m.",
       "Écran du Mac en veille pendant la tentative de mesure de la présentation. Le débit hors écran ne permet pas de confirmer 60 i/s affichées.",
-      "Metal 0.2.0 reprend PhysX p65 sur les neuf circuits. La Route sans fin emploie une conduite cinématique. La parité du rendu, des réglages et du réseau reste partielle.",
+      "Metal 0.2.1 reprend PhysX p65 sur les neuf circuits. La Route sans fin emploie une conduite cinématique. La parité du rendu, des réglages et du réseau reste partielle.",
       "La lumière, les matériaux et la végétation diffèrent encore des références photographiques."
     ],
     "github_statut": "success",
@@ -250,7 +250,7 @@
   "execution_autonome": {
     "lot_actif": "Parité du jeu natif et mesure de la cadence affichée sous la pluie",
     "statut": "a_poursuivre",
-    "prochain_lot": "Contrôler la cadence présentée sous la pluie sur écran actif, les salons distants, la parité visuelle et les options restantes avec le Web.",
+    "prochain_lot": "Mesurer une course entière sur écran actif, contrôler les salons distants, la parité visuelle et les options restantes avec le Web.",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "priorite_utilisateur": "Éliminer l’apparition brusque de l’herbe en premier, puis jeu complet macOS natif Metal à 60 images/s en Max à pleine résolution sous la pluie, sans baisse de qualité, et photoréalisme des modèles."
@@ -1372,7 +1372,9 @@
   "reference_macos": {
     "date": "2026-12-17",
     "version_web": "0.2.526",
-    "version_native": "0.2.0",
+    "version_native": "0.2.1",
+    "controle_prairie": {"poses": 1092, "pixels": 8014537440, "ecarts": 0, "temoins_sensibles": 1092},
+    "presentation_cockpit_pluie_M5": {"definitions": [[2880, 1864], [3420, 2146]], "soumises_par_essai": 900, "presentees_par_essai": 899, "cadence_par_essai": 59.933, "p95_ms": 16.6669},
     "sources": "natif/macos/README.md",
     "commit_initial": "f82aa9a446a7e85e162e710429ca6ccc6f78c049",
     "physique": "p65 à 120 Hz dans JavaScriptCore sur neuf tracés",

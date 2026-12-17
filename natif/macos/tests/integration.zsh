@@ -5,7 +5,7 @@ build=${build:A}
 cd "${0:A:h}/.."
 ressources="$build/BITUME.app/Contents/Resources"
 flags=(-arch arm64 -std=c++20 -mmacosx-version-min=15.0 -fobjc-arc -Wall -Wextra -Werror -O3 -I . -framework Foundation -framework JavaScriptCore)
-for nom in championnat route physique physique-salon tour seance; do
+for nom in championnat route physique physique-salon physique-relais tour seance; do
     frameworks=()
     if [[ "$nom" == "seance" ]];then
         frameworks=(-framework Metal -framework MetalKit -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework GameController -framework AudioToolbox -framework ImageIO)

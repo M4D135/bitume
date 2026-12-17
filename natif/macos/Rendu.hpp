@@ -37,6 +37,8 @@ struct Objet {V4 p,a,d,h,pilote,livree;};
 struct Modele {
     Tampon t,indices;
     NSUInteger n,opaques;
+    Tampon contour,triangles;
+    MTLIndexType typeContour=MTLIndexTypeUInt32;
 };
 struct Carte { Texture image;V4 rect; };
 inline Cadre orientation(const Circuit& c,const Pilote& p){
@@ -62,13 +64,17 @@ struct Rendu {
     id<MTLCommandQueue> file;
     id<MTLLibrary> lib;
     Programme ciel,route,arbres,herbe,autoOpaque,verre,contact,pluie,hud;
-    Programme embruns,empreinte;
+    Programme embruns,empreinte,visiere;
     Programme decorPrincipal,decorSimple,decorOmbres;
     fs::path ressourcesDecor;
     Decor formes,decor;
     Programme herbeMiroir,routeArriere,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
     Profondeur test,ecrire,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
+    Texture grainMateriau;
+    std::array<Texture,2> canopees{};
+    std::array<id<MTLSamplerState>,3> filtres{};
+    int materiaux=2,vegetation=2,anisotropie=2;
     Modele voiture,cockpit,compacte,familiale;
     int joueur=0,livree=0,saison=2,moment=1,vent=0;
     int detailRetro=2,detailReflets=2,detailPluie=2;
@@ -139,7 +145,29 @@ struct Rendu {
             if(nouveau)sommets.push_back(v);
             indices.push_back(it->second);
         }
-        return {charger(sommets),charger(indices),indices.size(),k};
+        Modele m{charger(sommets),charger(indices),indices.size(),k,nil,nil};
+        if(nom.filename()=="cockpit.bin"||!k)return m;
+        // Dans la passe de profondeur, seuls la position et le groupe
+        // d’animation comptent. Conserver exactement l’ordre des triangles
+        // opaques et les flottants d’origine, y compris les articulations.
+        correspondance.clear();
+        std::vector<V4> points;
+        points.reserve(sommets.size());
+        for(size_t i=0;i<k;++i){
+            const auto& v=data[i];
+            V4 q={v.x,v.y,v.z,v.groupe};
+            std::string_view cle(reinterpret_cast<const char*>(&q),sizeof(q));
+            auto it=correspondance.find(cle);
+            if(it!=correspondance.end()){indices[i]=it->second;continue;}
+            indices[i]=uint32_t(points.size());points.push_back(q);
+            correspondance.emplace(std::string_view(reinterpret_cast<const char*>(&points.back()),sizeof(q)),indices[i]);
+        }
+        m.contour=charger(points);
+        if(points.size()<=65536){
+            std::vector<uint16_t> courts(indices.begin(),indices.begin()+k);
+            m.triangles=charger(courts);m.typeContour=MTLIndexTypeUInt16;
+        }else{indices.resize(k);m.triangles=charger(indices);}
+        return m;
     }
     Texture cible(MTLPixelFormat f,int w,int h,int echantillons,bool temporaire=false) {
         auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:f width:w height:h mipmapped:NO];
@@ -161,9 +189,32 @@ struct Rendu {
         [b generateMipmapsForTexture:t];[b endEncoding];[commande commit];
         return t;
     }
+    void textures(){
+        // Réutiliser les deux essences lors des changements de fenêtre de la route.
+        // Les niveaux réduits de chaque atlas sont calculés une seule fois.
+        auto& atlas=canopees[teinteArbre.w==2.f||teinteArbre.w==4.f];
+        int cote=512<<vegetation;
+        if(!atlas||atlas.width!=NSUInteger(cote))atlas=motif(Ramure(teinteArbre.w==2.f||teinteArbre.w==4.f,cote).image,cote);
+        foret=atlas;
+        int taille=256<<materiaux;
+        if(!grainMateriau||grainMateriau.width!=NSUInteger(taille)){
+            std::vector<uint32_t> fibres(taille*taille);
+            Hasard rand{26765};
+            for(auto& q:fibres){rand();q=rand.e;}
+            grainMateriau=motif(fibres,taille);
+        }
+    }
     Rendu(id<MTLDevice> g,const fs::path& dossier):gpu(g) {
         verifier(gpu!=nil&&[gpu supportsTextureSampleCount:4],"Metal MSAA 4× indisponible");
         file=[gpu newCommandQueue];
+        for(int i=0;i<3;i++){
+            MTLSamplerDescriptor* d=[MTLSamplerDescriptor new];
+            d.minFilter=MTLSamplerMinMagFilterLinear;d.magFilter=MTLSamplerMinMagFilterLinear;
+            d.mipFilter=MTLSamplerMipFilterLinear;d.maxAnisotropy=2<<i;
+            d.sAddressMode=MTLSamplerAddressModeClampToEdge;d.tAddressMode=MTLSamplerAddressModeClampToEdge;
+            filtres[i]=[gpu newSamplerStateWithDescriptor:d];
+            verifier(filtres[i]!=nil,"Filtrage des feuillages indisponible");
+        }
         NSError *e=nil;
         NSString* source=[NSString stringWithContentsOfFile:@((dossier/"Piste.metal").c_str()) encoding:NSUTF8StringEncoding error:&e];
         verifier(source!=nil,erreur(e));
@@ -174,6 +225,7 @@ struct Rendu {
         herbe=programme(@"herbe",@"brin");autoOpaque=programme(@"voiture",@"matiere");
         verre=programme(@"voiture",@"matiere",4,1);
         contact=programme(@"contact",@"tache",4,1);pluie=programme(@"averse",@"goutte",4,1);
+        visiere=programme(@"visiere",@"menisque",4,1);
         empreinte=programme(@"empreinte",@"caoutchouc",4,1);
         embruns=programme(@"gerbe",@"embruns",4,1);
         hud=programme(@"tableau",@"pixel",4,2);
@@ -183,7 +235,7 @@ struct Rendu {
         arbresMiroir=programme(@"arbre",@"feuilles",1);
         autoMiroir=programme(@"voiture",@"matiere",1);
         arbresOmbre=programme(@"arbre",@"masque",1,0,true);
-        autoOmbre=programme(@"voiture",nil,1,0,true);
+        autoOmbre=programme(@"silhouette",nil,1,0,true);
         decorPrincipal=programme(@"environnement",@"paysage");
         decorSimple=programme(@"environnement",@"paysage",1);
         decorOmbres=programme(@"environnement",nil,1,0,true);
@@ -213,7 +265,7 @@ struct Rendu {
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         lots=std::move(monde.lots);
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
-        foret=motif(Ramure(monde.climat==2||monde.climat==4).image,Ramure::taille);
+        if(c.biome=="ovale")teinteArbre.w=3.f;
         auto r=orientation(c,Pilote{});
         soleil=simd_normalize(r.a+r.d*.157f+V{0,.214f,0});
     }
@@ -272,19 +324,20 @@ struct Rendu {
         // Accrocher la grille d'ombre au monde pour immobiliser les pénombres.
         float pas=(partageOmbre?170.f:136.f)/float(ombre.width);
         cible-=ex*std::remainder(simd_dot(ex,cible),pas)+ey*std::remainder(simd_dot(ey,cible),pas);
-        return {vec(p,0),vec(a,vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
+        return {vec(p,0),vec(a,vue==6||vue==7?0.f:vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
                 vec(lumiere,0),teinteSol,teinteArbre,V4{float(largeur),float(hauteur),temps,pluie},
                 vec(cible,0),vec(ex/68.f,0),vec(ey/68.f,0),V4{jour,vent==0?1.f:float(vent-1),float(saison),elevation}};
     }
     void dessiner(Commande cmd,Texture sortie,const Circuit& c,const Course& course,
                   int plan,float temps,float meteo,const std::vector<Carte>& cartes){
         dimensions(int(sortie.width),int(sortie.height));
+        textures();
         auto r=orientation(c,course.pilotes[0]);
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
         if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
             if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
-            if(saison==3){vue.cimes.xyz=V{.32,.36,.33};vue.gazon.xyz=V{.605,.638,.682};}
+            if(saison==3&&vue.cimes.w!=3.f){vue.cimes.xyz=V{.32,.36,.33};vue.gazon.xyz=V{.605,.638,.682};}
         }
         vue.gazon.w=decor.abords.dehors(course.pilotes[0].s);
         std::array<Objet,12> objets,contacts;
@@ -364,6 +417,8 @@ struct Rendu {
             [enc setFragmentTexture:bruit atIndex:0];
             if(!occ)[enc setFragmentTexture:ombre atIndex:1];
             [enc setFragmentTexture:foret atIndex:3];
+            [enc setFragmentSamplerState:filtres[anisotropie] atIndex:0];
+            [enc setFragmentTexture:grainMateriau atIndex:6];
             [enc setFragmentTexture:principal&&plan==0?gauche:bruit atIndex:4];
             [enc setFragmentTexture:principal&&plan==0?droite:bruit atIndex:5];
             [enc setDepthStencilState:ecrire];
@@ -388,8 +443,14 @@ struct Rendu {
                     const auto& m=course.pilotes[i].civil==1?compacte:course.pilotes[i].civil==2?familiale:
                                   i==0&&plan==0&&principal?cockpit:voiture;
                     if(vitres&&m.opaques==m.n)continue;
-                    [enc setVertexBuffer:m.t offset:0 atIndex:1];
                     [enc setVertexBytes:&objets[i] length:sizeof(Objet) atIndex:2];
+                    if(occ){
+                        [enc setVertexBuffer:m.contour offset:0 atIndex:1];
+                        [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:m.opaques
+                             indexType:m.typeContour indexBuffer:m.triangles indexBufferOffset:0];
+                        continue;
+                    }
+                    [enc setVertexBuffer:m.t offset:0 atIndex:1];
                     [enc setFragmentBytes:&objets[i] length:sizeof(Objet) atIndex:2];
                     [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
                                    indexCount:vitres?m.n-m.opaques:m.opaques
@@ -408,7 +469,7 @@ struct Rendu {
             if(decor.nombreIndices){
                 [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
                 [enc setRenderPipelineState:occ?decorOmbres:principal?decorPrincipal:decorSimple];
-                decor.afficher(enc,formes,visible,occ,miroir);
+                decor.afficher(enc,formes,visible,occ,miroir,saison);
             }
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
@@ -488,6 +549,10 @@ struct Rendu {
                     }
                     [enc setRenderPipelineState:pluie];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*(23970*(2+detailPluie)/4)];
+                    if(plan==0){
+                        [enc setRenderPipelineState:visiere];[enc setDepthStencilState:toujours];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*152*(2+detailPluie)];
+                    }
                 }
                 [enc setRenderPipelineState:hud];[enc setDepthStencilState:toujours];
                 for(auto& q:cartes){

@@ -1,5 +1,6 @@
 #pragma once
 #include "Types.hpp"
+#include "Klaxons.hpp"
 #include <AudioToolbox/AudioToolbox.h>
 #include <algorithm>
 #include <atomic>
@@ -9,6 +10,7 @@
 namespace bitume {
 namespace acoustique {
 constexpr unsigned frequence=48000, taille=512;
+static_assert(frequence==Pavillons::hz);
 constexpr float tour=6.28318530718f;
 struct Contact {
     float gaz=0,derive=0,patinage=0,blocage=0,roulement=0,vibreurG=0,vibreurD=0;
@@ -123,6 +125,7 @@ struct Voix {
     }
 };
 struct Synthese {
+    Klaxons klaxons;
     float phase=0, regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
     float air=0, souffle=0, eauG=0, eauD=0, contact=0, phaseGomme=0;
     float gomme=880,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
@@ -139,6 +142,7 @@ struct Synthese {
             numero=cible.numero;
             if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
         }
+        if(cible.gain<=0)klaxons.melanger(stereo,n,false);
         if(cible.gain<=0&&gain<1e-6f){
             impact=gain=vibreurG=vibreurD=crissement=roulement=0; rivaux={};
             std::fill_n(stereo,n*2,0.f);return;
@@ -184,6 +188,7 @@ struct Synthese {
             stereo[2*i]=commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD);
             stereo[2*i+1]=commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG);
         }
+        if(cible.gain>0)klaxons.melanger(stereo,n,true);
         for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j]);
         for(unsigned i=0;i<n;++i){
             gain+=(cible.gain-gain)*.002f;
@@ -200,6 +205,7 @@ class Son {
     acoustique::Synthese synthese;
     acoustique::Transmission consignes;
     std::atomic<bool> ouvert{false};
+    bool audible=false;
     static void rappel(void* objet,AudioQueueRef q,AudioQueueBufferRef b) {
         auto& s=*static_cast<Son*>(objet);
         if (!s.ouvert.load()) return;
@@ -236,7 +242,11 @@ public:
     }
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr) {
+        audible=actif&&volume>0;
         consignes.publier(acoustique::ecouter(course,pluie,actif,volume,longueur,sol));
+    }
+    bool klaxon(int timbre,float niveau=1.f,float pan=0.f){
+        return audible&&ouvert.load()&&synthese.klaxons.jouer(timbre,niveau,pan);
     }
     ~Son(){fermer();}
 };

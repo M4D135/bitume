@@ -61,7 +61,9 @@ module.exports=function foule(B,bibliotheque){
       const id=[Number(assis),Math.floor(x/12),Math.floor(z/12)].join('/');
       if(!tuiles.has(id))tuiles.set(id,{assis,poses:[]});
       const color=[16,8,0].map(d=>.018+.64*((teinte>>d)&255)/255);
-      tuiles.get(id).poses.push({p:[x,y,z],r:[0,cap,0],s:[taille*largeur,taille,taille],mat:18,color});
+      // L'origine verticale du corps assis est le bassin. La variante de
+      // matière permet au geste de garder son pivot dans l'épaule.
+      tuiles.get(id).poses.push({p:[x,y,z],r:[0,cap,0],s:[taille*largeur,taille,taille],mat:assis?18.125:18,color});
     }
     for(const {assis,poses} of tuiles.values()){
       const centre=[0,1,2].map(j=>poses.reduce((s,v)=>s+v.p[j],0)/poses.length);

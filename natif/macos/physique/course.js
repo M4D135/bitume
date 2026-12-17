@@ -91,7 +91,7 @@
     c.obstacles = B.obstacles.creer(decor.obstacles);
     const profil = B.saisons.profil(saisons[saison],c.theme);
     const climat = B.conditionsCourse.climatDe(saisons[saison],pluie?'pluie':'soleil');
-    meteo = B.meteo.actuel = B.chaussee.preparer({
+    meteo = B.meteo.actuel = enLigne ? salonMetal.meteo(enLigne) : B.chaussee.preparer({
       pluie,mouille:profil.neige?0:pluie,fixe:true,vent:climat.vent,
       ventChoisi:B.conditionsCourse.VENTS[vents[vent]],capVent:B.meteo.capVent(graine)
     },profil);
@@ -104,6 +104,7 @@
     co = B.course.creer(c, {mode:chrono?'chrono':'course', tours, graine, difficulte,
       combativite:[0,.6,1][difficulte], rivaux:participants-1, placeJoueur:enLigne?8:participants,
       humains, ejection:chrono||enLigne?undefined:{ia:true,joueur:niveaux[niveau]!=='arcade'}});
+    if(enLigne)co.meteo=meteo;
     if (co.voitures.length !== participants) throw new Error('Grille de départ incomplète');
     ordre=co.voitures.map(v=>v.id);
     // L'écran de J1 est toujours en tête, y compris si cette machine est invitée.
@@ -135,8 +136,11 @@
       const v = co.voitures[ordre[i]];
       if (!v.fini && !v.abandon && v.tours < tours) actifs++;
     }
-    B.meteo.ventJeu(co.horloge,0,ventPas,meteo.vent,meteo.ventChoisi??undefined,meteo.capVent);
-    meteo.ventX=table[12]=ventPas[0];meteo.ventZ=table[15]=ventPas[1];
+    if(!enLigne){
+      B.meteo.ventJeu(co.horloge,0,ventPas,meteo.vent,meteo.ventChoisi??undefined,meteo.capVent);
+      meteo.ventX=ventPas[0];meteo.ventZ=ventPas[1];
+    }
+    table[12]=meteo.ventX;table[15]=meteo.ventZ;table[47]=meteo.pluie;
     table[0]=co.temps;
     table[1]=co.mode==='chrono' && !co.chronoParti && !co.c.ouvert ? 0 : co.temps-j.debutTour;
     table[2]=j.meilleur??0;
@@ -184,8 +188,11 @@
   }
   function pas() {
     if(enLigne && !co.distant)enLigne=null;
-    meteo.pluie=table[8];
-    meteo.mouille=meteo.precipitationsNeige?0:table[8];
+    if(enLigne)B.meteo.avancer(co,DT);
+    else{
+      meteo.pluie=table[8];
+      meteo.mouille=meteo.precipitationsNeige?0:table[8];
+    }
     const aide = B.niveauxRealisme.preset(niveaux[table[9]]).aide;
     for (let i=0;i<locaux;i++) {
       const cmd = saisies[i], id=ordre[i];

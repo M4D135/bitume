@@ -28,7 +28,9 @@
     send(x){
       if(this.readyState!==1)return;
       octets+=typeof x==='string'?x.length:x.byteLength;
-      sortants.push(x);
+      // reseau.js réutilise le même Uint8Array en changeant le premier
+      // octet pour chaque pair. WebSocket.send le copie avant de revenir.
+      sortants.push(typeof x==='string'?x:x.slice());
     }
     close(){this.readyState=3;}
   };
@@ -42,7 +44,8 @@
       B.chaussee.preparer({pluie:k.eau,mouille:profil.neige?0:k.eau},profil)));
   };
   const pneusIci=()=>EL.pneus.slice(0,EL.R.joueurs).map(i=>B.pneus.TYPES_JOUABLES[i]||conseil());
-  const choix=()=>({versionChoixPneus:VERSION_CHOIX_PNEUS,pneusPilotes:pneusIci(),pneus:pneusIci()[0]});
+  const choix=()=>({versionChoixPneus:VERSION_CHOIX_PNEUS,pneusPilotes:pneusIci(),pneus:pneusIci()[0],
+    troll:{schema:1,pilotes:pneusIci().map(()=>paireTroll())}});
   const hote=()=>EL.R.role==='hote';
   const lie=()=>EL.R?.etat==='connecte' && EL.R.membres.length>=2 &&
     EL.R.membres.every(m=>m.id===EL.R.id || EL.R.pretAvec(m.id));
@@ -60,9 +63,11 @@
   function annoncer(i,tours,difficulte,eau,saison,vent,moment) {
     if (!CATALOGUE[i] || session || lancement)return;
     const forcePluie=eau<=.3?'fine':eau<.65?'moderee':eau<.9?'forte':'tres_forte';
+    // Un hôte Metal annonce les mêmes intensités que le menu de la page.
+    eau=eau>0?B.conditionsCourse.FORCES_PLUIE[forcePluie]:0;
     const k={i,tours,difficulte,vehicule:'monoplace',piste:contratPiste(i),
       versionChoixPneus:VERSION_CHOIX_PNEUS,protocolePneus:VERSION_PNEUS_RESEAU,
-      meteo:eau>0?'pluie':'soleil',forcePluie,eau,eauMetal:eau,
+      meteo:eau>0?'pluie':'soleil',forcePluie,eau,schemaTroll:1,
       saison:saisons[saison],vent:vents[vent],moment:moments[moment]};
     if (JSON.stringify(k)===JSON.stringify(proposition))return;
     proposition=k;
@@ -108,6 +113,7 @@
         !cfg.pneus.every(p=>B.pneus.estJouable(p)) || !recevoir(cfg))return;
     const locaux=cfg.humains.map((h,i)=>h.machine===R.id?i:-1).filter(i=>i>=0);
     if (locaux.length!==R.joueurs)return;
+    if(cfg.humains.length!==R.membres.reduce((n,m)=>n+m.joueurs,0))return;
     dernierDepart=cfg.T0;
     lancement={...cfg,locaux,role:R.role};
     annuler();
@@ -118,6 +124,8 @@
     const cfg={...annonce,humains,graine,T0:R.horloge()+4000,dateDepart:Date.now()+4000,
       arbitrageBox:1,seance:Date.now().toString(36)+'-'+graine,
       pneus:humains.map(h=>(h.machine===R.id?pneusIci():EL.pneusDe.get(h.machine))[h.local])};
+    cfg.troll=trollDepart(humains,{schema:1,pilotes:humains.map(h=>({
+      machine:h.machine,local:h.local,...paireTroll(EL.trollDe.get(h.machine)?.pilotes[h.local])}))});
     accepter(cfg);
     if (lancement)R.envoyer({t:'depart',cfg});
   }
@@ -147,7 +155,12 @@
       } else if (m.t==='depart')accepter(m.cfg);
     } else if (hote() && (m.t==='pneus' || m.t==='pret')) {
       const pneus=lireChoixPneusMessage(m,de);
+      const ancien=EL.pneusDe.get(de);
+      const troll=lireChoixTrollMessage(m,de);
+      const change=JSON.stringify(troll)!==JSON.stringify(EL.trollDe.get(de));
+      EL.trollDe.set(de,troll);
       if (pneus)EL.pneusDe.set(de,pneus);
+      if(m.t==='pneus' && pneus && ancien && !change && pneus.every((p,i)=>ancien[i]===p))return;
       if (confirmation) {
         if (m.t==='pret' && m.oui===true && pneus)prets.add(de);else prets.delete(de);
         diffuser();
@@ -174,18 +187,26 @@
     fermer();
     performance.now=()=>horloge;
     const R=B.reseau.creer({url:B.reseau.adresseSalon(),nom:propre(nom),joueurs});
-    EL={R,pneus,pneusDe:new Map(),recus:new Map(),corr:new Map(),pasEnvoi:0,pred:{},vieux:{}};
+    EL={R,pneus,pneusDe:new Map(),trollDe:new Map(),recus:new Map(),corr:new Map(),pasEnvoi:0,pred:{},vieux:{}};
     R.on('salon',()=>{EL.role=R.role;annonce=hote()?proposition:null;modifie=true;})
       .on('salle',membres=>{
         modifie=true;
         for (const m of membres)if(m.id!==R.id && !R.pretAvec(m.id)) {
-          // Un signal crée la paire côté destinataire. Prévenir les deux
-          // bouts du recours immédiat au relais sans négocier de SDP.
+          // Le navigateur plus ancien appelle normalement par une offre
+          // WebRTC. S'il passe directement en relais, ouvrir aussi notre
+          // moitié de paire avant le premier accusé « passer-relais ».
+          if(!R.pairs.has(m.id))socket.onmessage({data:JSON.stringify({t:'signal',de:m.id})});
           socket.send(JSON.stringify({t:'signal',a:m.id}));
           socket.send(JSON.stringify({t:'relais',a:m.id,m:{t:'passer-relais'}}));
         }
       })
-      .on('pair',()=>{modifie=true;if(hote()&&!session)publier();})
+      .on('pair',id=>{
+        modifie=true;
+        if(!hote()||session||!proposition)return;
+        annonce=proposition;
+        R.envoyer({t:'course',...annonce},id);
+        if(confirmation){R.envoyer({t:'confirmer',course:annonce},id);diffuser();}
+      })
       .on('message',fiable)
       .on('etat',(p,de)=>{
         if (!session || !p.voitures.every(v=>Number.isInteger(v.id)&&v.id>=0&&v.id<12 &&
@@ -194,11 +215,11 @@
         recevoirEtatEnLigne(p,de);
       })
       .on('parti',id=>{
-        prets.delete(id);EL.pneusDe.delete(id);deadline=0;
+        prets.delete(id);EL.pneusDe.delete(id);EL.trollDe.delete(id);deadline=0;
         if(session && hote())reprendrePneusReseau(session,id);
         modifie=true;
       })
-      .on('ferme',motif=>{if(motif!=='local'){message='Salon fermé';modifie=true;}})
+      .on('ferme',motif=>{if(motif!=='local'){message=motif==='parti'?'L’hôte a quitté la partie':'Salon fermé';modifie=true;}})
       .on('erreur',s=>{message=String(s).slice(0,120);modifie=true;});
     (code?R.rejoindreSalon(code):R.creerSalon()).catch(()=>{
       if(EL.R===R){message='Salon injoignable';modifie=true;}
@@ -222,6 +243,7 @@
     }
     if(session.course.physique.pas%2===0)envoyerEtats(session);
   }
+  function dater(t){horloge=t;}
   function entree(x){if(socket?.readyState===1)socket.onmessage({data:typeof x==='string'?x:x.buffer});}
   function actualiser(t,ouvert,attente){
     horloge=t;octets=attente;
@@ -229,10 +251,13 @@
     if (ouvert && socket?.readyState===0) {socket.readyState=1;socket.onopen();}
     for(const [id,m] of minuteurs)if(m.fin<=t) {minuteurs.delete(id);m.f();}
     if(deadline && t>=deadline) {deadline=0;partir();}
+    const synchronise=hote()||EL.R.synchro;
+    const rtt=Math.round(EL.R.rtt);
+    if(EL.synchronise!==synchronise||EL.rtt!==rtt){EL.synchronise=synchronise;EL.rtt=rtt;modifie=true;}
     if(!modifie)return;
     modifie=false;
     const R=EL.R,k=annonce;
-    return {ouvert:true,hote:hote(),connecte:lie(),confirmation,pret:prets.has(R.id),
+    return {ouvert:true,synchronise,rtt,hote:hote(),connecte:lie(),confirmation,pret:prets.has(R.id),
       code:R.code||'',machines:R.membres.length,joueurs:R.joueurs,
       pilotes:R.membres.reduce((n,m)=>n+m.joueurs,0),prets:prets.size,
       message:message || (!R.code?'Connexion…':!lie()?'En attente des pilotes':
@@ -248,5 +273,5 @@
     return Math.max(0,Math.min(24,Math.floor(cible+1e-6)-session.course.physique.pas));
   }
   globalThis.salonMetal={ouvrir,fermer,annoncer,pret,actualiser,entree,commencer,apresPas,retard,
-    prochain:()=>lancement,sorties:()=>sortants.splice(0)};
+    dater,meteo:k=>meteoPourConditions(k,k.i,k.graine),prochain:()=>lancement,sorties:()=>sortants.splice(0)};
 })(BITUME);

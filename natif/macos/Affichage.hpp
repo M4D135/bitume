@@ -11,7 +11,8 @@
           case Partage:return "Un clavier partagé ou une manette par pilote   ·   Jusqu’à quatre pilotes";
           case Arret:return !sansFin&&physique.stands?"Entrez dans la voie puis immobilisez la voiture au box pour changer les pneus.":piste().nom;
           case CommandesPage:return "Manette   ·   Gâchettes pour les pédales, stick gauche pour le volant, LB et RB pour les rapports";
-          case ImagePage:return "Metal    /    Définition native    /    MSAA 4×";
+          case ImagePage:return "Réglages du rendu Metal";
+          case SonPage:return "Moteur, roulement, vent et pluie";
           default:return "";
         }
     }
@@ -66,6 +67,22 @@
         }
         return p.sortie(fin?(W-p.w)*.5f:24*e,fin?(H-p.h)*.5f:22*e,W,H);
     }
+    CadenceEcran cadence;
+    Carte compteurCadence{};
+    unsigned compteurRevision=0;
+    int compteurLargeur=0,compteurHauteur=0;
+    Carte cadenceAffichee(int w,int h){
+        if(compteurRevision==cadence.revision&&w==compteurLargeur&&h==compteurHauteur&&compteurCadence.image)
+            return compteurCadence;
+        float e=std::min(w/1512.f,h/950.f);
+        Peintre p(rendu.gpu,e,379,40);
+        p.cadre(CGRectMake(0,0,379,40),10,0x0c1219,.85f);
+        p.label(cadence.fps>0?texte("%.1f i/s",cadence.fps):"Mesure…",14,27,19,ocre,true);
+        p.label(texte("P95   %.1f ms",cadence.p95),122,26,15);
+        p.label(texte("%d × %d",w,h),250,26,15);
+        compteurRevision=cadence.revision;compteurLargeur=w;compteurHauteur=h;
+        return compteurCadence=p.sortie(.5f*(w-p.w),15*e,w,h);
+    }
     void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
         int camera=j?plans[j]:plan;
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
@@ -102,6 +119,12 @@
             cartes.push_back(tableauArrivee(rendu.gpu,course,piste(),physique.etats,W,H,joueurs));
         }else if(page==Parcours){
             cartes.push_back(diorama.dessiner(rendu.gpu,circuits,numero,W,H));
+        }else if(pageSpeciale(page)){
+            Peintre p(rendu.gpu,e,1512,950);
+            auto liste=lignes();
+            CommandesMenu m(&p,liste,prefs,ligne,phase==Phase::Pause);
+            disposition(m);
+            cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(page!=Accueil){
             cartes.push_back(panneau(rendu.gpu,page,lignes(),ligne,W,H,indication()));
         }else if(sansFin){
@@ -127,9 +150,12 @@
         rendu.orbite=page==Garage?rotation*.017453293f:0;
         rendu.saison=prefs.saison;rendu.moment=prefs.moment;rendu.vent=prefs.vent;
         rendu.fov=prefs.champ;rendu.secousses=prefs.secousses*.1f;
+        rendu.materiaux=prefs.materiaux;rendu.vegetation=prefs.vegetation;rendu.anisotropie=prefs.anisotropie;
         rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio,divise);
         rendu.avecFantome=record.actif&&prefs.ghost&&!record.meteoChangee&&phase==Phase::Piste&&
             fantome.chercher(etat.tempsTour,piste().longueur,piste().ouvert,rendu.fantome);
+        if(!divise&&cadence.visible&&phase==Phase::Piste&&!reprise.active)
+            cartes.push_back(cadenceAffichee(W,H));
         rendu.dessiner(cmd,cible,decorVue,etat,phase==Phase::Choix?2:camera,etat.temps,eau,cartes);
     }
     Commande image(Texture sortie){
@@ -166,6 +192,7 @@
                 auto q=carte.sortie(W*.75f-carte.w*.5f,H*.75f-carte.h*.5f,W,H);
                 dessiner(q.image,q.rect);
             }
+            if(cadence.visible&&!reprise.active){auto q=cadenceAffichee(W,H);dessiner(q.image,q.rect);}
             [enc endEncoding];
         }else{
             ecrans={};fondEcran=nil;
