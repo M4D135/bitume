@@ -22,7 +22,18 @@ int main(int argc,char** argv){
         }
     };
     image("accueil");
-    appuyer(36);image("parcours");cliquer(1320,498);verifier(j.numero==1,"Flèche droite");cliquer(235,498);verifier(j.numero==0,"Flèche gauche");
+    appuyer(36);image("parcours");
+    {
+        auto sol=j.rendu.decor.sommets;
+        verifier(sol!=nil,"Sommets du terrain FERRO absents");
+        cliquer(1320,498);
+        verifier(j.numero==1&&j.numeroDecor==0&&j.rendu.decor.sommets==sol,"Flèche droite sans rechargement du décor");
+        cliquer(235,498);
+        verifier(j.numero==0&&j.numeroDecor==0&&j.rendu.decor.sommets==sol,"Flèche gauche sans rechargement du décor");
+        appuyer(124);appuyer(36);
+        verifier(j.page==Conditions&&j.numeroDecor==1&&j.rendu.decor.sommets&&j.rendu.decor.sommets!=sol&&j.course.tours==1,"Validation du tracé ouvert");
+    }
+    appuyer(53);appuyer(123);
     appuyer(8);ligne(0);verifier(j.course.tours==5,"Cinq tours");ligne(0);ligne(0);
     verifier(j.nbTours==2&&j.course.tours==2,"Deux tours");ligne(2);ligne(3);image("hiver");
     appuyer(53);appuyer(5);ligne(0);ligne(1);ligne(3);
@@ -32,7 +43,10 @@ int main(int argc,char** argv){
     appuyer(53);appuyer(53);j.prefs={};
     cliquer(174,501);verifier(j.page==Partage&&j.joueurs==2,"Multijoueur");
     ligne(0);ligne(3);attendre(480);image("trois");verifier(j.joueurs==3,"Trois pilotes");
-    appuyer(53);image("pause");appuyer(37);verifier(j.reprise.active,"Replay");
+    verifier(j.rendu.ombre.width==3840&&j.rendu.ombrePrete,"Couverture des ombres en écran partagé");
+    appuyer(53);image("pause");
+    verifier(!j.rendu.ombrePrete&&j.rendu.ombre.width==3072,"Retour aux ombres de la vue simple");
+    appuyer(37);verifier(j.reprise.active,"Replay");
     double avant=j.course.temps;appuyer(124);image("retour");appuyer(53);
     verifier(!j.reprise.active&&j.phase==Phase::Pause&&avant==j.course.temps,"Relecture non destructive");
     appuyer(53);cliquer(1090,186);verifier(j.mode==Chrono&&j.joueurs==1,"Retour au chrono");

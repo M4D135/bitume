@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.0 sur macOS
+
+- [Construire, jouer et mesurer](natif/macos/README.md). À partir de `f82aa9a446a7`, le client Apple Silicon utilise AppKit, Metal et le PhysX p65 du jeu avec JavaScriptCore à 120 Hz sur les neuf circuits. La version web demeure en 0.2.526.
+- Le championnat, le chrono avec fantôme, le replay, la route continue avec trafic et le partage à deux, trois ou quatre sont accessibles depuis le jeu. Le salon par relais a été testé en mémoire. Aucun essai public de groupe.
+- Les [décors](natif/macos/DECOR.md) et les lots de prairie suivent le sol FERRO. Relancer le contrôle de pixels après toute modification du champ ou des semis. Pour mesurer la cadence visible, employer `--presentation` sur écran actif. Les bancs hors écran et les vidéos ne permettent pas de la conclure.
+- Restent à comparer les effets, les matériaux et les options avec le jeu web et les images modèles. Signature de développement ad hoc pour le Mac.
+
 ## 17 décembre 2026 · BITUME 0.2.526 en ligne et macOS Metal 0.1.0
 
 - [Production et mesures](docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json) du jeu web `609dae126181`, [qualification GitHub](https://github.com/M4D135/bitume/actions/runs/50010323974) puis [contrôle de main](https://github.com/M4D135/bitume/actions/runs/50012752077). WebGPU Max sous déluge à douze sur M5 en 3 420 × 2 146 avec MSAA 4×, 15,07 et 15,20 i/s lors des deux passages isolés.

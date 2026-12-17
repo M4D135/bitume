@@ -68,6 +68,7 @@ struct Lot {
     float rayon;
     size_t debut,nb,arbres,feuilles,prairie,brins;
     float rayonHerbe;
+    float rayonArbres=62.f;
 };
 struct Monde {
     std::vector<Sol> sol;
@@ -217,7 +218,17 @@ struct Monde {
                 for(float u:{0.f,1.f})for(float v:{b.p.w,b.p.w+4.3f})
                     rayonHerbe=std::max(rayonHerbe,simd_distance(centre,b.p.xyz+u*b.a.xyz+v*(b.d.xyz+u*b.db.xyz)));
             }
-            lots.push_back({centre,76,z0,sol.size()-z0,a0,arbres.size()-a0,p0,prairie.size()-p0,rayonHerbe+1.f});
+            Lot lot{centre,76,z0,sol.size()-z0,a0,arbres.size()-a0,p0,prairie.size()-p0,rayonHerbe+1.f};
+            // Aux abords des stands et dans les pentes, une cime peut
+            // dépasser le rayon nominal. Dans arbre(), la couronne la plus
+            // large s’écarte de 0,691 en largeur et 0,115 en profondeur.
+            for(size_t k=a0;k<arbres.size();k++){
+                const auto& t=arbres[k];
+                float h=t.p.w*.5f;
+                float rayon=std::hypot(h,.701f*t.p.w*t.d.y);
+                lot.rayonArbres=std::max(lot.rayonArbres,simd_distance(centre,t.p.xyz+V{0,h,0})+rayon+.02f);
+            }
+            lots.push_back(lot);
         }
         // Sur les circuits FERRO les bords incluent les bretelles et les
         // vibreurs véritables. Une bande utilise les quatre sommets du sol.
@@ -228,7 +239,7 @@ struct Monde {
                 float longueur=.5f*(simd_distance(a,d)+simd_distance(b,c));
                 float largeur=.5f*(simd_distance(a,b)+simd_distance(d,c));
                 if(largeur<.05f||longueur<.05f)continue;
-                if(lots.empty()||!lots.back().brins||simd_distance(centre,lots.back().centre)>30.f)
+                if(lots.empty()||!lots.back().brins||simd_distance(centre,lots.back().centre)>10.f)
                     lots.push_back({centre,0,0,0,0,0,prairie.size(),0,0});
                 auto& l=lots.back();
                 for(V v:{a,b,c,d})l.rayonHerbe=std::max(l.rayonHerbe,simd_distance(l.centre,v)+1.f);

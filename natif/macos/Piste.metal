@@ -27,7 +27,9 @@ inline float4 projet(float3 p,constant Vue& v){
 }
 inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f){
     float3 q=repereOmbre(p,v);
-    float part=1.f-smoothstep(.78f,1.f,max(abs(q.x),abs(q.y)));
+    float2 local=v.centre.w>1.f?q.xy*v.centre.w+float2(v.ombreX.w,v.ombreY.w):q.xy;
+    float part=1.f-smoothstep(.78f,1.f,max(abs(local.x),abs(local.y)));
+    if(part==0.f)return .58f;
     float2 uv=q.xy*float2(.5f,-.5f)+.5f;
     float z=q.z-biais;
     // Quatre comparaisons bilinéaires décalées en quinconce réduisent
@@ -198,7 +200,10 @@ fragment void masque(Trace f [[stage_in]],texture2d<float> foret [[texture(3)]])
 fragment half4 feuilles(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d<float> foret [[texture(3)]],
                        texture2d<float> bruit [[texture(0)]]){
-    float4 a=foret.sample(bord,f.uv);
+    // Les couronnes obliques ou reflétées gardent un filtrage propre aux
+    // deux axes, sans changer les niveaux de détail des autres matériaux.
+    constexpr sampler feuillage(address::clamp_to_edge,max_anisotropy(4),filter::linear,mip_filter::linear);
+    float4 a=foret.sample(feuillage,f.uv);
     if(a.a<.15f||(f.n.z>.5f&&a.g<.19f))discard_fragment();
     float d=distance(v.oeil.xyz,f.p),k=f.teinte.z;
     float3 feuilles=mix(v.cimes.xyz,float3(.414,.171,.025),pow(k,2.f)*(v.climat.z==2.f?1.f:.06f)*(f.teinte.w==1.f?.06f:1.f));
@@ -274,7 +279,10 @@ inline float3x3 avantBras(float3 poignet,float cote){
     return float3x3(a,b,cross(a,b));
 }
 inline float3 monde(float3 p,constant Objet& o){return o.a.xyz*p.x+o.h.xyz*p.y+o.d.xyz*p.z;}
-vertex Trace voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
+// Coordonnées matière dans la pose de repos, avant rotation du volant,
+// des gants et des manches. Pas de perte de précision liée au tour de piste.
+struct Carrosserie {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;float3 repos;};
+vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                      device const Sommet* donnees [[buffer(1)]],constant Objet& o [[buffer(2)]]){
     Sommet s=donnees[id];
     float3 p=s.p,n=s.n;
@@ -318,11 +326,11 @@ vertex Trace voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
         float3 h=float3(-k*sin(.179f),0,cos(.179f));
         float3 haut=float3(cos(.179f)*sin(.12f),cos(.12f),k*sin(.179f)*sin(.12f));
         float2 uv=.5f+float2(dot(p-c,h)/.093f,-dot(p-c,haut)/.056f);
-        return {projet(pos,v),pos,monde(n,o),uv,float4(0,0,0,-k-2.f)};
+        return {projet(pos,v),pos,monde(n,o),uv,float4(0,0,0,-k-2.f),s.p};
     }
-    return {projet(pos,v),pos,monde(n,o),float2(s.mat,p.y),couleur};
+    return {projet(pos,v),pos,monde(n,o),float2(s.mat,p.y),couleur,s.p};
 }
-fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
+fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
                        texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],
                        texture2d<float> gauche [[texture(4)]],texture2d<float> droite [[texture(5)]]){
     if(o.livree.w>1.f){
@@ -346,6 +354,10 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
     float3 dp=f.p-o.p.xyz;
     float3 local=float3(dot(dp,o.a.xyz),dot(dp,o.h.xyz),dot(dp,o.d.xyz));
     float2 uv=float2(local.z+local.x*.827f,local.y+local.x*.44f);
+    if(cuir||chrome){
+        float3 t=f.repos;
+        uv=float2(t.z+.47f*t.x,t.y+.86f*t.x);
+    }
     bool roue=gomme&&abs(local.z)>.595f;
     // Le tore du pneu est 7,25. Le matériau 7 est celui du lettrage.
     bool bande=roue&&k==7.25f;
@@ -429,7 +441,44 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         float3 lisere=float3(1,.65,.38)*pow(soleil,4.f)*tranche*(.14f+.86f*haut);
         c+=lisere*(roue?.26f:vernis?.22f:.66f);
     }
-    if(interne&&cuir)c*=float3(.96,1.12,1.25)*(.64f+.42f*face);
+    if(interne&&cuir){
+        // Tissu cousu des manchettes et cuir de la jante. Une lumière
+        // rasante accroche les crêtes des plis, le dessous reste à l’ombre.
+        float3 t=f.repos;
+        float contact=smoothstep(.002f,.031f,abs(length(t.yz-float2(.513f,0))-.122f)+abs(t.x-.308f)*.29f);
+        float bord=pow(1.f-face,2.1f);
+        float lin=smoothstep(.038f,.47f,base.r);
+        // Les fibres restent ancrées au tissu et disparaissent sous le pixel.
+        float2 trame=float2(uv.x+.31f*uv.y,uv.y-.31f*uv.x)*658.f;
+        float2 gain=1.f-smoothstep(.26f,.50f,fwidth(trame));
+        float fil=grain.y*.49f+grain.z*.32f+.19f*relief.b;
+        fil+=.15f*dot(gain,cos(trame*6.2831853f));
+        float eclairage=.58f+.48f*saturate(dot(n,o.h.xyz)*.7f+.46f);
+        c*=float3(.96f,1.08f,1.15f)*(.77f+.23f*face)*eclairage*(.84f+.32f*fil);
+        c*=.81f+.19f*contact;
+        c+=float3(.15f,.083f,.037f)*bord*(.11f+.89f*haut)*(.24f+.76f*lin);
+        if(k>=29.f){
+            float revers=1.f-smoothstep(.138f,.167f,t.x);
+            c*=1.f-.61f*exp2(-abs(t.x-.161f)*138.f)*revers;
+        }
+    }
+    if(interne&&chrome&&k!=17.375f&&f.repos.x>.25f&&f.repos.x<.39f){
+        // Aluminium tourné du moyeu et branches satinées. Le brossage
+        // circulaire est solidaire de la pièce quand le volant pivote.
+        float2 disque=f.repos.zy-float2(0,.513f);
+        float rayon=length(disque);
+        float2 unit=disque/max(.0001f,rayon);
+        float lobe=dot(unit,float2(.78f,.6258f));
+        float stries=bruit.sample(lin,float2(rayon*2.7f,.5f)).r;
+        float centre=1.f-smoothstep(.028f,.033f,rayon);
+        float contraste=mix(.78f+.27f*unit.y,.58f+.96f*lobe*lobe,centre);
+        float reflets=pow(abs(lobe),12.f)*centre*(.16f+.84f*haut);
+        c=c*contraste*(.88f+.22f*stries)+float3(.129f,.076f,.035f)*reflets;
+    }
+    // Occlusion de la cuve sous le tableau de bord. Le plancher et les
+    // flancs ne reçoivent pas la réflexion du ciel à travers la carrosserie.
+    if(gomme&&abs(f.repos.z)<.238f&&f.repos.x<1.285f&&f.repos.y<.51f)
+        c*=.085f+.66f*smoothstep(.285f,.52f,f.repos.y);
     if(k==18.0625f||planche){
         float teinte=planche?.031f:.038f;
         c=base*teinte*(.58f+.44f*face+.27f*grain.z)+.004f*reflet;
@@ -633,7 +682,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float3 galerie=float3(.43,.334,.227)*(.79f+.21f*cos((f.p.x+f.p.z)*.36f));
         base*=.32f+.78f*grain.r+.49f*granulats.b;
         float3 c=film(base*mix(galerie,naturel,dehors));
-        if(v.temps.w>0.f){
+        if(v.temps.w>0.f&&dehors>0.f){
             float2 dv=((grain.xy-.5f)*.006f+(zones.xy-.5f)*.011f)*float2(.86f,1.35f);
             float3 miroir=v.oeil.w>=3.f?float3(.51f,.54f,.56f)*(.52f+.48f*e):
                             reflet.sample(bord,f.pos.xy/v.temps.xy+dv).rgb;

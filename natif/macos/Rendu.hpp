@@ -18,6 +18,21 @@ struct Vue {
     V4 oeil,axe,droit,haut,soleil,gazon,cimes,temps;
     V4 centre,ombreX,ombreY,climat;
 };
+// Plans homogènes de la projection Metal, recalculés pour chaque objectif.
+// La marge de 1 m du rayon de semis englobe aussi la pointe inclinée.
+struct Champ {
+    V oeil;
+    std::array<V,5> plans;
+    explicit Champ(const Vue& v):oeil(v.oeil.xyz){
+        V a=v.axe.xyz,x=v.droit.xyz*v.droit.w,y=v.haut.xyz*v.haut.w;
+        plans={simd_normalize(a),simd_normalize(a+x),simd_normalize(a-x),
+               simd_normalize(a+y),simd_normalize(a-y)};
+    }
+    bool contient(V p,float rayon)const{
+        for(auto n:plans)if(simd_dot(p-oeil,n)<-rayon)return false;
+        return true;
+    }
+};
 struct Objet {V4 p,a,d,h,pilote,livree;};
 struct Modele {
     Tampon t,indices;
@@ -60,8 +75,13 @@ struct Rendu {
     float fov=65,secousses=1,orbite=0;
     Pilote fantome{};
     bool avecFantome=false;
-    void qualite(int ombres,int retro,int reflets,int pluie){
-        int cote=1024*(ombres+1);
+    // En écran partagé, élargir le champ d’ombre de 17 m de chaque
+    // côté, à pas de texel inchangé. Le fondu reste propre à chaque vue.
+    V4 centreOmbre{},soleilOmbre{};
+    bool partageOmbre=false,ombrePrete=false;
+    void qualite(int ombres,int retro,int reflets,int pluie,bool partage){
+        partageOmbre=partage;
+        int cote=(partage?1280:1024)*(ombres+1);
         if(ombre.width!=NSUInteger(cote))ombre=cible(profondeur,cote,cote,1);
         if(detailRetro!=retro||detailReflets!=reflets)largeur=0;
         detailRetro=retro;detailReflets=reflets;detailPluie=pluie;
@@ -250,7 +270,7 @@ struct Rendu {
         V ex=simd_normalize(simd_cross(-lumiere,V{0,1,0})),ey=simd_cross(ex,-lumiere);
         V cible=r.p+r.a*(vue==2?0.f:32.f);
         // Accrocher la grille d'ombre au monde pour immobiliser les pénombres.
-        float pas=136.f/float(ombre.width);
+        float pas=(partageOmbre?170.f:136.f)/float(ombre.width);
         cible-=ex*std::remainder(simd_dot(ex,cible),pas)+ey*std::remainder(simd_dot(ey,cible),pas);
         return {vec(p,0),vec(a,vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
                 vec(lumiere,0),teinteSol,teinteArbre,V4{float(largeur),float(hauteur),temps,pluie},
@@ -283,11 +303,30 @@ struct Rendu {
             contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
         if(plan==2&&masquerVoiture)nombre=0;
+        bool reutiliser=false;
+        if(partageOmbre){
+            // Le premier joueur d’un groupe dessine tous les lanceurs
+            // d’ombre à portée. Le suivant ne peut réutiliser cette carte
+            // que dans la même commande et pour le même soleil.
+            bool complet=std::none_of(course.pilotes.begin(),course.pilotes.begin()+nombre,
+                                      [](const Pilote& p){return p.arrive;});
+            reutiliser=ombrePrete&&complet&&simd_equal(soleilOmbre,vue.soleil)&&
+                       simd_distance(centreOmbre,vue.centre)<16.f;
+            if(!reutiliser){
+                centreOmbre=vue.centre;soleilOmbre=vue.soleil;ombrePrete=complet;
+            }
+            V decalage=centreOmbre.xyz-vue.centre.xyz;
+            vue.ombreX.w=simd_dot(decalage,vue.ombreX.xyz);
+            vue.ombreY.w=simd_dot(decalage,vue.ombreY.xyz);
+            vue.centre=centreOmbre;vue.centre.w=1.25f;
+            vue.ombreX.xyz*=.8f;vue.ombreY.xyz*=.8f;
+        }
         // Une seule définition pour la vue, les reflets et les objets visibles.
         for(int mode:{1,2,3,4,0}){
+            if(mode==1&&reutiliser)continue;
             bool retro=mode>=3;
             if(retro&&plan!=0)continue;
-            if(mode==2&&meteo==0)continue;
+            if(mode==2&&(meteo==0||(!sol&&vue.gazon.w==0.f)))continue;
             Vue v=vue;
             v.oeil.w=mode;
             bool occ=mode==1,miroir=mode==2,principal=!mode;
@@ -329,12 +368,14 @@ struct Rendu {
             [enc setFragmentTexture:principal&&plan==0?droite:bruit atIndex:5];
             [enc setDepthStencilState:ecrire];
             [enc setFrontFacingWinding:miroir||retro?MTLWindingClockwise:MTLWindingCounterClockwise];
+            Champ champ(v);
             auto visible=[&](V p,float rayon,float portee){
                 V delta=p-(occ?v.centre.xyz:v.oeil.xyz);
-                float lim=portee+rayon;
+                float lim=portee+rayon+(occ&&partageOmbre?17.f:0.f);
                 if(simd_length_squared(delta)>lim*lim)return false;
-                if(occ)return true;
-                return simd_dot(delta,v.axe.xyz)>-rayon&&fabsf(simd_dot(delta,v.droit.xyz))<simd_dot(delta,v.axe.xyz)/v.droit.w+rayon*1.6f;
+                if(occ)return fabsf(simd_dot(delta,v.ombreX.xyz))<=1.f+rayon/68.f&&
+                              fabsf(simd_dot(delta,v.ombreY.xyz))<=1.f+rayon/68.f;
+                return champ.contient(p,rayon);
             };
             auto monoplaces=[&](bool vitres){
                 [enc setRenderPipelineState:occ?autoOmbre:(miroir||retro)?autoMiroir:vitres?verre:autoOpaque];
@@ -372,14 +413,23 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                for(auto& l:lots)if(l.feuilles&&visible(l.centre,62,occ?140:510))
+                for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:510))
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
             }
             if(!occ&&gazon){
                 [enc setRenderPipelineState:principal?herbe:herbeMiroir];
                 [enc setVertexBuffer:gazon offset:0 atIndex:1];
-                for(auto& l:lots)if(l.brins&&simd_distance(l.centre,v.oeil.xyz)<=145.f+l.rayonHerbe)
-                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie];
+                // Conserver l’ordre absolu et les graines quand deux tranches se touchent.
+                Lot bloc{};
+                auto envoyer=[&](const Lot& l){
+                    if(l.brins)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie];
+                };
+                for(const auto& l:lots)if(l.brins&&simd_distance(l.centre,v.oeil.xyz)<=145.f+l.rayonHerbe
+                                            &&champ.contient(l.centre,l.rayonHerbe)){
+                    if(bloc.brins&&bloc.prairie+bloc.brins==l.prairie)bloc.brins+=l.brins;
+                    else {envoyer(bloc);bloc=l;}
+                }
+                envoyer(bloc);
             }
             [enc setDepthStencilState:test];
             if(!occ){

@@ -28,6 +28,13 @@ struct RecordChrono {
     }
 };
 constexpr uint32_t creme=0xffecd4,ocre=0xffb042,fond=0x110f10;
+// Le tracé de la mini-carte ne change pas quand les pilotes avancent.
+// Conserver les pixels prémultipliés à leur échelle exacte avant les points.
+struct FondCircuit {
+    const Circuit* piste=nullptr;
+    float e=0;
+    std::vector<uint8_t> pixels;
+};
 struct Peintre {
     CGContextRef ctx;
     int w,h;
@@ -122,23 +129,32 @@ struct Peintre {
         CGContextAddLineToPoint(ctx,x-sens*7,y+14);
         CGContextSetLineWidth(ctx,4);CGContextStrokePath(ctx);
     }
-    void circuit(const Circuit& c,CGRect r,const Course* course=nullptr){
+    void circuit(const Circuit& c,CGRect r,const Course* course=nullptr,FondCircuit* cache=nullptr,float e=0){
         float x0=1e9f,y0=x0,x1=-x0,y1=-y0;
         for(auto& p:c.points){x0=std::min(x0,p.x);x1=std::max(x1,p.x);y0=std::min(y0,p.z);y1=std::max(y1,p.z);}
         float k=std::min(r.size.width/(x1-x0),r.size.height/(y1-y0));
         auto plan=[&](Point p){return CGPointMake(CGRectGetMidX(r)+(p.x-.5f*(x0+x1))*k,CGRectGetMidY(r)+(p.z-.5f*(y0+y1))*k);};
-        auto chemin=CGPathCreateMutable();auto a=plan(c.points.front());
-        CGPathMoveToPoint(chemin,nullptr,a.x,a.y);
-        for(size_t i=3;i<c.points.size();i+=3){
-            auto p=plan(c.points[i]);CGPathAddLineToPoint(chemin,nullptr,p.x,p.y);
+        const size_t octets=size_t(w)*h*4;
+        if(cache&&cache->piste==&c&&cache->e==e&&cache->pixels.size()==octets){
+            std::memcpy(CGBitmapContextGetData(ctx),cache->pixels.data(),octets);
+        }else{
+            auto chemin=CGPathCreateMutable();auto a=plan(c.points.front());
+            CGPathMoveToPoint(chemin,nullptr,a.x,a.y);
+            for(size_t i=3;i<c.points.size();i+=3){
+                auto p=plan(c.points[i]);CGPathAddLineToPoint(chemin,nullptr,p.x,p.y);
+            }
+            auto b=plan(c.points.back());CGPathAddLineToPoint(chemin,nullptr,b.x,b.y);
+            if(!c.ouvert)CGPathCloseSubpath(chemin);
+            for(int i=0;i<2;++i){
+                couleur(i?creme:fond,.94f);
+                CGContextAddPath(ctx,chemin);CGContextSetLineWidth(ctx,course?(i?2.6:6):(i?1.6:3));CGContextStrokePath(ctx);
+            }
+            CGPathRelease(chemin);
+            if(cache){
+                cache->piste=&c;cache->e=e;cache->pixels.resize(octets);
+                std::memcpy(cache->pixels.data(),CGBitmapContextGetData(ctx),octets);
+            }
         }
-        auto b=plan(c.points.back());CGPathAddLineToPoint(chemin,nullptr,b.x,b.y);
-        if(!c.ouvert)CGPathCloseSubpath(chemin);
-        for(int i=0;i<2;++i){
-            couleur(i?creme:fond,.94f);
-            CGContextAddPath(ctx,chemin);CGContextSetLineWidth(ctx,course?(i?2.6:6):(i?1.6:3));CGContextStrokePath(ctx);
-        }
-        CGPathRelease(chemin);
         if(course)for(int i=course->participants-1;i>=0;i--){
             if(i&&course->pilotes[i].arrive)continue;
             auto p=plan(positionPiste(c,course->pilotes[i].s));float d=i?3:6;
@@ -156,6 +172,7 @@ struct Peintre {
 struct Tableau {
     std::vector<Carte> cartes;
     Carte vitesse{};
+    FondCircuit fondCircuit;
     std::array<int,9> chiffres{};
     int choix=-1,camera=-1,participants=-1,tours=-1;
     float W=0,H=0,meteo=-1;
@@ -268,7 +285,7 @@ struct Tableau {
             }
             cartes.push_back(temps.sortie(W-temps.w-24*e,22*e,W,H));
             Peintre plan(gpu,e,225,222);
-            plan.circuit(piste,CGRectMake(14,14,197,194),&course);
+            plan.circuit(piste,CGRectMake(14,14,197,194),&course,&fondCircuit,e);
             cartes.push_back(plan.sortie(15*e,H-plan.h-21*e,W,H));
         }else{
             Peintre p(gpu,e,592,376);

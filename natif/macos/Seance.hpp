@@ -16,6 +16,7 @@ struct Jeu {
     Page page=Accueil;
     Discipline mode=GrandPrix;
     int numero,plan,participants,nbTours,joueurs,ligne=0,saisonCoupe=0,rotation=0;
+    int numeroDecor=-1; // Dans Parcours, le diorama peut devancer le décor 3D.
     float pluie;
     const bool interactif;
     const fs::path ressources;
@@ -47,7 +48,14 @@ struct Jeu {
         choisir(numero);ouvrir(o.page);
     }
     const Circuit& piste()const{return sansFin?route.piste():circuits[numero];}
+    void chargerSelection(){
+        if(sansFin||numeroDecor==numero)return;
+        rendu.chargerCircuit(circuits[numero]);
+        numeroDecor=numero;
+    }
     void ouvrir(Page p){
+        // Retour, Conditions et Garage valident la sélection courante.
+        if(page==Parcours&&p!=Parcours)chargerSelection();
         page=p;ligne=0;sale=true;confirmer=false;
         if(p==Garage)rotation=0;
     }
@@ -56,7 +64,7 @@ struct Jeu {
         if(sansFin){route.arreter();sansFin=false;}
         if(enCoupe){coupe.annuler();enCoupe=false;}
         reprise.effacer();record={};fantome={};
-        numero=boucle(n,int(circuits.size()));rendu.chargerCircuit(piste());
+        numero=boucle(n,int(circuits.size()));chargerSelection();
         depart(course,piste(),participants,nbTours);phase=Phase::Choix;touches.fill(false);
         dernier=0;accu=0;ouvrir(Accueil);
     }
@@ -98,7 +106,12 @@ struct Jeu {
             route.charger(ressources);
             route.preparer=[this](const Circuit& c){return preparerDecorRoute(rendu,c);};
             route.demarrer(course,interactif?arc4random():1);rendu.chargerCircuit(route.piste());
-        }else physique.depart(course,piste(),participants,nbTours,pluie);
+            numeroDecor=-1;
+        }else{
+            // Le raccourci Départ peut sauter les pages Conditions et Garage.
+            chargerSelection();
+            physique.depart(course,piste(),participants,nbTours,pluie);
+        }
         if(!sansFin)for(int j=0;j<course.participants;j++)course.pilotes[j].gomme=physique.etats[j].pneus;
         rendu.traces={};
         tourTV.reset();tourTV.livree=prefs.livree;
@@ -110,7 +123,7 @@ struct Jeu {
             record.actif=true;record.pluie=pluie>0;record.meteoChangee=prefs.meteo==2;
             const double t=[NSUserDefaults.standardUserDefaults doubleForKey:cleRecord()];
             if(std::isfinite(t)&&t>0&&t<86400){record.temps=t;fantome.charger(cleFantome());}
-            if(physique.chronoParti)fantome.noter(course,false,false);
+            if(piste().ouvert||physique.chronoParti)fantome.noter(course,false,false);
         }
         dernier=0;accu=0;
     }
@@ -333,7 +346,11 @@ struct Jeu {
         if(mode==Infini)commencer();
         else ouvrir(mode==ChampionnatMode?Saisons:Parcours);
     }
-    void parcours(int n){choisir(n);ouvrir(Parcours);}
+    void parcours(int n){
+        numero=boucle(n,int(circuits.size()));
+        depart(course,piste(),participants,nbTours);
+        ouvrir(Parcours);
+    }
     void touche(int code,bool bas){
         if(code<0||code>=int(touches.size()))return;
         touches[code]=bas;
@@ -424,7 +441,7 @@ struct Jeu {
             else if(y>=68&&y<=190&&x>=1196&&x<=1440)commencer();
             return;
         }
-        if(page==Classement||phase==Phase::Arrivee){touche(x<355?53:36,true);return;}
+        if(page==Classement||phase==Phase::Arrivee){int code=x<355?53:36;touche(code,true);touche(code,false);return;}
         if(page!=Accueil){
             if(y>=880&&x<255){retour();return;}
             if(y<debutListe||x<0)return;
@@ -494,7 +511,7 @@ struct Jeu {
             rendu.traces.noter(piste(),course,std::max({roues.derive,roues.patinage,roues.blocage}),pluie);
             if(participants==12&&joueurs==1)tourTV.suivre(course,piste(),physique.etats);
             if(enCoupe)coupe.suivre(course);
-            if(record.actif&&physique.chronoParti)fantome.noter(course,course.fini||tour!=course.pilotes[0].tour,course.meilleur!=meilleur);
+            if(record.actif&&(piste().ouvert||physique.chronoParti))fantome.noter(course,course.fini||tour!=course.pilotes[0].tour,course.meilleur!=meilleur);
             if((pasImage++&1)==0||course.fini)reprise.noter(course,pluie);
         }
         if(course.fini)terminer();

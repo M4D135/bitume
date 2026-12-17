@@ -59,8 +59,8 @@ int main(int argc,char**argv){
       p.vitesse=avance*7.f;p.rotation=p.s/.345f;
       jeu.course.temps=jeu.course.tempsTour=i/7.;
       auto cam=r.camera(orientation(c,p),jeu.course.temps,1,vue,p.vitesse);
-      size_t utiles=0;
-      for(auto& l:courant)if(l.brins&&simd_distance(l.centre,cam.oeil.xyz)<=145.f+l.rayonHerbe)++utiles;
+      size_t utiles=0;Champ champ(cam);
+      for(auto& l:courant)if(l.brins&&simd_distance(l.centre,cam.oeil.xyz)<=145.f+l.rayonHerbe&&champ.contient(l.centre,l.rayonHerbe))++utiles;
       verifier(utiles>0&&utiles<courant.size(),"Sélection sans effet");
       r.lots=courant;dessiner(a);
       r.lots=integral;dessiner(b);

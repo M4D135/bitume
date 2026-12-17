@@ -66,6 +66,11 @@ Les tests d’intégration couvrent le championnat, la route, la simulation à 1
 
 ```sh
 "$JEU" --menu --capture "$BUILD/choix.png"
+"$JEU" --parcours --circuit 3 --capture "$BUILD/parcours.png"
+"$JEU" --conditions --capture "$BUILD/conditions.png"
+"$JEU" --garage --capture "$BUILD/garage.png"
+"$JEU" --reglages --capture "$BUILD/reglages.png"
+"$JEU" --partage 4 --temps 9 --debit 600 > "$BUILD/debit.jsonl"
 "$JEU" --chrono --tours 1 --capture "$BUILD/chrono.png"
 "$JEU" --circuit 1 --temps 6 --capture "$BUILD/cockpit.png"
 "$JEU" --circuit 5 --poursuite --sec --temps 8 --capture "$BUILD/poursuite.png"
@@ -75,9 +80,14 @@ Les tests d’intégration couvrent le championnat, la route, la simulation à 1
 ```
 
 - **Capture**. Le pilote automatique avance à pas fixes de 1/120 s jusqu’à l’instant demandé. Le PNG présente directement les pixels de la cible Metal résolue après l’interface. L’empreinte SHA-256 couvre les octets BGRA bruts de chaque ligne, sans le remplissage mémoire. Elle peut différer sur une autre puce ou version du système.
-- **Hors écran**. Le programme charge la course complète à douze de cette version native. Par défaut, il utilise le cockpit, la pluie et le circuit des Longues Ombres à 3 420 × 2 146 avec MSAA 4×. Après la première image et dix images de chauffe, chaque image mesurée avance de deux pas physiques. Le temps GPU couvre les commandes Metal. Le temps écoulé inclut la simulation, le tableau de bord, l’encodage et l’attente de fin GPU. L’enregistrement PNG est exclu. À l’arrivée, le banc s’arrête pour exclure le classement fixe de la moyenne. Pour le tour complet, vérifier que le dernier enregistrement comporte `"terminee":true`. Le nombre de dessins réellement mesurés est indiqué par `mesurees`. Éviter les essais simultanés sur le GPU.
+- **Hors écran**. Le programme charge la course complète à douze de cette version native. Par défaut, il utilise le cockpit, la pluie et le circuit des Longues Ombres à 3 420 × 2 146 avec MSAA 4×. Après la première image et dix images de chauffe, chaque image mesurée avance de deux pas physiques. Le temps GPU couvre les commandes Metal. Le temps écoulé inclut la simulation, le tableau de bord, l’encodage et l’attente de fin GPU. L’enregistrement PNG est exclu. À l’arrivée, le banc s’arrête pour exclure le classement fixe de la moyenne. Pour le tour complet, vérifier que le dernier enregistrement comporte `"terminee":true`, `"abandon":false` et un `temps_classe` positif. Le nombre de dessins réellement mesurés est indiqué par `mesurees`. Éviter les essais simultanés sur le GPU.
+- **Débit hors écran**. `--debit` autorise deux commandes Metal en cours, comme dans la fenêtre. Chaque image utilise deux pas de simulation et une cible complète. La durée inclut la vidange de la file. Les intervalles entre retours des commandes CPU et les durées GPU qui peuvent se chevaucher ne mesurent pas la cadence affichée.
 - **Présentation**. Une fenêtre sans activation exécute la simulation en temps réel avec un pilote automatique. La feuille de résultats distingue les dimensions réelles du drawable de celles de la fenêtre. La cadence est calculée depuis les dates positives de `CAMetalDrawable.presentedTime`. Vérifier les compteurs d’images soumises, présentées et absentes, ainsi que l’expiration. Une valeur nulle signale une image sans présentation et −1 un rappel manquant. Si l’écran principal est éteint ou inactif, le programme quitte avec le code 2 sans le réveiller. Seule une mesure sur écran actif renseigne la cadence affichée.
 - Les options `--largeur` et `--hauteur` fixent la définition de rendu pour ces essais. En utilisation interactive ordinaire, MetalKit suit la taille physique de la vue.
+
+## Résolution et partage des ombres
+
+Les caméras proches partagent la carte d’ombre quand le soleil est identique et que tous les véhicules sont encore en piste. En Max son côté passe de 3 072 à 3 840 texels pour couvrir 170 m au lieu de 136 m. La finesse du détail est conservée. Le fondu est centré sur chaque vue. Au-delà de 16 m entre les centres ou au début d’une nouvelle image, le jeu redessine la carte.
 
 ## Périmètre du portage
 

@@ -69,6 +69,9 @@
     void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
         int camera=j?plans[j]:plan;
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
+        // La caméra et ses repères doivent rester sur les mêmes maillages
+        // tant que seules les miniatures du sélecteur changent.
+        const auto& decorVue=page==Parcours&&numeroDecor>=0?circuits[numeroDecor]:piste();
         Course etat=reprise.active?reprise.instant().course:course;
         float eau=reprise.active?reprise.instant().pluie:pluie;
         auto& tableau=divise?compteurs[j]:hud;
@@ -76,7 +79,7 @@
         if(j){std::swap(etat.pilotes[0],etat.pilotes[j]);etat.position=physique.etats[j].position;}
         if(phase==Phase::Choix){
             // Présentation en bord de forêt, sans les stands sur le capot.
-            etat.pilotes[0].s=std::min(piste().longueur*.39f,650.f);
+            etat.pilotes[0].s=std::min(decorVue.longueur*.39f,650.f);
             etat.pilotes[0].d=0;
             etat.pilotes[0].gomme=prefs.gommes[0];
         }
@@ -124,13 +127,14 @@
         rendu.orbite=page==Garage?rotation*.017453293f:0;
         rendu.saison=prefs.saison;rendu.moment=prefs.moment;rendu.vent=prefs.vent;
         rendu.fov=prefs.champ;rendu.secousses=prefs.secousses*.1f;
-        rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio);
+        rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio,divise);
         rendu.avecFantome=record.actif&&prefs.ghost&&!record.meteoChangee&&phase==Phase::Piste&&
             fantome.chercher(etat.tempsTour,piste().longueur,piste().ouvert,rendu.fantome);
-        rendu.dessiner(cmd,cible,piste(),etat,phase==Phase::Choix?2:camera,etat.temps,eau,cartes);
+        rendu.dessiner(cmd,cible,decorVue,etat,phase==Phase::Choix?2:camera,etat.temps,eau,cartes);
     }
     Commande image(Texture sortie){
         auto cmd=[rendu.file commandBuffer];
+        rendu.ombrePrete=false;
         if(phase==Phase::Piste&&joueurs>1){
             int colonnes=joueurs==2?1:2;
             int W=sortie.width,H=sortie.height,w=(W+colonnes-1)/colonnes,h=(H+1)/2;

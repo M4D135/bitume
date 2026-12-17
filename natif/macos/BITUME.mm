@@ -27,14 +27,14 @@ struct Options {
     float pluie=1,instant=0;
     int joueurs=1,saison=2,moment=1,coupe=-1;
     Page page=Accueil;
-    bool route=false;
+    bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
     Options(int argc,char** argv){
         ressources=fs::canonical([NSBundle mainBundle].executablePath.UTF8String).parent_path().parent_path()/"Resources";
         for(int i=1;i<argc;i++){
             std::string option=argv[i];
             // La présence d’une option de mesure suffit, même avec --banc 0.
-            if(option=="--test-fenetre"||option=="--capture"||option=="--banc"||option=="--presentation")
+            if(option=="--test-fenetre"||option=="--capture"||option=="--banc"||option=="--debit"||option=="--presentation")
                 interactif=false;
             auto valeur=[&](){verifier(++i<argc,"Valeur absente pour "+option);return argv[i];};
             if(option=="--circuit")circuit=std::stoi(valeur())-1;
@@ -47,7 +47,10 @@ struct Options {
             else if(option=="--largeur")largeur=std::stoi(valeur());
             else if(option=="--hauteur")hauteur=std::stoi(valeur());
             else if(option=="--temps")instant=std::stof(valeur());
-            else if(option=="--banc")images=std::stoi(valeur());
+            else if(option=="--banc"||option=="--debit"){
+                verifier(!images,"Choisir un seul mode de mesure");
+                debit=option=="--debit";images=std::stoi(valeur());
+            }
             else if(option=="--presentation"){presentation=std::stoi(valeur());muet=true;}
             else if(option=="--ressources")ressources=valeur();
             else if(option=="--capture")capture=valeur();
@@ -128,6 +131,38 @@ void banc(Jeu& jeu,const Options& o){
     // Arrêter au passage de la ligne pour ne jamais chronométrer le
     // classement immobile dans la moyenne d'un tour complet.
     verifier(!jeu.course.fini,"Course déjà terminée avant le début de la mesure");
+    if(o.debit){
+        // Comme dans MTKView, deux commandes au plus et une seule file.
+        // Chronométrer du premier pas de physique au dernier GPU terminé.
+        Texture sorties[]={cible,jeu.rendu.cible(format,o.largeur,o.hauteur,1)};
+        Commande commandes[2]={nil,nil};
+        double debut=heure(),precedent=debut;
+        auto terminer=[&](int i){
+            auto cmd=commandes[i%2];
+            [cmd waitUntilCompleted];
+            verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+            auto t=heure();
+            gpu.push_back(1000*(cmd.GPUEndTime-cmd.GPUStartTime));
+            tot.push_back(1000*(t-precedent));
+            precedent=t;
+            commandes[i%2]=nil;
+        };
+        int n=0;
+        while(n<o.images&&!jeu.course.fini)@autoreleasepool {
+            if(n>=2)terminer(n-2);
+            jeu.pas(true);jeu.pas(true);
+            auto cmd=jeu.image(sorties[n%2]);
+            commandes[n%2]=cmd;[cmd commit];++n;
+        }
+        for(int i=std::max(0,n-2);i<n;i++)terminer(i);
+        double duree=heure()-debut;
+        for(int i=0;i<n;++i)
+            printf("{\"image\":%d,\"gpu_ms\":%.6f,\"intervalle_recolte_ms\":%.6f}\n",i+1,gpu[i],tot[i]);
+        std::sort(gpu.begin(),gpu.end());
+        printf("{\"en_vol\":2,\"mesurees\":%d,\"joueurs\":%d,\"duree_s\":%.6f,\"images_s\":%.3f,\"gpu_p95_ms\":%.4f}\n",
+               n,jeu.joueurs,duree,n/duree,gpu[(n-1)*95/100]);
+        return;
+    }
     auto depart=heure();
     for(int i=0;i<o.images;i++){
         auto t=heure();jeu.pas(true);jeu.pas(true);
@@ -139,9 +174,10 @@ void banc(Jeu& jeu,const Options& o){
         printf("{\"image\":%zu,\"gpu_ms\":%.6f,\"mur_ms\":%.6f}\n",i+1,gpu[i],tot[i]);
     std::sort(gpu.begin(),gpu.end());std::sort(tot.begin(),tot.end());
     size_t i=gpu.size()/2,j=(gpu.size()-1)*95/100;
-    std::printf("{\"gpu_mediane_ms\":%.4f,\"gpu_p95_ms\":%.4f,\"mur_mediane_ms\":%.4f,\"mur_p95_ms\":%.4f,\"images_s\":%.3f,\"distance_fin\":%.3f,\"terminee\":%s,\"mesurees\":%zu,\"temps_fin\":%.3f}\n",
+    std::printf("{\"gpu_mediane_ms\":%.4f,\"gpu_p95_ms\":%.4f,\"mur_mediane_ms\":%.4f,\"mur_p95_ms\":%.4f,\"images_s\":%.3f,\"distance_fin\":%.3f,\"terminee\":%s,\"mesurees\":%zu,\"temps_fin\":%.3f,\"progression\":%.3f,\"abandon\":%s,\"temps_classe\":%.3f}\n",
                 gpu[i],gpu[j],tot[i],tot[j],gpu.size()/duree,jeu.course.pilotes.front().s,
-                jeu.course.fini?"true":"false",gpu.size(),jeu.course.temps);
+                jeu.course.fini?"true":"false",gpu.size(),jeu.course.temps,jeu.physique.etats[0].progression,
+                jeu.physique.etats[0].abandon?"true":"false",jeu.physique.etats[0].tempsFinal);
 }
 }
 using namespace bitume;
