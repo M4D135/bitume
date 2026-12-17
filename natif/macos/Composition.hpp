@@ -15,7 +15,7 @@
     };
     std::array<Historique,4> historique{};
     Texture scene,profondeurLue,intermediaire;
-    Programme composite,panneaux,copie;
+    Programme composite,vitrine,panneaux,copie;
     unsigned numeroImage=0;
     int echantillons=0,gouttes=100;
     ProfilImage profil;
@@ -87,7 +87,7 @@
             [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
         }
     }
-    void composer(Commande cmd,const Vue& v,int plan,bool ssr,bool taa,Texture sortie,const std::vector<Carte>& cartes){
+    void composer(Commande cmd,const Vue& v,int plan,bool ssr,bool taa,bool contrejour,Texture sortie,const std::vector<Carte>& cartes){
         auto& h=historique[joueur];
         Perspective maintenant=Perspective::depuis(v);
         bool garder=taa&&h.couleur&&h.plan==plan&&h.temps<v.temps.z&&v.temps.z-h.temps<.15f&&
@@ -103,8 +103,12 @@
         if(taa&&!intermediaire)intermediaire=cible(format,largeur,hauteur,1);
         auto enc=passe(taa?intermediaire:sortie);
         enc.label=@"Composition des reflets et du mouvement";
-        if(ssr||taa){
-            [enc setRenderPipelineState:composite];
+        if(ssr||taa||contrejour){
+            [enc setRenderPipelineState:contrejour?vitrine:composite];
+            if(contrejour){
+                [enc setFragmentBytes:&v length:sizeof(v) atIndex:1];
+                [enc setFragmentTexture:ombre atIndex:3];
+            }
             [enc setFragmentBytes:&raccord length:sizeof(raccord) atIndex:0];
             [enc setFragmentTexture:scene atIndex:0];
             [enc setFragmentTexture:profondeurLue atIndex:1];

@@ -56,8 +56,8 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
     float fresnel=1.f-saturate(abs(dot(normalize(q),normale)));
     return mix(base,incident.rgb,half(confiance*c.effets.x*fresnel*.23f)*smoothstep(.24h,.9h,incident.a));
 }
-fragment half4 compositionMetal(EcranMetal f [[stage_in]],constant RaccordMetal& c [[buffer(0)]],
-    texture2d<half> scene [[texture(0)]],depth2d<float> fond [[texture(1)]],texture2d<half> passe [[texture(2)]]){
+inline half4 composerPixel(EcranMetal f,constant RaccordMetal& c,
+    texture2d<half> scene,depth2d<float> fond,texture2d<half> passe){
     float2 uv=f.uv;
     half4 pixel=scene.sample(compositionLineaire,uv);
     // Les dérivées doivent rester disponibles sur le groupe complet.
@@ -87,4 +87,42 @@ fragment half4 compositionMetal(EcranMetal f [[stage_in]],constant RaccordMetal&
         }
     }
     return half4(pixel.rgb,1.h);
+}
+fragment half4 compositionMetal(EcranMetal f [[stage_in]],constant RaccordMetal& c [[buffer(0)]],
+    texture2d<half> scene [[texture(0)]],depth2d<float> fond [[texture(1)]],texture2d<half> passe [[texture(2)]]){
+    return composerPixel(f,c,scene,fond,passe);
+}
+
+// Accueil uniquement. L'air éclairé entre l'œil et la première surface
+// suit la carte d'ombre du décor, y compris les ajours du feuillage.
+// Intégrer dans ce repère orthographique évite de reprojeter chaque pas.
+fragment half4 vitrineMetal(EcranMetal f [[stage_in]],constant RaccordMetal& c [[buffer(0)]],
+    constant Vue& v [[buffer(1)]],texture2d<half> scene [[texture(0)]],depth2d<float> fond [[texture(1)]],
+    texture2d<half> passe [[texture(2)]],depth2d<float> ombres [[texture(3)]]){
+    half4 pixel=composerPixel(f,c,scene,fond,passe);
+    float z=profondeurVue(fond.sample(compositionProche,f.uv),c.vue);
+    float3 q=positionVue(f.uv,z,c.vue);
+    float3 rayon=normalize(q);
+    float portee=min(length(q),42.f);
+    float3 origine=repereOmbre(v.oeil.xyz,v);
+    constexpr int n=24;
+    float3 pas=(repereOmbre(v.oeil.xyz+portee*rayon,v)-origine)/float(n);
+    float grain=fract(52.982f*fract(dot(floor(f.position.xy),float2(.06711056,.00583715))));
+    float3 p=origine+pas*grain;
+    float lumiere=0;
+    for(int i=0;i<n;++i,p+=pas)
+        lumiere+=ombres.sample_compare(comparaison,p.xy*float2(.5f,-.5f)+.5f,p.z-.0004f);
+    float versSoleil=saturate(dot(rayon,v.soleil.xyz));
+    float phase=.030f+.40f*puissance8(versSoleil)+1.26f*pow(versSoleil,85.f);
+    float energie=lumiere/float(n)*phase*v.climat.x*(1.f-.82f*v.temps.w);
+    // En deçà de la voiture, très peu d'air diffuse la lumière.
+    float brume=(1.f-exp(-.015f*portee))*smoothstep(1.f,22.f,portee);
+    float3 couleur=float3(pixel.rgb);
+    // Le film de la scène est déjà encodé en racine carrée.
+    float3 diffusion=brume*energie*float3(1,.49,.21);
+    couleur=sqrt(mix(couleur*couleur,float3(1),saturate(diffusion)));
+    // Préserver le détail des hautes lumières et le noir du caoutchouc.
+    float3 contraste=couleur*(1.f-couleur)*(couleur-.4f);
+    couleur+=contraste*float3(.88f,.72f,.67f)*v.climat.x;
+    return half4(half3(couleur),1.h);
 }

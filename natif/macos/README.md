@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.4
+# BITUME sur macOS 0.2.5
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -64,6 +64,8 @@ Dans **Réglages**, Tab change d’onglet. A et E ou Fn + ↑ et ↓ changent de
 
 ### Rendu et cadence
 
+Le contre-jour des menus utilise la profondeur et la carte des ombres de la scène. Vingt-quatre points entre la caméra et la première surface visible permettent à la lumière du sous-bois de suivre le relief et les arbres. Cette passe de composition est réservée à la présentation de jour avec halos et ombres actifs. Les cadrans, les textes et les commandes restent au premier plan. La monoplace de l’accueil et celle en course partagent le rendu du vernis, du métal brossé, du caoutchouc et du cuir.
+
 Le TAA, en option, décale la projection sur huit images, reprojette le décor à partir de la profondeur et limite le mélange aux couleurs du voisinage. Les instruments sont composés après le traitement. Les glaces et l’historique temporel appartiennent à chaque pilote. Le mode Auto de cadence observe les présentations, peut passer de 120 à 60 puis 30 Hz et tente de remonter après vingt secondes régulières. La cadence fixe de 60 Hz reste la valeur initiale. Un objectif de cadence ne garantit pas la présentation de chaque image.
 
 Les commandes de mesure ignorent les préférences personnelles. `--profil 0..4` sélectionne le profil dans l’ordre du menu, `--definition 0..4` le profil, 720p, 1080p, 1440p ou la définition de la cible. `--aa 0..3` sélectionne le profil, sans anticrénelage, MSAA 4× ou TAA. `--reflets 0..2` choisit sans reflet, planaire ou hybride. `--optimisations 0..3` active les deux optimisations, les rayons seuls, le biais périphérique seul ou aucune. `--hz` accepte 30, 60 ou 120.
@@ -111,6 +113,10 @@ Les tests d’intégration couvrent la démo, les changements de profil en cours
 Le test de reflet rend deux fois chaque vue. La première conserve la texture entière et l’ordre des arbres du tracé. La seconde dessine les ombres des arbres proches du soleil en premier et ignore les lignes que la route mouillée ne peut pas lire. Les lignes exclues sont initialisées en magenta pour révéler les erreurs. Chaque comparaison porte sur les quatre canaux de chaque pixel. Le calcul conservateur englobe les vibreurs et la voie des stands, le déplacement de la surface de l’eau, le décalage temporel, le filtrage et les bords MSAA. Si un triangle en hauteur traverse le plan proche, ou si le ruban est généré en continu, la texture reste entière.
 
 Pour les essais de présentation, la simulation suit l’horodatage cible du lien de rafraîchissement. Les rappels tardifs restent associés à leur numéro de commande. Le bilan distingue les images non soumises, les rappels absents et les présentations nulles. Il cesse de soumettre des images à l’arrivée, même si le nombre demandé dépassait la durée de la course.
+
+La fenêtre garde au plus deux commandes en vol. Quand les deux sont occupées, elle peut attendre une place jusqu’à la date cible du balayage, dans la limite de trois quarts de période (12,5 ms à 60 Hz). La simulation reste calée sur la date cible. Le journal enregistre celle-ci dans `cible_affichage_s` et le cumul des refus dans `file_pleine_cumul`. Le compteur `file_rattrapee` mesure les places obtenues après attente, avant l’acquisition du drawable.
+
+Les absences au début, à l’intérieur et à la fin de la série ont des compteurs distincts. L’intervalle maximal et les intervalles au-delà de 1,5 période sont calculés entre dates de présentation positives. Pour chaque intervalle long, `vblanks_manques` additionne le nombre estimé de périodes perdues, arrondi à la période la plus proche. Ces intervalles et les refus de file peuvent décrire le même retard. Une moyenne arrondie à 60 ne suffit donc pas à valider un tour sans à-coups.
 
 ## Résolution et partage des ombres
 

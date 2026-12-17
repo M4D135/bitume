@@ -19,7 +19,20 @@ int main(int argc,char** argv){
         }
     };
     auto& p=j.prefs.image;
-    p.demo=1;
+    // En l'absence de SSR et de TAA, seule la lumière de présentation
+    // peut demander la résolution de profondeur de l'accueil.
+    p.selectionnerProfil(4);
+    p.route=0;p.halo=0;dessiner();
+    verifier(!r.profondeurLue,"Accueil sans halo");
+    p.halo=1;j.prefs.moment=3;dessiner();
+    verifier(!r.profondeurLue,"Accueil de nuit");
+    j.prefs.moment=1;p.penombre=0;dessiner();
+    verifier(!r.profondeurLue,"Accueil sans ombre");
+    p.penombre=3;dessiner();
+    verifier(r.profondeurLue&&r.scene&&r.vitrine&&r.echantillons==4,"Contre-jour MSAA");
+    p.selectionnerProfil(4);p.aa=3;dessiner();
+    verifier(r.historique[0].couleur&&r.historique[0].plan==2,"Accueil humide et temporel");
+    p.selectionnerProfil(4);p.demo=1;
     j.geste(10);j.animerAccueil(true,14.999);
     verifier(!j.demonstration,"Démonstration prématurée");
     j.animerAccueil(true,15.01);j.animerAccueil(true,15.1);

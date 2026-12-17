@@ -141,8 +141,8 @@
         }else if(phase==Phase::Choix){
             // Présentation en bord de forêt, sans les stands sur le capot.
             bool foret=decorVue.id=="forets-du-pacifique";
-            etat.pilotes[0].s=foret?1955.f:std::min(decorVue.longueur*.39f,650.f);
-            etat.pilotes[0].d=foret?3.45f:0.f;
+            etat.pilotes[0].s=foret?1642.f:std::min(decorVue.longueur*.39f,650.f);
+            etat.pilotes[0].d=foret?3.40f:0.f;
             etat.pilotes[0].gomme=prefs.gommes[0];
         }
         if(demonstration){

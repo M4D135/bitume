@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.5 sur macOS
+
+- [Commandes et mesures](natif/macos/README.md). La file conserve deux commandes en vol et attend brièvement une place avant de renoncer à une image. La sonde relève la cible de chaque balayage et sépare les intervalles longs des absences de présentation.
+- Sur le M5 à 60 Hz, pluie au maximum, douze pilotes, 3 420 × 2 146 et MSAA 4×, le tour de référence de la 0.2.4 donne 58,567 i/s avec 284 intervalles de deux périodes. Le premier essai de la nouvelle file et des matériaux donne 59,965 i/s et sept intervalles longs, regroupés vers 157 s. Deux images initiales sans date dans chaque essai. Refaire le tour après chaque changement de rendu.
+- Éclairage volumétrique de la présentation dans les menus, cadrage en forêt et matériaux communs aux vues de la monoplace. La fidélité aux modèles et la cadence constante restent à vérifier. Le Web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.4 sur macOS
 
 - [Commandes et vérifications](natif/macos/README.md). Cadrage commun aux menus, au pointeur et aux curseurs. Tests du carrousel, des quatre onglets et du glissement en 16:9. Le bas de l’écran Circuit reprend le profil courbe et les reflets de l’accueil.

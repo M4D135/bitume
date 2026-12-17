@@ -12,16 +12,21 @@ static void bilanPresentation(){
     auto vide=p.mesures();
     assert(!vide.presentees&&!vide.absentes&&vide.nonSoumises==5&&!vide.cadence&&!vide.p95);
     p.soumises=3;
+    auto aucun=p.mesures();
+    assert(aucun.initiales==3&&!aucun.internes&&!aucun.terminales&&aucun.sansRappel==3);
+    assert(!aucun.duree&&!aucun.maximum&&!aucun.intervallesLongs&&!aucun.vblanksManques);
     assert(!p.noter(1,0.)&&!p.noter(2,1.003));
     assert(!p.noter(1,1.002)&&!p.noter(3,1.004)&&p.terminees==2);
     auto partiel=p.mesures();
     assert(partiel.presentees==1&&partiel.absentes==2&&partiel.nonSoumises==2);
     assert(partiel.sansRappel==1&&partiel.sansPresentation==1&&!partiel.cadence);
+    assert(partiel.initiales==2&&!partiel.internes&&!partiel.terminales&&!partiel.maximum);
     p.soumises=5;
     assert(p.pleine()&&!p.noter(4,1.013)&&!p.noter(0,1.));
     assert(p.noter(3,1.006)&&!p.noter(3,1.006));
     const auto m=p.mesures();
     assert(m.presentees==4&&m.absentes==1&&!m.sansRappel&&!m.nonSoumises);
+    assert(!m.initiales&&m.internes==1&&!m.terminales);
     assert(std::abs(m.mediane-3.)<1.e-6&&std::abs(m.p95-7.)<1.e-6);
     assert(std::abs(m.cadence-3./.013)<1.e-6);
     bitume::Presentation fin(6);
@@ -34,7 +39,70 @@ static void bilanPresentation(){
     q.noter(0,1.);q.noter(1,1.01);q.noter(2,1.04);
     assert(q.noter(3,std::numeric_limits<double>::quiet_NaN()));
     assert(q.temps[3]==0.&&q.mesures().sansPresentation==1);
+    assert(q.mesures().terminales==1&&q.mesures().vblanksManques==1);
     assert(std::abs(q.mesures().mediane-20.)<1.e-6&&std::abs(q.mesures().p95-30.)<1.e-6);
+}
+
+static void absencesPresentation(){
+    // Arrivée après dix soumissions, avec deux rappels encore attendus.
+    // Des numéros d'image manquent sans trou sur l'horloge de l'écran.
+    bitume::Presentation p(12,60);
+    p.soumises=10;
+    p.noter(7,3.+3./60);p.noter(0,0.);p.noter(5,3.+2./60);p.noter(3,0.);
+    p.noter(4,3.+1./60);p.noter(8,-1.);p.noter(2,3.);p.noter(6,0.);
+    assert(!p.finirCourse());
+    const auto m=p.mesures();
+    assert(m.presentees==4&&m.absentes==6&&m.nonSoumises==2);
+    assert(m.initiales==2&&m.internes==2&&m.terminales==2);
+    assert(m.sansRappel==2&&m.sansPresentation==4);
+    assert(!m.intervallesLongs&&!m.vblanksManques&&std::abs(m.cadence-60.)<1.e-6);
+    assert(!p.noter(1,0.)&&p.noter(9,3.+4./60));
+    const auto fin=p.mesures();
+    assert(fin.initiales==2&&fin.internes==3&&!fin.terminales&&!fin.sansRappel);
+}
+
+static void ciblesPresentation(){
+    bitume::Presentation p(3,60);
+    const auto a=p.soumettre(1.);
+    ++p.filePleine;
+    const auto b=p.soumettre(1.+2./60);
+    p.filePleine+=2;
+    const auto c=p.soumettre(1.+5./60);
+    assert(a==0&&b==1&&c==2&&p.pleine());
+    assert(!p.noter(c,2.+2./60)&&!p.noter(a,2.)&&p.noter(b,2.+1./60));
+    assert(p.soumissions[a].filePleine==0&&p.soumissions[b].filePleine==1&&p.soumissions[c].filePleine==3);
+    assert(p.soumissions[a].cible==1.&&p.soumissions[b].cible==1.+2./60&&p.soumissions[c].cible==1.+5./60);
+    // Les dates visées ne doivent jamais remplacer les présentations mesurées.
+    const auto m=p.mesures();
+    assert(!m.intervallesLongs&&!m.vblanksManques&&std::abs(m.cadence-60.)<1.e-6);
+}
+
+static void retardsPresentation(){
+    for(int hz:{30,60,120}){
+        bitume::Presentation seuil(3,hz);
+        seuil.soumises=3;
+        const double limite=1.+1.5/hz;
+        seuil.noter(0,1.);seuil.noter(1,limite);
+        assert(!seuil.mesures().intervallesLongs);
+        seuil.noter(2,limite+1.5/hz+.000001);
+        assert(seuil.mesures().intervallesLongs==1&&seuil.mesures().vblanksManques==1);
+
+        // Une demi-seconde sans présentation doit rester visible même si
+        // la médiane et le 95e percentile correspondent à la cadence cible.
+        bitume::Presentation p(101,hz);
+        p.soumises=101;
+        double t=554421.;
+        p.noter(0,t);
+        for(int i=1;i<=100;++i){
+            const int periodes=i==5?3:i==10?2:i==20?hz/2:1;
+            t+=double(periodes)/hz;
+            p.noter(i,t);
+        }
+        const auto m=p.mesures();
+        assert(!m.absentes&&m.intervallesLongs==3&&m.vblanksManques==size_t(hz/2+2));
+        assert(std::abs(m.maximum-500.)<1.e-6&&std::abs(m.p95-1000./hz)<1.e-6);
+        assert(std::abs(m.duree-(102./hz+.5))<1.e-6&&std::abs(m.cadence-100./m.duree)<1.e-6);
+    }
 }
 
 static void ordreAutomatique(){
@@ -56,6 +124,9 @@ static void ordreAutomatique(){
 
 int main(){
     bilanPresentation();
+    absencesPresentation();
+    ciblesPresentation();
+    retardsPresentation();
     ordreAutomatique();
     bitume::CadenceAuto a;a.regler(120);
     for(int i=1;i<=90;i++)a.noter(a.serie,i/60.);

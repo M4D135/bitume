@@ -289,7 +289,9 @@ using namespace bitume;
         jeu->commencer();
         for(int i=0;i<int(options->instant*120+.5f);++i)jeu->pas(true);
         auto profil=jeu->prefs.image.resoudre(jeu->rendu.profilMachine());
-        pres=std::make_unique<Presentation>(options->presentation);
+        // Mesurer à la fréquence effectivement demandée au lien de la vue,
+        // après plafonnement par l'écran, sans déduire la cible du débit.
+        pres=std::make_unique<Presentation>(options->presentation,int(vue.preferredFramesPerSecond));
         vue.autoResizeDrawable=NO;
         vue.drawableSize=NSMakeSize(options->largeur,options->hauteur);
         printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
@@ -365,10 +367,17 @@ using namespace bitume;
                jeu->course.participants==hud.participants&&jeu->course.tours==hud.tours&&
                view.drawableSize.width==hud.W&&view.drawableSize.height==hud.H)return;
         }
-        // Ne pas prendre de drawable si deux commandes sont déjà en vol.
+        // Deux commandes en vol au maximum. Une fin de commande peut
+        // arriver juste après le balayage. Récupérer alors le créneau
+        // sans emprunter une troisième toile ni changer l’horloge de jeu.
         if(dispatch_semaphore_wait(limite,DISPATCH_TIME_NOW)){
-            if(pres)++pres->filePleine;
-            return;
+            double delai=cibleAffichage>0?std::min(.75/std::max(1L,view.preferredFramesPerSecond),
+                                                 cibleAffichage-CACurrentMediaTime()):0.;
+            if(delai<=0||dispatch_semaphore_wait(limite,dispatch_time(DISPATCH_TIME_NOW,int64_t(delai*NSEC_PER_SEC)))){
+                if(pres)++pres->filePleine;
+                return;
+            }
+            if(pres)++pres->fileRattrapee;
         }
         auto sortie=view.currentDrawable;
         if(!sortie){
@@ -385,7 +394,7 @@ using namespace bitume;
             return;
         }
         if(pres){
-            ++nombre; const auto indice=pres->soumises++;
+            ++nombre; const auto indice=pres->soumettre(cibleAffichage);
             if(indice==0)printf("{\"drawable_largeur\":%lu,\"drawable_hauteur\":%lu}\n",sortie.texture.width,sortie.texture.height);
             if(indice==0)fflush(stdout);
             [sortie addPresentedHandler:^(id<MTLDrawable> drawable){

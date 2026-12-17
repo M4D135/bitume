@@ -289,6 +289,7 @@ struct Rendu {
         lib=[gpu newLibraryWithSource:source options:nil error:&e];
         verifier(lib!=nil,erreur(e));
         programmes(4);
+        vitrine=programme(@"ecranMetal",@"vitrineMetal",1,0,false,true);
         composite=programme(@"ecranMetal",@"compositionMetal",1,0,false,true);
         panneaux=programme(@"tableau",@"pixel",1,2,false,true);
         copie=programme(@"tableau",@"pixel",1,0,false,true);
@@ -377,17 +378,17 @@ struct Rendu {
             p+=r.a*7.f+r.d*6.9f+r.h*2.7f;a=simd_normalize(r.p+r.h*.64f-p);angle=.38f;
         }else{
             V avant=cosf(orbite)*r.a+sinf(orbite)*r.d,cote=cosf(orbite)*r.d-sinf(orbite)*r.a;
-            p+=5.87f*avant+4.56f*cote+1.03f*r.h;
-            a=simd_normalize(r.p+.691f*r.h+.89f*cote-p);angle=.48f;
+            p+=6.48f*avant+3.46f*cote+.92f*r.h;
+            a=simd_normalize(r.p+.756f*r.h+.84f*cote-p);angle=.458f;
         }
         V d=simd_normalize(simd_cross(a,h));h=simd_cross(d,a);
         // En présentation, le contre-jour vient de la droite du capot.
         // Le même soleil éclaire les ombres, la carrosserie et sa réflexion.
-        V lumiere=vue==2?simd_normalize(-r.a-1.10f*r.d+V{0,.23f,0}):soleil;
+        V lumiere=vue==2?simd_normalize(-r.a-.71f*r.d+V{0,.23f,0}):soleil;
         float cycle=cosf(temps*.017453293f);
         float jour=moment==3?0.f:moment==4?std::clamp(.65f+cycle,0.f,1.f):1.f;
         float elevation=moment==2?.92f:moment==4?.15f+.73f*std::abs(cycle):moment==3?.55f:.214f;
-        if(vue==2&&moment<=1)elevation=.108f;
+        if(vue==2&&moment<=1)elevation=.128f;
         if(moment==0)lumiere=simd_normalize(lumiere-.79f*r.d);
         lumiere=simd_normalize(V{lumiere.x,elevation,lumiere.z});
         if(vue==0&&hauteur*2<largeur)angle*=std::min(1.65f,float(largeur)/(2*hauteur));
@@ -407,9 +408,10 @@ struct Rendu {
         const float facteur=std::min(1.f,float(limite)/H)*echelle;
         dimensions(std::max(1,int(roundf(W*facteur))),std::max(1,int(roundf(H*facteur))));
         bool taa=profil.aa==3,ssr=meteo>0&&profil.route==2;
-        bool composerImage=taa||ssr||largeur!=W||hauteur!=H;
+        bool contrejour=plan==2&&profil.halo&&profil.penombre&&moment!=3;
+        bool composerImage=taa||ssr||contrejour||largeur!=W||hauteur!=H;
         if(composerImage&&!scene)scene=cible(format,largeur,hauteur,1);
-        if((taa||ssr)&&!profondeurLue)profondeurLue=cible(profondeur,largeur,hauteur,1);
+        if((taa||ssr||contrejour)&&!profondeurLue)profondeurLue=cible(profondeur,largeur,hauteur,1);
         Texture destination=composerImage?scene:sortie;
         textures();
         auto r=orientation(c,course.pilotes[0]);
@@ -504,7 +506,7 @@ struct Rendu {
             dep.texture=occ?ombre:miroir?refletZ:retro?arriereZ:z;
             dep.loadAction=MTLLoadActionClear;dep.clearDepth=1;
             dep.storeAction=occ?MTLStoreActionStore:MTLStoreActionDontCare;
-            if(principal&&(taa||ssr)){
+            if(principal&&(taa||ssr||contrejour)){
                 if(echantillons==1){
                     dep.texture=profondeurLue;dep.storeAction=MTLStoreActionStore;
                 }else{
@@ -724,7 +726,7 @@ struct Rendu {
             }
             [enc endEncoding];
         }
-        if(composerImage)composer(cmd,vue,plan,ssr,taa,sortie,cartes);
+        if(composerImage)composer(cmd,vue,plan,ssr,taa,contrejour,sortie,cartes);
     }
 };
 }
