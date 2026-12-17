@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <algorithm>
 #include <utility>
 #include <cstdint>
 #include <string>
@@ -13,6 +14,25 @@ struct Sommet {
     float x,y,z,nx,ny,nz,r,g,b,a,matiere,groupe;
 };
 static_assert(sizeof(Point)==32 && sizeof(Sommet)==48);
+// Stations de src/route-sans-fin.js et src/circuit.js. Abscisses en mètres
+// depuis l'origine de la fenêtre, cotes latérales signées dans son repère.
+struct StationRoute {
+    float debut=0,fin=0,garage0=0,garage1=0,cote=0,mur0=0,mur1=0,dMur=0;
+    float sBox=0,dBox=0,d=0,demi=0,dFond=0,vitesse=0;
+    static float transition(float x){
+        x=std::clamp(x,0.f,1.f);
+        return x*x*(3-2*x);
+    }
+    // bandeStands de circuit.js. Le bord réel de la chaussée reste la
+    // largeur minimale, même si le tronçon dépasse les 6 m nominaux.
+    float bord(float s,float demiLargeur)const{
+        if(s<=debut||s>=fin)return demiLargeur;
+        const float acces=transition(std::min((s-debut)/(mur0-debut),(fin-s)/(fin-mur1)));
+        const float aire=transition(std::min((s-garage0+18)/18,(garage1+18-s)/18));
+        const float voie=cote*d+demi+.8f;
+        return std::max(demiLargeur,6+acces*(voie-6+aire*(cote*dFond-voie)));
+    }
+};
 struct Circuit {
     std::string id, nom, biome;
     float longueur=0;
@@ -20,6 +40,7 @@ struct Circuit {
     std::vector<Point> points;
     std::vector<std::pair<float,std::string>> paysages;
     std::vector<std::array<float,2>> consignes;
+    std::vector<StationRoute> stations{};
 };
 struct Commandes {
     float gaz=0, frein=0, direction=0; // 0..1, 0..1, -1 gauche à +1 droite

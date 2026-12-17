@@ -13,6 +13,7 @@
 #include "Tour.hpp"
 #include "Reprise.hpp"
 #include "Route.hpp"
+#include "route/Essence.hpp"
 #include "route/Decor.hpp"
 #include "Manette.hpp"
 #include "Presentation.hpp"
@@ -184,8 +185,10 @@ void banc(Jeu& jeu,const Options& o){
         std::sort(gpu.begin(),gpu.end());
         unsigned textures=jeu.hud.allocations();
         for(auto& vue:jeu.compteurs)textures+=vue.allocations();
-        printf("{\"toiles\":%u,\"en_vol\":2,\"mesurees\":%d,\"joueurs\":%d,\"duree_s\":%.6f,\"images_s\":%.3f,\"gpu_p95_ms\":%.4f}\n",
-               textures,n,jeu.joueurs,duree,n/duree,gpu[(n-1)*95/100]);
+        printf("{\"toiles\":%u,\"en_vol\":2,\"mesurees\":%d,\"joueurs\":%d,\"duree_s\":%.6f,\"images_s\":%.3f,\"gpu_p95_ms\":%.4f,"
+               "\"terminee\":%s,\"abandon\":%s,\"temps_classe\":%.3f}\n",
+               textures,n,jeu.joueurs,duree,n/duree,gpu[rang95(gpu.size())],
+               jeu.course.fini?"true":"false",jeu.physique.etats[0].abandon?"true":"false",jeu.physique.etats[0].tempsFinal);
         return;
     }
     auto depart=heure();
@@ -198,9 +201,9 @@ void banc(Jeu& jeu,const Options& o){
     for(size_t i=0;i<gpu.size();++i)
         printf("{\"image\":%zu,\"gpu_ms\":%.6f,\"mur_ms\":%.6f}\n",i+1,gpu[i],tot[i]);
     std::sort(gpu.begin(),gpu.end());std::sort(tot.begin(),tot.end());
-    size_t i=gpu.size()/2,j=(gpu.size()-1)*95/100;
+    const size_t j=rang95(gpu.size());
     std::printf("{\"gpu_mediane_ms\":%.4f,\"gpu_p95_ms\":%.4f,\"mur_mediane_ms\":%.4f,\"mur_p95_ms\":%.4f,\"images_s\":%.3f,\"distance_fin\":%.3f,\"terminee\":%s,\"mesurees\":%zu,\"temps_fin\":%.3f,\"progression\":%.3f,\"abandon\":%s,\"temps_classe\":%.3f}\n",
-                gpu[i],gpu[j],tot[i],tot[j],gpu.size()/duree,jeu.course.pilotes.front().s,
+                medianeTriee(gpu),gpu[j],medianeTriee(tot),tot[j],gpu.size()/duree,jeu.course.pilotes.front().s,
                 jeu.course.fini?"true":"false",gpu.size(),jeu.course.temps,jeu.physique.etats[0].progression,
                 jeu.physique.etats[0].abandon?"true":"false",jeu.physique.etats[0].tempsFinal);
 }
@@ -247,6 +250,7 @@ using namespace bitume;
     bool test,muet;
     int nombre;
     CADisplayLink* affichage;
+    CFTimeInterval cibleAffichage;
     const Options* options;
     std::unique_ptr<Presentation> pres;
     NSWindow* fenetre;
@@ -332,7 +336,11 @@ using namespace bitume;
     }
     float hz=vue.preferredFramesPerSecond;
     if(lien.preferredFrameRateRange.preferred!=hz)lien.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);
+    // Le temps de jeu suit le balayage visé, même si la prise du
+    // drawable ou un autre rappel de la boucle principale a pris du temps.
+    cibleAffichage=lien.targetTimestamp;
     [vue draw];
+    cibleAffichage=0;
 }
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
 -(void)windowDidResignKey:(NSNotification*)notification{jeu->sonActif=false;if(!pres)jeu->pause();}
@@ -358,10 +366,24 @@ using namespace bitume;
                view.drawableSize.width==hud.W&&view.drawableSize.height==hud.H)return;
         }
         // Ne pas prendre de drawable si deux commandes sont déjà en vol.
-        if(dispatch_semaphore_wait(limite,DISPATCH_TIME_NOW))return;
+        if(dispatch_semaphore_wait(limite,DISPATCH_TIME_NOW)){
+            if(pres)++pres->filePleine;
+            return;
+        }
         auto sortie=view.currentDrawable;
-        if(!sortie){dispatch_semaphore_signal(limite);return;}
+        if(!sortie){
+            if(pres)++pres->sansDrawable;
+            dispatch_semaphore_signal(limite);return;
+        }
         repeindre=false;
+        jeu->miseAJour(bool(pres),cibleAffichage);
+        if(pres&&jeu->course.fini){
+            // Le classement immobile ne fait pas partie du tour mesuré.
+            // Seules les commandes déjà soumises peuvent encore se présenter.
+            dispatch_semaphore_signal(limite);
+            if(pres->finirCourse()){pres->bilan(false);[NSApp terminate:nil];}
+            return;
+        }
         if(pres){
             ++nombre; const auto indice=pres->soumises++;
             if(indice==0)printf("{\"drawable_largeur\":%lu,\"drawable_hauteur\":%lu}\n",sortie.texture.width,sortie.texture.height);
@@ -376,7 +398,6 @@ using namespace bitume;
                 });
             }];
         }
-        jeu->miseAJour(bool(pres));
         if(!pres&&!test){
             bool roule=jeu->phase==Phase::Piste&&!jeu->reprise.active;
             auto& c=jeu->cadence;

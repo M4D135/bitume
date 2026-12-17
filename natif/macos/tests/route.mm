@@ -1,5 +1,4 @@
-// Simulation sans Metal. Les quatre sources du jeu sont chargées depuis
-// les ressources de BITUME.app par le même contexte JSC que dans l’application.
+// Simulation CPU. Les deux contextes JSC et les ressources sont ceux du jeu.
 #include "Route.hpp"
 #include "route/Portiques.hpp"
 #include <atomic>
@@ -42,18 +41,29 @@ void portes(const route::Fenetre& f){
         exiger(scene.sol[debut+5*36].c.w>1&&scene.sol[debut+6*36].c.w==1,"bandeaux lumineux");
         for(int i=0;i<10;i++)
             exiger((scene.sol[debut+(7+i)*36].p.w>.9f)==(i%2!=0),"damier");
-        for(int sens:{-1,1}){
-            Pilote p;
-            p.s=pt.distance-f.origine;p.d=sens*(pt.demiLargeur+1.75f);p.vitesse=40;
-            circulation::portique(p,c,f.origine,f.checkpoint);
-            exiger(sens*p.d>0&&sens*p.d+pilotage::emprise(p)<=pt.demiLargeur+1.526f&&p.vitesse<40,"traversée du montant");
-            p.vitesse=40;
-            circulation::portique(p,c,f.origine,f.checkpoint);
-            exiger(p.vitesse==40,"double choc du montant");
-        }
         debut+=porte.nb;++nb;
     }
-    exiger(nb>0&&scene.lots.size()==lot+nb&&debut==scene.sol.size(),"nombre de portiques");
+    exiger(nb>0&&scene.lots.size()==lot+nb+4*c.stations.size(),"nombre de portiques ou de stations");
+    size_t physiques=nb*7*36;
+    for(size_t i=lot+nb;i<scene.lots.size();i++){
+        const auto& l=scene.lots[i];
+        constexpr size_t boites[]={1,1,7,0};
+        exiger(l.debut==debut&&l.solides<=l.nb&&l.solides==boites[(i-lot-nb)%4]*36,"lot de station incomplet");
+        physiques+=l.solides;
+        debut+=l.nb;
+    }
+    exiger(debut==scene.sol.size(),"sommets de station hors lot");
+    route::Profil profil;
+    profil.extraire(scene);
+    exiger(profil.faces[4].size()==physiques*3,"poteau absent ou damier en relief dans PhysX");
+    for(int i=0;i<4;i++)exiger(!profil.faces[i].empty(),"famille de triangles absente de PhysX");
+    const auto& piste=profil.faces[0];
+    exiger(piste.size()>=(c.points.size()-1)*6*3,"chaussée de collision tronquée");
+    for(size_t i=0;i<piste.size();i+=9){
+        auto point=[&](size_t k){return V{piste[k],piste[k+1],piste[k+2]};};
+        auto n=simd_cross(point(i+3)-point(i),point(i+6)-point(i));
+        exiger(n.y>0,"face de chaussée retournée");
+    }
 }
 // Mêmes entrées que le vertex shader herbe de Piste.metal. Comparer les
 // semis réels ET le numéro de graine effectif, pas les seuls points de piste.
@@ -159,19 +169,119 @@ void raccords(const fs::path& dossier){
     audit.bilan();
     std::cout<<communs<<" échantillons communs identiques sur 10 bascules, origine "<<avant.origine<<" m\n";
 }
+// Tenir une trajectoire avec le volant du joueur. Aucun déplacement de
+// la caisse par le test, y compris au moment d'entrer dans le garage.
+float braquer(const Circuit& piste,const Pilote& p,float regard,float cible){
+    const auto a=positionPiste(piste,p.s),b=positionPiste(piste,p.s+regard);
+    const float k=pilotage::courbure(a,b,regard)+2*(cible-p.d-regard*p.lacet)/(regard*regard);
+    return std::clamp(k/pilotage::butee(p.vitesse,0),-1.f,1.f);
+}
+void plein(RouteSansFin& r,Physique& physique,Course& co,int graine,int cote){
+    r.demarrer(co,graine);
+    const auto& p=co.pilotes[0];
+    const auto& e=physique.etats[0];
+    const StationRoute st=r.piste().stations.at(0);
+    exiger(st.cote==cote&&r.coteStation==cote&&r.boxSuivant>=r.distanceBox+1799,"station ou alerte essence absente");
+    double avant=0,duree=0;
+    exiger(physique.stands&&physique.demanderPneus(1),"demande de pneus route");
+    int phase=0;
+    for(int k=0;k<120*70&&!co.fini;k++){
+        if(p.s<st.debut-275){r.pas(co,{},0,true);continue;}
+        const float x=p.s-st.debut,v=p.vitesse,regard=8+.24f*v,loin=x+regard;
+        const float cible=st.cote*(4.4f*StationRoute::transition((loin+35)/35)+
+            5.4f*StationRoute::transition(loin/35)+6.4f*StationRoute::transition((loin-58)/32)-
+            6.4f*StationRoute::transition((loin-110)/30)-8.8f*StationRoute::transition((loin-175)/32));
+        exiger(std::abs(r.station+x)<.01&&std::abs(r.distanceBox+p.s-st.sBox)<.01&&
+               std::abs(r.ecartBox+p.d-st.dBox)<.01,"distance de station ou de garage incohérente");
+        const float vise=std::max(9.f,std::sqrt(17.f*std::max(0.f,-x-30)));
+        Commandes cmd{pilotage::limite((vise-v)*.5f+.18f),pilotage::limite((v-vise)*.5f),braquer(r.piste(),p,regard,cible)};
+        if(x>96&&x<104&&phase!=3)cmd={0,.6f,0};
+        r.pas(co,cmd,0);
+        if(phase==e.stand)continue;
+        exiger(e.stand==(phase+1)%4,"entrée, service ou sortie de station interrompus");
+        phase=e.stand;
+        if(phase==2){
+            avant=r.restant;
+            exiger(std::abs(r.distanceBox)<=2.35&&std::abs(r.ecartBox)<=1.15&&
+                   e.essence<71&&!physique.demanderPneus(2),"box, consommation ou verrouillage des pneus");
+        }else if(phase==3){
+            duree=avant-r.restant;
+            exiger(std::abs(duree-12)<.02&&e.essence==72&&e.pneus==1&&e.usure<.01,
+                   "durée, essence ou pneus après service");
+        }else if(!phase){
+            exiger(!r.chocsRail&&!r.chocsCivil&&r.cause.empty()&&x>175,"sortie de voie obstruée");
+            std::cout<<"Station "<<(cote>0?"droite":"gauche")<<" à "<<st.debut<<" m, pneus et plein en "<<duree<<" s.\n";
+            return;
+        }
+    }
+    exiger(false,"service incomplet");
+}
+void panne(RouteSansFin& r,Physique& physique,Course& co){
+    r.demarrer(co,42);
+    const auto& p=co.pilotes[0];
+    const auto& e=physique.etats[0];
+    for(int k=0;k<120*300&&!co.fini;k++){
+        const float v=p.vitesse;
+        Commandes cmd{pilotage::limite((43-v)*.5f+.45f),pilotage::limite((v-43)*.5f),braquer(r.piste(),p,8+.24f*v,0)};
+        if(e.essence==0)cmd={0,1,0};
+        r.pas(co,cmd,0);
+    }
+    exiger(co.fini&&r.cause=="panne"&&r.restant>0&&e.essence==0&&std::abs(p.vitesse)<.5,"panne sèche");
+    std::cout<<"Panne sèche à "<<r.score()<<" m, "<<r.restant<<" s restantes.\n";
+}
 void conduite(const fs::path& dossier){
     Course co;
     std::atomic<int> prepares=0;
     int poses=0;
     const auto principal=std::this_thread::get_id();
-    RouteSansFin r;
+    Physique physique(dossier);
+    RouteSansFin r(physique);
     r.charger(dossier);
-    r.preparer=[&](const Circuit& c){
-        exiger(std::this_thread::get_id()!=principal&&c.id=="sans-fin","préparation dans le fil du jeu");
+    plein(r,physique,co,42,1);
+    plein(r,physique,co,1,-1);
+    panne(r,physique,co);
+    // Les deux rives de Monde ont des enroulements opposés. Les heurter
+    // toutes les deux avec les commandes du joueur, sans injection de pose.
+    for(int sens:{-1,1}){
+        r.demarrer(co,1,1);
+        exiger(physique.corps==1&&physique.trianglesSol>1000&&physique.pasEffectues==0,"monde PhysX absent");
+        const auto initial=physique.sonPiste.numero;
+        for(int k=0;k<480&&!r.chocsRail;++k)r.pas(co,{1,0,float(sens)},1);
+        const auto& p=co.pilotes[0];
+        const float bord=positionPiste(r.piste(),p.s).demiLargeur;
+        exiger(r.chocsRail>0&&p.d*sens>bord&&p.d*sens<bord+3.3f,"contact de glissière absent ou mal placé");
+        exiger(physique.sonPiste.numero>initial&&physique.sonPiste.choc>0,"choc de glissière inaudible");
+        exiger(p.gomme==2&&physique.etats[0].pneus==2&&physique.etats[0].usure>0,"pneus pluie sans usure");
+        double avant=r.distance;
+        exiger(r.replacer(co)&&std::abs(p.d)<.1f&&std::abs(p.vitesse)<.01f&&r.distance==avant,
+               "retour manuel hors chaussée ou gain de distance");
+    }
+    physique.manuelle=true;
+    r.demarrer(co,3);
+    const auto& joueur=co.pilotes[0];
+    for(int k=0;k<960&&!r.chocsCivil;++k){
+        if(k==480)physique.haut[0]=true;
+        double ancien=r.distance;
+        r.pas(co,k<120?Commandes{0,1,0}:Commandes{1,0,0},0);
+        exiger(r.distance>=ancien&&r.distance-ancien<1.2,"saut du compteur absolu au changement de sens");
+        if(k==119)exiger(joueur.rapport==-1&&joueur.vitesse<0&&joueur.s<10,"marche arrière indisponible");
+        if(k==479)exiger(joueur.rapport==1&&joueur.vitesse>25,"première manuelle ou reprise");
+        if(k==481)exiger(joueur.rapport==2&&joueur.coupure>0,"montée du rapport ignorée");
+    }
+    exiger(r.chocsCivil&&physique.sonPiste.choc>0,"contact physique avec le trafic absent");
+    physique.manuelle=false;
+    r.demarrer(co,3);
+    for(int k=0;k<1200;k++)r.pas(co,{0,1,0},0);
+    exiger(joueur.s>=2&&joueur.s<6&&std::abs(joueur.hauteur)<.1f&&r.distance<10.1,"chute en bout de fenêtre");
+    std::cout<<"Contacts gauche/droite et civil, pneus pluie, marche arrière, boîte et replacement validés.\n";
+    r.preparer=[&](Monde& monde){
+        exiger(std::this_thread::get_id()!=principal&&!monde.sol.empty(),"préparation dans le fil du jeu");
         ++prepares;
         return [&](){exiger(std::this_thread::get_id()==principal,"pose en arrière-plan");++poses;};
     };
-    r.demarrer(co);
+    // La graine 7 traverse tous les reliefs sans collision fatale avec
+    // un civil. Les chocs sont exercés séparément ci-dessus.
+    r.demarrer(co,7);
     exiger(r.lancement==220&&r.restant==60&&r.prochain==1500&&r.biome()=="Plage","départ lancé");
     double avant=r.distance;
     std::set<std::string> reliefs;
@@ -179,7 +289,28 @@ void conduite(const fs::path& dossier){
     int bascules=0;
     float vmax=0;
     for(int k=0;k<120*600&&!co.fini&&r.distance<18000;k++){
-        if(r.pas(co,r.automatique(co,0),0))++bascules;
+        const bool prete=r.prete;
+        const Pilote initial=joueur;
+        const auto& etat=physique.etats[0];
+        const float usure=etat.usure;
+        auto position=[](const Circuit& c,const Pilote& p){
+            const auto pt=positionPiste(c,p.s);
+            return axe(pt)+droite(pt)*p.d+V{0,p.hauteur,0};
+        };
+        const V precedent=position(r.piste(),initial);
+        auto debut=std::chrono::steady_clock::now();
+        if(r.pas(co,{},0,true)){
+            ++bascules;
+            exiger(prete,"prochaine fenêtre PhysX en retard");
+            exiger(simd_distance(precedent,position(r.piste(),joueur))<1&&
+                   std::abs(joueur.vitesse-initial.vitesse)<1&&std::abs(joueur.lacet-initial.lacet)<.03,
+                   "discontinuité de pose ou vitesse au raccord");
+            exiger(etat.appuis>0&&etat.usure>=usure&&etat.usure>0,"suspension ou usure perdue au raccord");
+            double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-debut).count();
+            std::cout<<"Raccord p65 "<<r.origine()<<" m, "<<ms<<" ms, prêt "<<prete<<" à "<<r.score()<<" m"<<std::endl;
+        }
+        exiger(physique.pasEffectues==uint64_t(k+1),"rupture du pas p65 à 120 Hz");
+        exiger(etat.essence==72,"consommation en pilotage automatique");
         const auto& p=co.pilotes[0];
         exiger(r.distance>=avant&&r.distance-avant<1.2,"saut du compteur absolu");
         avant=r.distance;
@@ -203,7 +334,7 @@ void conduite(const fs::path& dossier){
     exiger(vmax>26&&vmax<28.5&&r.checkpoints==12,"limiteur ou distance");
     // Maintenir le frein jusqu'à la fin, puis vérifier le gel du score.
     for(int i=0;i<120*600&&!co.fini;i++)r.pas(co,{0,1,0},0);
-    exiger(co.fini&&r.restant==0,"fin du temps");
+    exiger(co.fini&&r.restant==0&&r.cause=="temps","fin du temps");
     const auto score=r.score();const double t=co.temps;
     r.pas(co,{1,0,0},0);
     exiger(r.score()==score&&co.temps==t,"course après élimination");
@@ -221,8 +352,9 @@ int main(int argc,char** argv){
     @autoreleasepool {
         try{
             bool herbe=argc==3&&std::string(argv[2])=="--herbe";
-            exiger(argc==2||herbe,"test-route DOSSIER_RESSOURCES [--herbe]");
-            raccords(argv[1]);
+            bool pilote=argc==3&&std::string(argv[2])=="--conduite";
+            exiger(argc==2||herbe||pilote,"test-route DOSSIER_RESSOURCES [--herbe | --conduite]");
+            if(!pilote)raccords(argv[1]);
             if(!herbe){modeles(argv[1]);conduite(argv[1]);}
             std::cout<<"Route sans fin validée.\n";return 0;
         }catch(const std::exception& e){std::cerr<<"Échec de la Route sans fin, "<<e.what()<<"\n";return 1;}

@@ -6,9 +6,7 @@
 namespace bitume {
 // Le worker possède la prochaine scène jusqu’à sa remise au fil de rendu.
 // Le GPU et sa file de commandes sont les seuls objets Metal partagés.
-inline route::Installation preparerDecorRoute(Rendu& rendu,const Circuit& c){
-    Monde monde(c);
-    portiquesRoute(monde,c);
+inline route::Installation preparerDecorRoute(Rendu& rendu,Monde& monde){
     auto sol=rendu.charger(monde.sol);
     auto arbres=rendu.charger(monde.arbres);
     auto herbe=rendu.charger(monde.prairie);

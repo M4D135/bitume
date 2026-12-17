@@ -229,6 +229,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float2 uv=f.uv;
     float k=f.teinte.x;
     float2 q=k==0.f?uv*float2(f.teinte.y,1):f.p.xz;
+    if(k==5.f)q+=f.p.y*float2(.84f,.53f);
     uint couche=k==0.f?43u:k==1.f?24u:k==2.f?(v.climat.z==3.f?5u:3u):k==3.f?17u:33u;
     float4 grain=motif(fibres,filtre,q*.26f,couche,d,f.pos.xy,v);
     float4 zones=bruit.sample(lin,q*.0026f);
@@ -257,7 +258,16 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
         base*=mix(float3(.56,.42,.26),float3(1),smoothstep(0.f,.85f,uv.x+zones.z*.21f));
         base*=1.f-.57f*exp2(-abs(uv.x-3.3f)*2);
     }else if(k==5.f){
-        base=float3(f.uv.x,f.uv.y,f.teinte.y);soleil+=float3(f.teinte.w);
+        // Vernis des panneaux et métal de la station. Le pigment des
+        // lettres reste lisible sur les faces non éclairées de la potence.
+        base=float3(f.uv.x,f.uv.y,f.teinte.y);
+        float patine=.85f+.20f*grain.r+.10f*zones.y;
+        float angle=saturate(dot(n,vue));
+        float eclairage=puissance8(saturate(dot(reflect(-vue,n),v.soleil.xyz)));
+        float vernis=(.03f+.15f*puissance4(1.f-angle))*(1.f+.65f*v.temps.w);
+        soleil+=source(v)*e*puissance4(eclairage)*vernis+float3(f.teinte.w);
+        base=base*patine+diffus(v)*vernis*.37f;
+        if(n.y>.9f)base*=.77f+.39f*grain.g;
     }else {
         float pli=saturate((3.28f-uv.x)/.07f);
         float joint=abs(fract(uv.y/3.f+.5f)-.5f)*3.f;
@@ -515,6 +525,21 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     }
     return {projet(pos,v),pos,monde(n,o),float2(s.mat,p.y),couleur,s.p};
 }
+// Recettes de FRender.materialLibrary, une ligne par entier et une colonne
+// par huitième. La valeur est la clé persistante de textures.js. Zéro indique
+// une recette sans finition explicite (le sable relève du terrain seul).
+constant uchar recettesFerro[30][8]={
+    {0,0,17,31},{0,22,23},{0},{0},{0},{0},{0},{0,18,15,16},{0},{0},
+    {0,29,30},{0},{0},{0},{0},{0},{0,0,0,18},{0},{0,34,35,36},{0},
+    {0},{0,0,26,0,0,0,0,27},{0,25,10,24},{0,12,14,11,0,32,40,39},
+    {0,33,13,38,0,0,46,45},{0,0,0,44,0,0,42,41},{0,28,6,7},
+    {0,8,8,9},{0,37},{0,21,19,20}
+};
+inline uint finitionFerro(float m){
+    // Les seizièmes du cockpit (cadrans, moyeu) ont leur propre traitement.
+    uint i=uint(clamp(m*8.f,0.f,239.f));
+    return float(i)==m*8.f?uint(recettesFerro[i>>3u][i&7u]):0u;
+}
 fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
                        texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],
                        texture2d<float> gauche [[texture(4)]],texture2d<float> droite [[texture(5)]],
@@ -566,9 +591,9 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         bande=bande&&length(axe.xy)>(avant?.316f:.338f);
     }
     float proche=1.f-smoothstep(1.7f,5.f,d);
-    uint couche=roue?15u:cuir?(k==29.375f?20u:k==29.25f?19u:k>=29.f?21u:k==28.25f||k==28.125f?37u:19u):
-                 chrome?(k==17.375f||k==1.25f?23u:k==1.375f||k==1.4375f?31u:22u):
-                 k==7.125f||k==16.375f||k==18.125f?18u:vernis?33u:16u;
+    uint couche=finitionFerro(k);
+    if(!couche)couche=roue?15u:cuir?(k>=29.f?21u:k==28.25f?37u:19u):
+                      chrome?(k==17.375f?23u:k==1.375f||k==1.4375f?31u:22u):vernis?33u:16u;
     float4 grain=motif(fibres,filtre,uv*.86f,couche,d,f.pos.xy,v);
     // La gomme travaille dans les deux directions. Un domaine oblique évite
     // de confondre les lignes du bruit avec des rayures parallèles au moyeu.
@@ -924,35 +949,35 @@ fragment half4 pixel(Glyph f [[stage_in]],texture2d<half> image [[texture(0)]]){
 // Nappes indexées de decor.js et mobilier instancié du registre FERRO.
 struct TerrainSommet {packed_float3 p;uint normale,teinte;};
 struct PieceSite {float4 p,a,b,c,teinte;};
-// Recettes FERRO 21 à 27, quantifiées par huitièmes dans l'archive.
-// Les indices sont ceux des réglages du jeu, y compris les trois sols après
-// l'entrée 43 réservée au granulat, et pas les numéros de couche de la VM.
-constant uchar couchesDecor[56]={
-    43,43,26,43,43,43,43,27,
-    24,25,10,24,24,24,24,24,
-     2,12,14,11, 2,32,40,39,
-    33,33,13,38,33,33,46,45,
-     3, 3, 3,44, 3, 3,42,41,
-     6,28, 6, 7, 6, 6, 6, 6,
-     8, 8, 8, 9, 8, 8, 8, 8
-};
-inline uint coucheSite(float m,float3 base,constant Vue& v){
-    if(m>=21.f&&m<28.f){
-        if(m==25.f||m==25.25f){
-            if(base.b>.46f)return 5u;
-            if(v.cimes.w==1.f)return 0u;
-            return base.g>base.r*.96f?3u:1u;
-        }
-        return uint(couchesDecor[clamp(int(round((m-21.f)*8.f)),0,55)]);
+inline uint coucheSite(float mat,float3 base,float pente){
+    float m=round(mat*8.f)*.125f;
+    if((m>=25.f&&m<=25.25f)||m==8.f){
+        // Poids de terrain de FERRO (renderer.js, groundLibrary). Garder la
+        // couche dominante pour une seule lecture de microrelief par pixel.
+        float sombre=min(base.r,min(base.g,base.b));
+        float chroma=max(base.r,max(base.g,base.b))-sombre;
+        float neige=smoothstep(.58f,.84f,sombre)*(1.f-smoothstep(.045f,.18f,chroma));
+        float prairie=saturate((base.g-max(.90f*base.r,1.10f*base.b))/max(base.g,.04f)*2.7f)*(1.f-neige);
+        float sable=smoothstep(.30f,.46f,dot(base,float3(.299,.587,.114)))*
+                    smoothstep(.06f,.18f,base.r-base.b)*(1.f-prairie)*(1.f-neige);
+        float terre=max(0.f,1.f-neige-prairie-sable);
+        if(pente<.70f-.18f*neige)return 2u;
+        if((1.f-neige)*(1.f-smoothstep(.82f,.95f,pente))*.9f>.5f)return 4u;
+        if(neige>max(terre,max(sable,prairie)))return 5u;
+        if(prairie>max(terre,sable))return 3u;
+        return sable>terre?0u:1u;
     }
-    if(m>=18.f&&m<19.f)return m==18.125f?34u:m==18.375f?36u:35u;
-    if(m>=10.f&&m<11.f)return m==10.25f?30u:29u;
-    if(m==.25f)return 17u;
-    if(m==.375f)return 31u;
-    if(m==1.125f||m==1.25f)return m==1.125f?22u:23u;
-    if(m>=7.f&&m<8.f)return m==7.25f?15u:m==7.125f?18u:16u;
-    if(m>=16.f&&m<18.f)return m==16.375f?18u:33u;
-    return m==9.f?2u:m==8.f?3u:m==3.f?5u:m>=14.f?4u:24u;
+    uint couche=finitionFerro(m);
+    if(couche)return couche;
+    if(m>=21.f&&m<28.f){
+        constexpr uint familles[7]={43,24,2,33,3,6,8};
+        return familles[uint(m)-21u];
+    }
+    if(m>=18.f&&m<19.f)return 35u;
+    if(m>=10.f&&m<11.f)return 29u;
+    if(m>=7.f&&m<8.f)return 16u;
+    if(m>=16.f&&m<18.f)return 33u;
+    return m==9.f?2u:m==11.f?8u:m==3.f?5u:m>=14.f?4u:24u;
 }
 vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
                            device const TerrainSommet* sommets [[buffer(1)]],device const PieceSite* poses [[buffer(2)]],
@@ -966,6 +991,9 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
     float3 p=t.p;
     float flags=0;
     if(type>=4u){
+        // Le prototype de fougère et sa couronne sont marqués par decor.cjs.
+        if(type==4u&&x==1u&&(v.climat.z==3.f||v.ambiance.x<1.5f))
+            return {float4(0,0,-1,1),p,n,float2(0),teinte};
         PieceSite o=poses[inst];
         teinte=o.teinte;
         if(type>=5u&&type<=7u){
@@ -1002,6 +1030,8 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
             float taille=teinte.w>18.06f?p.y+.963f:p.y;
             if(t==1u||t==2u)teinte.xyz*=1.f-.21f*v.temps.w;
             teinte.xyz*=.51f+.49f*smoothstep(.51f,1.66f,taille);
+            // TEINTE de public.js. L'indice de pose assise a servi au pivot.
+            teinte.w=t==1u?35.f:t==2u?34.f:t==3u?37.f:0.f;
         }
         p=o.p.xyz+o.a.xyz*p.x+o.b.xyz*p.y+o.c.xyz*p.z;
         n=o.a.xyz*(o.a.w*n.x)+o.b.xyz*(o.b.w*n.y)+o.c.xyz*(o.c.w*n.z);
@@ -1011,9 +1041,11 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
 }
 inline half4 vivant(Trace f,constant Vue& v,float3 base,float3 soleil,float3 vue,float3 n,
                     float d,texture2d<float> fibres,sampler filtre){
-    float laine=motif(fibres,filtre,f.p.xy*.51f+f.p.z*.31f,
-                      f.uv.x==8.f?36u:f.teinte.w>18.06f?34u:35u,d,f.pos.xy,v).y;
-    base*=.876f+.248f*laine;
+    uint couche=f.uv.x==8.f?36u:uint(round(f.teinte.w));
+    if(couche){
+        float grain=motif(fibres,filtre,f.p.xy*.51f+f.p.z*.31f,couche,d,f.pos.xy,v).y;
+        base*=.876f+.248f*grain;
+    }
     float3 c=base*(diffus(v)*(.67f+.25f*n.y)+soleil*.69f*saturate(.07f+.93f*dot(n,v.soleil.xyz)));
     float bord=1.f-saturate(dot(n,vue));
     c+=soleil*(.012f+.024f*v.temps.w)*(bord*bord*bord)*saturate(dot(n,v.soleil.xyz));
@@ -1092,7 +1124,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         if(v.temps.w>0.f&&dehors>0.f)c=filmEau(c,f.pos.xy,n,vue,e,v.temps.w*dehors,grain,zones,granulats,reflet,v);
         return half4(half3(voile(c,d,v)),alphaEau(v.temps.w>0.f&&dehors>0.f,v));
     }
-    uint couche=coucheSite(f.teinte.w,base,v);
+    uint couche=coucheSite(f.teinte.w,f.teinte.rgb,n.y);
     float4 grain=motif(fibres,filtre,uv*.142f,couche,d,f.pos.xy,v);
     float4 nappe=bruit.sample(lin,uv*.0021f);
     float k=f.uv.x==4.f?.18f:.52f;

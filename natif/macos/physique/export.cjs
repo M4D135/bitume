@@ -22,7 +22,8 @@ const modules = [
   'destinations', 'virages', 'ferro/vehicle-dynamics', 'pneus', 'usure-pneus', 'chaussee', 'conduite',
   'degats', 'contacts', 'obstacles', 'strategie-stands', 'chronometrage', 'course',
   'ecologie', 'saisons', 'soleil', 'bords', 'baikal', 'batiments', 'lieux',
-  'lagon', 'ovale-forges-decor', 'decor', 'physique', 'feu-moteur', 'meteo', 'niveaux-realisme', 'conditions-course', 'reseau', 'pneus-reseau'
+  'lagon', 'ovale-forges-decor', 'decor', 'physique', 'feu-moteur', 'meteo', 'niveaux-realisme', 'conditions-course', 'reseau', 'pneus-reseau',
+  'trafic-civil'
 ];
 const morceaux = modules.map(nom => '// ' + nom + '.js\n' + lire(nom));
 morceaux.push('globalThis.catalogueMetal=' + JSON.stringify(catalogue));
@@ -59,6 +60,7 @@ const protocole=[
 ].join('\n');
 const salon=fs.readFileSync(path.join(__dirname,'salon.js'),'utf8');
 morceaux.push(salon.replace('/* PROTOCOLE */',()=>protocole));
+morceaux.push(fs.readFileSync(path.join(__dirname, '../route/physique.js'), 'utf8'));
 morceaux.push(fs.readFileSync(path.join(__dirname, 'course.js'), 'utf8'));
 fs.mkdirSync(dossier, {recursive:true});
 fs.writeFileSync(path.join(dossier, 'physique-p65.js'), morceaux.join('\n;\n'));

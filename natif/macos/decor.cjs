@@ -4,23 +4,28 @@
 const fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm'),zlib=require('node:zlib'),assert=require('node:assert/strict');
 const destination=process.argv[2];
-assert(destination,'node decor.cjs <dossier Resources>');
-fs.mkdirSync(destination,{recursive:true});
 const ctx=vm.createContext({console,atob,btoa,performance,TextDecoder,TextEncoder});
 ctx.window=ctx;
 const lire=nom=>fs.readFileSync(path.resolve(__dirname,'../../src/'+nom+'.js'),'utf8');
 for(const nom of [
   // Comme sur le Web, résoudre les finitions avant le décor. Sans le catalogue,
   // les buttes de la Sierra et l’îlot du phare héritent de la roche générique.
-  'moteur/renderer','world/ferro-world','world/ferro-surfaces','catalogue-ferro',
+  'moteur/renderer','world/ferro-world','world/ferro-surfaces','world/ferro-objects','catalogue-ferro',
   'world/ferro-human','pilote-anatomie','public','carene','circuit','couverts','circuit-raccords-data','circuit-raccords',
   'route-des-cimes','route-des-cimes-decor','coniferes-alpins','marseille','marseille-relief-data',
   'marseille-bati-data','marseille-bati','marseille-frioul-data','marseille-frioul','marseille-decor',
   'destinations','virages','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite',
   'obstacles','course','ecologie','saisons','soleil','bords','baikal','batiments','lieux',
-  'lagon','ovale-forges-decor','decor'
+  'lagon','ovale-forges-decor'
 ])vm.runInContext(lire(nom),ctx,{filename:nom});
 const B=ctx.BITUME;
+// Reprendre l'index d'axe du décor pour le semis des fougères. Le contexte
+// sans FRender évite d'inscrire les maillages de prairie, déjà natifs.
+vm.runInContext(lire('decor').replace('B.decor = { construire,','B.decor = { indexAxe, construire,'),ctx,{filename:'decor'});
+assert.equal(typeof B.decor.indexAxe,'function');
+vm.runInNewContext(lire('vegetation'),{BITUME:B},{filename:'vegetation'});
+const formesSousBois=new Set(['fougeres-val','humus-val']);
+for(const nom of formesSousBois)ctx.FRender.forme(nom,B.vegetation.forme(nom));
 // Rendre accessibles les trois poseurs locaux dans la seule VM d’export.
 // Les formes, les pivots, la cinématique et les teintes restent ceux du jeu.
 vm.runInContext(lire('animaux').replace('B.animaux = { PAS,',
@@ -110,7 +115,10 @@ function enregistrer(nom,R){
     }
     indices.push(ref.get(cle));
   }
-  const plageMetal=bibliotheque.ajouter(vertices.length,indices,i=>[...vertices[i],0]);
+  // Le mot de teinte du prototype est libre pour les instances du mobilier.
+  // L'hiver et les profils sans fougères cachent ensemble fronde et litière.
+  const sousBois=Number(formesSousBois.has(nom));
+  const plageMetal=bibliotheque.ajouter(vertices.length,indices,i=>[...vertices[i],sousBois]);
   const prototype={rayon,plageMetal};
   formes.set(nom,prototype);
   return prototype;
@@ -127,6 +135,19 @@ function paysage(c,saison){
   // Les arbres et les brins sont déjà créés sur place dans Monde.hpp.
   return B.decor.construire(c,{qualite:'high',saison,public:true,vegetation:false,arbres:0,organique:true,
     matieres:true,solsProceduraux:true,pierresProcedurales:true,herbierWasm:false});
+}
+function sousBois(c,decor){
+  if(c.theme!=='foret'&&c.theme!=='pacifique')return [];
+  // Même tirage spatial et mêmes exclusions que vegetation.js. Une liste
+  // vide de triangles épargne le calcul du tapis d'herbe et de son herbier.
+  const v=B.vegetation.construire(c,{limites:decor.limites,interroger:B.decor.indexAxe(c),
+    qualite:'high',organique:true,saison:decor.saison,ecologie:decor.ecologie,surfaces:{triangles:[],aire:0}});
+  const lots=[];
+  for(const l of v.lots)for(const nom of formesSousBois){
+    const objets=l.objets.filter(o=>o.shape===nom);
+    if(objets.length)lots.push({objets});
+  }
+  return lots;
 }
 // Les masques de neige, les raccords du littoral et les mélanges des pistes
 // multibiomes sont calculés dans le module de terrain, avant l'export.
@@ -315,6 +336,14 @@ function exporter(k){
     }
     groupe.liste.push(o);
   }
+  // Les lots de 420 m du sous-bois sont déjà regroupés par forme.
+  for(const {objets} of sousBois(c,decor)){
+    const g=enregistrer(objets[0].shape,R);
+    const centre=[0,1,2].map(j=>objets.reduce((total,o)=>total+o.p[j],0)/objets.length);
+    const rayon=Math.max(...objets.map(o=>Math.hypot(...o.p.map((x,j)=>x-centre[j]))+g.rayon*Math.max(...o.s)));
+    archive.lots.push([...centre,rayon,...g.plageMetal,archive.poses.length,objets.length,4]);
+    archive.poses.push(...objets);
+  }
   for(const {liste,g,min,max} of groupes.values()){
     const centre=min.map((x,i)=>(x+max[i])/2),rayon=Math.hypot(...max.map((x,i)=>x-centre[i]));
     archive.lots.push([...centre,rayon,...g.plageMetal,archive.poses.length,liste.length,4]);
@@ -338,5 +367,9 @@ function exporter(k){
   archive.ecrire(k.id,sections,sol);
   palettes(k,decor,archive.n);
 }
-for(const k of catalogue)exporter(k);
-bibliotheque.ecrire('formes');
+if(require.main===module){
+  assert(destination,'node decor.cjs <dossier Resources>');
+  fs.mkdirSync(destination,{recursive:true});
+  for(const k of catalogue)exporter(k);
+  bibliotheque.ecrire('formes');
+}else module.exports={catalogue,circuit,paysage,sousBois,pigment};

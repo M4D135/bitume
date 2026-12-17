@@ -32,8 +32,14 @@ constexpr uint32_t creme=0xffecd4,ocre=0xffb042,fond=0x110f10;
 // Conserver les pixels prémultipliés à leur échelle exacte avant les points.
 struct FondCircuit {
     const Circuit* piste=nullptr;
-    float e=0;
+    float e=0,cx=0,cy=0,zoom=0;
+    CGRect cadre{};
+    const Point* points=nullptr;
     std::vector<uint8_t> pixels;
+    bool valide(const Circuit& c,CGRect r,float echelle,size_t octets)const{
+        return piste==&c&&points==c.points.data()&&e==echelle&&
+            CGRectEqualToRect(cadre,r)&&pixels.size()==octets;
+    }
 };
 // Une toile CPU par instrument en mouvement. Les textures sont réutilisées
 // en rotation, avec au plus deux commandes en vol sur la file. Une texture
@@ -48,7 +54,7 @@ struct Toile {
     Toile(const Toile&)=delete;
     Toile& operator=(const Toile&)=delete;
     ~Toile(){if(ctx)CGContextRelease(ctx);}
-    Texture ouvrir(id<MTLDevice> gpu,int largeur,int hauteur,float e){
+    Texture ouvrir(id<MTLDevice> gpu,int largeur,int hauteur,float e,bool remplaceTout=false){
         if(!ctx||w!=largeur||h!=hauteur||e!=echelle){
             textures={};w=largeur;h=hauteur;echelle=e;tour=0;
             if(ctx)CGContextRelease(ctx);
@@ -58,7 +64,7 @@ struct Toile {
             verifier(ctx,"Initialisation du tableau impossible");
             CGContextTranslateCTM(ctx,0,h);CGContextScaleCTM(ctx,e,-e);
             CGContextSetLineJoin(ctx,kCGLineJoinRound);CGContextSetLineCap(ctx,kCGLineCapRound);
-        }else{
+        }else if(!remplaceTout){
             // Nettoyer aussi les fractions de pixel aux dimensions non entières.
             std::memset(CGBitmapContextGetData(ctx),0,size_t(w)*h*4);
         }
@@ -77,9 +83,9 @@ struct Peintre {
     CGContextRef ctx;
     int w,h;
     Texture texture;
-    Peintre(id<MTLDevice> gpu,float e,int l,int haut,Toile* cache=nullptr):w(ceilf(e*l)),h(ceilf(e*haut)){
+    Peintre(id<MTLDevice> gpu,float e,int l,int haut,Toile* cache=nullptr,bool remplaceTout=false):w(ceilf(e*l)),h(ceilf(e*haut)){
         Toile& toile=cache?*cache:unique;
-        texture=toile.ouvrir(gpu,w,h,e);ctx=toile.ctx;
+        texture=toile.ouvrir(gpu,w,h,e,remplaceTout);ctx=toile.ctx;
         CGContextSaveGState(ctx);
     }
     ~Peintre(){CGContextRestoreGState(ctx);}
@@ -162,14 +168,24 @@ struct Peintre {
         CGContextSetLineWidth(ctx,4);CGContextStrokePath(ctx);
     }
     void circuit(const Circuit& c,CGRect r,const Course* course=nullptr,FondCircuit* cache=nullptr,float e=0){
-        float x0=1e9f,y0=x0,x1=-x0,y1=-y0;
-        for(auto& p:c.points){x0=std::min(x0,p.x);x1=std::max(x1,p.x);y0=std::min(y0,p.z);y1=std::max(y1,p.z);}
-        float k=std::min(r.size.width/(x1-x0),r.size.height/(y1-y0));
-        auto plan=[&](Point p){return CGPointMake(CGRectGetMidX(r)+(p.x-.5f*(x0+x1))*k,CGRectGetMidY(r)+(p.z-.5f*(y0+y1))*k);};
         const size_t octets=size_t(w)*h*4;
-        if(cache&&cache->piste==&c&&cache->e==e&&cache->pixels.size()==octets){
+        const bool enMemoire=cache&&cache->valide(c,r,e,octets);
+        float cx,cy,k;
+        if(enMemoire){
+            cx=cache->cx;cy=cache->cy;k=cache->zoom;
+        }else{
+            float x0=1e9f,y0=x0,x1=-x0,y1=-y0;
+            for(auto& p:c.points){x0=std::min(x0,p.x);x1=std::max(x1,p.x);y0=std::min(y0,p.z);y1=std::max(y1,p.z);}
+            k=std::min(r.size.width/(x1-x0),r.size.height/(y1-y0));
+            cx=.5f*(x0+x1);cy=.5f*(y0+y1);
+        }
+        auto plan=[&](Point p){return CGPointMake(CGRectGetMidX(r)+(p.x-cx)*k,CGRectGetMidY(r)+(p.z-cy)*k);};
+        if(enMemoire){
             std::memcpy(CGBitmapContextGetData(ctx),cache->pixels.data(),octets);
         }else{
+            // Le plan repeint toute sa toile lors d’une restauration.
+            // Seul le premier tracé ou un changement de circuit exige un fond vide.
+            if(cache)std::memset(CGBitmapContextGetData(ctx),0,octets);
             auto chemin=CGPathCreateMutable();auto a=plan(c.points.front());
             CGPathMoveToPoint(chemin,nullptr,a.x,a.y);
             for(size_t i=3;i<c.points.size();i+=3){
@@ -183,7 +199,8 @@ struct Peintre {
             }
             CGPathRelease(chemin);
             if(cache){
-                cache->piste=&c;cache->e=e;cache->pixels.resize(octets);
+                cache->piste=&c;cache->points=c.points.data();cache->cadre=r;cache->e=e;
+                cache->cx=cx;cache->cy=cy;cache->zoom=k;cache->pixels.resize(octets);
                 std::memcpy(cache->pixels.data(),CGBitmapContextGetData(ctx),octets);
             }
         }
@@ -487,7 +504,7 @@ struct Tableau {
                 }
             }
             cartes.push_back(temps.sortie(W-temps.w-24*e,22*e,W,H));
-            Peintre plan(gpu,e,225,222,&trace);
+            Peintre plan(gpu,e,225,222,&trace,true);
             plan.circuit(piste,CGRectMake(14,14,197,194),&course,&fondCircuit,e);
             cartes.push_back(plan.sortie(15*e,H-plan.h-21*e,W,H));
         }else{

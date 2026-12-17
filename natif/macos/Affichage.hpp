@@ -9,7 +9,7 @@
           case Saisie:return "Tapez les quatre lettres reçues puis validez avec Entrée.";
           case Salon:return physique.salon.message;
           case Partage:return "Un clavier partagé ou une manette par pilote   ·   Jusqu’à quatre pilotes";
-          case Arret:return !sansFin&&physique.stands?"Entrez dans la voie puis immobilisez la voiture au box pour changer les pneus.":piste().nom;
+          case Arret:return sansFin&&physique.stands?"Choisissez vos pneus, puis arrêtez-vous dans le cadre au sol à la prochaine station.":physique.stands?"Entrez dans la voie puis immobilisez la voiture au box pour changer les pneus.":piste().nom;
           case CommandesPage:return "Manette   ·   Gâchettes pour les pédales, stick gauche pour le volant, LB et RB pour les rapports";
           case ImagePage:return "Réglages du rendu Metal";
           case SonPage:return "Moteur, roulement, vent et pluie";
@@ -51,19 +51,58 @@
         if(!t.stand)cache={cle,carte};
         return carte;
     }
+    Toile toileRoute;
     Carte infoRoute(float W,float H,bool fin){
         float e=std::min(W/1512.f,H/950.f);
-        Peintre p(rendu.gpu,e,609,fin?264:151);
-        p.cadre(CGRectMake(0,0,609,fin?264:151),18,0x0c1219,.87f);
+        Peintre p(rendu.gpu,e,609,fin?264:186,&toileRoute);
+        p.cadre(CGRectMake(0,0,609,fin?264:186),18,0x0c1219,.87f);
         p.label(fin?"FIN DU PARCOURS":"ROUTE SANS FIN",22,35,22,ocre,true);
-        p.label(texte("%.2f km",route.distance*.001),20,88,42,creme,true);
-        p.label(texte("%.1f s",route.restant),285,83,32,route.restant<10?0xff7347:creme,true);
-        p.label(texte("%d km/h",int(course.pilotes[0].vitesse*3.6)),454,83,26,creme,true);
-        p.label(texte("Contrôles   %d     /     Prochain   %.0f m",int(route.checkpoints),std::max(0.,double(route.prochain-route.distance))),257,34,17);
-        if(!fin)p.label(texte("F8    Radio     %s",Son::stationRadio(prefs.stationRadio)),22,129,19,ocre);
-        if(fin){
-            NSInteger rec=interactif?[NSUserDefaults.standardUserDefaults integerForKey:@"BITUME.distance"]:route.score();
-            p.label(texte("Record personnel    %ld m",long(rec)),25,158,24,ocre);
+        p.label(texte("%.2f km",route.distance*.001),20,88,42,creme,true,false,234);
+        p.label(texte("%.1f s",route.restant),275,83,32,route.restant<10?0xff7347:creme,true,false,145);
+        p.label(texte("%d km/h",int(course.pilotes[0].vitesse*3.6)),454,83,26,creme,true,false,133);
+        p.label(texte("Contrôles   %d     /     Prochain   %.0f m",int(route.checkpoints),std::max(0.,double(route.prochain-route.distance))),257,34,17,creme,false,false,330);
+        if(!fin){
+            const auto& t=physique.etats[0];
+            float litres=std::clamp(t.essence,0.f,72.f);
+            uint32_t accent=reserve.etat>=ReserveRoute::Insuffisant?0xff7748:reserve.etat==ReserveRoute::Prochaine?ocre:creme;
+            p.cadre(CGRectMake(22,103,565,1),0,0x615044,.72f);
+            p.label(texte("Essence   %.1f L",litres),22,131,18,accent,true);
+            p.cadre(CGRectMake(22,149,152,7),3,0x454954);
+            if(litres>0)p.cadre(CGRectMake(22,149,152*litres/72,7),3,accent);
+            std::string action,conseil;
+            bool proche=route.station<240&&route.distanceBox>=-2.35;
+            if(t.stand==2){
+                action=texte("Service    %.1f s",std::max(0.f,t.reste));
+                conseil="Attendez le feu vert";
+            }else if(t.stand==3||(t.stand==1&&route.distanceBox< -2.35)){
+                action=t.stand==3?"Sortie de station":"Box dépassé";
+                conseil="Rejoignez la route sous le limiteur";
+            }else if(t.stand==1||(proche&&route.station<=0)){
+                double d=route.distanceBox,x=route.ecartBox;
+                action=d>2.35?texte("Box dans %.0f m",d):"Immobilisez la voiture";
+                conseil=std::abs(x)>1.15?
+                    texte("%.1f m à %s",std::abs(x),x>0?"droite":"gauche"):
+                    "Restez dans l’axe";
+                conseil+="    ·    40 km/h max.";
+            }else{
+                std::string cote=route.coteStation<0?"gauche":"droite";
+                if(!route.coteStation)action="Station au-delà de 5 km";
+                else if(route.distanceBox< -2.35)action="Station dépassée";
+                else if(route.station>=1000)action=texte("Station à %s    %.1f km",cote.c_str(),route.station*.001);
+                else action=texte("Station à %s    %.0f m",cote.c_str(),std::max(0.,route.station));
+                if(reserve.etat==ReserveRoute::Vide)conseil="Réservoir vide";
+                else if(reserve.etat==ReserveRoute::Insuffisant)conseil="Autonomie insuffisante";
+                else if(reserve.etat==ReserveRoute::Prochaine)conseil="Faites le plein à la prochaine station";
+                else if(proche)conseil="Ralentissez avant l’entrée";
+                else conseil=texte("F8    Radio     %s",Son::stationRadio(prefs.stationRadio));
+            }
+            p.label(action,211,131,20,proche||t.stand?ocre:accent,true,false,375);
+            p.label(conseil,211,163,17,accent,false,true,375);
+        }else{
+            NSInteger rec=interactif?[NSUserDefaults.standardUserDefaults integerForKey:@"BITUME.p65.distance"]:route.score();
+            p.label(texte("Record personnel    %ld m",long(rec)),25,158,24,ocre,false,false,330);
+            const auto& c=route.cause;
+            p.label(c=="panne"?"Panne sèche":c=="temps"?"Temps écoulé":c=="feu"?"Incendie":"",365,158,21,creme,true,false,218);
             p.label("Entrée   Rejouer             Échap   Retour",26,224,21);
         }
         return p.sortie(fin?(W-p.w)*.5f:24*e,fin?(H-p.h)*.5f:22*e,W,H);

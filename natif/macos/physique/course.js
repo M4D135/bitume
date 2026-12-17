@@ -72,23 +72,27 @@
   }
 
   function liberer() {
+    B.routePhysique.liberer();
     if (co) B.physique.liberer(co);
     co = null;
     commandes.length = ev.length = 0;
   }
-  function depart(id, longueur, participants, nombreTours, pluie, joueurs, niveau, difficulte, pneus, graine, feux, saison, vent) {
+  function depart(id, longueur, participants, nombreTours, pluie, joueurs, niveau, difficulte, pneus, graine, feux, saison, vent, profilRoute) {
     liberer();
     pasClassement=0;
-    enLigne = globalThis.salonMetal?.prochain();
+    const route = id === 'sans-fin';
+    enLigne = !route && globalThis.salonMetal?.prochain();
     if (enLigne) {
       graine=enLigne.graine;
       feux=true;
     }
-    const c = circuit(id);
+    if(route) B.routePhysique.preparer(profilRoute);
+    const montagePrepare=route?B.routePhysique.prendre(longueur,0):null;
+    const c=route?montagePrepare.c:circuit(id);
     if (Math.abs(c.longueur - longueur) > .01) throw new Error('Longueur de piste différente du rendu Metal');
-    const decor = B.decor.construire(c, {qualite:'high',vegetation:false,saison:'automne',arbres:0,organique:true,
+    const decor = route ? null : B.decor.construire(c, {qualite:'high',vegetation:false,saison:'automne',arbres:0,organique:true,
       matieres:true,solsProceduraux:true,pierresProcedurales:true,herbierWasm:false});
-    c.obstacles = B.obstacles.creer(decor.obstacles);
+    if (!route) c.obstacles = B.obstacles.creer(decor.obstacles);
     const profil = B.saisons.profil(saisons[saison],c.theme);
     const climat = B.conditionsCourse.climatDe(saisons[saison],pluie?'pluie':'soleil');
     meteo = B.meteo.actuel = enLigne ? salonMetal.meteo(enLigne) : B.chaussee.preparer({
@@ -101,7 +105,7 @@
     const humains = enLigne ? {noms:enLigne.humains.map(h=>h.nom),locaux:enLigne.locaux,
       hote:enLigne.role==='hote',enLigne:true} : locaux > 1 ? {noms:['J1','J2','J3','J4'].slice(0,locaux),
       locaux:[0,1,2,3].slice(0,locaux),hote:true,enLigne:false} : null;
-    co = B.course.creer(c, {mode:chrono?'chrono':'course', tours, graine, difficulte,
+    co = route ? B.routePhysique.depart(c,graine,difficulte) : B.course.creer(c, {mode:chrono?'chrono':'course', tours, graine, difficulte,
       combativite:[0,.6,1][difficulte], rivaux:participants-1, placeJoueur:enLigne?8:participants,
       humains, ejection:chrono||enLigne?undefined:{ia:true,joueur:niveaux[niveau]!=='arcade'}});
     if(enLigne)co.meteo=meteo;
@@ -109,13 +113,14 @@
     ordre=co.voitures.map(v=>v.id);
     // L'écran de J1 est toujours en tête, y compris si cette machine est invitée.
     if (enLigne) ordre=[...enLigne.locaux,...ordre.filter(id=>!enLigne.locaux.includes(id))];
-    if (!feux) { co.phase='course'; co.feux.vert=true; }
+    if (!route && !feux) { co.phase='course'; co.feux.vert=true; }
     const conseil = B.conduite.pneusConseilles(B.chaussee.lire(null,0,meteo));
     for (const v of co.voitures) {
       const gomme = enLigne ? enLigne.pneus[v.id]||conseil : v.joueur ? TYPES[pneus[v.id]] || conseil : conseil;
       v.etat.pneus = v.etat.pneusProchainArret = v.livree.pneus = gomme;
     }
-    const p = B.physique.installer(co,decor);
+    const p = B.physique.installer(co,decor,{montagePrepare});
+    if(route)B.traficCivil.actualiser(co);
     if (p.backend !== 'PhysX' || p.voitures.some(ph => ph.distant!==!!ph.v.distant) || p.voitures.length !== participants ||
         FPhysX.status().worlds !== 1 || !p.solids.statistiques.trianglesSol)
       throw new Error('Monde PhysX incomplet');
@@ -149,6 +154,7 @@
     table[5]=co.physique.pas;
     table[6]=co.feux.vert ? -1 : co.feux.allumes;
     table[7]=co.chronoParti;
+    if(co.sansFin)B.routePhysique.transmettre(co,table);
     for (let i=0;i<co.voitures.length;i++) {
       const v=co.voitures[ordre[i]], e=v.etat, ph=e._physx, st=e.stands;
       const k=48+i*40;
@@ -193,6 +199,8 @@
       meteo.pluie=table[8];
       meteo.mouille=meteo.precipitationsNeige?0:table[8];
     }
+    // Démo, banc et pilote automatique ne s'arrêtent pas à la pompe.
+    if(co.sansFin) co.sansFin.essenceLibre=!!table[10];
     const assistance = table[AUDIO+9];
     const aide = assistance >= 0 && assistance <= 2 ? .35 * assistance : B.niveauxRealisme.preset(niveaux[table[9]]).aide;
     for (let i=0;i<locaux;i++) {
@@ -204,12 +212,18 @@
         cmd.gaz=table[k];cmd.frein=table[k+1];cmd.volant=table[k+2];
         cmd.haut=!!(bits&1);cmd.bas=!!(bits&2);cmd.derive=!!(bits&4);
         cmd.guidage=bits&8?0:.15;
-        cmd.aide=aide;cmd.boite=table[11]?'manuelle':'auto';cmd.marcheArriere=true;
+        cmd.aide=aide;cmd.boite=table[11]?'manuelle':'auto';
+        cmd.marcheArriere=!co.sansFin || co.voitures[id].etat.s>4;
         commandes[id]=cmd;
       }
     }
     B.course.pas(co,commandes,DT,ev);
     impacts(ordre[0]);
+    if(co.sansFin){
+      B.routePhysique.contacts(ev);
+      B.routePhysique.suivre(co,table[10]);
+      B.routePhysique.avancer();
+    }
     if (enLigne) salonMetal.apresPas(ev);
     transmettre();
   }
@@ -245,7 +259,15 @@
     transmettre();
     return true;
   }
-  globalThis.physiqueMetal={table,depart,pas,demanderPneus,replacer,liberer,finirClassement};
+  function basculerRoute(longueur,origine){
+    B.routePhysique.basculer(co,longueur,origine);
+    table[13]=co.physique.solids.statistiques.trianglesSol;
+    // Le châssis n'a pas changé de pose. Garder les derniers appuis, les
+    // courses de suspension et le son jusqu'au vrai pas suivant.
+    table[48]=co.joueur.etat.s;
+    B.routePhysique.transmettre(co,table);
+  }
+  globalThis.physiqueMetal={table,depart,pas,preparerRoute:B.routePhysique.preparer,basculerRoute,demanderPneus,replacer,liberer,finirClassement};
   FPhysX.init().then(() => {physiqueMetal.version=FPhysX.status().version;},
     e => {physiqueMetal.erreur=String(e)+'\n'+e.stack;});
 })(BITUME);

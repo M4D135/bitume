@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.2
+# BITUME sur macOS 0.2.3
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -21,7 +21,7 @@ Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le c
 - **Course** réunit le joueur et onze concurrents. Le menu de pause permet de demander les gommes du prochain arrêt. Entrer dans la voie des stands et s’immobiliser au box pour effectuer le service.
 - **Championnat** propose Europe, Monde et Intégral. La sauvegarde contient les manches validées et le classement. Quitter une manche en pause conserve la progression antérieure. L’abandon classé valide la manche.
 - **Chrono** enregistre le meilleur tour de la série à l’arrivée sur le Mac. Les records sont séparés par tracé, météo, intensité de pluie et niveau de réalisme. Le fantôme ne participe ni aux collisions ni au classement. Une météo variable ou modifiée exclut la série des records personnels. Les bancs et captures ne lisent ni n’écrivent les records.
-- **Route sans fin** utilise la génération continue, le trafic à double sens, un départ lancé et des contrôles tous les 1 500 m. Chaque contrôle ajoute du temps. Le tracé se renouvelle par fenêtres et dispose de sa propre conduite cinématique.
+- **Route sans fin** utilise la génération continue, le trafic à double sens, un départ lancé et des contrôles tous les 1 500 m. Chaque contrôle ajoute du temps. La monoplace utilise le moteur PhysX p65 des circuits. Chaque station est annoncée avec sa distance et son côté. Prenez la voie signalée, alignez la voiture sur le box et freinez jusqu’à l’arrêt. Attendez la fin du service avant de repartir. L’ordinateur roule sans consommer pendant les bancs automatiques. Le record de distance p65 est séparé du précédent.
 - **Multijoueur local** partage l’écran entre deux à quatre pilotes. Les commandes sont les flèches pour J1, les positions ZQSD sur clavier français pour J2, IJKL pour J3 et 8, 4, 5, 6 du pavé numérique pour J4. Les manettes sont affectées dans l’ordre des contrôleurs disponibles.
 - **En ligne** utilise le relais WebSocket du jeu. L’hôte crée un salon et communique le code à quatre lettres. Les invités le saisissent dans Rejoindre. Chaque machine gère un ou deux joueurs locaux, avec quatre pilotes au total. Après la proposition de l’hôte, les participants valident leur disponibilité. Échap quitte la partie en ligne. Elle ne s’arrête pas quand une fenêtre perd le focus.
 
@@ -75,6 +75,8 @@ zsh natif/macos/tests/prairie-ferro.zsh "$BUILD"
 zsh natif/macos/tests/pixels.zsh "$BUILD" > prairie.tsv
 zsh natif/macos/tests/pixels.zsh "$BUILD" --limites > limites.tsv
 node natif/macos/tests/rendu.cjs "$BUILD"
+node natif/macos/tests/matieres.cjs --decor
+zsh natif/macos/tests/reflet.zsh "$BUILD" --complet > reflets.tsv
 JEU="$BUILD/BITUME.app/Contents/MacOS/BITUME"
 "$JEU" --test-fenetre
 ```
@@ -104,6 +106,10 @@ Les tests d’intégration couvrent la démo, les changements de profil en cours
 - **Présentation**. Une fenêtre sans activation exécute la simulation en temps réel avec un pilote automatique. La feuille de résultats distingue les dimensions réelles du drawable de celles de la fenêtre. La cadence est calculée depuis les dates positives de `CAMetalDrawable.presentedTime`. Vérifier les compteurs d’images soumises, présentées et absentes, ainsi que l’expiration. Une valeur nulle signale une image sans présentation et −1 un rappel manquant. Si l’écran principal est éteint ou inactif, le programme quitte avec le code 2 sans le réveiller. Le compteur en course calcule la cadence glissante sur deux secondes avec les mêmes horodatages. Le jeu et le banc suivent le même lien de rafraîchissement. Sur les écrans compatibles, `--hz 120` demande une fréquence supérieure aux 60 Hz par défaut. Seule une mesure sur écran actif renseigne la cadence affichée.
 - Les options `--largeur` et `--hauteur` fixent la définition de rendu pour ces essais. En utilisation interactive ordinaire, MetalKit suit la taille physique de la vue.
 
+Le test de reflet rend deux fois chaque vue. La première conserve la texture entière et l’ordre des arbres du tracé. La seconde dessine les ombres des arbres proches du soleil en premier et ignore les lignes que la route mouillée ne peut pas lire. Les lignes exclues sont initialisées en magenta pour révéler les erreurs. Chaque comparaison porte sur les quatre canaux de chaque pixel. Le calcul conservateur englobe les vibreurs et la voie des stands, le déplacement de la surface de l’eau, le décalage temporel, le filtrage et les bords MSAA. Si un triangle en hauteur traverse le plan proche, ou si le ruban est généré en continu, la texture reste entière.
+
+Pour les essais de présentation, la simulation suit l’horodatage cible du lien de rafraîchissement. Les rappels tardifs restent associés à leur numéro de commande. Le bilan distingue les images non soumises, les rappels absents et les présentations nulles. Il cesse de soumettre des images à l’arrivée, même si le nombre demandé dépassait la durée de la course.
+
 ## Résolution et partage des ombres
 
 Les caméras proches partagent la carte d’ombre quand le soleil est identique et que tous les véhicules sont encore en piste. En Max son côté passe de 3 072 à 3 840 texels pour couvrir 170 m au lieu de 136 m. La finesse du détail est conservée. Le fondu est centré sur chaque vue. Au-delà de 16 m entre les centres ou au début d’une nouvelle image, le jeu redessine la carte.
@@ -113,4 +119,4 @@ Les caméras proches partagent la carte d’ombre quand le soleil est identique 
 Les géométries proviennent de `export.cjs`. Les fichiers de tracé contiennent des points au format `Point` précédés de leur nombre sur 32 bits. Les consignes de trajectoire et de vitesse sont deux flottants par point. Les modèles sont exportés sous forme de triangles `Sommet`. Au chargement, le moteur indexe les sommets strictement identiques sur les 48 octets de chaque enregistrement. Chaque monoplace extérieure du peloton et du menu conserve ses 139 107 triangles, avec une vue embarquée de 141 794 triangles pour le joueur. Les champs sont décrits dans [Types.hpp](Types.hpp). Seuls les fichiers sources et scripts doivent être versionnés.
 
 
-Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. La simulation des neuf circuits reprend PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La fidélité à la photographie reste à améliorer. Les mesures sur écran actif dépendent du Mac et de la scène.
+Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. Les neuf circuits et la Route sans fin en solo utilisent PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La fidélité à la photographie reste à améliorer. Les mesures sur écran actif dépendent du Mac et de la scène.

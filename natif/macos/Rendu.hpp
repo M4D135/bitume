@@ -65,6 +65,7 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 }
 #include "Traces.hpp"
 #include "Rayons.hpp"
+#include "Reflet.hpp"
 namespace bitume {
 struct Rendu {
     Traces traces;
@@ -77,7 +78,15 @@ struct Rendu {
     Programme decorPrincipal,decorSimple,decorOmbres,animal,animalSimple;
     fs::path ressourcesDecor;
     Decor formes,decor;
-    Programme herbeMiroir,routeArriere,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
+    LimiteReflet limiteReflet;
+#ifdef BITUME_TEST_REFLET
+    bool refletEntier=false,ombresInitiales=false;
+    NSUInteger hautIgnore=0;
+#else
+    static constexpr bool refletEntier=false,ombresInitiales=false;
+#endif
+    std::vector<std::pair<float,size_t>> ordreOmbres;
+    Programme herbeMiroir,routeArriere,ouvrageOmbre,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
     Profondeur test,ecrire,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
     Texture grainMateriau;
@@ -285,6 +294,7 @@ struct Rendu {
         copie=programme(@"tableau",@"pixel",1,0,false,true);
         herbeMiroir=programme(@"herbe",@"brin",1);
         routeArriere=programme(@"piste",@"sol",1);
+        ouvrageOmbre=programme(@"piste",nil,1,0,true);
         cielMiroir=programme(@"fond",@"ciel",1);
         arbresMiroir=programme(@"arbre",@"feuilles",1);
         autoMiroir=programme(@"voiture",@"matiere",1);
@@ -314,6 +324,7 @@ struct Rendu {
         decor={};historique={};glaces={};
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
+        limiteReflet.preparer(decor);
         Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
         lisieres.clear();
         if(c.id=="sans-fin"){
@@ -508,7 +519,22 @@ struct Rendu {
                 col.storeAction=principal&&echantillons>1?MTLStoreActionMultisampleResolve:MTLStoreActionStore;
                 if(principal&&echantillons>1)col.resolveTexture=destination;
             }
+#ifdef BITUME_TEST_REFLET
+            if(miroir){
+                // Faire apparaître tout échantillonnage hors de la zone écrite.
+                cible.colorAttachments[0].loadAction=MTLLoadActionClear;
+                cible.colorAttachments[0].clearColor=MTLClearColorMake(1,0,1,1);
+                hautIgnore=0;
+            }
+#endif
             Passe enc=[cmd renderCommandEncoderWithDescriptor:cible];
+            if(miroir&&!sol&&!refletEntier){
+                auto y=limiteReflet.premiereLigne(vue,reflet.height);
+#ifdef BITUME_TEST_REFLET
+                hautIgnore=y;
+#endif
+                if(y)[enc setScissorRect:MTLScissorRect{0,y,reflet.width,reflet.height-y}];
+            }
             enc.label=occ?@"Ombres":miroir?@"Reflets":retro?@"Rétroviseur":@"Course";
             [enc setVertexBytes:&v length:sizeof(v) atIndex:0];[enc setFragmentBytes:&v length:sizeof(v) atIndex:0];
             [enc setFragmentTexture:bruit atIndex:0];
@@ -564,6 +590,16 @@ struct Rendu {
                 for(auto& l:lots)if(visible(l.centre,l.rayon,profil.portee()+25))
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
             }
+            if((occ||miroir)&&sol){
+                // Portiques, potences et ateliers. Aucun ruban de chaussée
+                // ni marquage au sol dans le miroir situé sous la piste.
+                [enc setRenderPipelineState:occ?ouvrageOmbre:routeArriere];
+                [enc setVertexBuffer:sol offset:0 atIndex:1];
+                if(miroir)[enc setFragmentTexture:bruit atIndex:2];
+                for(auto& l:lots)if(l.solides&&l.solides!=SIZE_MAX&&
+                    visible(l.centre,l.rayon,occ?140:profil.portee()+25))
+                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+            }
             if(decor.nombreIndices){
                 [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
                 [enc setRenderPipelineState:occ?decorOmbres:principal?decorPrincipal:decorSimple];
@@ -573,7 +609,21 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                if(lisieres.empty()){
+                if(occ&&!ombresInitiales&&lisieres.empty()){
+                    // Les couronnes qui reçoivent le soleil en premier
+                    // occultent les plans suivants avant le test de l’alpha.
+                    ordreOmbres.clear();
+                    for(size_t j=0;j<lots.size();j++){
+                        auto& l=lots[j];
+                        if(l.feuilles&&visible(l.centre,l.rayonArbres,140))
+                            ordreOmbres.emplace_back(-simd_dot(v.soleil.xyz,l.centre),j);
+                    }
+                    std::sort(ordreOmbres.begin(),ordreOmbres.end());
+                    for(auto& entree:ordreOmbres){
+                        const auto& l=lots[entree.second];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
+                    }
+                }else if(lisieres.empty()){
                     for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
                         [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
                 }else{

@@ -5,6 +5,7 @@
 #include "Pilotage.hpp"
 #include "Son.hpp"
 #include "physique/Salon.hpp"
+#include "route/Profil.hpp"
 
 namespace bitume {
 struct Telemetrie {
@@ -22,6 +23,10 @@ struct VoieStands {
 // Un contexte par jeu, réutilisé d'une piste à l'autre sur le fil de simulation.
 // Le Circuit fourni au départ doit vivre jusqu'à la fin de la séance.
 class Physique : public LiaisonSalon {
+    friend class RouteSansFin;
+#ifdef BITUME_RELAIS_TEST
+    friend struct HorlogeRelais;
+#endif
     JSContext *contexte=nil;
     JSValue *jeu=nil,*table=nil,*avancer=nil;
     const Circuit *piste=nullptr;
@@ -146,14 +151,18 @@ public:
     Physique& operator=(const Physique&)=delete;
     ~Physique(){if(jeu)[jeu invokeMethod:@"liberer" withArguments:@[]];}
 
-    void depart(Course& course,const Circuit& c,int participants,int tours,float pluie) {
+    void depart(Course& course,const Circuit& c,int participants,int tours,float pluie,
+                route::Profil* profil=nullptr,uint32_t graineRoute=1) {
         @autoreleasepool {
             if (participants<1 || participants>12 || tours<1 || joueurs<1 || joueurs>4 ||
                 niveau<0 || niveau>2 || difficulte<0 || difficulte>2 || saison<0 || saison>3 || vent<0 || vent>4)
                 throw std::invalid_argument("Paramètres de course p65 invalides");
             NSArray *pneus=@[@(pneusDepart[0]),@(pneusDepart[1]),@(pneusDepart[2]),@(pneusDepart[3])];
+            if((profil!=nullptr)!=(c.id=="sans-fin")||(profil&&participants!=1))
+                throw std::invalid_argument("Profil de route incompatible");
+            NSArray* donneesRoute=profil?profil->transmettre(contexte):@[];
             [jeu invokeMethod:@"depart" withArguments:@[@(c.id.c_str()),@(c.longueur),@(participants),
-                @(tours),@(pluie),@(joueurs),@(niveau),@(difficulte),pneus,@(graine),@(feux),@(saison),@(vent)]];
+                @(tours),@(pluie),@(joueurs),@(niveau),@(difficulte),pneus,@(profil?graineRoute:graine),@(feux),@(saison),@(vent),donneesRoute]];
             controler();
             piste=&c;course={};etats={};haut={};bas={};derive={};
             course.participants=participants;course.tours=c.ouvert?1:tours;
@@ -162,6 +171,7 @@ public:
             const double *t=donnees();
             trianglesSol=int(t[13]);corps=int(t[14]);
             stands=bool(t[32]);
+            if(profil){voie={};return;}
             voie={float(t[33]),float(t[34]),float(t[35]),float(t[36]),float(t[37]),float(t[38]),
                   float(t[39]),float(t[40]),float(t[41]),float(t[42]),float(t[43]),float(t[44]),
                   float(t[45]),float(t[46])};

@@ -19,8 +19,13 @@ stands. Douze lignes de 40 valeurs suivent, puis neuf mesures pour le son
 du premier pilote local. Le pointeur est repris après chaque appel dans la
 machine virtuelle. Le circuit donné à `depart` doit vivre jusqu’à la fin de
 la séance. `pas` avance de 1/120 s. `finirClassement` traite les retardataires
-par tranches en préservant le temps du joueur. La route sans fin a son
-propre moteur.
+par tranches en préservant le temps du joueur. En Route sans fin,
+le générateur prépare la fenêtre suivante dans un autre contexte. Les coordonnées
+de conduite en double précision et les triangles de la scène Metal passent à
+la VM PhysX de la séance. Elle monte la prochaine scène par petits lots, puis
+transfère la pose et les vitesses de la monoplace au raccord. La station suit
+la position du pilote. Le compteur d’essence conserve l’estimation de consommation
+sur les derniers 600 m en abscisse absolue.
 
 Le mélange stéréo de `Son.hpp` se place au niveau du premier pilote local.
 Il utilise les appuis des roues, les angles de dérive, le patinage, le

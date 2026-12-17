@@ -270,6 +270,26 @@ int main(int argc,char** argv){
     appuyer(2);attendre(480);appuyer(9);image("chrono");
     appuyer(53);appuyer(53);cliquer(1320,195);appuyer(36);attendre(360);
     verifier(j.sansFin&&j.route.distance>=0,"Route sans fin");image("route-lancee");
+    verifier(!j.piste().stations.empty()&&j.route.coteStation&&j.route.distanceBox>0,
+        "Station annoncée et présente sur la première fenêtre");
+    // Examiner l’accueil et la sortie du service sans modifier la simulation.
+    {
+        const auto pilote=j.course.pilotes[0];
+        const auto telemetrie=j.physique.etats[0];
+        const auto& station=j.piste().stations.front();
+        auto& p=j.course.pilotes[0];
+        p.s=station.debut-36.f;p.vitesse=18.f;
+        j.route.distanceBox=station.sBox-p.s;j.route.station=station.debut-p.s;
+        j.route.coteStation=station.cote;
+        j.physique.etats[0].essence=11.4f;j.reserve.etat=ReserveRoute::Prochaine;
+        image("station-entree");
+        p.s=station.sBox;p.d=station.dBox;p.vitesse=0;
+        j.route.distanceBox=0;j.route.ecartBox=0;j.route.station=station.debut-p.s;
+        j.physique.etats[0].stand=2;j.physique.etats[0].reste=7.6f;
+        image("station-service");
+        j.course.pilotes[0]=pilote;
+        j.physique.etats[0]=telemetrie;
+    }
     verifier(j.rendu.grainMateriau.width==1024&&j.rendu.canopees[0].width==2048&&
              j.rendu.canopees[1].width==2048&&j.rendu.canopees[0]!=j.rendu.canopees[1],
              "Grain et deux essences en détail maximal");
@@ -297,7 +317,18 @@ int main(int argc,char** argv){
     verifier(j.coupe.index()==1&&j.phase==Phase::Arrivee,"Abandon classé");image("coupe");
     appuyer(36);verifier(j.numero==j.coupe.circuit()&&j.phase==Phase::Piste,"Manche suivante");
     appuyer(53);appuyer(53);cliquer(551,199);j.choisir(7);j.nbTours=1;j.commencer();
-    attendre(120*160);
+    double debut=CACurrentMediaTime();
+    j.miseAJour(true,debut);
+    for(int i=1;i<=60;++i){
+        j.miseAJour(true,debut+i/60.+(i%2?-.000002:.000002));
+        verifier(j.pasImage==i*2,"Deux pas réguliers au balayage à 60 Hz");
+    }
+    j.miseAJour(true,debut+.9); // date plus ancienne après changement de moniteur
+    j.miseAJour(true,debut+1.+1./120);
+    verifier(j.pasImage==121,"Raccord à 120 Hz sans reculer");
+    j.miseAJour(true,debut+1.+5./120);
+    verifier(j.pasImage==125,"Rattrapage des quatre pas sur une présentation manquée");
+    attendre(120*160-125);
     for(int k=0;k<2000&&j.calculClassement;k++)j.miseAJour();
     verifier(j.phase==Phase::Arrivee&&!j.calculClassement,"Arrivée de course");image("arrivee");
     appuyer(53);appuyer(38);ligne(4);ligne(2);

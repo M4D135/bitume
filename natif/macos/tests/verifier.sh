@@ -20,3 +20,6 @@ xcrun clang++ "${flags[@]}" -fobjc-arc natif/macos/tests/manette.mm \
 "$BUILD/manette-native"
 xcrun clang++ "${flags[@]}" natif/macos/tests/cadence.cpp -o "$BUILD/cadence"
 "$BUILD/cadence"
+xcrun clang++ "${flags[@]}" natif/macos/tests/essence.cpp -o "$BUILD/essence"
+"$BUILD/essence"
+node natif/macos/tests/matieres.cjs

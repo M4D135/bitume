@@ -7,7 +7,8 @@ struct Jeu {
     TourTV tourTV;
     Course course{};
     Physique physique;
-    RouteSansFin route;
+    RouteSansFin route{physique};
+    ReserveRoute reserve;
     Championnat coupe;
     Preferences prefs;
     OptionsMenu optionsMenu;
@@ -124,9 +125,10 @@ struct Jeu {
         physique.difficulte=prefs.rivaux;physique.joueurs=joueurs;physique.pneusDepart=prefs.gommes;
         physique.haut={};physique.bas={};physique.derive={};physique.analogique={};
         if(sansFin){
+            reserve={};
             route.charger(ressources);
-            route.preparer=[this](const Circuit& c){return preparerDecorRoute(rendu,c);};
-            route.demarrer(course,interactif?arc4random():1);rendu.chargerCircuit(route.piste());
+            route.preparer=[this](Monde& monde){return preparerDecorRoute(rendu,monde);};
+            route.demarrer(course,interactif?arc4random():1,pluie);rendu.chargerCircuit(route.piste());
             numeroDecor=-1;
         }else{
             // Le raccourci Départ peut sauter les pages Conditions et Garage.
@@ -162,7 +164,7 @@ struct Jeu {
         if(!calculClassement)validerCoupe(abandon);
         if(sansFin&&interactif){
             auto a=NSUserDefaults.standardUserDefaults;
-            if(route.score()>[a integerForKey:@"BITUME.distance"])[a setInteger:route.score() forKey:@"BITUME.distance"];
+            if(route.score()>[a integerForKey:@"BITUME.p65.distance"])[a setInteger:route.score() forKey:@"BITUME.p65.distance"];
         }
         if(!record.actif||record.meteoChangee||record.pluie!=(pluie>0))return;
         const double t=course.meilleur;
@@ -240,7 +242,7 @@ struct Jeu {
           }
           case Arret:{
               Lignes l={{"Reprendre","",true}};
-              if(!sansFin&&physique.stands)for(int j=0;j<joueurs;j++)
+              if(physique.stands)for(int j=0;j<joueurs;j++)
                   l.push_back({texte("Au prochain arrêt   ·   J%d",j+1),gomme(physique.etats[j].prochains)});
               l.push_back({"Options de séance","",true});
               if(!sansFin)l.push_back({"Revoir la course","L",true});
@@ -383,7 +385,7 @@ struct Jeu {
             }else if(ligne==int(l.size())-1)choisir(numero);
             else if(enCoupe&&ligne==int(l.size())-2)terminer(true);
             else if(ligne==int(l.size())-2-int(enCoupe))commencer();
-            else if(ligne==1+(!sansFin&&physique.stands?joueurs:0))ouvrir(Reglages);
+            else if(ligne==1+(physique.stands?joueurs:0))ouvrir(Reglages);
             else reprise.ouvrir();
             break;
           default:break;
@@ -449,7 +451,7 @@ struct Jeu {
         if(page==Conditions)m.conditions(piste().nom,nbTours,piste().ouvert||mode==Infini,
             mode==Chrono||mode==Infini,mode==ChampionnatMode);
         else if(page==Arret)m.pause(piloteStand,physique.etats[piloteStand].prochains,
-            !sansFin&&physique.stands?joueurs:0,refusPneu?"Changement de pneus indisponible pendant le service":indication());
+            physique.stands?joueurs:0,refusPneu?"Changement de pneus indisponible pendant le service":indication());
         else m.options(page,indication(),optionsMenu,rendu.profilMachine());
     }
     void touche(int code,bool bas){
@@ -490,7 +492,7 @@ struct Jeu {
         if(phase==Phase::Piste){
             if(code==53||code==35)pause();
             else if(code==15)commencer();
-            else if(code==11&&!sansFin)physique.replacer(course);
+            else if(code==11){if(sansFin)route.replacer(course);else physique.replacer(course);}
             else if(code==5||(code>=18&&code<=20))son.klaxon(code==5?1:code-17,prefs.volume*.05f);
             else if(code==14)physique.haut[0]=true;
             else if(code==12)physique.bas[0]=true;
@@ -625,7 +627,7 @@ struct Jeu {
             pad=joueurs==1?manettes[0].lire(active,menu):manettes[j].lireDepuis(manette?@[manette]:nil,manette,menu);
             if(interactif&&prefs.vibrations&&phase==Phase::Piste&&pad.connectee&&active)
                 vibrations[j].suivre(manettes[j].controleur(),course.pilotes[j],
-                    j||sansFin?nullptr:&physique.sonPiste,prefs.force*.05f,course.temps);
+                    j?nullptr:&physique.sonPiste,prefs.force*.05f,course.temps);
             else if(vibrations[j].moteur)vibrations[j].arreter();
             if(!pad.connectee){if(liee&&phase==Phase::Piste)pause();continue;}
             if((pad.navigation||pad.valider||pad.retour||pad.pause||pad.vue||pad.meteo||pad.formule||pad.tours||
@@ -667,8 +669,9 @@ struct Jeu {
         int tour=course.pilotes[0].tour;
         double meilleur=course.meilleur;
         if(sansFin){
-            if(autoPilote)c[0]=route.automatique(course,pluie);
-            route.pas(course,c[0],pluie);
+            route.pas(course,c[0],pluie,autoPilote);
+            reserve.actualiser(route.origine()+course.pilotes[0].s,physique.etats[0].essence,
+                               route.station,route.distanceBox,route.boxSuivant);
         }else{
             physique.pas(course,c[0],pluie,autoPilote,c[1],c[2],c[3]);
             if(physique.salon.course)pluie=physique.pluiePiste;
@@ -682,7 +685,7 @@ struct Jeu {
         }
         if(course.fini)terminer();
     }
-    void miseAJour(bool simulation=false){
+    void miseAJour(bool simulation=false,double cible=0){
         son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre,
                     sonActif&&sansFin&&phase==Phase::Piste?prefs.stationRadio:0);
         son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;
@@ -694,18 +697,23 @@ struct Jeu {
             int n=physique.pasSalon();
             for(int i=0;i<n&&!course.fini;i++)pas(false);
             son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,sansFin?nullptr:&physique.sonPiste);return;
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);return;
         }
-        double t=heure();
+        // Les dates du CADisplayLink et CACurrentMediaTime partagent
+        // la même horloge. Les salons conservent leur horloge indépendante.
+        double t=cible>0&&std::isfinite(cible)?cible:CACurrentMediaTime();
         if(dernier>0){
+            t=std::max(t,dernier);
             double dt=std::min(t-dernier,.20);
             if(phase==Phase::Piste)accu+=dt;
             else if(reprise.active&&reprise.lecture)reprise.avancer(dt*60);
         }
         dernier=t;
-        while(accu>=1./120){pas(simulation);accu-=1./120;}
+        // Absorber les quelques µs d’arrondi du balayage en gardant
+        // le reliquat signé. Pas de dérive cumulée à 59,94 Hz ou à 120 Hz.
+        while(accu+1e-5>=1./120){pas(simulation);accu-=1./120;}
         son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,sansFin?nullptr:&physique.sonPiste);
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);
     }
     void appliquerHUD(std::vector<Carte>& cartes,int camera,float W,float H,float e,const Course& etat,int j){
         placerInstruments(cartes,prefs,camera,W,H,e);

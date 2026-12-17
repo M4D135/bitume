@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.3 sur macOS
+
+- [Construire, jouer et vérifier](natif/macos/README.md). PhysX p65 à 120 Hz sur la Route sans fin. Les stations, le trafic, les collisions, les alertes d’autonomie et le service suivent la fenêtre du parcours. Les anciens records de distance sont conservés à part.
+- Les 47 réglages, sept familles de textures et 42 recettes FERRO sont contrôlés par les tests. Les forêts retrouvent les fougères et leur litière. Les pontons marseillais reprennent le générateur du Web.
+- La passe de réflexion calcule la première ligne lisible par les sols mouillés. Le contrôle des ombres et du reflet entier donne zéro écart sur 504 vues. Le contrôle des parcelles de prairie donne zéro écart sur 1 092 vues, à 3 420 × 2 146.
+- La simulation locale utilise la date cible du balayage. La cadence Auto tolère deux rappels en retard. Le débit hors écran, le temps avec attente du GPU et la présentation réelle sont trois mesures distinctes. Les 60 images par seconde constantes restent à confirmer. Route solo, canal direct WebRTC et fidélité photo restent à travailler. Le Web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.2 sur macOS
 
 - [Réglages et mesures](natif/macos/README.md). Cinq profils, textures par famille ou matière, reflets humides hybrides, TAA facultatif, éclairage, faune, public, entrée manette, radio et aide au volant indépendante. Le Max conserve la définition native avec MSAA 4×.

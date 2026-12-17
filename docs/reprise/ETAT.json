@@ -1372,6 +1372,18 @@
   "reference_macos": {
     "date": "2026-12-17",
     "version_web": "0.2.526",
+    "version_native": "0.2.3",
+    "sources": "natif/macos/README.md",
+    "physique": "p65 à 120 Hz dans JavaScriptCore sur neuf tracés et en Route sans fin avec trafic et stations",
+    "image": "Max natif MSAA 4×, PCSS et reflets hybrides. Fenêtre de réflexion conservatrice. Option TAA. Catalogue de 47 réglages par profil de textures.",
+    "controle_prairie": {"poses": 1092, "pixels": 8014537440, "ecarts": 0, "temoins_sensibles": 1092},
+    "controle_reflets_ombres": {"poses": 504, "pixels": 3699017280, "ecarts": 0},
+    "modes": ["course", "chrono", "championnat", "route sans fin", "écran partagé", "salon par relais"],
+    "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. Présentation sous la pluie à confirmer sur écran actif. Signature ad hoc."
+  },
+  "reference_macos_022": {
+    "date": "2026-12-17",
+    "version_web": "0.2.526",
     "version_native": "0.2.2",
     "sources": "natif/macos/README.md",
     "physique": "p65 à 120 Hz dans JavaScriptCore sur neuf tracés",

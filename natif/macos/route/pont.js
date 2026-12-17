@@ -1,5 +1,5 @@
 /* Pont JavaScriptCore. Le générateur et les bornes de la fenêtre sont ceux
-   de BITUME. Seuls les échantillons de la simulation quittent le contexte JS. */
+   de BITUME. Transfert sans perte du profil de conduite et des consignes de trajectoire. */
 (function(B) {
   'use strict';
   const C=B.circuit,F=B.routeSansFinFenetre,S=B.routeSansFinSeance;
@@ -47,7 +47,29 @@
     }
     const troncons=c.tronconsThemes.map(t=>({...S.biomeA({cPorteur:c,graine:f.graine},(t.debut+t.fin)*.5),
                                              debut:t.debut,fin:t.fin}));
-    return {points,n,troncons,origine:f.sOrigine,longueur:c.longueur,
+    // Transporter les tableaux du circuit en double. Les points Float32
+    // du dessin ont un axe recentré et ne remplacent pas le profil de jeu.
+    // Deux stations devant le joueur pour l'alerte d'autonomie, y compris
+    // quand le second box n'est pas encore dans la fenêtre de dessin.
+    const stationsMetal=B.routeSansFin.stationsEntre(f.sOrigine,f.sOrigine+c.longueur+8000,f.graine).map(st=>{
+      const stands={debut:st.debutAbs-f.sOrigine,fin:st.finAbs-f.sOrigine,
+                    garage0:st.garage0-f.sOrigine,garage1:st.garage1-f.sOrigine,
+                    cote:st.cote,vitesse:st.vitesse};
+      C.preparerStands({...c,stands});
+      return stands;
+    });
+    const stations=stationsMetal.filter(s=>s.debut<c.longueur);
+    const infos={...c,stationsMetal}, noms=[];
+    delete infos.sourceTrace;
+    for(const nom of Object.keys(infos))if(ArrayBuffer.isView(c[nom])){
+      if(c[nom].length!==n)throw Error('Colonne de route incompatible '+nom);
+      noms.push(nom);
+      delete infos[nom];
+    }
+    const colonnes=new Float64Array(noms.length*n);
+    noms.forEach((nom,i)=>colonnes.set(c[nom],i*n));
+    const description=JSON.stringify({infos,noms});
+    return {points,n,troncons,stations,description,colonnes,origine:f.sOrigine,longueur:c.longueur,
             bascule:c.longueur-S.REPRISE_DECOR,checkpoint:S.PAS_CHECKPOINT};
   };
 })(globalThis.BITUME);

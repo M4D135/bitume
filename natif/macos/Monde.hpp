@@ -69,6 +69,7 @@ struct Lot {
     size_t debut,nb,arbres,feuilles,prairie,brins;
     float rayonHerbe;
     float rayonArbres=62.f;
+    size_t solides=SIZE_MAX; // sommets physiques au début du lot, sans la peinture
 };
 struct Monde {
     std::vector<Sol> sol;
@@ -78,6 +79,28 @@ struct Monde {
     V gazon,feuillage;
     float densite=1;
     int climat=0;
+    // Muret du box, fermé aux deux bouts. Les faces triangulées ici
+    // fournissent aussi les deux côtés de la barrière PhysX.
+    void murStation(const StationRoute& st,const Cadre& a,const Cadre& b,float s,float t){
+        if(t<=st.mur0||s>=st.mur1)return;
+        auto pied=[&](float x,float offset){
+            const auto d=st.dMur+offset;
+            return a.p+a.d*d+(b.p+b.d*d-(a.p+a.d*d))*std::clamp((x-s)/(t-s),0.f,1.f);
+        };
+        auto face=[&](V p,V q,V r,V u,V normal){
+            auto sommet=[&](V pos){
+                sol.push_back({vec(pos,.77f),vec(normal,.76f),V4{5,.70f,0,0}});
+            };
+            sommet(p);sommet(q);sommet(r);sommet(p);sommet(r);sommet(u);
+        };
+        const V g=pied(st.mur0,-.21f),d=pied(st.mur0,.21f);
+        const V h=pied(st.mur1,-.21f),e=pied(st.mur1,.21f),haut={0,1.02f,0};
+        face(g,h,h+haut,g+haut,-a.d);
+        face(e,d,d+haut,e+haut,a.d);
+        face(g+haut,h+haut,e+haut,d+haut,a.h);
+        if(s<=st.mur0)face(d,g,g+haut,d+haut,-a.a);
+        if(t>=st.mur1)face(h,e,e+haut,h+haut,b.a);
+    }
     explicit Monde(const Circuit& c,const Abords* site=nullptr) {
         const auto& points=c.points;
         const bool continu=c.id=="sans-fin";
@@ -138,6 +161,28 @@ struct Monde {
                 if(!site)quad(A.p-wa*A.d,B.p-wb*B.d,B.p+wb*B.d,A.p+wa*A.d,A.h,B.h,-1,1,s,t,V4{0,wa,0,0});
                 for(float cote:{-1.f,1.f}){
                     V da=A.d*cote,db=B.d*cote,pa=A.p+da*wa,pb=B.p+db*wb;
+                    bool acces=false;
+                    if(continu)for(const auto& st:c.stations){
+                        const float l=s-points.front().distance,r=t-points.front().distance;
+                        if(st.cote!=cote||r<=st.debut||l>=st.fin)continue;
+                        // La voie prolonge exactement le bord de piste. L'UV
+                        // conserve le grain métrique sans peindre un second trait.
+                        const float aa=st.bord(l,wa),bb=st.bord(r,wb);
+                        V qa=A.p+da*aa,qb=B.p+db*bb;
+                        if(aa>wa||bb>wb)
+                            quad(pa,pb,qb,qa,A.h,B.h,wa/32,aa/32,s,t,V4{0,32,0,0});
+                        // Réserver l'arrière de l'atelier. Toute la lisière,
+                        // y compris ses indices de semis, suit ce nouveau bord.
+                        auto fond=[&](float x){
+                            return 6*StationRoute::transition((21-std::abs(x-st.sBox))/9);
+                        };
+                        const float ga=fond(l),gb=fond(r);
+                        pa=qa+ga*da;pb=qb+gb*db;
+                        if(ga>0||gb>0)quad(qa,qb,pb,pa,A.h,B.h,0,6,s,t,V4{2,0,0,0});
+                        murStation(st,A,B,l,r);
+                        acces=true;
+                        break;
+                    }
                     auto bande=[&](float x,float h,float y,float k,V4 m,bool vertical=false){
                         quad(pa+x*da+h*A.h,pb+x*db+h*B.h,pb+y*db+k*B.h,pa+y*da+k*A.h,
                              vertical?-da:A.h,vertical?-db:B.h,x,y,s,t,m);
@@ -148,7 +193,7 @@ struct Monde {
                         // Pour la route continue on mesure la courbure en plan.
                         // La pente de la maille terminale est unilatérale.
                         if(continu)virage=simd_dot(simd_cross(V{0,1,0},B.d-A.d),da)/ds;
-                        bool vibreur=fabsf(virage)>.0022f;
+                        bool vibreur=!acces&&fabsf(virage)>.0022f;
                         if(vibreur){
                             bande(0,0,.49,.052,V4{1,0,0,0});bande(.49,.052,.75,0,V4{1,0,0,0});
                         }

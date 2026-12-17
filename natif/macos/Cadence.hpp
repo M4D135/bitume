@@ -5,6 +5,13 @@
 #include <cstddef>
 
 namespace bitume {
+// Indice à partir de zéro du rang supérieur de 95 % des observations.
+// n - n/20 vaut exactement ceil(0,95 n), même pour les petites séries.
+inline constexpr size_t rang95(size_t n){return n?n-1-n/20:0;}
+template<class Serie> double medianeTriee(const Serie& t){
+    const auto n=t.size();
+    return n ? .5*(t[(n-1)/2]+t[n/2]) : 0.;
+}
 // En Auto, le contrôleur suit uniquement les images présentées. Une chute
 // isolée n'engage aucun changement. Aucun effet ni pixel ne dépend de ce choix.
 struct CadenceAuto {
@@ -12,12 +19,24 @@ struct CadenceAuto {
     double dernier=0,depart=0,stable=0;
     int retard=0,total=0;
     unsigned serie=0;
+    std::array<double,3> dates{};
+    size_t taille=0;
+    void commencer(int hz){
+        ++serie;cible=hz;dernier=depart=stable=0;retard=total=0;taille=0;
+    }
     void regler(int hz){
         if(hz==ecran)return;
-        ++serie;cible=ecran=hz;dernier=depart=stable=0;retard=total=0;
+        ecran=hz;commencer(hz);
     }
     void noter(unsigned epoch,double temps){
         if(epoch!=serie||!cible||!std::isfinite(temps)||temps<=dernier)return;
+        // Comme le compteur, garder les deux dates les plus récentes en
+        // attente. Un rappel tardif peut encore se glisser avant elles.
+        for(size_t i=0;i<taille;++i)if(temps==dates[i])return;
+        dates[taille++]=temps;
+        for(size_t i=taille-1;i&&dates[i]<dates[i-1];--i)std::swap(dates[i],dates[i-1]);
+        if(taille<dates.size())return;
+        temps=dates[0];dates[0]=dates[1];dates[1]=dates[2];--taille;
         if(!dernier||temps-dernier>.25){
             depart=dernier=stable=temps;retard=total=0;return;
         }
@@ -27,7 +46,7 @@ struct CadenceAuto {
         int suivant=cible;
         if(retard*10>=total)suivant=std::max(30,cible>60?60:cible/2);
         else if(temps-stable>=20.)suivant=std::min(ecran,2*cible);
-        if(suivant!=cible){cible=suivant;++serie;stable=temps;}
+        if(suivant!=cible){commencer(suivant);return;}
         depart=temps;retard=total=0;
     }
 };
@@ -61,7 +80,7 @@ struct CadenceEcran {
         if(!n||fin-t[k]<.30)return;
         fps=n/(fin-t[k]);
         for(size_t i=0;i<n;++i)t[i]=1000.*(t[k+i+1]-t[k+i]);
-        auto rang=t.begin()+size_t(std::ceil(n*.95))-1;
+        auto rang=t.begin()+rang95(n);
         std::nth_element(t.begin(),rang,t.begin()+n);
         p95=*rang;dernier=fin;++revision;
     }

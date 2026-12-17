@@ -1,6 +1,16 @@
 // Exécuter depuis natif/macos. Le serveur réel n'écoute jamais de port.
 // Les seules entrées/sorties du processus enfant passent par deux tubes.
+#define BITUME_RELAIS_TEST
 #include "../Physique.hpp"
+
+namespace bitume {
+struct HorlogeRelais {
+    static void fixer(Physique& hote){
+        [hote.contexte evaluateScript:@"Date.now=()=>418*4294967296+42"];
+        hote.controler();
+    }
+};
+}
 
 @interface FilLocal : NSObject <BTCourrier>
 @property (nonatomic) BOOL ouvert,perdu;
@@ -142,6 +152,10 @@ void retraits(Physique& a,Physique& b,Physique& c){
 void tester(const fs::path& circuits,const fs::path& ressources){
     auto liste=catalogue(circuits);
     Physique a(ressources),b(ressources),c(ressources);
+    // La graine annoncée par l’hôte est Date.now() modulo 2^32.
+    // Figer la date dans cette VM de test, sinon le peloton et les
+    // collisions changent entre deux vérifications des commandes locales.
+    HorlogeRelais::fixer(a);
     retraits(a,b,c);
     Relais r;
     double t=1000;
@@ -190,6 +204,8 @@ void tester(const fs::path& circuits,const fs::path& ressources){
     verifier([r.bilan[@"reponse"] intValue]>470,"États Web absents");
     verifier(a.pasEffectues>1000&&std::abs(double(a.pasEffectues)-b.pasEffectues)<=3&&
              std::abs(double(a.pasEffectues)-c.pasEffectues)<=3,"Dérive des horloges");
+    std::printf("Vitesses locales %.2f / %.2f / %.2f m/s\n",
+                h.pilotes[0].vitesse,g.pilotes[0].vitesse,f.pilotes[0].vitesse);
     verifier(h.pilotes[0].vitesse>20&&g.pilotes[0].vitesse>5&&f.pilotes[0].vitesse<.5f,"Commandes locales");
     verifier(std::abs(f.pilotes[1].vitesse-h.pilotes[0].vitesse)<1&&
              std::abs(f.pilotes[2].vitesse-g.pilotes[0].vitesse)<1&&
