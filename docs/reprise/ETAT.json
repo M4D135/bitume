@@ -1380,7 +1380,7 @@
     "image": "Max natif MSAA 4×, PCSS et reflets hybrides. Fenêtre de réflexion conservatrice. Option TAA. Catalogue de 47 réglages par profil de textures. Atlas statiques privés Metal. Douze paires d’images de course comparées au stockage partagé donnent les mêmes empreintes BGRA.",
     "controle_prairie": {"poses": 1092, "pixels": 8014537440, "ecarts": 41, "temoins_sensibles": 1092},
     "controle_reflets_ombres": {"poses": 504, "pixels": 3699017280, "ecarts": 29},
-    "controle_pixels": "Seuil strict de zéro non atteint sur cette série. 83 écarts de prairie au redémarrage du témoin 0.2.5. Des écarts apparaissent aussi entre dessins identiques sans changer les parcelles. Le nombre varie entre les essais.",
+    "controle_pixels": "Seuil strict de zéro non atteint sur cette série. Le témoin avec les en-têtes de la 0.2.5 (e52544c6) donne 115 écarts de prairie. Le relevé de 83 écarts utilisait les en-têtes de la 0.2.6. Des écarts apparaissent aussi entre dessins identiques sans changer les parcelles. Le nombre varie entre les essais.",
     "modes": ["course", "chrono", "championnat", "route sans fin", "écran partagé", "salon par relais"],
     "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. La cadence en Max sous la pluie varie avec la charge. Signature ad hoc."
   },
