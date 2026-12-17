@@ -171,7 +171,7 @@
         }else if(page==Parcours){
             cartes.push_back(diorama.dessiner(rendu.gpu,circuits,numero,W,H));
         }else if(pageSpeciale(page)){
-            Peintre p(rendu.gpu,e,1512,950);
+            Peintre p(rendu.gpu,CadreMenu(W,H));
             auto liste=lignes();
             CommandesMenu m(&p,liste,prefs,ligne,phase==Phase::Pause);
             disposition(m);

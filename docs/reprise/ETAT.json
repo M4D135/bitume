@@ -1372,7 +1372,8 @@
   "reference_macos": {
     "date": "2026-12-17",
     "version_web": "0.2.526",
-    "version_native": "0.2.3",
+    "version_native": "0.2.4",
+    "menus": "Cadrage et pointage communs du 4:3 au 16:9, ruban du sélecteur redessiné. Essais de clic et de glissement à 1920 × 1080 et 3392 × 1908.",
     "sources": "natif/macos/README.md",
     "physique": "p65 à 120 Hz dans JavaScriptCore sur neuf tracés et en Route sans fin avec trafic et stations",
     "image": "Max natif MSAA 4×, PCSS et reflets hybrides. Fenêtre de réflexion conservatrice. Option TAA. Catalogue de 47 réglages par profil de textures.",

@@ -78,6 +78,18 @@ struct Toile {
         return t;
     }
 };
+// Les menus sont dessinés en 1512 × 950. Un seul repère pilote la
+// composition et son inverse pour le pointeur, y compris en points Retina.
+// Au-delà de 16:9 ou en deçà de 4:3, laisser respirer le décor sur les
+// côtés ou en hauteur. La toile couvre toujours le drawable en entier.
+struct CadreMenu {
+    float w,h,sx,sy,gauche,haut;
+    CadreMenu(float largeur,float hauteur):w(largeur),h(hauteur),
+        sx(std::min(w,h*(16.f/9.f))/1512.f),sy(std::min(h,w*.75f)/950.f),
+        gauche((w-1512.f*sx)*.5f),haut((h-950.f*sy)*.5f){}
+    float x(float u)const{return (u-gauche)/sx;}
+    float y(float v)const{return (v-haut)/sy;}
+};
 struct Peintre {
     Toile unique;
     CGContextRef ctx;
@@ -88,6 +100,13 @@ struct Peintre {
         texture=toile.ouvrir(gpu,w,h,e,remplaceTout);ctx=toile.ctx;
         CGContextSaveGState(ctx);
     }
+    Peintre(id<MTLDevice> gpu,const CadreMenu& cadre)
+        :Peintre(gpu,1.f,int(cadre.w),int(cadre.h)){
+        CGContextTranslateCTM(ctx,cadre.gauche,cadre.haut);
+        CGContextScaleCTM(ctx,cadre.sx,cadre.sy);
+        aspect=cadre.sx/cadre.sy;
+    }
+    float aspect=1.f;
     ~Peintre(){CGContextRestoreGState(ctx);}
     void couleur(uint32_t c,float a=1){
         float r=((c>>16)&255)/255.f,g=((c>>8)&255)/255.f,b=(c&255)/255.f;
@@ -157,7 +176,10 @@ struct Peintre {
         auto cs=CGColorSpaceCreateDeviceRGB();
         CGFloat tons[]={.056,.032,.016,a,.056,.032,.016,b};
         auto grad=CGGradientCreateWithColorComponents(cs,tons,nullptr,2);
-        CGContextDrawLinearGradient(ctx,grad,CGPointMake(0,y),CGPointMake(0,z),0);
+        CGGradientDrawingOptions options=0;
+        if(y==0)options|=kCGGradientDrawsBeforeStartLocation;
+        if(z==950)options|=kCGGradientDrawsAfterEndLocation;
+        CGContextDrawLinearGradient(ctx,grad,CGPointMake(0,y),CGPointMake(0,z),options);
         CGGradientRelease(grad);CGColorSpaceRelease(cs);
     }
     void fleche(float x,float y,int sens){
@@ -466,7 +488,7 @@ struct Tableau {
         const auto& piste=liste[choix];
         float e=std::min(W/1512.f,H/950.f);
         if(phase==Phase::Choix){
-            Peintre p(gpu,e,1512,950);
+            Peintre p(gpu,CadreMenu(W,H));
             AccueilFerro(p).peindre(mode,joueurs);
             cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(phase==Phase::Piste){

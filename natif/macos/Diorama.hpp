@@ -202,6 +202,93 @@ private:
         p.cadre(CGRectMake(-3,-8,7,5),2,0xe6b984);p.cadre(CGRectMake(1,-7,3,4),1,0x481e0a);
         CGPathRelease(base);CGPathRelease(piste);CGContextRestoreGState(ctx);
     }
+    static void navigation(Peintre& p,const Plan& plan,const Circuit& c){
+        auto ctx=p.ctx;
+        AccueilFerro metal(p);
+        CGContextSaveGState(ctx);
+        // Les deux flèches restent disponibles aux extrémités du carrousel.
+        // Un reflet sur le coin extérieur distingue leur sens sans les activer.
+        for(float cx:{235.f,1320.f}){
+            int sens=cx<600?-1:1;
+            auto t=CGPathCreateMutable();
+            CGPathMoveToPoint(t,nullptr,cx-37,523);
+            CGPathAddLineToPoint(t,nullptr,cx-25,475);
+            CGPathAddQuadCurveToPoint(t,nullptr,cx-21,456,cx-3,456);
+            CGPathAddLineToPoint(t,nullptr,cx+22,456);
+            CGPathAddQuadCurveToPoint(t,nullptr,cx+43,456,cx+37,476);
+            CGPathAddLineToPoint(t,nullptr,cx+25,522);
+            CGPathAddQuadCurveToPoint(t,nullptr,cx+21,540,cx+4,540);
+            CGPathAddLineToPoint(t,nullptr,cx-22,540);
+            CGPathAddQuadCurveToPoint(t,nullptr,cx-42,540,cx-37,523);
+            CGPathCloseSubpath(t);
+            metal.volume(t,cx,456,84,0,false,false);
+            auto joint=CGPathCreateCopyByStrokingPath(t,nullptr,3,kCGLineCapRound,kCGLineJoinRound,1);
+            metal.reflet(joint,cx+sens*22,536,58,27,.97f);
+            CGPathRelease(joint);CGPathRelease(t);
+            CGContextSetLineCap(ctx,kCGLineCapRound);CGContextSetLineJoin(ctx,kCGLineJoinRound);
+            p.fleche(cx,498,sens);
+        }
+
+        // Deux courbes continues dégagent le bord avant de la miniature.
+        // Les extrémités se prolongent dans les marges des écrans larges.
+        auto bande=CGPathCreateMutable();
+        CGPathMoveToPoint(bande,nullptr,-360,1020);
+        CGPathAddCurveToPoint(bande,nullptr,-93,953,-91,796,147,796);
+        CGPathAddCurveToPoint(bande,nullptr,623,796,1095,841,1536,699);
+        CGPathAddCurveToPoint(bande,nullptr,1675,654,1784,606,1910,540);
+        CGPathAddLineToPoint(bande,nullptr,1910,704);
+        CGPathAddCurveToPoint(bande,nullptr,1684,809,1495,863,1232,887);
+        CGPathAddCurveToPoint(bande,nullptr,853,925,484,888,178,915);
+        CGPathAddCurveToPoint(bande,nullptr,-45,935,-150,1065,-360,1150);
+        CGPathCloseSubpath(bande);
+        CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,0,13);ombre(ctx,21,11,.96f);
+        p.couleur(0x160e0a);CGContextAddPath(ctx,bande);CGContextFillPath(ctx);
+        CGContextRestoreGState(ctx);
+        CGFloat tons[]={.41,.30,.23,1,.265,.204,.172,1,.19,.139,.118,1,.125,.09,.078,1,.29,.21,.17,1};
+        CGFloat stops[]={0,.08,.33,.84,1};
+        metal.fondu(bande,CGPointMake(665,795),CGPointMake(668,912),tons,stops,5);
+        metal.reflet(bande,1404,748,402,149,.29f);
+        metal.reflet(bande,90,798,244,98,.24f);
+        metal.trait(bande,2.2f,0xe6b183,.56f);
+        auto joint=CGPathCreateCopyByStrokingPath(bande,nullptr,3.8,kCGLineCapRound,kCGLineJoinRound,1);
+        metal.reflet(joint,85,799,224,34,.97f);
+        metal.reflet(joint,1405,738,447,76,.94f);
+        metal.reflet(joint,1124,895,268,21,.85f);
+        CGPathRelease(joint);CGPathRelease(bande);
+
+        auto retour=CGPathCreateMutable();
+        CGPathMoveToPoint(retour,nullptr,-95,982);
+        CGPathAddCurveToPoint(retour,nullptr,4,829,74,813,187,823);
+        CGPathAddCurveToPoint(retour,nullptr,271,831,273,894,391,900);
+        CGPathAddCurveToPoint(retour,nullptr,137,905,46,915,-95,1012);
+        CGPathCloseSubpath(retour);
+        metal.volume(retour,138,818,99,-.09f,false,false);CGPathRelease(retour);
+        p.label("←    Retour",71,881,29,creme,true);
+        const char* criteres[]={"Vitesse","Technique","Relief"};
+        float notes[]={plan.vitesse/78,plan.virages*240/c.longueur,plan.altitude/58};
+        for(int i=0;i<3;i++){
+            int score=std::clamp(int(std::lround(5*notes[i])),1,5);
+            CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,378+i*254,845-i*i*1.6f);
+            CGContextRotateCTM(ctx,-.013f*i*i);
+            if(i){
+                p.couleur(0xffc284,.34f);CGContextSetLineWidth(ctx,1.8);
+                CGContextMoveToPoint(ctx,-42,-14);CGContextAddLineToPoint(ctx,-57,29);CGContextStrokePath(ctx);
+            }
+            p.label(criteres[i],0,0,23,creme,true);
+            CGContextConcatCTM(ctx,CGAffineTransformMake(1,0,-.32,1,2,15));
+            for(int j=0;j<5;j++){
+                float x=j*36;
+                p.cadre(CGRectMake(x-1,-1,33,15),4,0x170e09);
+                p.cadre(CGRectMake(x,0,31,11),3,j<score?ocre:0x5a4539);
+                p.cadre(CGRectMake(x+1,0,29,2.5),1,0xffdda1,j<score?.9f:.23f);
+            }
+            CGContextRestoreGState(ctx);
+        }
+        CGContextTranslateCTM(ctx,1320,816);CGContextRotateCTM(ctx,-.12f);
+        p.ruban(-151,-48,324,95,0,true);
+        p.label("Conditions  →",-127,13,36,creme,true,false,266);
+        CGContextRestoreGState(ctx);
+    }
     Carte derniere{};
     float largeur=0,hauteur=0;
     int numero=-1;
@@ -212,7 +299,7 @@ public:
     Carte dessiner(id<MTLDevice> gpu,const std::vector<Circuit>& liste,int choix,float W,float H){
         if(derniere.image&&choix==numero&&largeur==W&&hauteur==H&&derniere.image.device==gpu)return derniere;
         ramure();
-        float e=std::min(W/1512.f,H/950.f);Peintre p(gpu,e,1512,950);auto ctx=p.ctx;
+        Peintre p(gpu,CadreMenu(W,H));auto ctx=p.ctx;
         const auto& c=liste.at(choix);int n=int(liste.size());
         const auto& g=liste[(choix+n-1)%n];const auto& d=liste[(choix+1)%n];
         Plan plan(c);
@@ -247,20 +334,7 @@ public:
             p.ruban(x[i],y[i],x[i+1]-x[i],69,pente[i],i==0,false);
             p.label(labels[i],x[i]+25,y[i]+46+pente[i]*.5f,25,creme,true,false,x[i+1]-x[i]-70);
         }
-        for(float cx:{235.f,1320.f}){
-            p.ruban(cx-31,456,85,84,0,false,false);p.fleche(cx,498,cx<600?-1:1);
-        }
-        p.ruban(-30,802,1592,116,14);p.ruban(30,824,285,88,0);
-        p.label("←    Retour",71,881,29,creme,true);
-        p.ruban(1157,764,344,108,32,true);p.label("Conditions  →",1186,853,36,creme,true,false,263);
-        const char* criteres[]={"Vitesse","Technique","Relief"};
-        float notes[]={plan.vitesse/78,plan.virages*240/c.longueur,plan.altitude/58};
-        for(int i=0;i<3;i++){
-            int score=std::clamp(int(std::lround(5*notes[i])),1,5);
-            float pos=378+i*254;
-            p.label(criteres[i],pos,852,23,creme,true);
-            for(int j=0;j<5;j++)p.cadre(CGRectMake(pos+j*36,867,31,11),4,j<score?ocre:0x685448);
-        }
+        navigation(p,plan,c);
         numero=choix;largeur=W;hauteur=H;
         derniere=p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H);
         return derniere;

@@ -1,5 +1,10 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.4 sur macOS
+
+- [Commandes et vérifications](natif/macos/README.md). Cadrage commun aux menus, au pointeur et aux curseurs. Tests du carrousel, des quatre onglets et du glissement en 16:9. Le bas de l’écran Circuit reprend le profil courbe et les reflets de l’accueil.
+- Sur le M5 en 0.2.3, un tour sous la pluie à douze en Max 3 420 × 2 146 MSAA 4× donne 75,69 i/s hors écran, contre 68,93 en 0.2.2. Les 60 retours consécutifs les plus lents prennent 1,115 s à partir de 156,58 s sur les Longues Ombres. Le passage est à reprendre sur écran actif. La 0.2.4 ne modifie ni les shaders ni la simulation.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.3 sur macOS
 
 - [Construire, jouer et vérifier](natif/macos/README.md). PhysX p65 à 120 Hz sur la Route sans fin. Les stations, le trafic, les collisions, les alertes d’autonomie et le service suivent la fenêtre du parcours. Les anciens records de distance sont conservés à part.

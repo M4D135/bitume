@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.3
+# BITUME sur macOS 0.2.4
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -15,6 +15,8 @@ open "$BUILD/BITUME.app"
 Le script accepte `--sans-export` en deuxième argument après une modification des seules sources natives ou de Piste.metal et Composition.metal. Relancer la construction complète si un module JS ou le format des ressources a changé. La signature locale ad hoc autorise le JIT pour JavaScriptCore. Les licences du runtime PhysX accompagnent le programme. La signature Developer ID et la notarisation Apple restent à préparer.
 
 ## Jouer
+
+Les menus utilisent toute la fenêtre du 4:3 au 16:9. En dehors de cet intervalle, les commandes restent centrées et les dégradés couvrent le reste de la fenêtre. Un même repère sert aux graphismes, aux clics et au glissement des curseurs. Les contrôles automatisés vérifient les bords des flèches du carrousel et les onglets à 1 920 × 1 080 et 3 392 × 1 908. Le rendu de la course reste indépendant du cadrage des menus.
 
 Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le circuit puis les conditions. La touche **D** lance directement la configuration courante. Sur les boucles, choisir un, deux, trois ou cinq tours. La Corniche se dispute de point à point. En course locale, la perte du focus met le jeu en pause.
 

@@ -474,8 +474,8 @@ struct CommandesMenu {
                         CGContextStrokeEllipseInRect(c,CGRectMake(cx-90,cy-12,180,31));
                     }
                     CGContextRestoreGState(c);
-                    CGContextSaveGState(c);CGContextTranslateCTM(c,cx,cy+5);CGContextScaleCTM(c,1,-1);
-                    float h=choix?221:199;
+                    CGContextSaveGState(c);CGContextTranslateCTM(c,cx,cy+5);CGContextScaleCTM(c,1/p->aspect,-1);
+                    float h=(choix?221.f:199.f)*std::min(1.f,p->aspect);
                     CGContextDrawImage(c,CGRectMake(-h*.414,0,h*.828,h),roues.images[k]);
                     CGContextRestoreGState(c);
                     if(choix)touche(cx-91,cy+15,184,47,true);

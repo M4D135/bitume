@@ -101,8 +101,7 @@ inline const char* titre(Page page){
 }
 inline constexpr int debutListe=176,pasListe=73;
 inline Carte panneau(id<MTLDevice> gpu,Page page,const Lignes& liste,int ligne,float W,float H,const std::string& note){
-    float e=std::min(W/1512.f,H/950.f);
-    Peintre p(gpu,e,1512,950);
+    Peintre p(gpu,CadreMenu(W,H));
     p.voile(0,220,.72f,.0f);p.voile(664,950,0,.84f);
     p.label("BITUME",54,61,36,creme,true);
     p.label(titre(page),59,135,54,creme,true,false,712);

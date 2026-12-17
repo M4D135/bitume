@@ -148,6 +148,33 @@ int main(int argc,char** argv){
     verifier(AccueilFerro::cible(416,335)==4&&AccueilFerro::cible(391,488)==5&&
         AccueilFerro::cible(371,636)==6&&AccueilFerro::cible(438,640)==-1,"Bords des trois lames d’accueil");
     j.clic(540,1330,3024,1900);verifier(j.page==Reglages,"Réglages depuis la lame en Retina");appuyer(53);
+    // En 16:9, viser les pixels réellement occupés par les menus. Le test
+    // calcule ses cibles sans réutiliser la transformation du jeu.
+    constexpr float ecrans[][2]={{3392,1908},{1920,1080}};
+    for(const auto& [largeur,hauteur]:ecrans){
+        auto x=[&](float u){return std::round(u*largeur/1512.f);};
+        auto y=[&](float v){return std::round(v*hauteur/950.f);};
+        auto clic=[&](float u,float v){j.clic(x(u),y(v),largeur,hauteur);};
+        clic(416,335);verifier(j.page==Parcours&&j.numero==0,"Solo en 16:9");
+        // À 3 unités du bord, l'ancien cadrage acceptait le clic extérieur
+        // et rejetait le clic intérieur, sur les deux flèches.
+        clic(1266,498);verifier(j.numero==0,"Hors de la flèche droite en 16:9");
+        clic(1368,498);verifier(j.numero==1,"Bord de la flèche droite en 16:9");
+        clic(289,498);verifier(j.numero==1,"Hors de la flèche gauche en 16:9");
+        clic(187,498);verifier(j.numero==0,"Bord de la flèche gauche en 16:9");
+        clic(35,880);verifier(j.page==Accueil,"Retour en bord d’écran en 16:9");
+        clic(270,665);verifier(j.page==Reglages,"Réglages en 16:9");
+        clic(475,121);verifier(j.page==ImagePage,"Onglet image en 16:9");
+        clic(1018,114);verifier(j.page==SonPage,"Onglet son en 16:9");
+        clic(1256,121);verifier(j.page==CommandesPage,"Onglet commandes en 16:9");
+        clic(753,110);verifier(j.page==Reglages,"Onglet pilotage en 16:9");
+        clic(524,552);verifier(j.prefs.champ==58,"Prise de la poignée en 16:9");
+        j.glisser(x(567),y(552),largeur,hauteur);
+        verifier(j.prefs.champ==64,"Glissement de six crans en 16:9");
+        j.glisser(x(524),y(552),largeur,hauteur);j.relacher();
+        verifier(j.prefs.champ==58,"Retour à la valeur initiale en 16:9");
+        clic(35,890);verifier(j.page==Accueil,"Retour des réglages en 16:9");
+    }
     appuyer(36);image("parcours");
     {
         auto sol=j.rendu.decor.sommets;

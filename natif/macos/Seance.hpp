@@ -547,9 +547,8 @@ struct Jeu {
         if(enregistrerAuRelachement){enregistrerAuRelachement=false;enregistrerOptions();}
     }
     void glisser(float x,float,float largeur,float hauteur){
-        float e=std::min(largeur/1512.f,hauteur/950.f);
-        if(e<=0||ligneGlissee<0||ligneGlissee!=ligne||reprise.active)return;
-        float pos=(x-largeur*.5f)/e+756.f-ecartPrise;
+        if(largeur<=0||hauteur<=0||ligneGlissee<0||ligneGlissee!=ligne||reprise.active)return;
+        float pos=CadreMenu(largeur,hauteur).x(x)-ecartPrise;
         int n=int(std::lround(crans*std::clamp((pos-debutGlisse)/largeurGlisse,0.f,1.f)));
         if(n==valeurGlissee)return;
         action(n-valeurGlissee);
@@ -584,9 +583,9 @@ struct Jeu {
     }
     void clic(float x,float y,float largeur,float hauteur){
         relacher();
-        float e=std::min(largeur/1512.f,hauteur/950.f);
-        if(e<=0)return;
-        x=(x-largeur*.5f)/e+756.f;y=(y-hauteur*.5f)/e+475.f;
+        if(largeur<=0||hauteur<=0)return;
+        CadreMenu cadre(largeur,hauteur);
+        x=cadre.x(x);y=cadre.y(y);
         if(phase==Phase::Piste||calculClassement)return;
         if(reprise.active){reprise.active=false;sale=true;return;}
         if(page==Parcours){
