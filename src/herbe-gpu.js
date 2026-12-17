@@ -2,9 +2,14 @@
    La surface découpée du décor fait autorité : même point d'échantillonnage sur CPU et GPU. */
 (function (B) {
   'use strict';
-  // Mission du 6 décembre 2026 : le tore passe à 512 × 512 cases (230 m) pour que la bande lointaine
-  // de Fine atteigne 110 m sans que le repli toroïdal du shader ne lise une mauvaise case.
-  const N = 512, MASQUE = N - 1, TUILES = (N >> 3) * (N >> 3), PAS = .45;
+  // 640 cellules couvrent 288 m. La fenêtre active laisse une tuile
+  // de garde de chaque côté, y compris au raccord des coordonnées négatives.
+  const N = 640, COTE = N >> 3, TUILES = COTE * COTE, PAS = .45;
+  const replier = (x, n) => { const r = x % n; return r < 0 ? r + n : r; };
+  const idTuile = (x,z) => replier(z,COTE)*COTE+replier(x,COTE);
+  // 13 m/image (324 km/h à 7 i/s) / 67 m < 0,195. Une lame a la
+  // même largeur à une position donnée, à l'arrêt comme après un à-coup.
+  const TRANSITION = 67, BORD_LARGE = 12;
   function graine(x, z) {
     let h = Math.imul(x, 0x9e3779b1) ^ Math.imul(z, 0x85ebca77);
     h = Math.imul(h ^ h >>> 16, 0x7feb352d);
@@ -33,11 +38,11 @@
   const BANDES = [0, 1, 3, 4];
   const RANGS_BRINS = [[0, 1, 2, 3], [4, 5, 6, 7], [6, 7, 8, 9], [7, 8, 9, 9]];
   const poidsBrins = rangs => 'vec4f(' + rangs.map(k => (RAYONS_BRINS[k] / RAYONS_BRINS[rangs[0]]).toFixed(7)).join(',') + ')';
-  // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (65 × 65, calculé une fois) :
-  // la spire couvre tout le tore de 512 cases pour qu'aucune tuile ne garde l'ancien décor après une bascule.
+  // Tuiles 8 × 8 autour de celle de l'œil, de la plus proche à la plus lointaine (81 × 81, calculé une fois) :
+  // la spire couvre tout le tore pour qu'aucune tuile ne garde l'ancien décor après une bascule.
   const SPIRALE = (() => {
     const t = [];
-    for (let dz = -32; dz <= 32; dz++) for (let dx = -32; dx <= 32; dx++) t.push([dx, dz, dx * dx + dz * dz]);
+    for (let dz = -COTE/2; dz <= COTE/2; dz++) for (let dx = -COTE/2; dx <= COTE/2; dx++) t.push([dx, dz, dx * dx + dz * dz]);
     t.sort((p, q) => p[2] - q[2] || p[1] - q[1] || p[0] - q[0]);
     const s = new Int8Array(2 * t.length);
     t.forEach((p, i) => { s[2 * i] = p[0]; s[2 * i + 1] = p[1]; });
@@ -54,9 +59,7 @@
     const marque = new Uint8Array(TUILES), ordre = new Int8Array(4), score = new Float64Array(4);
     const ext = new Float64Array(4), etendue = new Int32Array(4), cible = new Int32Array(4), plancher = new Int32Array(4);
     let generation = 0, aRafraichir = false;
-    // Portée du rectangle en cases par côté : 128 (57,6 m) en Légère et Moyenne comme autrefois ; Fine et Extra
-    // montent à 240 (108 m) pour que le tapis de 110 m ait des cases sous les pieds. La moitié du tore (128 m)
-    // n'est jamais franchie : le repli toroïdal du shader ne servirait qu'au-delà, hors de toute bande.
+    // Légère et Moyenne conservent 57,6 m de chaque côté.
     let limite = 128, avance = 0;
     // L'eau littorale peut avoir une découpe supplémentaire hors des triangles :
     // dans ce cas garder la racine au point précisément interrogé.
@@ -65,15 +68,15 @@
     let echantillons = 0;
     function remplir(x0, z0, x1, z1) {
       for (let x = x0; x < x1;) {
-        const px = x & MASQUE, w = Math.min(x1 - x, N - px);
+        const px = replier(x,N), w = Math.min(x1 - x, N - px);
         for (let z = z0; z < z1;) {
-          const pz = z & MASQUE, h = Math.min(z1 - z, N - pz, Math.floor(4096 / w));
+          const pz = replier(z,N), h = Math.min(z1 - z, N - pz, Math.floor(4096 / w));
           let i = 0;
           for (let b = z; b < z + h; b++) for (let a = x; a < x + w; a++, i += 8) {
             const g = graine(a, b);
             const X = (a + ((g & 255) + .5) / 256) * PAS, Z = (b + (((g >>> 8) & 255) + .5) / 256) * PAS;
             const s = decor.surfaceHerbe(X, Z, sonde);
-            const cellule = (b & MASQUE) * N + (a & MASQUE), tuile = ((b & MASQUE) >> 3) * (N >> 3) + ((a & MASQUE) >> 3);
+            const u = px + (a-x), v = pz + (b-z), cellule = v*N+u, tuile = (v>>3)*COTE+(u>>3);
             comptes[tuile] -= occupe[cellule]; occupe[cellule] = 0;
             if (!s) { tampon[i + 7] = 0; continue; }
             tampon[i] = s.y; tampon[i + 1] = s.normal[0]; tampon[i + 2] = s.rayonPied || 0; tampon[i + 3] = s.normal[2];
@@ -152,15 +155,13 @@
         viser(rayon(aire2, budget - depense));
         for (let k = 0; k < 4; k++) cible[k] = Math.min(limite, Math.max(cible[k], plancher[k]));
       }
-      // La première vue de course est semée sous le voile de chargement.
-      // Les 40 cases du fondu de bord entourent tout le champ, y compris
-      // derrière l’œil. Sans cette marge, les brins proches s’épaississent
-      // même à l’arrêt. Conserver cette couverture en tournant la caméra.
+      // Amorcer tout le champ avant sa première présentation. La marge
+      // absorbe le fondu de bord et les décalages de pied dans la tuile.
       if (champComplet && limite > 128) {
-        cone(ax, az, Math.min(1.45, Math.max(.5, demi + .09)));
-        const rayonBrins = Math.ceil(RAYONS_BRINS[0] * .215 / PAS) + 1;
+        cone(ax, az, Math.min(Math.PI/2, Math.max(.5, demi + .12)));
+        const rayonBrins = Math.ceil((.60*RAYONS_BRINS[0]*.215+TRANSITION)/PAS);
         for (let k = 0; k < 4; k++)
-          cible[k] = Math.max(cible[k], Math.min(limite, Math.ceil(ext[k] * rayonBrins) + BORD_FONDU + 1));
+          cible[k] = Math.max(cible[k], BORD_FONDU, Math.min(limite, Math.ceil(ext[k]*rayonBrins)+BORD_LARGE+4));
       }
       // côtés dans l'ordre du regard ; chacun s'étend sur la largeur déjà atteinte par les précédents
       score[0] = -ax; score[1] = -az; score[2] = ax; score[3] = az;
@@ -188,7 +189,7 @@
       const na = Math.hypot(ax, az), dirige = na > 1e-6;
       for (let passe = 0; passe < 2; passe++) {
         for (let i = 0; i < SPIRALE.length; i += 2) {
-          const X = tx + SPIRALE[i], Z = tz + SPIRALE[i + 1], k = (Z & 63) * 64 + (X & 63);
+          const X = tx + SPIRALE[i], Z = tz + SPIRALE[i + 1], k = idTuile(X,Z);
           if (marque[k] === generation) continue;
           if (Math.max(8 * X, r0) >= Math.min(8 * X + 8, r2) || Math.max(8 * Z, r1) >= Math.min(8 * Z + 8, r3)) continue;
           if (passe === 0 && dirige) {
@@ -197,7 +198,7 @@
           }
           if (budget <= 0) return;
           for (let j = -1; j <= 1; j++) for (let h = -1; h <= 1; h++) {
-            const X2 = X + 64 * h, Z2 = Z + 64 * j;
+            const X2 = X + COTE * h, Z2 = Z + COTE * j;
             const x0 = Math.max(8 * X2, r0), x1 = Math.min(8 * X2 + 8, r2), z0 = Math.max(8 * Z2, r1), z1 = Math.min(8 * Z2 + 8, r3);
             if (x0 >= x1 || z0 >= z1) continue;
             remplir(x0, z0, x1, z1); budget -= (x1 - x0) * (z1 - z0);
@@ -212,8 +213,9 @@
     // `d2out` (facultatif) reçoit le carré de la distance tuile/œil de chaque entrée, pour le tri fovéal de
     // gpuColor ; `grand` (facultatif) porte la bande du tapis à 512 cases (110 m) en Fine et Extra.
     const etendueBrins = new Int32Array(4);
-    // 0.2.511 : rayon d'une bande dont le fondu s'étend de `pas` mètres au-delà de 60 % de la portée (même règle que le WGSL).
-    const etendre = (portee, pas) => Math.max(portee, .6 * portee + pas);
+    // Majorant du plateau WGSL puis de sa transition, par bande.
+    const etendre = (portee, pas) => pas === TRANSITION
+      ? Math.max(29.6, .6*portee) + TRANSITION : Math.max(portee, .6*portee + pas);
     function visibles(v, ultra, liste, d2out, grand, densite = 1, fonduPas = 0) {
       const m=v.vp, ex=v.oeil[0], ez=v.oeil[2];
       let n=0;
@@ -223,7 +225,7 @@
       portees[0] = f0;
       for (let b = 1; b < nBandes; b++) portees[b] = Math.round(RAYONS_BRINS[RANGS_BRINS[b][0]] * densite);
       for(let z=rect[1]>>3;z<=(rect[3]-1)>>3;z++) for(let x=rect[0]>>3;x<=(rect[2]-1)>>3;x++){
-        const k=(z&63)*64+(x&63);
+        const k=idTuile(x,z);
         if (!comptes[k]) continue;
         const X=(8*x+4)*PAS, Z=(8*z+4)*PAS, Y=(bas[k]+haut[k])*.5;
         const dx=Math.max(0,Math.abs(X-ex)-2.2), dz=Math.max(0,Math.abs(Z-ez)-2.2), d2=dx*dx+dz*dz;
@@ -263,8 +265,8 @@
       aRafraichir = true;
     }
     return { maj, visibles, reinitialiser, changer,
-      // Fenêtre de cases de chaque côté de l'œil (128 = 57,6 m autrefois ; 240 = 108 m en Fine et Extra).
-      fixerPortee(n) { limite = Math.max(16, Math.min(248, n | 0)); },
+      // Une tuile de garde sépare les deux extrémités de la fenêtre.
+      fixerPortee(n) { limite = Math.max(16, Math.min(N/2-8, n | 0)); },
       get echantillons() { return echantillons; },
       get enRafraichissement() { return aRafraichir; } };
   }
@@ -326,7 +328,8 @@ fn preparerLame(id:u32)->Lame {
   let cell=tuile.xy+vec2i(i32(cellIdx&7u),i32(cellIdx>>3u));
   var vide:Lame;
   if(any(cell<vec2i(u.rect.xy))||any(cell>=vec2i(u.rect.zw))){return vide;}
-  let phys=(cell&vec2i(511))*vec2i(2,1);
+  let reste=cell%vec2i(${N});
+  let phys=select(reste,reste+vec2i(${N}),reste<vec2i(0))*vec2i(2,1);
   let teinte=textureLoad(sol,phys+vec2i(1,0),0);
   if(teinte.w<=.001){return vide;}
   let rnd=alea(hash(cell+vec2i(feuille*139+17,43+sousBrin*67)));
@@ -348,44 +351,20 @@ fn preparerLame(id:u32)->Lame {
   let portee=f32(taille)*.215*poids[sousBrin]*(.90+.10*rnd.x);
   let bordCarte=min(vec2f(cell)+.5-u.rect.xy,u.rect.zw-vec2f(cell)-.5);
   let fonduCarte=smoothstep(0.,u.ecran.w,min(bordCarte.x,bordCarte.y));
-  // 0.2.511 : à basse cadence et grande vitesse, la voiture franchissait le fondu d'un sous-brin (40 % de sa portée,
-  // 5 m pour les plus denses en Extra) en une seule image : des brins surgissaient à quelques mètres. Le fondu s'étend
-  // alors au-delà de la portée sur quatre pas d'image (u.pas.x), sans se refermer brusquement au freinage.
-  // Décaler les pointes longues vers le lointain, sans déplacer le seuil
-  // de pleine largeur ni dépasser la couverture de leur bande (etendre).
-  // La graine de hauteur reste attachée au pied, même au freinage.
-  // La liste CPU et toutes les lames partagent la même avancée effective.
-  // Retirer le retard avant le max évite de rétracter les longs brins.
-  let plage=max(u.pas.x,u.pas.z)-u.pas.w;
-  let debut=max(portee,.60*portee+plage);
-  let limite=f32(taille)*.215;
-  let entree=mix(debut,max(limite,.60*limite+plage),u.pas.y*(.98+.02*rnd.y));
-  var largeurVue=1.-smoothstep(.60*portee,entree,dist);
+  var largeurVue=0.;
   if(u.pas.y>.5){
-    // Le premier plan reste plein à 22 m. Sur les petites portées, avancer le
-    // plateau de pleine largeur d'une fraction du pas de référence (6 m).
-    // Une rampe uniforme répartit alors la variation sur toute la distance.
+    // Même plateau plein que le profil de proximité, sans changement
+    // de courbe ni de portée au passage de 60 à 7 images/s.
     let pleine=max(22.,.60*portee);
-    let proche=.95-.125*(pleine-22.);
-    let plateau=pleine+6.*max(0.,proche);
-    largeurVue=1.-clamp((dist-plateau)/(entree-plateau),0.,1.);
-
-    // Entre 6,6 et 7,5 m par image, rejoindre la courbe de forte charge.
-    // La condition est uniforme. Les 16 derniers mètres restent réservés
-    // à la pointe quand un seul pas peut atteindre 12,86 m à 324 km/h.
-    if(u.pas.x>26.4){
-      let r=dist-pleine;
-      let corps=entree-pleine-16.;
-      let pointe=clamp((r-corps)/16.,0.,1.);
-      let q=clamp(r/corps,0.,1.);
-      let ease=max(.54,proche)*clamp((40.-corps)/16.,0.,1.);
-      let ratio=mix(.35,.245,clamp((plage-36.)/12.,0.,1.));
-      let charge=mix(1.-mix(q,q*q*(1.5-.5*q),ease),1.-pointe,ratio);
-      largeurVue=mix(largeurVue,charge,clamp((u.pas.x-26.4)/3.6,0.,1.));
-    }
+    let plateau=pleine+6.*max(0.,.95-.125*(pleine-22.));
+    largeurVue=1.-clamp((dist-plateau)/u.pas.x,0.,1.);
+  }else{
+    largeurVue=1.-smoothstep(.60*portee,max(portee,.60*portee+u.pas.x),dist);
   }
   let fade=largeurVue*smoothstep(.0,.32,teinte.w)*fonduCarte;
-  if(fade<.001){return vide;}
+  // Éliminer les faibles produits de largeur et de densité réintroduirait un seuil brutal
+  // pour les touffes clairsemées. Seule une largeur nulle est invisible.
+  if(fade<=0.){return vide;}
   let proj=u.vp*vec4f(racine,1.);
   if(proj.w<-.7 || any(abs(proj.xy)>vec2f(proj.w+.85))){return vide;}
   let groupe=colonie(xz); let angle=6.283185*rnd.x;
@@ -477,7 +456,7 @@ fn sommet(vi:u32,lame:Lame)->V {
   // large de 72°) n'est privée de sa couche, quel que soit le budget — c'est la ligne de pop du 6 décembre que
   // cette garantie supprime. Exportée pour les tests.
   const BACS = 33, PAS_BAC2 = 512, NEAR2 = 35*35, GARDE = 900, COS_GARDE = .30;
-  const tri = {compte:new Int32Array(BACS), debut:new Int32Array(BACS), ordre:new Int32Array(8192), pris:new Uint8Array(8192)};
+  const tri = {compte:new Int32Array(BACS), debut:new Int32Array(BACS), ordre:new Int32Array(TUILES*4), pris:new Uint8Array(TUILES*4)};
   function selectionner(liste, d2, mots, max, sortie, ox, oz, gx, gz, cosF3, cosF4, ultra) {
     const n = mots >> 2;
     if (!n) return 0;
@@ -533,18 +512,15 @@ fn sommet(vi:u32,lame:Lame)->V {
 
   function creer(rendu, decor) {
     const {device, format, depthFormat} = rendu.gpu;
-    // Herbier 1024 × 512 texels (8 Mio) : deux texels par case, tore de 512 × 512 cases.
-    const texture = device.createTexture({label:'Herbier toroïdal', size:[1024,512], format:'rgba32float',
+    // Deux texels par case, 12,5 Mio au total.
+    const texture = device.createTexture({label:'Herbier toroïdal', size:[N*2,N], format:'rgba32float',
       usage:GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST});
     const vueSol = texture.createView(), u = new Float32Array(64 + 16 * 8 + 4);
     const uniform = device.createBuffer({size:u.byteLength, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-    // Carrés englobants des disques de bandes + une tuile de marge de chaque côté, au maximum du tore de 512 :
-    // 64 × 64 tuiles de tapis (fenêtre de 240 cases par côté), 20 × 20 par bande intermédiaire, 12 × 12 par bande
-    // courte. 8 192 descripteurs couvrent le pire cas (5 600 tuiles en Extra) sans allocation par image.
-    // Une case du tore contient une tuile monde de huit cellules. La fenêtre active
-    // est plus petite que le tore. Toutes les bandes de brins partagent son masque.
+    // En Max, ne jamais couper arbitrairement une bande entière si le
+    // cône s'élargit. La liste peut contenir les quatre couches du tore.
     const sillagesTuiles = new Uint16Array(TUILES);
-    const CAPACITE = 8192;
+    const CAPACITE = TUILES*4;
     const liste = new Int32Array(4*CAPACITE);
     // Second tableau préalloué : la sélection fovéal se fait sans aucune allocation par image, à coût
     // d'enveloppe strictement constant. `dists` garde le carré de la distance de chaque descripteur.
@@ -570,12 +546,7 @@ fn sommet(vi:u32,lame:Lame)->V {
     }
     let publicFx, sources, meteo, parPied, ombre, groupe, regard, enCockpit, grand, extra, champComplet;
     const compte = {}, mesure = {images:0,candidats:0,totalCandidats:0,picCandidats:0,echantillons:0};
-    // Un creux isolé de cadence ne doit pas refermer le fondu pendant
-    // les images rapides qui suivent. Mémoriser le plus grand pas récent.
-    const pas = {pointe:0, garde:0, retard:0, temps:undefined, x:undefined, z:undefined};
-    // Dès que le pas dépasse 6 m, ouvrir jusqu'à 7 m de marge avant
-    // la prochaine image lente. Les pas de 15 à 60 i/s gardent 36 m.
-    const reserveFondu = pointe => 36 + 7 * Math.min(1, Math.max(0, pointe - 6));
+    const pas = {pointe:0, temps:undefined, x:undefined, z:undefined};
     function semer(v) {
       // demi-angle horizontal de l'image : la prairie grandit d'abord dans ce que la caméra voit
       const r = map.maj(v.oeil[0],v.oeil[2],v.avant ? v.avant[0] : 0,v.avant ? v.avant[2] : 0,
@@ -583,47 +554,16 @@ fn sommet(vi:u32,lame:Lame)->V {
       // En Extra, conserver la densité et la portée des touffes sur les
       // accotements, y compris en périphérie et à la sortie d'un virage.
       const densite = extra ? 2 : grand ? 1.70 : Math.max(0, Math.min(1, B.budgetTriangles?.densiteContinue?.() ?? 1));
-      // À 324 km/h et 7 i/s, deux images peuvent être séparées de 12,86 m.
-      // 36 m réservent une entrée progressive, sans déplacer la pleine largeur.
-      let reserve = grand ? reserveFondu(pas.pointe) : 0;
-      if (v.temps !== pas.temps) {
-        const precedente = Math.max(reserve, 4 * pas.pointe);
-        const d = pas.x === undefined ? 0 : Math.hypot(v.oeil[0] - pas.x, v.oeil[2] - pas.z);
-        // À la décélération, le bord recule de 50 cm au plus par image
-        // et de la moitié du trajet au plus. À l'arrêt, il reste fixe.
-        // Un saut de caméra réinitialise la mesure.
-        // Quand la cadence oscille, conserver le plus grand pas durant
-        // les huit images suivantes au lieu de rouvrir le champ à chaque
-        // à-coup. En Max le fondu peut atteindre 48 m (4 pas de 12 m).
-        pas.garde = extra && d < 30 ? (d >= pas.pointe && d > 6 ? 8 : Math.max(0, pas.garde - 1)) : 0;
-        pas.pointe = d >= 30 ? 0 : Math.max(Math.min(d, extra ? 12 : 10),
-          pas.pointe - (pas.garde ? 0 : Math.min(1, d) * .125));
-        // À 7 i/s constants, retrancher le trajet à 12,86 m ne laissait
-        // que 3 mm par image pour rattraper 12 m. Répartir le rattrapage
-        // sur le trajet suivant, avec au moins 50 cm si le pas est long.
-        if (grand) reserve = reserveFondu(pas.pointe);
-        const plage = Math.max(reserve, 4 * pas.pointe);
-        // L'ouverture de la réserve ne doit pas ajouter 4,2 m au pas
-        // de 6,6 m. La lisser de 50 cm par image jusqu'à ce pas,
-        // sans changer la cible ni le rattrapage à 324 km/h et 7 i/s.
-        const rattrapage = Math.min(6, d, Math.max(.5, 13.85 - d), Math.max(.5, d - 6.1));
-        pas.retard = grand && d < 30 ? Math.max(0, plage - (precedente - pas.retard) - rattrapage) : 0;
-        pas.x = v.oeil[0]; pas.z = v.oeil[2]; pas.temps = v.temps;
+      // Seuls les petits profils adaptent encore leur portée au déplacement.
+      if (!grand && v.temps !== pas.temps) {
+        const d = pas.x === undefined ? 0 : Math.hypot(v.oeil[0]-pas.x,v.oeil[2]-pas.z);
+        pas.pointe = d>=30 ? 0 : Math.max(Math.min(d,10),pas.pointe-Math.min(1,d)*.125);
+        pas.x=v.oeil[0]; pas.z=v.oeil[2]; pas.temps=v.temps;
       }
-      // À 324 km/h et 15 images/s on avance de 6 m. En Max réserver
-      // quatre de ces pas dès le départ. Même une alternance 60/15
-      // ne dilate plus tout le champ à chaque image lente.
-      const fonduPas = Math.max(extra ? 24 : grand ? 20 : 0, 4 * pas.pointe);
-      const porteeEffective = Math.max(fonduPas, reserve) - pas.retard;
-      let mots=map.visibles(v,parPied===3,liste,dists,grand,densite,porteeEffective);
-      // Rendu fovéal de la prairie (mission du 6 décembre 2026) : tapis continu trié du plus proche au plus
-      // lointain, surdensité dans le cône du pilote ensuite ; aucune tuile à moins de 35 m devant la caméra
-      // n'est privée de sa couche. Fenêtre de 240 cases (108 m) sous les pieds. Budget ×10 : 4 200 tuiles
-      // en Fine, 5 600 en Extra, trois sous-brins par pied. Le gouverneur de triangles (budget-triangles.js)
-      // module ce plafond en continu selon la position : jamais sous la moitié, au plus quart supérieur,
-      // par pas de 1/16, sans pop.
+      const fonduPas = grand ? TRANSITION : 4*pas.pointe;
+      let mots=map.visibles(v,parPied===3,liste,dists,grand,densite,fonduPas);
       const gouv = B.budgetTriangles;
-      const maxTuiles=Math.max(24,Math.round((grand?(extra?5600:4200):148)*(gouv&&!extra?gouv.facteur():1)));
+      const maxTuiles=extra ? CAPACITE : Math.max(24,Math.round((grand?4200:148)*(gouv?gouv.facteur():1)));
       // La caméra a déjà éliminé les tuiles hors champ. En virage le
       // regard vise la corde, et non le bord extérieur encore à l'écran.
       // N'arbitrer entre les deux que si le budget exige une sélection.
@@ -659,17 +599,17 @@ fn sommet(vi:u32,lame:Lame)->V {
         const x1=Math.min((r[2]-1)>>3,Math.floor((Math.max(x,finX)+rayon)/pasTuile));
         const z1=Math.min((r[3]-1)>>3,Math.floor((Math.max(z,finZ)+rayon)/pasTuile));
         for(let tz=z0;tz<=z1;tz++)for(let tx=x0;tx<=x1;tx++)
-          sillagesTuiles[(tz&63)*64+(tx&63)]|=1<<n;
+          sillagesTuiles[idTuile(tx,tz)]|=1<<n;
         if (++n===16) break;
       }
       if(n)for(let i=0;i<mots;i+=4){
-        const tuile=((liste[i+1]>>3)&63)*64+((liste[i]>>3)&63);
+        const tuile=idTuile(liste[i]>>3,liste[i+1]>>3);
         liste[i+2]|=sillagesTuiles[tuile]<<8;
       }
       device.queue.writeBuffer(tuiles,0,liste,0,mots);
       u[60]=1/Math.max(1,v.largeur); u[61]=1/Math.max(1,v.hauteur);
-      u[62]=rendu.gpu.vignette ?? .59; u[63]=grand?BORD_FONDU:6; // fondu sur les 18 derniers mètres du rectangle en Fine et Extra
-      u[192]=fonduPas; u[193]=grand?1:0; u[194]=reserve; u[195]=pas.retard;
+      u[62]=rendu.gpu.vignette ?? .59; u[63]=grand?BORD_LARGE:6;
+      u[192]=fonduPas; u[193]=grand?1:0;
       device.queue.writeBuffer(uniform,0,u);
       if (ombre!==v.ombre.textureView) {
         ombre=v.ombre.textureView; groupeCalcul=null;
@@ -682,7 +622,9 @@ fn sommet(vi:u32,lame:Lame)->V {
     // seulement si la capacité est dépassée. Les vues sans calcul préalable
     // et les petites prairies utilisent directement le même code de sommet.
     let calcul, tamponBrins, groupeCalcul, groupeDessin, dessin;
-    let capacite=0, prepares=-1;
+    let capacite=0, prepares=-1, direct=false;
+    const plafond = device.limits?.maxStorageBufferBindingSize ?? 134217728;
+    const calculPossible = k => Math.ceil(k/131072)*131072*80<=plafond;
     const dessins = new Map();
     function preparerBrins(encoder,v,k) {
       if(!calcul)calcul=device.createComputePipeline({label:'Semis prairie',layout:'auto',compute:{module,entryPoint:'preparer'}});
@@ -710,14 +652,17 @@ fn sommet(vi:u32,lame:Lame)->V {
     const fx = {
       gpuShadow(pass,v) { return publicFx?.gpuShadow?.(pass,v); },
       gpuPrepare(encoder,v) {
-        prepares=-1;
+        prepares=-1; direct=false;
         if(!grand||!champComplet||!device.createComputePipeline)return;
         prepares=semer(v);
-        if(prepares)preparerBrins(encoder,v,prepares);
+        // En très grand angle, dépasser la limite de liaison du GPU
+        // déclenche le chemin direct, avec exactement les mêmes lames.
+        if(prepares && calculPossible(prepares))preparerBrins(encoder,v,prepares);
+        else if(prepares)direct=true;
       },
       gpuColor(pass,v) {
         const publicVu=publicFx?.gpuColor?.(pass,v);
-        const cache=prepares>=0, k=cache?prepares:semer(v);
+        const cache=prepares>=0&&!direct, k=prepares>=0?prepares:semer(v);
         prepares=-1;
         if(!k)return publicVu;
         pass.setPipeline(cache?dessin:pipeline(v.msaa||1));pass.setBindGroup(0,cache?groupeDessin:groupe);
@@ -727,12 +672,12 @@ fn sommet(vi:u32,lame:Lame)->V {
       }
     };
     const api = { mesure, preparer(pub,s,m,q,reg,cockpit,vueReelle=true) { publicFx=pub; sources=s; meteo=m; parPied=(q==='high'||q==='ultra')?3:2;
-      grand=q==='high'||q==='ultra'; extra=q==='ultra'; champComplet=grand&&vueReelle; map.fixerPortee(grand?240:128); regard=extra?null:reg||null; enCockpit=!!cockpit; return fx; },
+      grand=q==='high'||q==='ultra'; extra=q==='ultra'; champComplet=grand&&vueReelle; map.fixerPortee(grand?N/2-8:128); regard=extra?null:reg||null; enCockpit=!!cockpit; return fx; },
       changerDecor(nd) { if (nd) map.changer(nd); },
       liberer() { tamponBrins?.destroy(); dessins.clear();uniform.destroy(); texture.destroy(); tuiles.destroy(); pipelines.clear(); } };
     // Le compte de descripteurs sélectionnés à la dernière image voyage sur l'API : c'est ce que le
     // gouverneur de triangles (src/jeu.js) pèse à chaque position de la carte.
     return api;
   }
-  B.herbeGPU = {creer,clipmap,selectionner};
+  B.herbeGPU = {creer,clipmap,selectionner,taille:N};
 })(globalThis.BITUME = globalThis.BITUME || {});

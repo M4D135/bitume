@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/herbe-gpu.js';
 
+const cote = BITUME.herbeGPU.taille;
+const adresse = x => ((x % cote) + cote) % cote;
+
 test('en virage, conserver la densité dès que le bord de la tuile entre dans le cône', () => {
   const liste=new Int32Array([16,16,3,74, -24,16,3,74, 16,16,4,56]);
   // Les centres (9,9) et (-9,9) sont hors du cône dirigé vers +X.
@@ -35,15 +38,15 @@ test('clipmap : ancrage sur la surface masquée, bandes sans doublons et cut de 
     }, ecologie:{echantillonner(x,z,h){h.herbe=.75;return h;}}
   };
   const clip=BITUME.herbeGPU.clipmap(decor,(px,pz,w,h,data)=>{
-    assert.ok(px>=0 && pz>=0 && px+w<=512 && pz+h<=512);
+    assert.ok(px>=0 && pz>=0 && px+w<=cote && pz+h<=cote);
     for(let j=0;j<h;j++) for(let i=0;i<w;i++){
       const n=8*(j*w+i);
-      cellules.set((pz+j)*512+px+i,data[n+7]===0?null:data[n]);
+      cellules.set((pz+j)*cote+px+i,data[n+7]===0?null:data[n]);
     }
   });
   function comparer(r) {
     for(let b=r[1];b<r[3];b++) for(let a=r[0];a<r[2];a++){
-      const y=echantillons.get(a+','+b), valeur=cellules.get((b&511)*512+(a&511));
+      const y=echantillons.get(a+','+b), valeur=cellules.get(adresse(b)*cote+adresse(a));
       if(y===null) assert.equal(valeur,null); else assert.ok(Math.abs(valeur-y)<.001);
     }
   }
@@ -157,7 +160,7 @@ test('bascule de décor : la prairie reste, puis se refait du plus proche au plu
   const cellules=new Map();
   const decor=y=>({surfaceHerbe:(x,z,s)=>Object.assign(s,{y,normal:[0,1,0],color:[.2,.4,.2]})});
   const clip=BITUME.herbeGPU.clipmap(decor(0),(px,pz,w,h,data)=>{
-    for(let j=0;j<h;j++) for(let i=0;i<w;i++) cellules.set((pz+j)*512+px+i,data[8*(j*w+i)]);
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++) cellules.set((pz+j)*cote+px+i,data[8*(j*w+i)]);
   });
   let r;
   for(let k=0;k<40;k++) r=clip.maj(10,10,1,0);
@@ -165,7 +168,7 @@ test('bascule de décor : la prairie reste, puis se refait du plus proche au plu
   clip.changer(decor(1));
   r=clip.maj(10,10,1,0);
   assert.deepEqual([...r],avant,'le rectangle a été vidé');
-  const valeur=(a,b)=>cellules.get((b&511)*512+(a&511));
+  const valeur=(a,b)=>cellules.get(adresse(b)*cote+adresse(a));
   const ex=Math.floor(10/.45), ez=Math.floor(10/.45);
   assert.equal(valeur(ex,ez),1,'la tuile de l’œil n’est pas refaite en premier');
   assert.equal(valeur(r[0],r[1]),0,'un coin lointain refait avant les tuiles proches');
@@ -243,6 +246,7 @@ function prairieInstrumentee(qualite, calcul = null) {
     }}
   };
   if (calcul) {
+    device.limits={maxStorageBufferBindingSize:calcul.limite};
     device.createBuffer = ({label,size}) => {
       if (label === 'Brins préparés') calcul.capacites.push(size);
       return {destroy() {}};
@@ -290,6 +294,16 @@ test('Le semis prépare une fois chaque lame puis les six sommets la relisent da
   assert.deepEqual(b.tuiles,direct.tuiles);
 });
 
+test('Une limite de tampon basse conserve les quatre couches via le dessin direct', () => {
+  const calcul={actif:true,etapes:[],capacites:[],limite:1048576};
+  const vue=prairieInstrumentee('ultra',calcul);
+  const a=vue(-1300,null);
+  assert.deepEqual(calcul.etapes,['vs']);
+  assert.deepEqual(calcul.capacites,[]);
+  assert.deepEqual(calcul.dessin,[6,a.descripteurs*256]);
+  assert.deepEqual(a.tuiles,prairieInstrumentee('ultra')(-1300,null).tuiles);
+});
+
 test('Fine : le bord extérieur visible garde toutes ses couches quand le regard tourne et que le budget suffit', () => {
   const image = prairieInstrumentee('high');
   for(let i=0;i<40;i++)image(0,null);
@@ -317,21 +331,6 @@ test('Max : les 16 brins ont toute leur largeur à 24 m, y compris au freinage',
   }
 });
 
-test('Une image lente suivie de pas rapides ne fait pas reculer brutalement le fondu de la prairie', () => {
-  const image = prairieInstrumentee('ultra');
-  for(let i=0;i<12;i++)image(0,null);
-  let x=10;
-  let precedent=image(x,null).fondu;
-  assert.equal(precedent,40);
-  for(const d of [3,3,7.5,3,0,0,.1,3,3,3]) {
-    const courant=image(x+=d,null).fondu;
-    assert.ok(courant<=40 && courant>=precedent-.5*Math.min(1,d)-1e-5);
-    if(!d)assert.equal(courant,precedent);
-    precedent=courant;
-  }
-  assert.equal(image(x+100,null).fondu,24,'réinitialisation à la coupure de caméra en Max');
-});
-
 test('Départ et changement de caméra : les quatre couches couvrent la vue définitive dès sa première image', () => {
   for (const qualite of ['ultra','high']) {
     const image=prairieInstrumentee(qualite);
@@ -354,62 +353,48 @@ test('Départ et changement de caméra : les quatre couches couvrent la vue déf
   }
 });
 
-test('Max à 324 km/h : un passage de 60 à 15 images/s conserve la fenêtre de fondu', () => {
-  const image=prairieInstrumentee('ultra');
-  let x=0;
-  const debut=image(x,null);
-  assert.equal(debut.fondu,24);
-  for(const fps of [60,30,15,20,45,60,15,60,15]) {
-    const courant=image(x+=90/fps,null);
-    assert.equal(courant.fondu,debut.fondu);
-    for(const bande of [0,1,3,4]){
-      const tuile=Math.floor((x+44)/3.6)*8;
-      assert.ok(courant.tuiles.has(tuile+',0,'+bande));
+test('À-coups, freinage et coupures de caméra ne déplacent plus la transition en Fine et Max', () => {
+  for(const qualite of ['ultra','high']){
+    const image=prairieInstrumentee(qualite);
+    let x=0;
+    const origine=image(0,null);
+    assert.ok(origine.fondu>65);
+    for(const d of [13,13,11,0,1.5,6.6,13,4,0,0,-13,-13,1300,-2900]){
+      const v=image(x+=d,null,7);
+      assert.equal(v.fondu,origine.fondu);
+      assert.equal(v.descripteurs,v.tuiles.size);
+      assert.ok(v.rect[2]*.45-x >= .60*512*.215+v.fondu+(v.bord+1)*.45);
     }
   }
-  assert.equal(image(x+=9,null).fondu,36);
-  assert.equal(image(x+=13,null).fondu,48);
-  for (const d of [1,3,6,2,2,5,4]) assert.equal(image(x+=d,null).fondu,48);
-  assert.equal(image(x+=4,null).fondu,47.5);
-  assert.equal(image(x+=100,null).fondu,24);
-  assert.equal(prairieInstrumentee('high')(0,null).fondu,20);
 });
 
-test('À 7 images/s constantes, le fondu rejoint sa portée sans attendre une image rapide', () => {
-  const image=prairieInstrumentee('ultra');
-  let vue=image(0,null), dernier=36;
-  for (let t=0;t<14;t++) {
-    vue=image(vue.x+90/7,null,7);
-    const portee=Math.max(vue.pas.x,vue.pas.z)-vue.pas.w;
-    assert.ok(portee>=dernier && portee<=dernier+1.01,'progression continue à 324 km/h');
-    assert.equal(vue.descripteurs,vue.tuiles.size,'aucune tuile en double');
-    dernier=portee;
+test('Le cône et ses deux bords sont prêts au premier pas de 13 m, à cheval sur le raccord du tore', () => {
+  const clip=BITUME.herbeGPU.clipmap(plat,()=>{});
+  clip.fixerPortee(cote/2-8);
+  let x=-cote*.45,z=cote*.45;
+  for(let k=0;k<36;k++) {
+    const angle=k*.18,dx=Math.cos(angle),dz=Math.sin(angle);
+    const r=clip.maj(x,z,dx,dz,1.14,true,true);
+    for(let i=-16;i<=16;i++) {
+      const t=angle+i*1.14/16;
+      const a=(x+133.05*Math.cos(t))/.45, b=(z+133.05*Math.sin(t))/.45;
+      assert.ok(Math.min(a-r[0],b-r[1],r[2]-a,r[3]-b)>12);
+    }
+    assert.ok(r[2]-r[0]<cote && r[3]-r[1]<cote);
+    x+=dx*13; z+=dz*13;
   }
-  assert.equal(dernier,48);
-  assert.equal(image(vue.x+1300,null).pas.w,0,'aucun retard hérité après un changement de caméra');
 });
 
-test('Max à 204 km/h, une chute de cadence ouvre la réserve par demi-mètre', () => {
-  const image=prairieInstrumentee('ultra');
-  let vue=image(0,null), dernier=36;
-  for (const d of [4,6.6,5.3,6.1,5.9,6.6,6.6,6.6,6.6,6.6,6.6]) {
-    vue=image(vue.x+d,null,204/3.6/d);
-    const portee=Math.max(vue.pas.x,vue.pas.z)-vue.pas.w;
-    assert.ok(portee>=dernier-1e-5 && portee<=dernier+.50001,'ouverture trop rapide de la réserve');
-    dernier=portee;
-  }
-  assert.ok(Math.abs(dernier-40.2)<1e-4,'la réserve finit de s’ouvrir');
-});
-
-test('À 204 et 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la cadence chute à 7 images/s', () => {
+test('À 204 et 324 km/h, chaque lame suivie de 140 à 5 m ne surgit pas quand la cadence chute à 7 images/s', () => {
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   function smoothstep(a,b,x) {
     const t=clamp((x-a)/(b-a),0,1);
     return t*t*(3-2*t);
   }
-  for (const qualite of ['ultra','high']) for (const surcharge of (qualite==='ultra'?[false,true,'fixe','pluie']:[false,true])) {
+  for (const qualite of ['ultra','high']) for (const surcharge of (qualite==='ultra'?[false,true,'fixe','pluie','rupture']:[false,true])) {
     const vitesse = surcharge==='pluie' ? 204/3.6 : 90;
     const cadence = surcharge==='pluie' ? [4.1,6.5,2.7,6.3,6.5,5.7,5.9,6.6].map(d=>vitesse/d)
+      : surcharge==='rupture' ? [13,0,13,13,11,13,2,13].map(d=>vitesse/d)
       : surcharge==='fixe' ? Array(8).fill(7) : surcharge ? [7,30,12,30,7,7,12,30] : [15,60,30,24,15,20,45,60];
     const image=prairieInstrumentee(qualite);
     let avant=image(0,null);
@@ -425,14 +410,14 @@ test('À 204 et 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la ca
     const alea=h=>({x:((h&255)+.5)/256,y:(((h>>>8)&255)+.5)/256});
     for (let t=1;t<=2*cadence.length;t++) {
       const fps=cadence[t%cadence.length], apres=image(avant.x+vitesse/fps,null,fps);
-      const pousse=new Float64Array(16), effectifs=new Uint16Array(16);
-      // Le champ entièrement semé de cette sonde atteint 1 888 tuiles avec
-      // la rampe de 36 m. En surcharge, le plafond précédent reste valable.
-      assert.ok(apres.descripteurs <= (surcharge?2300:1900),qualite+' : trop de tuiles à '+fps+' i/s');
-      for (let i=Math.ceil((apres.x+5)/.45);i<(apres.x+80)/.45;i++) {
+      const pousse=new Float64Array(28), effectifs=new Uint16Array(28);
+      // Quatre disques complets dans un champ horizontal de 90°, marge
+      // d’une tuile comprise. Aucun rabotage lié aux pas précédents.
+      assert.ok(apres.descripteurs<=3400,qualite+' : trop de tuiles à '+fps+' i/s');
+      for (let i=Math.ceil((apres.x+5)/.45);i<(apres.x+140)/.45;i++) {
         const pied=alea(graine(i,0)), x=(i+pied.x)*.45, z=pied.y*.45;
         const precedent=Math.hypot(x-avant.x,1.15,z), d=Math.hypot(x-apres.x,1.15,z);
-        if (d>80) continue;
+        if (d>140) continue;
         for (const [b,bande] of [0,1,3,4].entries()) for (let k=0;k<4;k++) {
           const cle=(i>>3)*8+',0,'+bande;
           const rnd=alea(graine(i+(bande*4+k)*139+17,43+k*67));
@@ -444,12 +429,12 @@ test('À 204 et 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la ca
             return largeur(vue,taille,poids[b],k,rnd,distance,smoothstep(0,vue.bord,bord));
           }
           const av=lire(avant,precedent), ap=lire(apres,d);
-          const tranche=Math.min(15,Math.floor(d/5));
+          const tranche=Math.min(27,Math.floor(d/5));
           pousse[tranche]+=ap-av; effectifs[tranche]++;
           assert.ok(av>=0 && av<=1 && ap>=0 && ap<=1,'largeur relative invalide');
           if (av<.05 && ap>=.35) assert.fail(qualite+' : saut à '+d+' m, '+av+' → '+ap);
-          if (surcharge==='pluie') assert.ok(ap-av<=.20,'hausse de '+(ap-av)+' à '+d+' m');
-          if (d<=22) {
+          assert.ok(Math.abs(ap-av)<=.20,'hausse de '+(ap-av)+' à '+d+' m');
+          if (d<=27.69) {
             assert.ok(ap===1,qualite+' : lame amincie à '+d+' m');
             if(qualite==='ultra')assert.ok(ap-av<=.20,'épaississement brusque au premier plan à '+fps+' i/s, '+d+' m');
           }
@@ -457,9 +442,9 @@ test('À 204 et 324 km/h, une lame suivie de 80 à 5 m ne surgit pas quand la ca
       }
       // Même si chaque lame passe le seuil individuel, une bande entière
       // qui s'élargit simultanément dessine un front visible sur l'accotement.
-      for (let j=1;j<16;j++) {
+      for (let j=1;j<28;j++) {
         const moyenne=pousse[j]/effectifs[j];
-        assert.ok(moyenne <= (surcharge ? .34 : .19),qualite+' : poussée de '+moyenne+' à '+(5*j)+' m');
+        assert.ok(moyenne <= (surcharge ? .20 : .10),qualite+' : poussée de '+moyenne+' à '+(5*j)+' m');
       }
       avant=apres;
     }
