@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.6 sur macOS
+
+- [Commandes et mesures](natif/macos/README.md). Transfert des atlas statiques vers le stockage privé Metal. Sur M5, douze instants du tour sous la pluie à douze en Max 3 420 × 2 146 et MSAA 4× donnent les mêmes empreintes BGRA avec les deux stockages. Sur les 84 paires de commandes GPU mesurées à 155, 156 et 157 s, l’écart médian est de −0,984 ms. Le temps par image reste proche du budget de 16,67 ms avant la présentation.
+- Les cartes des circuits reprennent la ligne et le relief de course. Les arbres portent leur ombre sur la piste. L’accueil anticipe la carte du circuit courant et le sélecteur prépare les deux voisins. Le premier dessin et le défilement très rapide restent les cas coûteux.
+- Le contrôle strict des pixels reste ouvert. Sur une même série en 0.2.6, 14 écarts sur 504 vues de prairie, 27 sur les 588 vues aux limites et 29 sur les 504 vues des ombres et du reflet. En reprenant la 0.2.5 sur le même M5, 61 puis 22 écarts sur les deux lots de prairie. Le nombre de pixels varie selon la série. Sur le Grand Huit à 22,857 m en cockpit, sept pixels du rétroviseur droit changent aussi à parcelles identiques et sans brins. Sur 140 répétitions la profondeur des ombres reste identique. Aucun seuil de comparaison modifié.
+- Refaire un tour présenté sur écran actif pour chaque comparaison. La charge du Mac varie fortement. Les 60 i/s constants, la parité visuelle et le portage complet restent ouverts. Le Web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.5 sur macOS
 
 - [Commandes et mesures](natif/macos/README.md). La file conserve deux commandes en vol et attend brièvement une place avant de renoncer à une image. La sonde relève la cible de chaque balayage et sépare les intervalles longs des absences de présentation.

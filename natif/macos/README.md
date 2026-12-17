@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.5
+# BITUME sur macOS 0.2.6
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -117,6 +117,14 @@ Pour les essais de présentation, la simulation suit l’horodatage cible du lie
 La fenêtre garde au plus deux commandes en vol. Quand les deux sont occupées, elle peut attendre une place jusqu’à la date cible du balayage, dans la limite de trois quarts de période (12,5 ms à 60 Hz). La simulation reste calée sur la date cible. Le journal enregistre celle-ci dans `cible_affichage_s` et le cumul des refus dans `file_pleine_cumul`. Le compteur `file_rattrapee` mesure les places obtenues après attente, avant l’acquisition du drawable.
 
 Les absences au début, à l’intérieur et à la fin de la série ont des compteurs distincts. L’intervalle maximal et les intervalles au-delà de 1,5 période sont calculés entre dates de présentation positives. Pour chaque intervalle long, `vblanks_manques` additionne le nombre estimé de périodes perdues, arrondi à la période la plus proche. Ces intervalles et les refus de file peuvent décrire le même retard. Une moyenne arrondie à 60 ne suffit donc pas à valider un tour sans à-coups.
+
+## Textures et sélection des circuits
+
+Les textures de bruit, de feuillage et de matière sont privées au GPU. Une commande de transfert copie les texels depuis un tampon partagé, calcule toute la pyramide de mipmaps et optimise la lecture. Cette commande précède le dessin sur la même file Metal. Les réglages de taille, de filtre et de distance sont inchangés.
+
+Le sélecteur dessine les neuf tracés à partir des points et altitudes de la course. La lumière des arbres traverse les ouvertures de leur ramure. Une grille de dégagement empêche les houppiers de masquer les virages. Les vibreurs passent sous la couche d’asphalte dans les épingles.
+
+L’accueil prépare le tracé courant en arrière-plan pour la course et le chrono. Dans le sélecteur, une file série anticipe aussi les deux voisins. Un clic sur une carte prête réutilise sa texture. Un clic très rapide peut encore attendre la fin du dessin. Les deux cartes latérales sont libérées à la sortie du sélecteur. Un changement de taille ou de périphérique invalide les trois cartes. À 3 420 × 2 146, les deux surfaces supplémentaires représentent environ 56 Mio en BGRA8.
 
 ## Résolution et partage des ombres
 

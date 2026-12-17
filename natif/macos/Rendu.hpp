@@ -223,13 +223,23 @@ struct Rendu {
     Texture motif(const std::vector<uint32_t>& image,int largeur){
         auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:largeur height:largeur mipmapped:YES];
         d.usage=MTLTextureUsageShaderRead;
-        d.storageMode=MTLStorageModeShared;
+        // Les atlas restent en lecture seule après leur transfert. La copie
+        // et les mipmaps passent sur la file du dessin, dans cet ordre. Le
+        // buffer de transfert est retenu par Metal jusqu'à la fin de la copie.
+        d.storageMode=MTLStorageModePrivate;
         auto t=[gpu newTextureWithDescriptor:d];
         verifier(t!=nil,"Motif Metal indisponible");
-        [t replaceRegion:MTLRegionMake2D(0,0,largeur,largeur) mipmapLevel:0 withBytes:image.data() bytesPerRow:4*largeur];
+        auto transfert=[gpu newBufferWithBytes:image.data() length:image.size()*sizeof(uint32_t)
+                                     options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+        verifier(transfert!=nil,"Transfert de motif Metal indisponible");
         auto commande=[file commandBuffer];
         auto b=[commande blitCommandEncoder];
-        [b generateMipmapsForTexture:t];[b endEncoding];[commande commit];
+        [b copyFromBuffer:transfert sourceOffset:0 sourceBytesPerRow:4*largeur
+             sourceBytesPerImage:0 sourceSize:MTLSizeMake(largeur,largeur,1)
+             toTexture:t destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+        [b generateMipmapsForTexture:t];
+        [b optimizeContentsForGPUAccess:t];
+        [b endEncoding];[commande commit];
         return t;
     }
     void textures(){

@@ -70,6 +70,10 @@ int main(int argc,char** argv){
     avancer();
     Vue v{};r.parametrer(v,false);
     verifier(r.grainMateriau.width==1024&&v.matieres[43].w==0&&v.matieres[0].w==1,"Plafonds indépendants");
+    for(Texture t:{r.bruit,r.foret,r.grainMateriau}){
+        verifier(t.storageMode==MTLStorageModePrivate&&t.mipmapLevelCount>1&&t.usage==MTLTextureUsageShaderRead,
+                 "Atlas privés en lecture seule avec mipmaps");
+    }
     p.source=64;avancer();verifier(r.grainMateriau.width==64,"Source explicite");
     p.source=8192;p.budget=128;
     verifier(p.tailleSource(1024,4ull<<30,2048)==4096,"Plafond de mémoire");

@@ -181,6 +181,8 @@
         }else if(sansFin){
             cartes.push_back(infoRoute(W,H,phase==Phase::Arrivee));
         }else if(phase!=Phase::Piste||prefs.info){
+            if(interactif&&phase==Phase::Choix&&(mode==GrandPrix||mode==Chrono))
+                diorama.anticiper(rendu.gpu,circuits,numero,W,H);
             if(sale)tableau.choix=-1;
             cartes=tableau.peindre(rendu.gpu,circuits,etat,numero,eau,phase,W,H,camera,record,mode,joueurs);
             if(phase==Phase::Piste){

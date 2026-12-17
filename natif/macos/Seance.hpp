@@ -67,6 +67,7 @@ struct Jeu {
     }
     const Circuit& piste()const{return sansFin?route.piste():circuits[numero];}
     void chargerSelection(){
+        if(page==Parcours)diorama.fermer();
         if(sansFin||numeroDecor==numero)return;
         rendu.chargerCircuit(circuits[numero]);
         numeroDecor=numero;

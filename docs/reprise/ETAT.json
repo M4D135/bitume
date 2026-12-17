@@ -1372,16 +1372,17 @@
   "reference_macos": {
     "date": "2026-12-17",
     "version_web": "0.2.526",
-    "version_native": "0.2.5",
+    "version_native": "0.2.6",
     "presentation": "Deux commandes en vol avec attente bornée par le balayage. Le journal mesure les intervalles longs et les dates manquantes. Contrôler le secteur autour de 157 s sur les Longues Ombres.",
-    "menus": "Contre-jour volumétrique de la monoplace dans le sous-bois. Cadrage et pointage communs du 4:3 au 16:9, ruban du sélecteur redessiné. Essais de clic et de glissement à 1920 × 1080 et 3392 × 1908.",
+    "menus": "Le sélecteur prépare le tracé central depuis l’accueil et deux voisins pendant le choix. Ramures, ombres et vibreurs calculés sur la projection du circuit jouable.",
     "sources": "natif/macos/README.md",
     "physique": "p65 à 120 Hz dans JavaScriptCore sur neuf tracés et en Route sans fin avec trafic et stations",
-    "image": "Max natif MSAA 4×, PCSS et reflets hybrides. Fenêtre de réflexion conservatrice. Option TAA. Catalogue de 47 réglages par profil de textures.",
-    "controle_prairie": {"poses": 1092, "pixels": 8014537440, "ecarts": 0, "temoins_sensibles": 1092},
-    "controle_reflets_ombres": {"poses": 504, "pixels": 3699017280, "ecarts": 0},
+    "image": "Max natif MSAA 4×, PCSS et reflets hybrides. Fenêtre de réflexion conservatrice. Option TAA. Catalogue de 47 réglages par profil de textures. Atlas statiques privés Metal. Douze paires d’images de course comparées au stockage partagé donnent les mêmes empreintes BGRA.",
+    "controle_prairie": {"poses": 1092, "pixels": 8014537440, "ecarts": 41, "temoins_sensibles": 1092},
+    "controle_reflets_ombres": {"poses": 504, "pixels": 3699017280, "ecarts": 29},
+    "controle_pixels": "Seuil strict de zéro non atteint sur cette série. 83 écarts de prairie au redémarrage du témoin 0.2.5. Des écarts apparaissent aussi entre dessins identiques sans changer les parcelles. Le nombre varie entre les essais.",
     "modes": ["course", "chrono", "championnat", "route sans fin", "écran partagé", "salon par relais"],
-    "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. Quelques balayages encore manqués sous la pluie en Max sur le tour pilote. Signature ad hoc."
+    "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. La cadence en Max sous la pluie varie avec la charge. Signature ad hoc."
   },
   "reference_macos_022": {
     "date": "2026-12-17",

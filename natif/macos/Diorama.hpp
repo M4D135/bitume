@@ -3,11 +3,21 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <dispatch/dispatch.h>
 
 namespace bitume {
 // Les coupes, la ligne et le relief sont projetés depuis le circuit jouable.
-// Une seule texture transparente est envoyée au GPU par changement de sélection.
-struct Diorama {
+// Le dessin possède une copie immuable du catalogue, indépendante de la séance.
+struct AtelierDiorama {
+    struct Tuile {
+        const int numero;
+        Carte carte{};
+        std::atomic<bool> prete{false};
+        explicit Tuile(int i):numero(i){}
+    };
 private:
     struct P {float x,y;};
     using Ligne=std::vector<P>;
@@ -78,28 +88,82 @@ private:
         CGContextDrawLinearGradient(ctx,g,{x,y},{a,b},kCGGradientDrawsBeforeStartLocation|kCGGradientDrawsAfterEndLocation);
         CGGradientRelease(g);CGColorSpaceRelease(cs);
     }
-    // Petites couronnes de feuillage éclairées en contre-jour. Les amas
-    // d’aiguilles et de feuilles restent fixes d’une visite à l’autre.
+    // Relief en lumière rasante, partagé par les trois îlots. Les hautes
+    // fréquences dessinent la pierraille sur les affleurements et le grain du sol.
+    CGImageRef terrain=nullptr;
+    static CGImageRef talus(CGColorSpaceRef cs){
+        constexpr int w=1024,h=512;
+        Hasard rand{271828};
+        std::vector<float> z(w*h);
+        float gain=1;
+        for(int pas=128;pas>=2;pas/=2,gain*=.68f){
+            int colonnes=w/pas+1,rangees=2*h/pas+1;
+            std::vector<float> n(colonnes*rangees);
+            for(auto& q:n)q=gain*(rand()-.5f);
+            for(int y=0;y<h;y++){
+                float ty=2.f*y/pas;
+                int debut=int(ty)*colonnes;
+                for(int x=0;x<w;x++){
+                    float tx=float(x)/pas;
+                    int j=debut+int(tx);
+                    float g=n[j]+(n[j+colonnes]-n[j])*(ty-int(ty));
+                    float d=n[j+1]+(n[j+1+colonnes]-n[j+1])*(ty-int(ty));
+                    z[y*w+x]+=g+(d-g)*(tx-int(tx));
+                }
+            }
+        }
+        auto ctx=CGBitmapContextCreate(nullptr,w,h,8,w*4,cs,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
+        verifier(ctx,"Initialisation du relief de la miniature impossible");
+        auto pixels=static_cast<uint32_t*>(CGBitmapContextGetData(ctx));
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int t=y*w+x;
+            float pente=z[t]-z[std::max(0,y-1)*w+std::min(w-1,x+2)];
+            float lumiere=std::clamp(.49f+pente*2.7f+.35f*(rand()-.5f),0.f,1.f);
+            float roche=std::clamp((z[t]-.18f)*6,0.f,1.f);
+            float opacite=.31f+.46f*roche;
+            auto canal=[&](float a,float b){return unsigned((a+b*lumiere)*opacite);};
+            pixels[t]=unsigned(255*opacite)<<24|canal(37,156)<<16|canal(29,124)<<8|canal(18,70+65*roche);
+        }
+        auto image=CGBitmapContextCreateImage(ctx);CGContextRelease(ctx);return image;
+    }
+    // Des branches étagées et des trouées entre les bouquets de feuilles.
+    // Les silhouettes et leur éclairage restent fixes d’une visite à l’autre.
     std::array<CGImageRef,24> arbres{};
     void ramure(){
         if(arbres[0])return;
         auto cs=CGColorSpaceCreateDeviceRGB();
+        terrain=talus(cs);
         Hasard rand{10389};
         for(int i=0;i<int(arbres.size());i++){
-            auto ctx=CGBitmapContextCreate(nullptr,96,146,8,96*4,cs,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
-            CGContextSetShouldAntialias(ctx,true);
-            CGContextSetRGBFillColor(ctx,.14,.088,.042,1);CGContextFillRect(ctx,CGRectMake(46,0,4,91));
-            bool pin=i>=12;
-            const float miel=(i%5==1?1.02f:i%5==0?.81f:.52f),vert=.41f+.17f*rand();
-            for(int k=0;k<930;k++){
-                float h=rand(),a=rand()*6.283185f,r=std::sqrt(rand());
-                float x=cosf(a)*r,z=sinf(a)*r;
-                float l=(pin?39*(1-h):37*sqrtf(4*h*(1-h)));
-                float y=19+h*118+z*13;
-                float e=(.08f+.12f*rand()+.85f*powf(std::max(.0f,x*.44f+.59f*h+.15f*z),2))*(.5f+.96f*rand());
-                float rayon=(k<300?5.3f:1.55f)*(.66f+rand()*.84f);
-                CGContextSetRGBFillColor(ctx,.045f+e*miel,.037f+e*vert,.013f+e*.16f,.99f);
-                CGContextFillEllipseInRect(ctx,CGRectMake(48+x*l-rayon,y-rayon,2*rayon,2*rayon));
+            auto ctx=CGBitmapContextCreate(nullptr,128,128,8,128*4,cs,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
+            verifier(ctx,"Initialisation des arbres de la miniature impossible");
+            bool pin=i>=16;
+            float inclinaison=12*rand()-6,roux=pin?.08f:rand()*rand();
+            CGContextSetRGBStrokeColor(ctx,.15,.105,.067,1);
+            CGContextSetLineWidth(ctx,3.8);
+            CGContextMoveToPoint(ctx,64,0);CGContextAddLineToPoint(ctx,64+inclinaison,107);CGContextStrokePath(ctx);
+            // Branches basses plus longues chez le pin, charpente ouverte chez le feuillu.
+            for(int k=0;k<24;k++){
+                float h=(k+rand())/24,haut=23+h*78,axe=64+h*inclinaison;
+                float rayon=(pin?41*(1-h):34*sqrtf(4*h*(1-h)));
+                float dx=(k%2?1:-1)*rayon*(.23f+.77f*rand());
+                float x=axe+dx,y=haut+6*rand(),r=(pin?14-8*h:13+5*rand());
+                CGContextSetBlendMode(ctx,kCGBlendModeDestinationOver);
+                CGContextSetLineWidth(ctx,1.9f-h);
+                CGContextMoveToPoint(ctx,axe,haut+(pin?6:-14));
+                CGContextAddQuadCurveToPoint(ctx,axe+dx*.7f,haut-5,x,y);CGContextStrokePath(ctx);
+                CGContextSetBlendMode(ctx,kCGBlendModeNormal);
+                float e=.09f+.38f*h+.006f*dx+.15f*rand();
+                for(int n=0;n<36;n++){
+                    float a=rand()*6.283185f,d=sqrtf(rand()),u=cosf(a)*d,v=sinf(a)*d;
+                    float l=(n<8?.43f:n<18?.24f:.107f)*r*(.7f+.55f*rand());
+                    float t=std::max(0.f,e+.4f*u+.52f*v);
+                    float eclat=t*t*(.46f+.64f*rand());
+                    float vert=.071f+.084f*h+.066f*rand();
+                    CGContextSetRGBFillColor(ctx,.061f+roux*.13f+eclat*(.72f+roux*.47f),
+                        vert+eclat*(.604f-.078f*roux),.042f+vert*.14f+eclat*.19f,.99f);
+                    CGContextFillEllipseInRect(ctx,CGRectMake(x+u*r-l,y+v*r*(pin?.57f:.82f)-l*.76f,2*l,l*1.52f));
+                }
             }
             arbres[i]=CGBitmapContextCreateImage(ctx);CGContextRelease(ctx);
         }
@@ -119,31 +183,28 @@ private:
         auto trait=[&](CGPathRef t,float largeur,unsigned ton,float alpha=1.f){
             p.couleur(ton,alpha);CGContextAddPath(ctx,t);CGContextSetLineWidth(ctx,largeur);CGContextStrokePath(ctx);
         };
-        for(int k:{31,26,8,4,0}){
+        for(int k:{26,23,5,2}){
             CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,0,k);
-            if(k==31)ombre(ctx,taille>.9f?21:10,15,1);
-            p.couleur(k==31?0x130e0b:k==26?0x34251b:k==8?0x755039:k==4?0xd39b60:0x493728);
-            CGContextAddPath(ctx,base);CGContextFillPath(ctx);
-            if(k==31)trait(base,3,0x92724d);
+            if(k==26){
+                ombre(ctx,taille>.9f?21:10,15,1);
+                p.couleur(0x130e0b);CGContextAddPath(ctx,base);CGContextFillPath(ctx);
+                trait(base,1.4f,0x77583e);
+            }else{
+                CGContextAddPath(ctx,base);CGContextClip(ctx);
+                fondu(ctx,-380,110,420,-80,k==23?0x201610:k==5?0x493326:0x765741,
+                      k==23?0x553928:k==5?0x845d43:0xe9ac68);
+            }
             CGContextRestoreGState(ctx);
         }
         CGContextSaveGState(ctx);CGContextAddPath(ctx,base);CGContextClip(ctx);
         bool neige=c.biome=="baikal",sec=c.biome=="sierra";
-        fondu(ctx,-110,175,40,-240,neige?0x998e82:sec?0x66371c:0x29220d,neige?0xf9dfc2:sec?0xe5a869:0xa7933f);
+        fondu(ctx,-110,175,40,-240,neige?0x998e82:sec?0x66371c:0x392d17,neige?0xf9dfc2:sec?0xe5a869:0xa18648);
         Hasard rand{uint32_t(c.points.size())*371+237};
-        for(int i=0;i<1250;i++){
-            float r=2+rand()*22;
-            float px=rand()*1020-510,py=rand()*466-233;
-            p.couleur(i%2?0x181507:0xe9a553,.13f*rand());
-            if(visible(px))CGContextFillEllipseInRect(ctx,CGRectMake(px,py,r,r*.44));
-        }
+        CGContextSetInterpolationQuality(ctx,kCGInterpolationLow);
+        CGContextDrawImage(ctx,CGRectMake(-512,-256,1024,512),terrain);
         trait(piste,41,0x201c15,.51f);trait(piste,36,0x9b815b);
-        trait(piste,31,0xcac1ab);trait(piste,29,0x50443d);trait(piste,26,0x7d6a57);
-        trait(piste,23,0x65594f);
-        CGContextSaveGState(ctx);CGContextAddPath(ctx,piste);CGContextSetLineWidth(ctx,21);
-        CGContextReplacePathWithStrokedPath(ctx);CGContextClip(ctx);
-        fondu(ctx,-330,200,234,-150,0x3c3937,0xa18b72);
-        CGContextRestoreGState(ctx);
+        CGContextSetLineJoin(ctx,kCGLineJoinRound);
+        trait(piste,31,0xcac1ab);trait(piste,29,0x50443d);
         // Vibreurs sur l’intérieur des courbes et fin trait de rive.
         const auto& r=plan.ruban;
         std::vector<uint8_t> asphalte(340*170);
@@ -156,6 +217,7 @@ private:
             auto b=r[i-1],d=r[i+1];float dx=d.x-b.x,dy=d.y-b.y,l=std::max(.01f,hypotf(dx,dy));
             cumul+=hypotf(a.x-b.x,a.y-b.y);
             int k=std::clamp(n/170,2,32);
+            if(c.ouvert&&(i<k||i+k>=n))continue;
             auto u=r[(i+n-k)%n],v=r[(i+k)%n];
             float courbe=(a.x-u.x)*(v.y-a.y)-(a.y-u.y)*(v.x-a.x);
             if(fabsf(courbe)>2){
@@ -165,27 +227,63 @@ private:
                 CGContextAddLineToPoint(ctx,a.x-dy*cote,a.y+dx*cote);CGContextStrokePath(ctx);
             }
         }
+        // L’asphalte recouvre le retour intérieur des vibreurs aux épingles.
+        trait(piste,26,0x7d6a57);
+        trait(piste,23,0x65594f);
+        CGContextSaveGState(ctx);CGContextAddPath(ctx,piste);CGContextSetLineWidth(ctx,21);
+        CGContextReplacePathWithStrokedPath(ctx);CGContextClip(ctx);
+        fondu(ctx,-330,200,234,-150,0x514549,0xaf9078);
+        CGContextSetAlpha(ctx,.18f);
+        CGContextDrawImage(ctx,CGRectMake(-512,-256,1024,512),terrain);
+        CGContextRestoreGState(ctx);
         trait(piste,.67f,0xeed6aa,.29f);
         int i=int(std::max_element(r.begin(),r.end(),[](auto a,auto b){return a.y<b.y;})-r.begin());
-        struct Arbre {float x,y,r;int genre;};
+        // La grille contient la hauteur libre au-dessus de chaque pied.
+        // On vérifie toute la largeur du houppier pour dégager aussi les vibreurs.
+        for(int j=0;j<int(asphalte.size());j++)
+            asphalte[j]=asphalte[j]?0:1+(j>=340?asphalte[j-340]:0);
+        auto libre=[&](float px,float py,float l,float h){
+            int fin=cellule(px+l*.5f,py);
+            for(int j=cellule(px-l*.5f,py);j<=fin;j++)if(3*asphalte[j]<h+3)return false;
+            return true;
+        };
+        bool alpin=neige||c.biome=="montagne"||c.biome=="fjord";
+        struct Arbre {float x,y,l,h;int genre;};
         std::vector<Arbre> bois;
-        for(int essai=0;essai<(neige?135:sec?330:1850);essai++){
+        for(int essai=0;essai<(neige?170:sec?370:1750);essai++){
             float px=rand()*990-495,py=rand()*428-214;
-            if(!visible(px)||asphalte[cellule(px,py)]||!CGPathContainsPoint(base,nullptr,{px,py},false))continue;
+            if(!visible(px)||!asphalte[cellule(px,py)]||!CGPathContainsPoint(base,nullptr,{px,py},false))continue;
             if(fabsf(px-r[i].x)<45&&py>r[i].y-10)continue;
-            float l=17+rand()*22+py*.018f;
-            int genre=int(rand()*12)+12*(neige||c.biome=="montagne"||c.biome=="fjord"||rand()<.4f);
-            bois.push_back({px,py,l,genre});
-            p.couleur(0x160d08,.32f);CGContextFillEllipseInRect(ctx,CGRectMake(px-l*.89f,py-l*.05f,l*1.21f,l*.49f));
+            float densite=.56f+.23f*sinf(px*.038f+py*.026f)+.22f*cosf(py*.052f-px*.013f);
+            if(rand()>densite+.21f)continue;
+            bool pin=rand()<(alpin?.82f:.13f);
+            int genre=pin?16+int(rand()*8):int(rand()*16);
+            float h=(23+rand()*36)*(.68f+.48f*densite)*(1+py*.00085f);
+            float l=h*(pin?.54f+rand()*.28f:.86f+rand()*.43f);
+            if(rand()<.18f||!libre(px,py,l,h)){
+                // La lisière au premier plan descend jusqu’aux buissons.
+                h=7+rand()*12;l=h*(1.1f+.58f*rand());
+                if(!libre(px,py,l,h))continue;
+            }
+            bois.push_back({px,py,l,h,genre});
+            p.couleur(0x19100b,.27f);
+            CGContextFillEllipseInRect(ctx,CGRectMake(px-l*.24f,py-l*.054f,l*.4f,l*.135f));
         }
-        CGContextRestoreGState(ctx);trait(base,1.45f,0xf6c991,.6f);
+        // Projection des mêmes silhouettes vers le bas à gauche. La lumière
+        // traverse les trouées du feuillage jusque sur l’asphalte.
+        CGContextSaveGState(ctx);
+        CGContextSetBlendMode(ctx,kCGBlendModeMultiply);CGContextSetAlpha(ctx,taille>.9f?.29f:.21f);
+        CGContextConcatCTM(ctx,CGAffineTransformMake(1,0,-1.7,1,0,0));
+        for(auto a:bois)
+            CGContextDrawImage(ctx,CGRectMake(a.x+1.7f*a.y-a.l*.5f,a.y,a.l,.62f*a.h),arbres[a.genre]);
+        CGContextRestoreGState(ctx);
+        CGContextRestoreGState(ctx);trait(base,1.25f,0xf6c991,.45f);
         std::sort(bois.begin(),bois.end(),[](auto a,auto b){return a.y<b.y;});
         CGContextSetInterpolationQuality(ctx,kCGInterpolationLow);
-        for(auto a:bois){
-            CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,a.x,a.y);CGContextScaleCTM(ctx,1,-1);
-            CGContextDrawImage(ctx,CGRectMake(-a.r*.48f,0,a.r*.96f,a.r*1.46f),arbres[a.genre]);
-            CGContextRestoreGState(ctx);
-        }
+        CGContextScaleCTM(ctx,1,-1);
+        for(auto a:bois)
+            CGContextDrawImage(ctx,CGRectMake(a.x-a.l*.5f,-a.y,a.l,a.h),arbres[a.genre]);
+        CGContextScaleCTM(ctx,1,-1);
         // La miniature est posée sur le vrai tronçon le plus proche du spectateur.
         P a=r[std::max(0,i-1)],b=r[std::min(int(r.size())-1,i+1)];
         CGContextTranslateCTM(ctx,r[i].x,r[i].y);CGContextRotateCTM(ctx,atan2f(b.y-a.y,b.x-a.x));
@@ -289,15 +387,17 @@ private:
         p.label("Conditions  →",-127,13,36,creme,true,false,266);
         CGContextRestoreGState(ctx);
     }
-    Carte derniere{};
-    float largeur=0,hauteur=0;
-    int numero=-1;
+    const std::vector<Circuit> liste;
+    std::mutex dessin;
 public:
-    Diorama()=default;
-    Diorama(const Diorama&)=delete;
-    ~Diorama(){for(auto a:arbres)if(a)CGImageRelease(a);}
-    Carte dessiner(id<MTLDevice> gpu,const std::vector<Circuit>& liste,int choix,float W,float H){
-        if(derniere.image&&choix==numero&&largeur==W&&hauteur==H&&derniere.image.device==gpu)return derniere;
+    explicit AtelierDiorama(const std::vector<Circuit>& circuits):liste(circuits){}
+    ~AtelierDiorama(){if(terrain)CGImageRelease(terrain);for(auto a:arbres)if(a)CGImageRelease(a);}
+    void preparer(id<MTLDevice> gpu,float W,float H,const std::weak_ptr<Tuile>& demande){
+        std::lock_guard garde(dessin);
+        auto cible=demande.lock();
+        if(!cible||cible->prete)return;
+        int choix=cible->numero;
+        cible.reset(); // Seul le sélecteur conserve les demandes en cours.
         ramure();
         Peintre p(gpu,CadreMenu(W,H));auto ctx=p.ctx;
         const auto& c=liste.at(choix);int n=int(liste.size());
@@ -305,8 +405,12 @@ public:
         Plan plan(c);
         p.voile(0,440,.81f,.46f);p.voile(440,950,.46f,.83f);
         CGContextSaveGState(ctx);CGContextSetAlpha(ctx,.79);
-        ile(p,g,Plan(g),-78,493,.55f);ile(p,d,Plan(d),1590,493,.55f);CGContextRestoreGState(ctx);
+        ile(p,g,Plan(g),-78,493,.55f);
+        if(!demande.expired())ile(p,d,Plan(d),1590,493,.55f);
+        CGContextRestoreGState(ctx);
+        if(demande.expired())return;
         ile(p,c,plan,756,523,.96f);
+        if(demande.expired())return;
         CGContextSaveGState(ctx);ombre(ctx,7,3,1);
         CGContextSaveGState(ctx);CGContextTranslateCTM(ctx,70,80);CGContextScaleCTM(ctx,1.4,1);
         p.label("BITUME",0,0,67,creme,true);CGContextRestoreGState(ctx);
@@ -335,9 +439,69 @@ public:
             p.label(labels[i],x[i]+25,y[i]+46+pente[i]*.5f,25,creme,true,false,x[i+1]-x[i]-70);
         }
         navigation(p,plan,c);
-        numero=choix;largeur=W;hauteur=H;
-        derniere=p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H);
-        return derniere;
+        if(demande.expired())return;
+        auto carte=p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H);
+        if(auto tuile=demande.lock()){
+            tuile->carte=carte;
+            tuile->prete=true; // Publication atomique après transfert, carte désormais immuable.
+        }
+    }
+};
+
+struct Diorama {
+private:
+    using Tuile=AtelierDiorama::Tuile;
+    std::shared_ptr<AtelierDiorama> atelier;
+    dispatch_queue_t file=dispatch_queue_create("bitume.parcours",DISPATCH_QUEUE_SERIAL);
+    std::array<std::shared_ptr<Tuile>,3> cache{}; // Centre, suivant, précédent.
+    id<MTLDevice> appareil=nil;
+    float largeur=0,hauteur=0;
+    void dimensionner(id<MTLDevice> gpu,const std::vector<Circuit>& liste,float W,float H){
+        if(!atelier)atelier=std::make_shared<AtelierDiorama>(liste);
+        if(appareil!=gpu||largeur!=W||hauteur!=H){
+            cache={};appareil=gpu;largeur=W;hauteur=H;
+        }
+    }
+    void programmer(id<MTLDevice> gpu,float W,float H,int i){
+        // Le bloc ne capture ni la séance ni le sélecteur.
+        auto peintre=atelier;
+        std::weak_ptr<Tuile> demande=cache[i];
+        dispatch_async(file,^{
+            @autoreleasepool {
+                if(demande.expired())return;
+                try{peintre->preparer(gpu,W,H,demande);}
+                catch(const std::exception&){/* Le premier plan réessaiera à la sélection. */}
+            }
+        });
+    }
+public:
+    Diorama()=default;
+    Diorama(const Diorama&)=delete;
+    void fermer(){cache[1].reset();cache[2].reset();}
+    // Dès l’accueil, préparer le premier tracé pendant que le joueur choisit
+    // son mode. Seul le sélecteur conserve les deux cartes latérales.
+    void anticiper(id<MTLDevice> gpu,const std::vector<Circuit>& liste,int choix,float W,float H){
+        dimensionner(gpu,liste,W,H);
+        if(cache[0]&&cache[0]->numero==choix)return;
+        cache[0]=std::make_shared<Tuile>(choix);
+        programmer(gpu,W,H,0);
+    }
+    Carte dessiner(id<MTLDevice> gpu,const std::vector<Circuit>& liste,int choix,float W,float H){
+        dimensionner(gpu,liste,W,H);
+        if(cache[0]&&cache[0]->numero==choix&&cache[0]->prete&&cache[1]&&cache[2])return cache[0]->carte;
+        // Réutiliser aussi les voisins en cours de dessin. Les autres demandes
+        // expirent avant toute nouvelle allocation de texture.
+        int n=int(liste.size()),indices[]={choix,(choix+1)%n,(choix+n-1)%n};
+        auto avant=std::move(cache);
+        bool nouvelle[3]{};
+        for(int i=0;i<3;i++){
+            for(auto& t:avant)if(t&&t->numero==indices[i])cache[i]=std::move(t);
+            if(!cache[i]){cache[i]=std::make_shared<Tuile>(indices[i]);nouvelle[i]=true;}
+        }
+        avant={};
+        if(!cache[0]->prete)atelier->preparer(gpu,W,H,cache[0]);
+        for(int i=1;i<3;i++)if(nouvelle[i])programmer(gpu,W,H,i);
+        return cache[0]->carte;
     }
 };
 }

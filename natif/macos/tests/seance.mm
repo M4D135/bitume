@@ -151,17 +151,25 @@ int main(int argc,char** argv){
     // En 16:9, viser les pixels réellement occupés par les menus. Le test
     // calcule ses cibles sans réutiliser la transformation du jeu.
     constexpr float ecrans[][2]={{3392,1908},{1920,1080}};
+    Texture ancienneCarte=nil;
     for(const auto& [largeur,hauteur]:ecrans){
+        auto carte=[&](){return j.diorama.dessiner(j.rendu.gpu,j.circuits,j.numero,largeur,hauteur).image;};
         auto x=[&](float u){return std::round(u*largeur/1512.f);};
         auto y=[&](float v){return std::round(v*hauteur/950.f);};
         auto clic=[&](float u,float v){j.clic(x(u),y(v),largeur,hauteur);};
+        j.diorama.anticiper(j.rendu.gpu,j.circuits,j.numero,largeur,hauteur);
         clic(416,335);verifier(j.page==Parcours&&j.numero==0,"Solo en 16:9");
+        auto centre=carte();
+        verifier(centre&&centre!=ancienneCarte,"Le sélecteur suit la taille de l’écran");
+        ancienneCarte=centre;
         // À 3 unités du bord, l'ancien cadrage acceptait le clic extérieur
         // et rejetait le clic intérieur, sur les deux flèches.
         clic(1266,498);verifier(j.numero==0,"Hors de la flèche droite en 16:9");
         clic(1368,498);verifier(j.numero==1,"Bord de la flèche droite en 16:9");
+        verifier(carte()!=centre,"Texture du circuit suivant");
         clic(289,498);verifier(j.numero==1,"Hors de la flèche gauche en 16:9");
         clic(187,498);verifier(j.numero==0,"Bord de la flèche gauche en 16:9");
+        verifier(carte()==centre,"Retour immédiat au premier circuit");
         clic(35,880);verifier(j.page==Accueil,"Retour en bord d’écran en 16:9");
         clic(270,665);verifier(j.page==Reglages,"Réglages en 16:9");
         clic(475,121);verifier(j.page==ImagePage,"Onglet image en 16:9");
