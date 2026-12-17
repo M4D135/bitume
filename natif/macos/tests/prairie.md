@@ -47,3 +47,9 @@ Pour un déplacement de l’œil de longueur `d`, la distance à une racine fixe
 | `ecartBorne` | Plus grand excès positif sur la borne du pas. Tolérance de calcul en simple précision de 0,00002. |
 
 Les mesures portent sur les triangles avant projection, occultation et éclairage. Elles ne quantifient ni la surface couverte en pixels ni le temps de rendu Metal. Le banc contrôle les expressions de `Piste.metal` et de `Rendu.hpp` utilisées par son calcul CPU. La validation visuelle de l’application reste distincte.
+
+## Contrôle Metal en pleine résolution
+
+`zsh natif/macos/tests/pixels.zsh "$BUILD"` compare la scène à 3 420 × 2 146 en MSAA 4× avec les lots retenus et la même scène avec tous les lots. Une troisième image sans prairie confirme qu’elle était visible. Le test exige zéro pixel différent entre les deux premières images et un témoin sensible pour chacune des 504 poses. Il couvre les sept tracés enherbés, les deux bords, le cockpit et la poursuite, avec des déplacements jusqu’à 13 m par image, arrêt et reprise.
+
+Chaque objectif filtre ses propres parcelles. Les cinq plans proviennent de la projection Metal, avec un rayon calculé sur les quatre coins du terrain et un mètre de marge. Les plages d’instances conservent leurs bornes, y compris lorsque deux parcelles voisines sont visibles en même temps. Le test compare la sélection et la référence à un instant donné. Il ne garantit pas la fluidité de la présentation.

@@ -419,17 +419,12 @@ struct Rendu {
             if(!occ&&gazon){
                 [enc setRenderPipelineState:principal?herbe:herbeMiroir];
                 [enc setVertexBuffer:gazon offset:0 atIndex:1];
-                // Conserver l’ordre absolu et les graines quand deux tranches se touchent.
-                Lot bloc{};
-                auto envoyer=[&](const Lot& l){
-                    if(l.brins)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie];
-                };
+                // Garder les mêmes limites de dessin quel que soit le champ.
+                // La fusion selon les voisins visibles modifiait l’arrondi de
+                // fragments MSAA à la jonction de deux lots sur Apple M5.
                 for(const auto& l:lots)if(l.brins&&simd_distance(l.centre,v.oeil.xyz)<=145.f+l.rayonHerbe
-                                            &&champ.contient(l.centre,l.rayonHerbe)){
-                    if(bloc.brins&&bloc.prairie+bloc.brins==l.prairie)bloc.brins+=l.brins;
-                    else {envoyer(bloc);bloc=l;}
-                }
-                envoyer(bloc);
+                                            &&champ.contient(l.centre,l.rayonHerbe))
+                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie];
             }
             [enc setDepthStencilState:test];
             if(!occ){
