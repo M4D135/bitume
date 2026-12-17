@@ -152,7 +152,7 @@ struct Jeu {
         fantome.sauver(cleFantome());record.temps=t;record.nouveau=true;
     }
     void pause(){
-        touches.fill(false);if(physique.salon.course)return;
+        relacher();touches.fill(false);if(physique.salon.course)return;
         if(phase==Phase::Piste){phase=Phase::Pause;ouvrir(Arret);}
         reprise.lecture=false;son.emettre(course,pluie,false);
     }
@@ -192,8 +192,8 @@ struct Jeu {
           case SonPage:return {{"Volume général",texte("%d %%",p.volume*10)},retour};
           case ImagePage:return {
             {"Ombres",texte("%d px",1024*(p.ombres+1))},{"Rétroviseurs",texte("%d %%",50+25*p.retro)},
-            {"Reflets de la chaussée",texte("%d %%",50+25*p.reflets)},{"Matières",texte("%d",p.materiaux)},
-            {"Végétation",texte("%d",p.vegetation)},{"Filtrage anisotrope",texte("%d×",2<<p.anisotropie)},
+            {"Reflets de la chaussée",texte("%d %%",50+25*p.reflets)},{"Grain auto",texte("%d px",256<<p.materiaux)},
+            {"Feuillage",texte("%d px",512<<p.vegetation)},{"Filtrage feuillage",texte("%d×",2<<p.anisotropie)},
             {"Instruments de course",p.info?"Affichés":"Masqués"},retour};
           case CommandesPage:return {{"Pilote 1","Flèches",true},{"Pilote 2","Z Q S D",true},{"Pilote 3","I J K L",true},
             {"Pilote 4","Pavé 8 4 5 6",true},{"Rapport +  /  −","E  /  A",true},{"Dérive","Majuscule",true},
@@ -260,7 +260,7 @@ struct Jeu {
             if(ligne==3)cycle(p.moment,5);
             if(ligne==4||ligne==5){
                 if(ligne==4)cycle(p.meteo,3);
-                else{cycle(p.intensite,5);if(!p.meteo)p.meteo=1;}
+                else{p.intensite=std::clamp(p.intensite+d,0,4);if(!p.meteo)p.meteo=1;}
                 pluie=p.eau(0);
             }
             if(ligne==6)cycle(p.vent,5);
@@ -281,7 +281,7 @@ struct Jeu {
             }else if(ligne==1){cycle(p.boite,2);physique.manuelle=p.boite;}
             else if(ligne==3)p.champ=std::clamp(p.champ+d,45,105);
             else if(ligne==4)p.secousses=std::clamp(p.secousses+d,0,10);
-            else if(ligne==5)cycle(p.pluvio,3);
+            else if(ligne==5)p.pluvio=std::clamp(p.pluvio+d,0,2);
             else if(ligne==6)p.sensibilite=std::clamp(p.sensibilite+d,1,20);
             else if(ligne==7)cycle(p.ghost,2);
             else retour();
@@ -401,6 +401,9 @@ struct Jeu {
         if(code<0||code>=int(touches.size()))return;
         touches[code]=bas;
         if(!bas)return;
+        // Un changement de valeur au clavier ou à la manette met fin à la
+        // prise précédente, y compris si une relecture recouvre les réglages.
+        relacher();
         sale=true;
         bool entree=code==36||code==76;
         if(calculClassement)return;
@@ -466,13 +469,13 @@ struct Jeu {
         else if(entree||code==15)commencer();
     }
     int ligneGlissee=-1;
-    float debutGlisse=0,largeurGlisse=1;
+    float debutGlisse=0,largeurGlisse=1,ecartPrise=0;
     int crans=0,valeurGlissee=0;
     void relacher(){ligneGlissee=-1;}
     void glisser(float x,float,float largeur,float hauteur){
         float e=std::min(largeur/1512.f,hauteur/950.f);
-        if(e<=0||ligneGlissee<0||ligneGlissee!=ligne)return;
-        float pos=(x-largeur*.5f)/e+756.f;
+        if(e<=0||ligneGlissee<0||ligneGlissee!=ligne||reprise.active)return;
+        float pos=(x-largeur*.5f)/e+756.f-ecartPrise;
         int n=int(std::lround(crans*std::clamp((pos-debutGlisse)/largeurGlisse,0.f,1.f)));
         if(n==valeurGlissee)return;
         action(n-valeurGlissee);
@@ -496,6 +499,9 @@ struct Jeu {
                 case Effet::Glissiere:
                     ligne=ligneGlissee=z.ligne;
                     debutGlisse=z.x;largeurGlisse=z.w;crans=z.valeur;valeurGlissee=z.courant;
+                    // Sur le bouton, conserver le point de prise. Sur le
+                    // rail, déplacer immédiatement le bouton sous le pointeur.
+                    ecartPrise=z.surPoignee(x,y)?x-z.centrePoignee():0.f;
                     glisser(x,y,1512,950);return;
             }
         }

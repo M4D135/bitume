@@ -42,20 +42,38 @@ int main(int argc,char** argv){
     verifier(j.prefs.saison==3&&j.prefs.moment==2,"Hiver de jour");
     cliquer(760,590);verifier(j.prefs.meteo==2,"Météo variable");cliquer(560,590);
     cliquer(371,665);j.glisser(693,670,1512,950);j.relacher();
-    verifier(j.prefs.meteo==1&&j.prefs.intensite==4&&j.pluie==1.f,"Glissière de pluie");image("hiver");
+    verifier(j.prefs.meteo==1&&j.prefs.intensite==4&&j.pluie==1.f,"Glissière de pluie");
+    appuyer(124);verifier(j.prefs.intensite==4,"La pluie maximale ne doit pas revenir à la bruine");image("hiver");
     appuyer(53);appuyer(5);ligne(0);ligne(1);ligne(3);
     verifier(j.prefs.gommes[0]==0&&j.rotation==15&&j.prefs.livree==1,"Garage");image("livree");
     appuyer(53);appuyer(43);image("pilotage");
     cliquer(935,398);verifier(j.prefs.niveau==0,"Aide forte et préréglage arcade");
     cliquer(745,253);verifier(j.prefs.niveau==1,"Rétablissement du préréglage sport");
+    cliquer(610,552);verifier(j.prefs.champ==70,"Pas de saut à la prise excentrée de la poignée");
+    j.glisser(653,552,1512,950);j.relacher();
+    verifier(j.prefs.champ==76,"Glissement relatif au point de prise");
     cliquer(416,552);j.glisser(846,552,1512,950);j.relacher();
-    verifier(j.prefs.champ==105,"Champ de vision");appuyer(123);verifier(j.prefs.champ==104,"Réglage fin du champ");
+    verifier(j.prefs.champ==105,"Champ de vision");
+    cliquer(856,552);j.glisser(813,552,1512,950);j.relacher();
+    verifier(j.prefs.champ==99,"Poignée saisie au-delà du rail à droite");
+    j.clic(830,1104,3024,1900);j.relacher();
+    verifier(j.prefs.champ==45,"Rail à l’échelle Retina");
+    j.clic(810,1104,3024,1900);j.glisser(896,1104,3024,1900);j.relacher();
+    verifier(j.prefs.champ==51,"Poignée saisie au-delà du rail à gauche");
+    cliquer(846,552);appuyer(123);j.glisser(415,552,1512,950);j.relacher();
+    verifier(j.prefs.champ==104,"Le clavier interrompt le glissement en cours");
+    cliquer(834,662);j.relacher();appuyer(124);
+    verifier(j.prefs.pluvio==2,"La densité maximale ne revient pas au minimum");
     appuyer(48);verifier(j.page==SonPage,"Onglet son");
     cliquer(408,293);verifier(j.prefs.volume==0,"Volume minimal");
     appuyer(48);verifier(j.page==CommandesPage,"Onglet commandes");
     cliquer(522,121);verifier(j.page==ImagePage,"Onglet image");
     cliquer(548,257);cliquer(553,337);cliquer(554,423);cliquer(542,506);cliquer(523,587);cliquer(523,670);
-    verifier(j.prefs.materiaux==0&&j.prefs.vegetation==0&&j.prefs.anisotropie==0,"Détails de rendu");image("effets");
+    verifier(j.prefs.materiaux==0&&j.prefs.vegetation==0&&j.prefs.anisotropie==0,"Détails de rendu");
+    auto details=j.lignes();
+    verifier(details[3].valeur=="256 px"&&details[4].valeur=="512 px"&&details[5].valeur=="2×","Tailles des textures et filtrage");
+    image("effets");
+    verifier(j.rendu.grainMateriau.width==256&&j.rendu.foret.width==512,"Textures réellement allouées");
     verifier(j.rendu.ombre.width==1024&&j.rendu.reflet.width==756,"Cibles ajustables");
     appuyer(53);appuyer(53);j.prefs={};
     cliquer(174,501);verifier(j.page==Partage&&j.joueurs==2,"Multijoueur");
@@ -77,10 +95,30 @@ int main(int argc,char** argv){
     appuyer(2);attendre(480);appuyer(9);image("chrono");
     appuyer(53);appuyer(53);cliquer(1320,195);appuyer(36);attendre(360);
     verifier(j.sansFin&&j.route.distance>=0,"Route sans fin");image("route-lancee");
+    verifier(j.rendu.grainMateriau.width==1024&&j.rendu.canopees[0].width==2048&&
+             j.rendu.canopees[1].width==2048&&j.rendu.canopees[0]!=j.rendu.canopees[1],
+             "Grain et deux essences en détail maximal");
+    {
+        const Monde scene(j.piste());
+        size_t suivant=0;
+        bool pin=false;
+        for(auto& groupe:j.rendu.lisieres){
+            const auto& lot=scene.lots.at(groupe.lot);
+            verifier(groupe.nombre&&groupe.debut==suivant&&suivant>=lot.arbres&&
+                     suivant+groupe.nombre<=lot.arbres+lot.feuilles,"Plage de feuillage incomplète");
+            for(size_t i=0;i<groupe.nombre;i++){
+                float essence=scene.arbres.at(suivant++).d.w;
+                if(essence==0||essence==1)pin=essence==1;
+                verifier(pin==groupe.sapins,"Atlas et essence de la route incohérents");
+            }
+        }
+        verifier(suivant==scene.arbres.size()&&suivant>0,"Arbre perdu au changement d’essence");
+    }
     appuyer(53);appuyer(53);verifier(!j.sansFin,"Fin route");
     cliquer(803,180);verifier(j.page==Saisons,"Saisons");ligne(1);
     verifier(j.coupe.active()&&j.page==Conditions,"Création du championnat");cliquer(1346,93);
     attendre(240);appuyer(53);cliquer(200,j.physique.stands?734:598);
+    verifier(j.rendu.lisieres.empty(),"Atlas de route encore actif en championnat");
     verifier(j.coupe.index()==1&&j.phase==Phase::Arrivee,"Abandon classé");image("coupe");
     appuyer(36);verifier(j.numero==j.coupe.circuit()&&j.phase==Phase::Piste,"Manche suivante");
     appuyer(53);appuyer(53);cliquer(551,199);j.choisir(7);j.nbTours=1;j.commencer();

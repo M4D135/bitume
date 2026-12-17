@@ -73,7 +73,8 @@ zsh tests/integration.zsh "$BUILD"
   Il exécute le traitement des trames et des salons de `serveur/salon.mjs`
   en substituant à HTTP des sockets en mémoire, sans appel à `listen`.
   Trois clients PhysX natifs et le module `src/reseau.js` vérifient les
-  échanges à quatre, les commandes, la reconnexion, puis le départ de
+  retraits pendant la confirmation de départ, les échanges à quatre,
+  les commandes, la reconnexion, puis le départ de
   l’hôte. Un second cas donne le rôle d’hôte au module web et vérifie le
   départ et le cycle météo. Le module web reçoit des commandes synthétiques,
   sans navigateur, serveur public ni connexion TLS.

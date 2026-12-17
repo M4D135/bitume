@@ -98,10 +98,52 @@ void navigateurHote(const fs::path& circuits,const fs::path& ressources){
     verifier(p.pluiePiste>.15f&&p.pasEffectues>4700,"Cycle météo du navigateur absent");
     std::printf("Hôte Web, %llu pas et arrivée de la pluie à %.3f.\n",p.pasEffectues,p.pluiePiste);
 }
-void tester(const fs::path& circuits,const fs::path& ressources){
+void retraits(Physique& a,Physique& b,Physique& c){
     Relais r;
+    double t=1000;
+    auto avancer=[&](int n){
+        for(int i=0;i<n;++i){
+            t+=1000./60;
+            r.livrer(t);
+            a.actualiserSalon(t);b.actualiserSalon(t+9000);c.actualiserSalon(t-500);
+        }
+    };
+    a.ouvrirSalon("Hôte","",1,r.clients[0]);
+    a.annoncer(0,3,1,.75f,2,2,2);
+    avancer(4);
+    const auto code=a.salon.code;
+    verifier(code.size()==4,"Salon de contrôle absent");
+    b.ouvrirSalon("Mac 2",code,1,r.clients[1]);
+    avancer(80);
+    a.pretSalon();avancer(4);b.pretSalon();avancer(12);
+    verifier(a.salon.prets==2&&!a.salon.depart,"Confirmation à deux absente");
+    b.fermerSalon();avancer(60);
+    verifier(a.salon.ouvert&&a.salon.pilotes==1&&!a.salon.confirmation&&!a.salon.depart&&
+             !a.salon.prets&&!a.salon.pret,"Validation conservée après le dernier départ");
+
+    b.ouvrirSalon("Mac 2",code,1,r.clients[1]);
+    c.ouvrirSalon("Mac 3",code,1,r.clients[2]);
+    avancer(80);
+    verifier(a.salon.connecte&&!a.salon.confirmation&&!b.salon.confirmation&&!c.salon.confirmation,
+             "Ancienne confirmation transmise aux nouveaux invités");
+    a.pretSalon();avancer(4);b.pretSalon();c.pretSalon();avancer(30);
+    verifier(a.salon.prets==3&&!a.salon.depart,"Confirmation à trois absente");
+    c.fermerSalon();avancer(20);
+    // L'échéance initiale est dépassée. Le nouveau délai de 700 ms
+    // laisse encore à chaque participant le temps de se rétracter.
+    verifier(!a.salon.depart&&!b.salon.depart&&a.salon.prets==2&&b.salon.prets==2,
+             "Lancement prématuré après le retrait");
+    avancer(30);
+    verifier(a.salon.depart&&b.salon.depart&&a.salon.pilotes==2&&b.salon.pilotes==2,
+             "Validation bloquée après le retrait d’un troisième pilote");
+    a.fermerSalon();b.fermerSalon();
+    std::puts("Retraits pendant la confirmation, annulation à un et départ à deux validés.");
+}
+void tester(const fs::path& circuits,const fs::path& ressources){
     auto liste=catalogue(circuits);
     Physique a(ressources),b(ressources),c(ressources);
+    retraits(a,b,c);
+    Relais r;
     double t=1000;
     auto actualiser=[&](NSString *code=nil){
         t+=1000./60;

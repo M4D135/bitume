@@ -94,6 +94,26 @@ struct Rendu {
     }
     Tampon sol,bosquet,gazon;
     std::vector<Lot> lots;
+    struct Lisiere {size_t lot,debut,nombre;bool sapins;};
+    std::vector<Lisiere> lisieres;
+    // En route continue, deux essences peuvent partager le même lot.
+    // Le sous-bois (2) suit l'arbre qui le précède. Conserver intégralement
+    // l'ordre des instances et les limites des lots de sol et de prairie.
+    static std::vector<Lisiere> lisieresRoute(const Monde& m){
+        std::vector<Lisiere> resultat;
+        bool sapins=false;
+        for(size_t i=0;i<m.lots.size();++i){
+            const auto& l=m.lots[i];
+            for(size_t j=l.arbres;j<l.arbres+l.feuilles;++j){
+                float essence=m.arbres[j].d.w;
+                if(essence!=2.f)sapins=essence==1.f;
+                if(j==l.arbres||resultat.back().sapins!=sapins)
+                    resultat.push_back({i,j,0,sapins});
+                ++resultat.back().nombre;
+            }
+        }
+        return resultat;
+    }
     V4 teinteSol,teinteArbre;
     V soleil;
     int largeur=0,hauteur=0;
@@ -192,10 +212,17 @@ struct Rendu {
     void textures(){
         // Réutiliser les deux essences lors des changements de fenêtre de la route.
         // Les niveaux réduits de chaque atlas sont calculés une seule fois.
-        auto& atlas=canopees[teinteArbre.w==2.f||teinteArbre.w==4.f];
         int cote=512<<vegetation;
-        if(!atlas||atlas.width!=NSUInteger(cote))atlas=motif(Ramure(teinteArbre.w==2.f||teinteArbre.w==4.f,cote).image,cote);
-        foret=atlas;
+        auto preparer=[&](bool sapins){
+            auto& atlas=canopees[sapins];
+            if(!atlas||atlas.width!=NSUInteger(cote))atlas=motif(Ramure(sapins,cote).image,cote);
+        };
+        bool sapins=teinteArbre.w==2.f||teinteArbre.w==4.f;
+        preparer(sapins);
+        // Préparer les deux atlas dès le début de la route, avant d'atteindre
+        // la première montagne. Une seule essence suffit sur circuit.
+        if(!lisieres.empty())preparer(!sapins);
+        foret=canopees[sapins];
         int taille=256<<materiaux;
         if(!grainMateriau||grainMateriau.width!=NSUInteger(taille)){
             std::vector<uint32_t> fibres(taille*taille);
@@ -261,7 +288,11 @@ struct Rendu {
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
         Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
-        if(c.id=="sans-fin")portiquesRoute(monde,c);
+        lisieres.clear();
+        if(c.id=="sans-fin"){
+            portiquesRoute(monde,c);
+            lisieres=lisieresRoute(monde);
+        }
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         lots=std::move(monde.lots);
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
@@ -474,8 +505,22 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:510))
-                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
+                if(lisieres.empty()){
+                    for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:510))
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
+                }else{
+                    // Même découpe dans le pare-brise, les glaces, le reflet et les ombres.
+                    Texture atlas=foret;
+                    for(const auto& g:lisieres){
+                        const auto& l=lots[g.lot];
+                        if(!visible(l.centre,l.rayonArbres,occ?140:510))continue;
+                        if(atlas!=canopees[g.sapins]){
+                            atlas=canopees[g.sapins];
+                            [enc setFragmentTexture:atlas atIndex:3];
+                        }
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:g.nombre baseInstance:g.debut];
+                    }
+                }
             }
             if(!occ&&gazon){
                 [enc setRenderPipelineState:principal?herbe:herbeMiroir];

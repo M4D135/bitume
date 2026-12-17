@@ -8,7 +8,7 @@ La compilation complète de `compiler.zsh` appelle `node decor.cjs "$bundle/Reso
 - `formes.btd` contient les primitives indexées du registre FERRO et les maillages du public. La scène de chaque circuit référence ces formes par plages. Les neuf pistes partagent le même registre. Le rendu Metal conserve en mémoire ce registre et le décor du tracé actif.
 - L’automne sert de référence pour le terrain. L’export vérifie la correspondance des maillages du printemps, de l’été et de l’hiver avant de compresser leurs pigments dans une archive `.saisons` par circuit. Le changement de saison conserve les positions et les indices.
 - Les archives sont en Deflate brut. Les positions restent en simple précision. Chaque normale utilise trois composantes signées sur 10 bits et chaque pigment trois composantes sur 8 bits avec une échelle en racine carrée. La géométrie porte aussi un identifiant de matière au huitième près. `Decor.hpp` vérifie les tailles et les plages avant d’utiliser les données.
-- La route sans fin garde son générateur local, ses propres barrières et des semis indexés par distance absolue. Le rendu d’un circuit sans archive spécifique utilise le générateur local. Le registre de formes commun reste nécessaire.
+- Sur la route sans fin, les feuillus et les conifères utilisent deux atlas distincts. Les groupes conservent l’ordre des instances, y compris aux changements de biome, dans les glaces et dans les ombres. La route sans fin garde son générateur local, ses propres barrières et des semis indexés par distance absolue. Le rendu d’un circuit sans archive spécifique utilise le générateur local. Le registre de formes commun reste nécessaire.
 
 ## Prairie et vérifications
 

@@ -55,7 +55,9 @@
     modifie=true;
     if (!hote())return;
     EL.R.envoyer({t:'prets',liste:[...prets]});
-    deadline=complets()?horloge+700:0;
+    // Une mise à jour de profil ou un second avis de disponibilité
+    // n'allonge pas une temporisation déjà engagée.
+    deadline=complets()?(deadline||horloge+700):0;
   }
   function annuler(){
     confirmation=false;deadline=0;prets.clear();modifie=true;
@@ -198,6 +200,13 @@
           if(!R.pairs.has(m.id))socket.onmessage({data:JSON.stringify({t:'signal',de:m.id})});
           socket.send(JSON.stringify({t:'signal',a:m.id}));
           socket.send(JSON.stringify({t:'relais',a:m.id,m:{t:'passer-relais'}}));
+        }
+        // « parti » invalide l'ancienne échéance. Seul « salle » donne
+        // l'effectif à jour. L'hôte doit pouvoir repartir avec les invités
+        // toujours prêts, ou revenir au salon s'il reste seul.
+        if(hote() && confirmation && !lancement && !session){
+          if(membres.length<2)annuler();
+          else diffuser();
         }
       })
       .on('pair',id=>{

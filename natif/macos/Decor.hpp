@@ -60,6 +60,14 @@ struct Decor {
                 return b;
             };
             auto positions=p;
+            // Une plage valide peut encore désigner un sommet absent. Les
+            // triangles indexent à la fois le maillage et sa palette de saison.
+            const auto* triangles=positions+20ul*h.sommets;
+            for(size_t j=0;j<h.indices;++j){
+                uint32_t i;
+                std::memcpy(&i,triangles+sizeof(i)*j,sizeof(i));
+                if(i>=h.sommets)verifier(false,"Indice de décor hors du maillage");
+            }
             // Le contrôle CPU des semis décode le même fichier avec gpu=nil.
             if(gpu){sommets=creer(h.sommets*20ul);indices=creer(h.indices*4ul);}
             else p+=h.sommets*20ul+h.indices*4ul;

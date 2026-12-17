@@ -96,7 +96,18 @@ struct ZoneMenu {
     int ligne;
     Effet effet=Effet::Action;
     int courant=0,valeur=0;
-    bool contient(float px,float py)const{return px>=x&&px<=x+w&&py>=y&&py<=y+h;}
+    float centrePoignee()const{return x+w*courant/valeur;}
+    bool surPoignee(float px,float py)const{
+        if(effet!=Effet::Glissiere)return false;
+        // La poignée de 45 × 32 est inclinée comme les autres touches.
+        // Ses extrémités restent saisissables au-delà du rail.
+        float v=py-(y+11);
+        float u=px-centrePoignee()+16+.24f*v;
+        return v>=0&&v<=32&&u>=0&&u<=43;
+    }
+    bool contient(float px,float py)const{
+        return (px>=x&&px<=x+w&&py>=y&&py<=y+h)||surPoignee(px,py);
+    }
 };
 struct CommandesMenu {
     Peintre* p;
@@ -202,7 +213,8 @@ struct CommandesMenu {
         }
     }
     void glissiere(int i,float x,float y,float w,int position,int crans){
-        float u=x+w*position/crans;
+        ZoneMenu zone{x,y-26,w,52,i,Effet::Glissiere,position,crans};
+        float u=zone.centrePoignee();
         if(p){
             p->cadre(CGRectMake(x-1,y-7,w+2,18),8,0x806454);
             p->cadre(CGRectMake(x,y-7,w,16),7,0x160e0c);
@@ -213,7 +225,7 @@ struct CommandesMenu {
             touche(x+w+37,y-19,104,39,false);
         }
         centre(lignes[i].valeur,x+w+88,y,21,96);
-        zones.push_back({x,y-26,w,52,i,Effet::Glissiere,position,crans});
+        zones.push_back(zone);
     }
     void nom(int i,float x,float y,float taille=24){
         if(focus==i&&x<126)ligne(x-23,y+4,x-12,y-26,3.8f);
@@ -362,8 +374,8 @@ struct CommandesMenu {
             choix(0,476,235,538,prefs.ombres,{"1 024 px","2 048 px","3 072 px"});
             choix(1,468,317,538,prefs.retro,{"50 %","75 %","100 %"});
             choix(2,460,399,538,prefs.reflets,{"50 %","75 %","100 %"});
-            choix(3,452,481,538,prefs.materiaux,{"Basses","Moyennes","Hautes"});
-            choix(4,444,563,538,prefs.vegetation,{"Légère","Moyenne","Dense"});
+            choix(3,452,481,538,prefs.materiaux,{"256 px","512 px","1 024 px"});
+            choix(4,444,563,538,prefs.vegetation,{"512 px","1 024 px","2 048 px"});
             choix(5,436,645,538,prefs.anisotropie,{"2×","4×","8×"});
             choix(6,428,727,538,prefs.info,{"Masqués","Affichés"});
         }else if(page==SonPage){
