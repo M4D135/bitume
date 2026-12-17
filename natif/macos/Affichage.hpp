@@ -1,0 +1,175 @@
+// Membres de Jeu. Un même état physique par image, y compris à quatre.
+    std::string indication()const{
+        switch(page){
+          case Garage:return "Caméra du garage   ·   Tournez la voiture avec les flèches";
+          case Conditions:return piste().nom;
+          case Reglages:if(phase==Phase::Pause)return "Le niveau de réalisme se choisit avant le départ";
+            return "Les préférences sont conservées sur ce Mac";
+          case EnLigne:return "Les parties en ligne utilisent le relais BITUME. La connexion commence à la création ou à la saisie du code.";
+          case Saisie:return "Tapez les quatre lettres reçues puis validez avec Entrée.";
+          case Salon:return physique.salon.message;
+          case Partage:return "Un clavier partagé ou une manette par pilote   ·   Jusqu’à quatre pilotes";
+          case Arret:return !sansFin&&physique.stands?"Entrez dans la voie puis immobilisez la voiture au box pour changer les pneus.":piste().nom;
+          case CommandesPage:return "Manette   ·   Gâchettes pour les pédales, stick gauche pour le volant, LB et RB pour les rapports";
+          case ImagePage:return "Metal    /    Définition native    /    MSAA 4×";
+          default:return "";
+        }
+    }
+    struct CacheInfo {
+        std::array<int,11> cle{};
+        Carte carte{};
+    };
+    std::array<CacheInfo,4> infos{};
+    Carte infoCourse(float W,float H,int j){
+        auto& t=physique.etats[j];
+        float e=std::min(W/1512.f,H/950.f);
+        auto& cache=infos[j];
+        const std::array<int,11> cle={int(W),int(H),t.pneus,int(std::nearbyint(t.sante*100)),int(std::nearbyint(t.essence)),
+            int(std::nearbyint(t.usure*100)),int(t.tourValide),int(t.usures[0]*100),int(t.usures[1]*100),
+            int(t.usures[2]*100),int(t.usures[3]*100)};
+        if(!t.stand&&cache.cle==cle&&cache.carte.image)return cache.carte;
+        Peintre p(rendu.gpu,e,392,62);
+        p.cadre(CGRectMake(0,0,392,62),12,0x0c1219,.81f);
+        if(t.stand){
+            auto& v=physique.voie;
+            p.label(t.stand==2?texte("SERVICE    %.1f s",t.reste):t.stand==1?"VOIE DES STANDS":"SORTIE DES STANDS",14,24,17,ocre,true);
+            p.label(texte("Box   %+.0f m    /    Limite   %.0f km/h",std::remainder(v.sBox-course.pilotes[j].s,piste().longueur),v.vitesse*3.6),14,49,18);
+        }else{
+            int g=std::clamp(t.pneus,0,3);
+            p.label(texte("J%d    %s",j+1,pneus[g]),15,26,19,ocre,true,false,174);
+            p.label(texte("Santé   %.0f %%",t.sante*100),197,25,16);
+            p.label(texte("Usure max.   %.0f %%",t.usure*100),16,49,15);
+            p.label(t.essence>=0?texte("Essence   %.0f L",t.essence):t.tourValide?"Tour valide":"Tour annulé",197,49,15);
+            for(int i=0;i<4;i++)p.cadre(CGRectMake(350+i*8,13,5,36),2,0x454954);
+            for(int i=0;i<4;i++){
+                float h=36*std::clamp(1-t.usures[i],0.f,1.f);
+                if(h>0)p.cadre(CGRectMake(350+i*8,49-h,5,h),2,t.usures[i]>.7?0xf04736:ocre);
+            }
+        }
+        auto carte=p.sortie(24*e,130*e,W,H);
+        if(!t.stand)cache={cle,carte};
+        return carte;
+    }
+    Carte infoRoute(float W,float H,bool fin){
+        float e=std::min(W/1512.f,H/950.f);
+        Peintre p(rendu.gpu,e,609,fin?264:118);
+        p.cadre(CGRectMake(0,0,609,fin?264:118),18,0x0c1219,.87f);
+        p.label(fin?"FIN DU PARCOURS":"ROUTE SANS FIN",22,35,22,ocre,true);
+        p.label(texte("%.2f km",route.distance*.001),20,88,42,creme,true);
+        p.label(texte("%.1f s",route.restant),285,83,32,route.restant<10?0xff7347:creme,true);
+        p.label(texte("%d km/h",int(course.pilotes[0].vitesse*3.6)),454,83,26,creme,true);
+        p.label(texte("Contrôles   %d     /     Prochain   %.0f m",int(route.checkpoints),std::max(0.,double(route.prochain-route.distance))),257,34,17);
+        if(fin){
+            NSInteger rec=interactif?[NSUserDefaults.standardUserDefaults integerForKey:@"BITUME.distance"]:route.score();
+            p.label(texte("Record personnel    %ld m",long(rec)),25,158,24,ocre);
+            p.label("Entrée   Rejouer             Échap   Retour",26,224,21);
+        }
+        return p.sortie(fin?(W-p.w)*.5f:24*e,fin?(H-p.h)*.5f:22*e,W,H);
+    }
+    void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
+        int camera=j?plans[j]:plan;
+        float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
+        Course etat=reprise.active?reprise.instant().course:course;
+        float eau=reprise.active?reprise.instant().pluie:pluie;
+        auto& tableau=divise?compteurs[j]:hud;
+        std::vector<Carte> cartes;
+        if(j){std::swap(etat.pilotes[0],etat.pilotes[j]);etat.position=physique.etats[j].position;}
+        if(phase==Phase::Choix){
+            // Présentation en bord de forêt, sans les stands sur le capot.
+            etat.pilotes[0].s=std::min(piste().longueur*.39f,650.f);
+            etat.pilotes[0].d=0;
+            etat.pilotes[0].gomme=prefs.gommes[0];
+        }
+        if(calculClassement){
+            Peintre p(rendu.gpu,e,520,95);
+            p.cadre(CGRectMake(0,0,520,95),16,fond,.9f);
+            p.label("Arrivée    /    Classement en cours",41,58,25,ocre,true);
+            cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
+        }else if(reprise.active){
+            Peintre p(rendu.gpu,e,910,60);
+            p.cadre(CGRectMake(0,0,910,60),15,fond,.87f);
+            p.label(reprise.lecture?"REPLAY":"ARRÊT SUR IMAGE",19,37,20,ocre,true);
+            p.label(chrono(etat.temps),233,37,22);
+            p.label("←  →   ±1 s      Espace   Lecture      V   Vue      Échap   Retour",388,37,17);
+            p.cadre(CGRectMake(5,54,900*(reprise.curseur+1)/reprise.bande.size(),3),1,ocre);
+            cartes.push_back(p.sortie((W-p.w)*.5f,H-p.h-26*e,W,H));
+        }else if(page==Classement||(enCoupe&&phase==Phase::Arrivee)){
+            cartes.push_back(tableauCoupe(rendu.gpu,coupe,circuits,W,H,page!=Classement));
+        }else if(phase==Phase::Arrivee&&!sansFin&&participants>1){
+            cartes.push_back(tableauArrivee(rendu.gpu,course,piste(),physique.etats,W,H,joueurs));
+        }else if(page==Parcours){
+            cartes.push_back(diorama.dessiner(rendu.gpu,circuits,numero,W,H));
+        }else if(page!=Accueil){
+            cartes.push_back(panneau(rendu.gpu,page,lignes(),ligne,W,H,indication()));
+        }else if(sansFin){
+            cartes.push_back(infoRoute(W,H,phase==Phase::Arrivee));
+        }else if(phase!=Phase::Piste||prefs.info){
+            if(sale)tableau.choix=-1;
+            cartes=tableau.peindre(rendu.gpu,circuits,etat,numero,eau,phase,W,H,camera,record,mode,joueurs);
+            if(phase==Phase::Piste){
+                cartes.push_back(infoCourse(W,H,j));
+                if(participants==12&&joueurs==1)cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
+            }
+        }
+        if(!sansFin&&phase==Phase::Piste&&physique.feuxAllumes>=0){
+            Peintre p(rendu.gpu,e,310,68);p.cadre(CGRectMake(0,0,310,68),14,fond,.9f);
+            for(int i=0;i<5;i++){
+                p.couleur(i<physique.feuxAllumes?0xff2e17:0x432528);
+                CGContextFillEllipseInRect(p.ctx,CGRectMake(13+59*i,10,48,48));
+            }
+            cartes.push_back(p.sortie(.5f*(W-p.w),64*e,W,H));
+        }
+        rendu.masquerVoiture=page==Parcours;
+        rendu.joueur=j;rendu.livree=prefs.livree;
+        rendu.orbite=page==Garage?rotation*.017453293f:0;
+        rendu.saison=prefs.saison;rendu.moment=prefs.moment;rendu.vent=prefs.vent;
+        rendu.fov=prefs.champ;rendu.secousses=prefs.secousses*.1f;
+        rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio);
+        rendu.avecFantome=record.actif&&prefs.ghost&&!record.meteoChangee&&phase==Phase::Piste&&
+            fantome.chercher(etat.tempsTour,piste().longueur,piste().ouvert,rendu.fantome);
+        rendu.dessiner(cmd,cible,piste(),etat,phase==Phase::Choix?2:camera,etat.temps,eau,cartes);
+    }
+    Commande image(Texture sortie){
+        auto cmd=[rendu.file commandBuffer];
+        if(phase==Phase::Piste&&joueurs>1){
+            int colonnes=joueurs==2?1:2;
+            int W=sortie.width,H=sortie.height,w=(W+colonnes-1)/colonnes,h=(H+1)/2;
+            for(int j=0;j<joueurs;j++){
+                if(ecrans[j].width!=NSUInteger(w)||ecrans[j].height!=NSUInteger(h))ecrans[j]=rendu.cible(format,w,h,1);
+                vueJoueur(cmd,ecrans[j],j,true);
+            }
+            if(!assembler)assembler=rendu.programme(@"tableau",@"pixel",1,2);
+            if(fondEcran.width!=sortie.width||fondEcran.height!=sortie.height)
+                fondEcran=rendu.cible(profondeur,W,H,1,true);
+            auto pass=[MTLRenderPassDescriptor renderPassDescriptor];
+            auto couleur=pass.colorAttachments[0];couleur.texture=sortie;
+            couleur.loadAction=MTLLoadActionClear;couleur.storeAction=MTLStoreActionStore;
+            couleur.clearColor=MTLClearColorMake(.022,.016,.012,1);
+            pass.depthAttachment.texture=fondEcran;pass.depthAttachment.loadAction=MTLLoadActionDontCare;
+            pass.depthAttachment.storeAction=MTLStoreActionDontCare;
+            auto enc=[cmd renderCommandEncoderWithDescriptor:pass];
+            [enc setRenderPipelineState:assembler];[enc setDepthStencilState:rendu.toujours];
+            auto dessiner=[&](Texture image,V4 rect){
+                [enc setVertexBytes:&rect length:sizeof(rect) atIndex:0];[enc setFragmentTexture:image atIndex:0];
+                [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
+            };
+            for(int j=0;j<joueurs;j++)
+                dessiner(ecrans[j],V4{float(j%colonnes)/colonnes,.5f*(j/colonnes),1.f/colonnes,.5f});
+            if(joueurs==3){
+                float e=std::min(w/500.f,h/420.f);
+                Peintre carte(rendu.gpu,e,500,420);carte.label(piste().nom,30,45,28,creme,true,false,440);
+                carte.circuit(piste(),CGRectMake(54,78,392,310),&course);
+                auto q=carte.sortie(W*.75f-carte.w*.5f,H*.75f-carte.h*.5f,W,H);
+                dessiner(q.image,q.rect);
+            }
+            [enc endEncoding];
+        }else{
+            ecrans={};fondEcran=nil;
+            vueJoueur(cmd,sortie,0,false);
+        }
+        // Les overlays immobiles restent dans le compositeur jusqu'à un changement.
+        hud.W=sortie.width;hud.H=sortie.height;hud.choix=numero;hud.phase=phase;
+        hud.camera=plan;hud.participants=course.participants;hud.meteo=pluie;hud.tours=course.tours;
+        sale=false;
+        return cmd;
+    }

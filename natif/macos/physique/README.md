@@ -1,0 +1,57 @@
+# PhysX p65 dans BITUME pour macOS
+
+Le compilateur lance `node physique/export.cjs DOSSIER_RESSOURCES` depuis
+`natif/macos`. Il assemble les modules de BITUME et de FERRO ainsi que le
+WebAssembly de PhysX dans `physique-p65.js`. L’exécutable ouvre ce fichier
+local avec JavaScriptCore, initialise un monde PhysX et le réutilise pour
+la durée de chaque course. Il ne lance aucun serveur ni processus Node.
+
+L’application signée avec les droits de `jit.plist` peut compiler à la volée
+le code WebAssembly. Ce droit compte aussi pour mesurer les temps de calcul
+d’un test signé. Une divergence de profil physique, de longueur de tracé ou
+de nombre de voitures interrompt le chargement.
+
+## Échange avec le moteur natif
+
+`Physique.hpp` et `course.js` partagent une table de doubles. Les 48 premières
+valeurs décrivent la séance, les quatre commandes locales et la voie des
+stands. Douze lignes de 40 valeurs suivent, puis neuf mesures pour le son
+du premier pilote local. Le pointeur est repris après chaque appel dans la
+machine virtuelle. Le circuit donné à `depart` doit vivre jusqu’à la fin de
+la séance. `pas` avance de 1/120 s. `finirClassement` traite les retardataires
+par tranches en préservant le temps du joueur. La route sans fin a son
+propre moteur.
+
+Le mélange stéréo de `Son.hpp` se place au niveau du premier pilote local.
+Il utilise les appuis des roues, les angles de dérive, le patinage, le
+blocage, les chocs et la quantité d’eau lue sur la piste. La distance et
+la vitesse relative des trois concurrents proches sont estimées dans le
+repère du ruban. Le son reste synthétique.
+
+## Salon
+
+`salon.js` réemploie le protocole de `src/reseau.js` et les fonctions de
+`src/jeu.js` extraites à la construction. Le client macOS transmet les
+messages par le relais WebSocket du jeu, via `NSURLSessionWebSocketTask`.
+Une connexion ne s’ouvre que sur demande explicite de création ou de
+participation à un salon. Le salon reçoit un ou deux pilotes par appareil.
+La fermeture détache les rappels distants avant le prochain pas de conduite.
+
+## Contrôles locaux
+
+Depuis `natif/macos`, après compilation de l’application, définir
+`BUILD` avec le chemin absolu de son répertoire de construction.
+
+```sh
+zsh tests/integration.zsh "$BUILD"
+```
+
+- `tests/physique.mm` charge les neuf tracés à douze voitures sous la pluie,
+  contrôle aussi une arrivée, un chrono, la télémétrie sonore, les quatre
+  jeux de commandes, la boîte, les pneus, la demande d’arrêt et les feux.
+- `tests/physique-salon.mm` relie deux contextes JavaScriptCore à travers
+  un transport en mémoire. Il contrôle les horloges, les états, les pneus,
+  le départ d’un invité et la fermeture. Aucune connexion au serveur public
+  ni mesure de latence Internet n’est effectuée.
+- `tests/son.cpp` produit et mesure des blocs stéréo en mémoire sans ouvrir
+  la sortie audio. Le coût affiché concerne le mélangeur sur le processeur.

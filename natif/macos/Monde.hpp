@@ -1,5 +1,6 @@
 #pragma once
 #include "Types.hpp"
+#include "Abords.hpp"
 #include <simd/simd.h>
 #include <algorithm>
 #include <cmath>
@@ -76,8 +77,10 @@ struct Monde {
     V gazon,feuillage;
     float densite=1;
     int climat=0;
-    explicit Monde(const Circuit& c) {
+    explicit Monde(const Circuit& c,const Abords* site=nullptr) {
         const auto& points=c.points;
+        const bool continu=c.id=="sans-fin";
+        const float origine=continu?points.front().distance*3.f:0.f;
         bool sable=c.biome=="sierra",neige=c.biome=="hiver"||c.biome=="baikal",mer=c.biome=="cote";
         bool alpin=c.biome=="fjord"||c.biome=="montagne"||neige;
         climat=sable?1:neige?2:mer?3:alpin?4:0;
@@ -118,62 +121,89 @@ struct Monde {
                 auto A=sommet(i),B=sommet(j);
                 float wa=points[i].demiLargeur,wb=points[j].demiLargeur;
                 float s=points[i].distance,t=j?points[j].distance:c.longueur;
+                if(continu){
+                    rand.e=738973u^(uint32_t(s)*2654435761u);
+                    // Le chargement d’une fenêtre ne doit ni recolorer
+                    // l’ensemble du terrain ni déplacer le couvert forestier.
+                    for(const auto& [fin,theme]:c.paysages)if(s<fin){
+                        alpin=theme=="montagne"||theme=="andes"||theme=="islande";
+                        const bool littoral=theme=="cote"||theme=="corail"||theme=="pacifique";
+                        densite=littoral?.28f:theme=="sierra"?.19f:alpin?.53f:.84f;
+                        break;
+                    }
+                }
                 float ds=t-s;
                 verifier(ds>0 && ds<40,"Pas longitudinal incorrect dans "+c.nom);
-                quad(A.p-wa*A.d,B.p-wb*B.d,B.p+wb*B.d,A.p+wa*A.d,A.h,B.h,-1,1,s,t,V4{0,wa,0,0});
+                if(!site)quad(A.p-wa*A.d,B.p-wb*B.d,B.p+wb*B.d,A.p+wa*A.d,A.h,B.h,-1,1,s,t,V4{0,wa,0,0});
                 for(float cote:{-1.f,1.f}){
                     V da=A.d*cote,db=B.d*cote,pa=A.p+da*wa,pb=B.p+db*wb;
                     auto bande=[&](float x,float h,float y,float k,V4 m,bool vertical=false){
                         quad(pa+x*da+h*A.h,pb+x*db+h*B.h,pb+y*db+k*B.h,pa+y*da+k*A.h,
                              vertical?-da:A.h,vertical?-db:B.h,x,y,s,t,m);
                     };
-                    // Bordure rainurée, accotement, talus et double glissière.
-                    float virage=simd_dot(B.a-A.a,da)/ds;
-                    bool vibreur=fabsf(virage)>.0022f;
-                    if(vibreur){
-                        bande(0,0,.49,.052,V4{1,0,0,0});bande(.49,.052,.75,0,V4{1,0,0,0});
-                    }
-                    bande(vibreur?.75f:0,0,2.85,0,V4{2,0,0,0});
-                    bande(2.85,0,5,0,V4{2,0,0,0});
-                    bande(5,0,9,.44,V4{2,0,0,0});bande(9,.44,16,1.3,V4{2,0,0,0});
-                    bande(16,1.3,30,-1,V4{2,0,0,0});bande(30,-1,62,-17,V4{2,0,0,0});
-                    for(float h:{.18f,.48f}){
-                        bande(3.28,h,3.21,h+.155f,V4{3,0,0,0},true);
-                        bande(3.21,h+.155f,3.28,h+.295f,V4{3,0,0,0},true);
-                    }
-                    bande(3.28,.775,3.42,.775,V4{3,0,0,0});
-                    for(float u=ceilf(s/3.f)*3.f;u<t;u+=3.f){
-                        float l=(u-s)/ds;
-                        V p=pa+l*(pb-pa)+3.36f*da;
-                        quad(p,p+.12f*A.a,p+.12f*A.a+.84f*A.h,p+.84f*A.h,-da,-da,0,1,0,1,V4{4,0,0,0});
-                        quad(p-.07f*da,p+.07f*da,p+.07f*da+.84f*A.h,p-.07f*da+.84f*A.h,-A.a,-A.a,0,1,0,1,V4{4,0,0,0});
-                    }
-                    if(!sable&&!neige){
-                        // Positions déterministes, jamais réattribuées au déplacement.
-                        int semis=std::max(1,int(ceilf(ds*1.35f)));
-                        for(int q=0;q<semis;++q){
-                            float u=q/float(semis);
-                            prairie.push_back({vec(pa+u*(pb-pa),vibreur?.76f:.10f),vec(da+u*(db-da),cote),
-                                               vec((pb-pa)/float(semis),0),vec((db-da)/float(semis),0)});
+                    if(!site){
+                        // Bordure rainurée, accotement, talus et double glissière.
+                        float virage=simd_dot(B.a-A.a,da)/ds;
+                        // Pour la route continue on mesure la courbure en plan.
+                        // La pente de la maille terminale est unilatérale.
+                        if(continu)virage=simd_dot(simd_cross(V{0,1,0},B.d-A.d),da)/ds;
+                        bool vibreur=fabsf(virage)>.0022f;
+                        if(vibreur){
+                            bande(0,0,.49,.052,V4{1,0,0,0});bande(.49,.052,.75,0,V4{1,0,0,0});
+                        }
+                        bande(vibreur?.75f:0,0,2.85,0,V4{2,0,0,0});
+                        bande(2.85,0,5,0,V4{2,0,0,0});
+                        bande(5,0,9,.44,V4{2,0,0,0});bande(9,.44,16,1.3,V4{2,0,0,0});
+                        bande(16,1.3,30,-1,V4{2,0,0,0});bande(30,-1,62,-17,V4{2,0,0,0});
+                        for(float h:{.18f,.48f}){
+                            bande(3.28,h,3.21,h+.155f,V4{3,0,0,0},true);
+                            bande(3.21,h+.155f,3.28,h+.295f,V4{3,0,0,0},true);
+                        }
+                        bande(3.28,.775,3.42,.775,V4{3,0,0,0});
+                        for(float u=ceilf(s/3.f)*3.f;u<t;u+=3.f){
+                            float l=(u-s)/ds;
+                            V p=pa+l*(pb-pa)+3.36f*da;
+                            quad(p,p+.12f*A.a,p+.12f*A.a+.84f*A.h,p+.84f*A.h,-da,-da,0,1,0,1,V4{4,0,0,0});
+                            quad(p-.07f*da,p+.07f*da,p+.07f*da+.84f*A.h,p-.07f*da+.84f*A.h,-A.a,-A.a,0,1,0,1,V4{4,0,0,0});
+                        }
+                        if(!sable&&!neige){
+                            // Positions déterministes, jamais réattribuées au déplacement.
+                            int semis=std::max(1,int(ceilf(ds*1.35f)));
+                            for(int q=0;q<semis;++q){
+                                float u=q/float(semis);
+                                prairie.push_back({vec(pa+u*(pb-pa),vibreur?.76f:.10f),vec(da+u*(db-da),cote),
+                                                   vec((pb-pa)/float(semis),0),vec((db-da)/float(semis),origine)});
+                            }
                         }
                     }
+                    if(site&&(site->couvert(s,12.f)||site->nx<2))continue;
+                    float retrait=site&&(site->stands(s,48.f)||s<225||s>c.longueur-100)?28.f:0.f;
                     for(float u=ceilf(s/1.1f)*1.1f;u<t;u+=1.1f){
                         float couvert=.75f+.21f*sinf(u*.116f+cote)+.17f*sinf(u*.27f);
                         if(rand()>densite*couvert)continue;
-                        float dist=5.8f+rand()*18;
+                        float dist=retrait+5.8f+rand()*18;
                         V p=pa+(pb-pa)*((u-s)/ds)+da*dist;
                         if(!libre(p))continue;
                         float h=(alpin?10:8)+rand()*16;
-                        p.y+=(dist<16?(dist-5)*.11f:1.28f-.17f*(dist-16))-1;
+                        if(site){
+                            float sol=site->altitude(p.x,p.z);
+                            if(fabsf(sol-p.y)>42)continue;
+                            p.y=sol-.70f;
+                        }else p.y+=(dist<16?(dist-5)*.11f:1.28f-.17f*(dist-16))-1;
                         arbres.push_back({vec(p,h),{rand()*6.28f,(alpin?.38f:.64f)+rand()*.34f,rand(),alpin?1.f:0.f}});
                         // Un sous-bois irrégulier entre le rail et les fûts, et une seconde
                         // strate plus haute dans les trouées derrière les premiers feuillus.
                         for(int k=0;k<3;++k){
                             float recul=k==0?4.7f+rand()*2.5f:k==1?7.f+rand()*7.f:15+rand()*7;
+                            recul+=retrait;
                             V b=pa+(pb-pa)*rand()+da*recul;
                             float hauteur=k==0?.64f+rand()*1.75f:k==1?2+rand()*4.7f:4+rand()*8;
                             if(!libre(b))continue;
-                            b.y+=std::min((recul-5)*.11f,1.3f)-hauteur*.25f;
+                            if(site){
+                                float sol=site->altitude(b.x,b.z);
+                                if(fabsf(sol-b.y)>42)continue;
+                                b.y=sol-hauteur*.22f;
+                            }else b.y+=std::min((recul-5)*.11f,1.3f)-hauteur*.25f;
                             arbres.push_back({vec(b,hauteur),{rand()*6.28f,1.17f+rand()*.75f,rand(),2}});
                         }
                     }
@@ -188,6 +218,30 @@ struct Monde {
                     rayonHerbe=std::max(rayonHerbe,simd_distance(centre,b.p.xyz+u*b.a.xyz+v*(b.d.xyz+u*b.db.xyz)));
             }
             lots.push_back({centre,76,z0,sol.size()-z0,a0,arbres.size()-a0,p0,prairie.size()-p0,rayonHerbe+1.f});
+        }
+        // Sur les circuits FERRO les bords incluent les bretelles et les
+        // vibreurs véritables. Une bande utilise les quatre sommets du sol.
+        if(site&&!sable&&!neige){
+            for(const auto& rive:site->bandes){
+                V a=rive.a,b=rive.b,c=rive.c,d=rive.d;
+                V centre=(a+b+c+d)*.25f;
+                float longueur=.5f*(simd_distance(a,d)+simd_distance(b,c));
+                float largeur=.5f*(simd_distance(a,b)+simd_distance(d,c));
+                if(largeur<.05f||longueur<.05f)continue;
+                if(lots.empty()||!lots.back().brins||simd_distance(centre,lots.back().centre)>30.f)
+                    lots.push_back({centre,0,0,0,0,0,prairie.size(),0,0});
+                auto& l=lots.back();
+                for(V v:{a,b,c,d})l.rayonHerbe=std::max(l.rayonHerbe,simd_distance(l.centre,v)+1.f);
+                int nb=std::max(1,int(ceilf(longueur*1.35f)));
+                V da=(b-a)/4.3f,db=(c-d)/4.3f;
+                for(int q=0;q<nb;q++){
+                    float u=q/float(nb);
+                    // q et nb retrouvent la diagonale du maillage dans herbe.
+                    prairie.push_back({vec(a+u*(d-a),0),vec(da+u*(db-da),float(q)),
+                                       vec((d-a)/float(nb),float(nb)),vec((db-da)/float(nb),0)});
+                }
+                l.brins+=nb;
+            }
         }
     }
 };

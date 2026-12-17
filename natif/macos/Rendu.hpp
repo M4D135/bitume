@@ -1,6 +1,8 @@
 #pragma once
 #import <Metal/Metal.h>
 #include "Ramure.hpp"
+#include "route/Portiques.hpp"
+#include "Decor.hpp"
 #include "Pilotage.hpp"
 #include <string_view>
 
@@ -14,7 +16,7 @@ using Commande=id<MTLCommandBuffer>;
 constexpr MTLPixelFormat format=MTLPixelFormatBGRA8Unorm, profondeur=MTLPixelFormatDepth32Float;
 struct Vue {
     V4 oeil,axe,droit,haut,soleil,gazon,cimes,temps;
-    V4 centre,ombreX,ombreY;
+    V4 centre,ombreX,ombreY,climat;
 };
 struct Objet {V4 p,a,d,h,pilote,livree;};
 struct Modele {
@@ -35,16 +37,35 @@ inline Cadre orientation(const Circuit& c,const Pilote& p){
     return r;
 }
 inline std::string erreur(NSError* e){return e?std::string(e.localizedDescription.UTF8String):"Erreur Metal";}
+}
+#include "Traces.hpp"
+namespace bitume {
 struct Rendu {
+    Traces traces;
+    bool masquerVoiture=false;
     id<MTLDevice> gpu;
     id<MTLCommandQueue> file;
     id<MTLLibrary> lib;
     Programme ciel,route,arbres,herbe,autoOpaque,verre,contact,pluie,hud;
-    Programme embruns;
+    Programme embruns,empreinte;
+    Programme decorPrincipal,decorSimple,decorOmbres;
+    fs::path ressourcesDecor;
+    Decor formes,decor;
     Programme herbeMiroir,routeArriere,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
     Profondeur test,ecrire,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
-    Modele voiture,cockpit;
+    Modele voiture,cockpit,compacte,familiale;
+    int joueur=0,livree=0,saison=2,moment=1,vent=0;
+    int detailRetro=2,detailReflets=2,detailPluie=2;
+    float fov=65,secousses=1,orbite=0;
+    Pilote fantome{};
+    bool avecFantome=false;
+    void qualite(int ombres,int retro,int reflets,int pluie){
+        int cote=1024*(ombres+1);
+        if(ombre.width!=NSUInteger(cote))ombre=cible(profondeur,cote,cote,1);
+        if(detailRetro!=retro||detailReflets!=reflets)largeur=0;
+        detailRetro=retro;detailReflets=reflets;detailPluie=pluie;
+    }
     Tampon sol,bosquet,gazon;
     std::vector<Lot> lots;
     V4 teinteSol,teinteArbre;
@@ -133,6 +154,7 @@ struct Rendu {
         herbe=programme(@"herbe",@"brin");autoOpaque=programme(@"voiture",@"matiere");
         verre=programme(@"voiture",@"matiere",4,1);
         contact=programme(@"contact",@"tache",4,1);pluie=programme(@"averse",@"goutte",4,1);
+        empreinte=programme(@"empreinte",@"caoutchouc",4,1);
         embruns=programme(@"gerbe",@"embruns",4,1);
         hud=programme(@"tableau",@"pixel",4,2);
         herbeMiroir=programme(@"herbe",@"brin",1);
@@ -142,6 +164,11 @@ struct Rendu {
         autoMiroir=programme(@"voiture",@"matiere",1);
         arbresOmbre=programme(@"arbre",@"masque",1,0,true);
         autoOmbre=programme(@"voiture",nil,1,0,true);
+        decorPrincipal=programme(@"environnement",@"paysage");
+        decorSimple=programme(@"environnement",@"paysage",1);
+        decorOmbres=programme(@"environnement",nil,1,0,true);
+        ressourcesDecor=dossier;
+        formes.charger(gpu,dossier/"formes.btd");
         auto z=[MTLDepthStencilDescriptor new];
         z.depthCompareFunction=MTLCompareFunctionLessEqual;
         z.depthWriteEnabled=YES;ecrire=[gpu newDepthStencilStateWithDescriptor:z];
@@ -154,9 +181,15 @@ struct Rendu {
         bruit=motif(grain,512);
         voiture=modele(dossier/"voiture.bin");
         cockpit=modele(dossier/"cockpit.bin");
+        compacte=modele(dossier/"compacte.bin");
+        familiale=modele(dossier/"break.bin");
     }
     void chargerCircuit(const Circuit& c){
-        Monde monde(c);
+        decor={};
+        auto fichier=ressourcesDecor/(c.id+".btd");
+        if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
+        Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
+        if(c.id=="sans-fin")portiquesRoute(monde,c);
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         lots=std::move(monde.lots);
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
@@ -169,11 +202,12 @@ struct Rendu {
         largeur=w;hauteur=h;
         couleur=cible(format,w,h,4,true);
         z=cible(profondeur,w,h,4,true);
-        reflet=cible(format,w,h,1);
-        refletZ=cible(profondeur,w,h,1,true);
+        int rw=w*(detailReflets+2)/4,rh=h*(detailReflets+2)/4;
+        reflet=cible(format,rw,rh,1);
+        refletZ=cible(profondeur,rw,rh,1,true);
         // Une glace fait environ 8 % de la largeur projetée. Suréchantillonner
         // le verre indépendamment du framebuffer et conserver les deux vues.
-        int gw=std::max(384,(w+8)/9),gh=(gw*56+92)/93;
+        int gw=std::max(384,(w+8)/9)*(detailRetro+2)/4,gh=(gw*56+92)/93;
         gauche=cible(format,gw,gh,1);droite=cible(format,gw,gh,1);
         arriereZ=cible(profondeur,gw,gh,1,true);
     }
@@ -182,32 +216,57 @@ struct Rendu {
         float angle=.64f;
         if(vue==0){
             p+=-.61f*r.a+.779f*r.h;
-            a=simd_normalize(a-.02245f*h-.003044f*r.d);angle=836.f/1314.f;
+            a=simd_normalize(a-.02245f*h-.003044f*r.d);angle=std::tan(fov*.0087266463f);
+            float vibration=secousses*std::min(1.f,std::abs(vitesse)/70.f);
+            p+=r.h*(.0011f*vibration*(sinf(temps*64)+.5f*sinf(temps*119)));
         }else if(vue==1){
             p+=-6.75f*r.a+2.36f*r.h;
             a=simd_normalize(r.a-.183f*r.h);angle=.766f;
+        }else if(vue==3){
+            p+=r.a*1.72f+r.h*.5f;a=simd_normalize(r.a-.047f*r.h);angle=.88f;
+        }else if(vue==4){
+            p+=-1.42f*r.a+1.36f*r.h;a=simd_normalize(r.a-.198f*r.h);angle=.786f;
+        }else if(vue==5){
+            p+=-10.2f*r.a+4.9f*r.h;a=simd_normalize(r.a-.291f*r.h);angle=.74f;
+        }else if(vue==6){
+            p+=-2.05f*r.a+1.18f*r.h;a=simd_normalize(-r.a-.12f*r.h);angle=.85f;
+        }else if(vue==7){
+            p+=r.a*7.f+r.d*6.9f+r.h*2.7f;a=simd_normalize(r.p+r.h*.64f-p);angle=.38f;
         }else{
-            p+=5.87f*r.a+4.56f*r.d+1.03f*r.h;
-            a=simd_normalize(r.p+.515f*r.h+1.09f*r.d-p);angle=.488f;
+            V avant=cosf(orbite)*r.a+sinf(orbite)*r.d,cote=cosf(orbite)*r.d-sinf(orbite)*r.a;
+            p+=5.87f*avant+4.56f*cote+1.03f*r.h;
+            a=simd_normalize(r.p+.515f*r.h+1.09f*cote-p);angle=.488f;
         }
         V d=simd_normalize(simd_cross(a,h));h=simd_cross(d,a);
         // En présentation, le contre-jour vient de la droite du capot.
         // Le même soleil éclaire les ombres, la carrosserie et sa réflexion.
         V lumiere=vue==2?simd_normalize(-r.a-1.10f*r.d+V{0,.23f,0}):soleil;
+        float cycle=cosf(temps*.017453293f);
+        float jour=moment==3?0.f:moment==4?std::clamp(.65f+cycle,0.f,1.f):1.f;
+        float elevation=moment==2?.92f:moment==4?.15f+.73f*std::abs(cycle):moment==3?.55f:.214f;
+        if(moment==0)lumiere=simd_normalize(lumiere-.79f*r.d);
+        lumiere=simd_normalize(V{lumiere.x,elevation,lumiere.z});
+        if(vue==0&&hauteur*2<largeur)angle*=std::min(1.65f,float(largeur)/(2*hauteur));
         V ex=simd_normalize(simd_cross(-lumiere,V{0,1,0})),ey=simd_cross(ex,-lumiere);
         V cible=r.p+r.a*(vue==2?0.f:32.f);
         // Accrocher la grille d'ombre au monde pour immobiliser les pénombres.
-        float pas=136.f/3072.f;
+        float pas=136.f/float(ombre.width);
         cible-=ex*std::remainder(simd_dot(ex,cible),pas)+ey*std::remainder(simd_dot(ey,cible),pas);
         return {vec(p,0),vec(a,vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
                 vec(lumiere,0),teinteSol,teinteArbre,V4{float(largeur),float(hauteur),temps,pluie},
-                vec(cible,0),vec(ex/68.f,0),vec(ey/68.f,0)};
+                vec(cible,0),vec(ex/68.f,0),vec(ey/68.f,0),V4{jour,vent==0?1.f:float(vent-1),float(saison),elevation}};
     }
     void dessiner(Commande cmd,Texture sortie,const Circuit& c,const Course& course,
                   int plan,float temps,float meteo,const std::vector<Carte>& cartes){
         dimensions(int(sortie.width),int(sortie.height));
         auto r=orientation(c,course.pilotes[0]);
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
+        if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
+            if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
+            if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
+            if(saison==3){vue.cimes.xyz=V{.32,.36,.33};vue.gazon.xyz=V{.605,.638,.682};}
+        }
+        vue.gazon.w=decor.abords.dehors(course.pilotes[0].s);
         std::array<Objet,12> objets,contacts;
         constexpr V couleurs[]={{.8,.008,.01},{.035,.152,.59},{.091,.39,.2},{.93,.44,.015},
                               {.33,.048,.31},{.75,.78,.785},{.96,.21,.03},{.12,.13,.15},
@@ -215,12 +274,15 @@ struct Rendu {
         int nombre=plan==2?1:course.participants;
         for(int i=0;i<nombre;i++){
             const auto& p=course.pilotes[i];auto f=orientation(c,p);
-            objets[i]={vec(f.p,0),vec(f.a,0),vec(f.d,0),vec(f.h,0),
-                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[i],i>0?1:0)};
+            int identite=i==0?joueur:i==joueur?0:i;
+            int couleur=identite==0?livree:identite==livree?0:identite;
+            objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,0),vec(f.d,0),vec(f.h,0),
+                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0)};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
             contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
+        if(plan==2&&masquerVoiture)nombre=0;
         // Une seule définition pour la vue, les reflets et les objets visibles.
         for(int mode:{1,2,3,4,0}){
             bool retro=mode>=3;
@@ -241,6 +303,7 @@ struct Rendu {
                 v.droit=vec(droit,4.3314759f);v.haut=vec(haut,v.droit.w*93.f/56.f);
                 v.temps.x=gauche.width;v.temps.y=gauche.height;
             }else if(miroir){
+                v.temps.x=reflet.width;v.temps.y=reflet.height;
                 v.oeil.y=2*contacts[0].p.y-v.oeil.y;
                 v.axe.y*=-1;v.haut.y*=-1;v.droit.y*=-1;
             }
@@ -281,7 +344,8 @@ struct Rendu {
                     // (ailerons et pilote) masque la route et les concurrents.
                     if((retro&&i==0)||(i&&course.pilotes[i].arrive))continue;
                     if(!visible(objets[i].p.xyz,4,occ?112:470))continue;
-                    const auto& m=i==0&&plan==0&&principal?cockpit:voiture;
+                    const auto& m=course.pilotes[i].civil==1?compacte:course.pilotes[i].civil==2?familiale:
+                                  i==0&&plan==0&&principal?cockpit:voiture;
                     if(vitres&&m.opaques==m.n)continue;
                     [enc setVertexBuffer:m.t offset:0 atIndex:1];
                     [enc setVertexBytes:&objets[i] length:sizeof(Objet) atIndex:2];
@@ -294,11 +358,16 @@ struct Rendu {
                 [enc setCullMode:MTLCullModeNone];
             };
             monoplaces(false);
-            if(principal||retro){
+            if((principal||retro)&&sol){
                 [enc setRenderPipelineState:retro?routeArriere:route];[enc setVertexBuffer:sol offset:0 atIndex:1];
                 [enc setFragmentTexture:reflet atIndex:2];
                 for(auto& l:lots)if(visible(l.centre,l.rayon,535))
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+            }
+            if(decor.nombreIndices){
+                [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
+                [enc setRenderPipelineState:occ?decorOmbres:principal?decorPrincipal:decorSimple];
+                decor.afficher(enc,formes,visible,occ,miroir);
             }
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
@@ -318,13 +387,45 @@ struct Rendu {
                 [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
             }
             if(principal){
+                if(plan!=2&&traces.nombre){
+                    std::array<Empreinte,60> visibles;
+                    int n=0;
+                    auto envoyer=[&](){
+                        [enc setRenderPipelineState:empreinte];
+                        [enc setVertexBytes:visibles.data() length:sizeof(Empreinte)*n atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:n];
+                        n=0;
+                    };
+                    for(int i=0;i<traces.nombre;i++){
+                        auto& m=traces.gomme[i];float age=temps-m.a.w;
+                        if(age<0||age>24||!visible(m.a.xyz,6,168))continue;
+                        visibles[n++]=m;if(n==int(visibles.size()))envoyer();
+                    }
+                    if(n)envoyer();
+                }
                 [enc setRenderPipelineState:contact];
                 for(int i=0;i<nombre;i++)if((!i||!course.pilotes[i].arrive)&&visible(objets[i].p.xyz,4,245)){
                     [enc setVertexBytes:&contacts[i] length:sizeof(Objet) atIndex:2];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
                 }
                 monoplaces(true);
-                if(meteo>0){
+                if(avecFantome){
+                    auto f=orientation(c,fantome);
+                    float ecart=simd_distance(f.p,r.p);
+                    if(ecart>1.8f&&visible(f.p,4,470)){
+                        Objet trace={vec(f.p,0),vec(f.a,0),vec(f.d,0),vec(f.h,0),
+                            V4{fantome.rotation,fantome.braquage,fantome.volant,fantome.regime},
+                            V4{.17f,.74f,1.f,1.f+std::clamp((ecart-1.8f)/3.f,0.f,1.f)}};
+                        [enc setRenderPipelineState:verre];[enc setCullMode:MTLCullModeBack];
+                        [enc setVertexBuffer:voiture.t offset:0 atIndex:1];
+                        [enc setVertexBytes:&trace length:sizeof(trace) atIndex:2];
+                        [enc setFragmentBytes:&trace length:sizeof(trace) atIndex:2];
+                        [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:voiture.opaques
+                           indexType:MTLIndexTypeUInt32 indexBuffer:voiture.indices indexBufferOffset:0];
+                        [enc setCullMode:MTLCullModeNone];
+                    }
+                }
+                if(meteo>0&&v.gazon.w>0){
                     if(plan!=2){
                         std::array<Objet,12> sillages;
                         int n=0;
@@ -341,7 +442,7 @@ struct Rendu {
                         }
                     }
                     [enc setRenderPipelineState:pluie];
-                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*23970];
+                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*(23970*(2+detailPluie)/4)];
                 }
                 [enc setRenderPipelineState:hud];[enc setDepthStencilState:toujours];
                 for(auto& q:cartes){

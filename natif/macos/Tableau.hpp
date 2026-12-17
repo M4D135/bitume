@@ -155,12 +155,14 @@ struct Peintre {
 };
 struct Tableau {
     std::vector<Carte> cartes;
+    Carte vitesse{};
+    std::array<int,9> chiffres{};
     int choix=-1,camera=-1,participants=-1,tours=-1;
     float W=0,H=0,meteo=-1;
     Phase phase=Phase::Piste;
     const std::vector<Carte>& peindre(id<MTLDevice> gpu,const std::vector<Circuit>& liste,const Course& course,
                                      int selection,float pluie,Phase etat,float largeur,float hauteur,int plan=0,
-                                     const RecordChrono& record={}){
+                                     const RecordChrono& record={},int mode=0,int joueurs=1){
         if(etat!=Phase::Piste&&etat==phase&&W==largeur&&H==hauteur&&selection==choix&&meteo==pluie&&camera==plan&&
            participants==course.participants&&tours==course.tours)return cartes;
         cartes.clear();
@@ -170,7 +172,7 @@ struct Tableau {
         float e=std::min(W/1512.f,H/950.f);
         if(phase==Phase::Choix){
             Peintre p(gpu,e,1512,950);
-            p.voile(0,346,.74f,0);p.voile(514,770,0,.81f);p.voile(770,950,.81f,.96f);
+            p.voile(0,296,.46f,0);p.voile(688,950,0,.56f);
             CGContextSaveGState(p.ctx);
             CGContextTranslateCTM(p.ctx,60,101);
             CGContextScaleCTM(p.ctx,1.42,1);
@@ -183,56 +185,58 @@ struct Tableau {
             CGContextMoveToPoint(p.ctx,-12,251);
             CGContextAddCurveToPoint(p.ctx,97,121,455,197,641,133);
             CGContextStrokePath(p.ctx);
-            const auto distance=piste.ouvert?std::string("Point à point"):texte(tours==1?"%d tour":"%d tours",tours);
-            p.ruban(577,114,236,72,20,participants>1,false);
-            p.ruban(820,97,236,72,10,participants==1,false);
-            p.ruban(1060,105,232,72,-9,false,false);
-            p.label("Course",628,166,32,creme,true);
-            p.label("Chrono",869,147,32,creme,true);
-            p.label(distance,piste.ouvert?1088:1106,147,27,creme,true,false,174);
-            if(!piste.ouvert)p.label("N",1240,148,17,ocre,true);
-            p.ruban(-54,209,563,107,39,true);
-            p.ruban(-46,350,479,75,25);
-            p.ruban(-46,447,451,72,22);
-            // Drapeau à damier incliné.
-            CGContextSaveGState(p.ctx);CGContextTranslateCTM(p.ctx,91,291);
-            CGContextRotateCTM(p.ctx,-.117);
+            const char* modes[]={"Course","Championnat","Chrono","Route sans fin"};
+            for(int i=0;i<4;i++){
+                float x=473+i*235,y=151+12*(i-1.6f)*(i-1.6f);
+                p.ruban(x,y,238,76,23-14*i,mode==i,false);
+                p.label(modes[i],x+(i%2?25:59),y+57-7*i,29,creme,true,false,184);
+            }
+            p.ruban(-91,227,544,143,97,true);
+            p.ruban(-76,405,492,112,85);
+            p.ruban(-69,540,470,108,87);
+            // Les icônes et les textes épousent la pente du même ruban.
+            CGContextSaveGState(p.ctx);
+            CGContextTranslateCTM(p.ctx,105,361);CGContextRotateCTM(p.ctx,-.19);
             for(int j=0;j<3;j++)for(int i=0;i<5;++i){
-                if((i+j)%2==0)p.cadre(CGRectMake(9*i-2*j,-28+9*j,9.3,9.3),.6,creme);
+                if((i+j)%2==0)p.cadre(CGRectMake(11*i-2*j,-33+11*j,11.3,11.3),.6,creme);
             }
-            p.couleur(creme);CGContextSetLineWidth(p.ctx,2.6);CGContextMoveToPoint(p.ctx,-1,-27);
-            CGContextAddLineToPoint(p.ctx,-10,13);CGContextStrokePath(p.ctx);
+            p.couleur(creme);CGContextSetLineWidth(p.ctx,3);
+            CGContextMoveToPoint(p.ctx,-1,-33);CGContextAddLineToPoint(p.ctx,-10,13);
+            CGContextStrokePath(p.ctx);
+            p.cadre(CGRectMake(72,-43,3,58),1,ocre);
+            p.label("Solo",105,3,60,creme,true);
             CGContextRestoreGState(p.ctx);
-            p.label("Départ",175,297,56,creme,true);
-            p.label("Entrée",386,282,19,0xffdbac,true);
-            p.label("M",69,414,20,ocre,true);p.label("Météo",122,414,29,creme,true);
-            p.label(pluie>0?"Pluie":"Sec",297,404,26,0xffd592,true);
-            p.label("V",69,506,20,ocre,true);p.label("Vue",122,506,29,creme,true);
-            p.label(camera==0?"Cockpit":"Poursuite",220,498,25,0xffd592,true);
-            p.ruban(49,606,67,73,0,false,false);p.fleche(75,642,-1);
-            p.ruban(635,606,67,73,0,false,false);p.fleche(661,642,1);
-            p.label(piste.nom,134,639,34,0x221814,true,false,462);
-            p.label(piste.nom,134,637,34,creme,true,false,462);
-            auto km=texte("%.2f",piste.longueur/1000.f);
-            std::replace(km.begin(),km.end(),'.',',');
-            p.label(km+" km   /   "+distance+(participants==1?"   /   Chrono":"   /   12 pilotes"),136,673,19,creme,false,true);
-            for(size_t j=0;j<liste.size();++j){
-                float x=48+160*j,y=727+1.06f*(float(j)-4)*(float(j)-4);
-                bool actif=int(j)==choix;
-                if(actif)y-=14;
-                p.ruban(x,y,148,106,0,actif,false);
-                p.label(texte("%02d",int(j)+1),x+13,y+26,15,actif?creme:0xe1b892,true);
-                p.circuit(liste[j],CGRectMake(x+16,y+33,101,55));
+            CGContextSaveGState(p.ctx);
+            CGContextTranslateCTM(p.ctx,83,516);CGContextRotateCTM(p.ctx,-.211);
+            for(int i=1;i>=0;i--){
+                float x=i*20,y=i*-7;
+                p.couleur(i?0xe8c5a5:creme);
+                CGContextFillEllipseInRect(p.ctx,CGRectMake(x-9,y-30,18,18));
+                p.cadre(CGRectMake(x-18,y-9,36,19),9,i?0xe8c5a5:creme);
             }
-            p.label("←  →   Circuit",59,913,20,creme,false,true);
-            p.label("↑  ↓   Accélérer et freiner",275,913,20,creme,false,true);
-            p.label("Échap   Pause",621,913,20,creme,false,true);
-            p.label("T   Course ou chrono",848,913,20,creme,false,true);
-            if(!piste.ouvert)p.label("N   Tours",1120,913,20,creme,false,true);
-            p.label("F E R R O",1358,913,17,0xe6c9ac);
+            p.label("Multijoueur",65,6,40,creme,true,false,239);
+            CGContextRestoreGState(p.ctx);
+            CGContextSaveGState(p.ctx);
+            CGContextTranslateCTM(p.ctx,87,650);CGContextRotateCTM(p.ctx,-.231);
+            p.label("Réglages",58,1,44,creme,true);
+            CGContextTranslateCTM(p.ctx,1,-13);
+            for(int i=0;i<8;i++){
+                p.cadre(CGRectMake(-4,-24,8,11),1,creme);CGContextRotateCTM(p.ctx,.785398);
+            }
+            p.couleur(creme);CGContextSetLineWidth(p.ctx,8);
+            CGContextStrokeEllipseInRect(p.ctx,CGRectMake(-13,-13,26,26));CGContextRestoreGState(p.ctx);
+            p.ruban(-105,852,785,127,45,false);
+            p.label("Entrée   Choisir",51,929,20,creme);
+            p.label("Tab   Mode",256,929,20,creme);
+            p.label("D   Départ rapide",420,929,20,creme);
+            p.label("F E R R O",1358,926,17,0xe6c9ac);
+            if(joueurs>1)p.label(texte("%d pilotes",joueurs),65,772,25,ocre,true);
             cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(phase==Phase::Piste){
             auto& pilote=course.pilotes[0];
+            const std::array<int,9> etatMoteur={int(W),int(H),participants,course.position,pilote.tour,
+                course.tours,pilote.rapport,int(pilote.vitesse*3.6f+.5f),int(std::ceil(pilote.regime/500))};
+            if(!vitesse.image||chiffres!=etatMoteur){
             Peintre p(gpu,e,392,102);
             p.cadre(CGRectMake(0,0,392,102),14,0x0c1219,.81);
             p.cadre(CGRectMake(12,6,365,2),1,0xdb4d32);
@@ -243,7 +247,9 @@ struct Tableau {
             p.label(texte("%d",pilote.rapport),242,73,34,ocre,true);
             p.label(texte("%03d",int(pilote.vitesse*3.6f+.5f)),302,73,34,creme,true);
             for(int i=0;i<26;i++)p.cadre(CGRectMake(15+i*14,87,11,5),2,i<pilote.regime/500?(i<20?ocre:0xf9492c):0x55565b);
-            cartes.push_back(p.sortie(24*e,22*e,W,H));
+            chiffres=etatMoteur;vitesse=p.sortie(24*e,22*e,W,H);
+            }
+            cartes.push_back(vitesse);
             const bool solo=participants==1;
             const int largeurTemps=solo?266:233,hauteurTemps=record.actif?120:90;
             Peintre temps(gpu,e,largeurTemps,hauteurTemps);
@@ -278,7 +284,7 @@ struct Tableau {
             p.cadre(CGRectMake(43,194,506,1),0,creme,.5f);
             p.label(phase==Phase::Arrivee?"Entrée   Rejouer":"Entrée   Reprendre",43,238,24,ocre);
             p.label("R   Repartir      Échap   Choisir le circuit",44,285,22);
-            p.label("V   Caméra       M   Météo       Espace   Frein",44,332,20,creme,false,true);
+            p.label("L   Revoir la course       V   Caméra",44,332,20,creme,false,true);
             cartes.push_back(p.sortie(.5f*(W-p.w),.5f*(H-p.h),W,H));
         }
         return cartes;

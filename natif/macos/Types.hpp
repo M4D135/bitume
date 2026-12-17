@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <utility>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -17,6 +18,7 @@ struct Circuit {
     float longueur=0;
     bool ouvert=false;
     std::vector<Point> points;
+    std::vector<std::pair<float,std::string>> paysages;
     std::vector<std::array<float,2>> consignes;
 };
 struct Commandes {
@@ -32,6 +34,8 @@ struct Pilote {
     // attitude relative au ruban en radians (+nez levé, +droite abaissée).
     float hauteur=0, vertical=0, tangage=0, roulis=0;
     bool arrive=false;
+    int gomme=-1;
+    int civil=0; // 0 monoplace, 1 compacte, 2 break
 };
 struct Course {
     std::array<Pilote,12> pilotes; // [0] joueur

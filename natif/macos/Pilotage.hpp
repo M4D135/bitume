@@ -80,7 +80,7 @@ inline void depart(Course& course,const Circuit& c,int participants=12,int tours
     course=Course{};
     course.participants=std::clamp(participants,1,int(course.pilotes.size()));
     course.position=course.participants;
-    course.tours=c.ouvert || tours==1 ? 1 : tours==5 ? 5 : 3;
+    course.tours=c.ouvert || tours==1 ? 1 : tours==5 ? 5 : tours==2 ? 2 : 3;
     for (int i=0;i<course.participants;i++) {
         Pilote& p=course.pilotes[i];
         p.s=float(i)*4.5f;

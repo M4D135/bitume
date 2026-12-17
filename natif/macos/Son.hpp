@@ -10,18 +10,139 @@ namespace bitume {
 namespace acoustique {
 constexpr unsigned frequence=48000, taille=512;
 constexpr float tour=6.28318530718f;
+struct Contact {
+    float gaz=0,derive=0,patinage=0,blocage=0,roulement=0,vibreurG=0,vibreurD=0;
+    float choc=0;
+    uint64_t numero=0;
+};
+struct Passage {
+    float regime=0,gauche=0,droite=0;
+};
 struct Consigne {
     float regime, charge, vitesse, crissement, pluie, gain;
+    float frequenceGomme=880,roulement=0,vibreurG=0,vibreurD=0,choc=0;
+    uint64_t numero=0;
+    std::array<Passage,11> rivaux{};
+};
+inline float borner(float x){return std::clamp(x,0.f,1.f);}
+inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume=1.f,
+                         float longueur=0,const Contact* sol=nullptr) {
+    const auto& p=course.pilotes[0];
+    const float v=borner(std::abs(p.vitesse)/85);
+    Consigne c{std::clamp(p.regime,3000.f,13000.f),0,v,0,borner(pluie),actif?.15f*borner(volume):0};
+    c.charge=p.coupure>0?0:borner(sol?sol->gaz:(p.regime-3400.f)/8500.f);
+    c.frequenceGomme=880+530*v;
+    c.roulement=v*c.pluie;
+    if(sol){
+        const float effort=sol->derive,appui=borner((std::abs(p.vitesse)-1)/8);
+        const float limite=borner((effort-.65f)/.35f),derive=borner((effort-1)/.65f);
+        const float travers=appui*(.17f*limite+.83f*derive);
+        const float blocage=appui*borner(sol->blocage),patinage=borner(sol->patinage);
+        c.crissement=std::max({travers,.82f*patinage,.78f*blocage});
+        c.frequenceGomme=c.crissement==travers?330+110*limite+1190*derive:
+            blocage>patinage?2700+500*blocage:650+200*patinage;
+        c.vibreurG=appui*sol->vibreurG;c.vibreurD=appui*sol->vibreurD;
+        c.roulement=v*borner(sol->roulement);
+        c.choc=borner(sol->choc);c.numero=sol->numero;
+    }else{
+        // La route sans fin ne fournit pas les efforts aux roues de PhysX.
+        c.crissement=borner((std::abs(p.volant)-.68f)*3.125f)*std::min(1.f,2.f*v);
+    }
+    if(!actif||course.participants<=1)return c;
+    // Trois sources proches. L'indice de la voiture reste stable lors des
+    // dépassements et la voix sortante s'éteint sans voler celle d'un voisin.
+    struct Source{int rang=-1;float distance=60,avant=0,cote=0;};
+    std::array<Source,3> proches{};
+    for(int i=1;i<std::min(12,course.participants);i++){
+        const auto& r=course.pilotes[i];
+        if(r.regime<=0)continue;
+        float ds=r.s-p.s;
+        if(longueur>0){
+            if(ds>longueur*.5f)ds-=longueur;
+            else if(ds<-longueur*.5f)ds+=longueur;
+        }
+        if(std::abs(ds)>=proches.back().distance)continue;
+        const float d=r.d-p.d;
+        Source s{i,std::sqrt(ds*ds+d*d),ds,d};
+        for(auto& q:proches)if(s.distance<q.distance)std::swap(s,q);
+    }
+    const float ca=std::cos(p.lacet),sa=std::sin(p.lacet);
+    for(const auto& q:proches){
+        if(q.rang<1)break;
+        const auto& r=course.pilotes[q.rang];
+        const float rayon=std::sqrt(1+q.distance*q.distance);
+        const float pan=std::clamp((q.cote*ca-q.avant*sa)/rayon,-.95f,.95f);
+        const float radial=((r.vitesse*std::cos(r.lacet)-p.vitesse*ca)*q.avant+
+                            (r.vitesse*std::sin(r.lacet)-p.vitesse*sa)*q.cote)/rayon;
+        const float doppler=343.f/(343.f+std::clamp(radial,-115.f,115.f));
+        const float niveau=(r.coupure>0?.14f:.29f)*(1-q.distance/60)/(1+.095f*q.distance);
+        c.rivaux[q.rang-1]={std::clamp(r.regime,1400.f,13000.f)*doppler,
+                            niveau*std::sqrt(.5f-.5f*pan),niveau*std::sqrt(.5f+.5f*pan)};
+    }
+    return c;
+}
+
+// Un producteur (jeu) et un consommateur (AudioQueue). À tout moment,
+// chacun détient une case privée. Seule la troisième est échangée.
+// Une impulsion et son numéro arrivent nécessairement dans le même bloc.
+class Transmission {
+    std::array<Consigne,3> cases{};
+    unsigned jeu=0,audio=1;
+    std::atomic<unsigned> milieu{2};
+    static constexpr unsigned neuf=4;
+    static_assert(std::atomic<unsigned>::is_always_lock_free);
+public:
+    void publier(const Consigne& c){
+        cases[jeu]=c;
+        jeu=milieu.exchange(jeu|neuf,std::memory_order_acq_rel)&3;
+    }
+    const Consigne& lire(){
+        if(milieu.load(std::memory_order_relaxed)&neuf)
+            audio=milieu.exchange(audio,std::memory_order_acq_rel)&3;
+        return cases[audio];
+    }
+};
+
+struct Voix {
+    float phase=0,regime=0,gauche=0,droite=0;
+    void melanger(float* stereo,unsigned n,const Passage& r){
+        if(r.regime<=0&&gauche+droite<1e-5f){regime=gauche=droite=0;return;}
+        if(!regime)regime=r.regime;
+        const float cible=r.regime>0?r.regime:regime;
+        for(unsigned i=0;i<n;++i){
+            regime+=(cible-regime)*.002f;
+            gauche+=(r.gauche-gauche)*.0015f;
+            droite+=(r.droite-droite)*.0015f;
+            phase+=tour*regime/(20.f*frequence);
+            if(phase>=tour)phase-=tour;
+            // Une seule évaluation pour les ordres 3, 6 et 12.
+            const float a=std::cos(phase),b=2*a*a-1;
+            const float x=.31f*a+.54f*b+.15f*(2*b*b-1);
+            stereo[i*2]+=x*gauche;stereo[i*2+1]+=x*droite;
+        }
+    }
 };
 struct Synthese {
     float phase=0, regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
     float air=0, souffle=0, eauG=0, eauD=0, contact=0, phaseGomme=0;
+    float gomme=880,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
+    float impact=0,phaseChoc=0;
+    uint64_t numero=0;
+    std::array<Voix,11> rivaux{};
     uint32_t graine=495217u;
     float bruit() {
         graine^=graine<<13; graine^=graine>>17; graine^=graine<<5;
         return float(graine>>8)*(1.f/8388608.f)-1.f;
     }
     void rendre(float* stereo,unsigned n,const Consigne& cible) {
+        if(cible.numero&&numero!=cible.numero){
+            numero=cible.numero;
+            if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
+        }
+        if(cible.gain<=0&&gain<1e-6f){
+            impact=gain=vibreurG=vibreurD=crissement=roulement=0; rivaux={};
+            std::fill_n(stereo,n*2,0.f);return;
+        }
         for (unsigned i=0;i<n;++i) {
             // Les paramètres de course arrivent par image. Ramper les changements pour
             // éviter un clic à la coupure de boîte, à la reprise et pendant la pause.
@@ -29,9 +150,11 @@ struct Synthese {
             charge+=(cible.charge-charge)*.002f;
             vitesse+=(cible.vitesse-vitesse)*.0008f;
             crissement+=(cible.crissement-crissement)*.001f;
+            gomme+=(cible.frequenceGomme-gomme)*.001f;
             pluie+=(cible.pluie-pluie)*.0005f;
-            gain+=(cible.gain-gain)*.002f;
-            if (gain<1e-6f && cible.gain==0) {stereo[i*2]=stereo[i*2+1]=0;continue;}
+            roulement+=(cible.roulement-roulement)*.001f;
+            vibreurG+=(cible.vibreurG-vibreurG)*.002f;
+            vibreurD+=(cible.vibreurD-vibreurD)*.002f;
             const float g=bruit(), d=bruit();
             air+=.025f*(g-air); souffle+=.012f*(d-souffle);
             eauG+=.32f*(g-eauG); eauD+=.32f*(d-eauD);
@@ -43,13 +166,30 @@ struct Synthese {
             const float moteur=(.52f+.48f*charge)*(
                 .20f*std::sin(phase)+.29f*std::sin(3*phase+.16f)+
                 .31f*std::sin(6*phase+.3f*contact)+.105f*charge*std::sin(12*phase))+.12f*charge*contact;
-            phaseGomme+=(880.f+vitesse*530.f+35.f*air)*tour/frequence;
+            phaseGomme+=(gomme+35.f*air)*tour/frequence;
             if (phaseGomme>tour) phaseGomme-=tour;
             const float pneus=crissement*(.16f*std::sin(phaseGomme)+.35f*contact);
-            const float vent=.74f*vitesse*vitesse, eau=pluie*(.072f+.082f*vitesse);
-            const float commun=moteur+pneus;
-            stereo[2*i]=gain*std::tanh(commun+vent*air+eau*(g-eauG));
-            stereo[2*i+1]=gain*std::tanh(commun+vent*souffle+eau*(d-eauD));
+            const float vent=.74f*vitesse*vitesse, eau=.072f*pluie+.082f*roulement;
+            float commun=moteur+pneus;
+            if(impact>1e-5f){
+                // Attaque brève de la carrosserie, puis résonance assourdie.
+                phaseChoc+=(68+93*impact)*tour/frequence;
+                commun+=impact*(.55f*std::sin(phaseChoc)+1.55f*contact+.4f*impact*(g+d));
+                impact*=.99958f;
+            }
+            // LONGUEUR_ONDE_VIBREUR de chaussee.js, sur le côté en appui.
+            phaseBord+=vitesse*85/(2.4f*frequence);
+            if(phaseBord>=1)phaseBord-=1;
+            const float bord=(1-4*std::abs(phaseBord-.5f))*(.16f+.28f*contact);
+            stereo[2*i]=commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD);
+            stereo[2*i+1]=commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG);
+        }
+        for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j]);
+        for(unsigned i=0;i<n;++i){
+            gain+=(cible.gain-gain)*.002f;
+            if(gain<1e-6f&&cible.gain==0){gain=0;std::fill(stereo+2*i,stereo+2*n,0.f);break;}
+            stereo[2*i]=gain*std::tanh(stereo[2*i]);
+            stereo[2*i+1]=gain*std::tanh(stereo[2*i+1]);
         }
     }
 };
@@ -58,13 +198,12 @@ struct Synthese {
 class Son {
     AudioQueueRef file=nullptr;
     acoustique::Synthese synthese;
-    std::atomic<float> regime{4000}, charge{0}, vitesse{0}, crissement{0}, eau{0}, gain{0};
+    acoustique::Transmission consignes;
     std::atomic<bool> ouvert{false};
     static void rappel(void* objet,AudioQueueRef q,AudioQueueBufferRef b) {
         auto& s=*static_cast<Son*>(objet);
         if (!s.ouvert.load()) return;
-        s.synthese.rendre(static_cast<float*>(b->mAudioData),acoustique::taille,
-            {s.regime.load(),s.charge.load(),s.vitesse.load(),s.crissement.load(),s.eau.load(),s.gain.load()});
+        s.synthese.rendre(static_cast<float*>(b->mAudioData),acoustique::taille,s.consignes.lire());
         b->mAudioDataByteSize=b->mAudioDataBytesCapacity;
         AudioQueueEnqueueBuffer(q,b,0,nullptr);
     }
@@ -95,14 +234,9 @@ public:
         if (!erreur) {ouvert=true; erreur=AudioQueueStart(file,nullptr);}
         if (erreur) {fermer(); std::fprintf(stderr,"BITUME — sortie audio indisponible (%d)\n",int(erreur));}
     }
-    void emettre(const Course& course,float pluie,bool actif) {
-        const Pilote& p=course.pilotes[0];
-        const float v=std::clamp(p.vitesse/85.f,0.f,1.f);
-        regime=std::clamp(p.regime,3000.f,13000.f);
-        charge=p.coupure>0?0.f:std::clamp((p.regime-3400.f)/8500.f,0.f,1.f);
-        crissement=std::clamp((std::abs(p.volant)-.68f)*3.125f,0.f,1.f)*std::min(1.f,2.f*v);
-        vitesse=v; eau=std::clamp(pluie,0.f,1.f);
-        gain=actif?.15f:0.f;
+    void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
+                 float longueur=0,const acoustique::Contact* sol=nullptr) {
+        consignes.publier(acoustique::ecouter(course,pluie,actif,volume,longueur,sol));
     }
     ~Son(){fermer();}
 };

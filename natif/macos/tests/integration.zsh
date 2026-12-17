@@ -1,0 +1,23 @@
+#!/bin/zsh
+set -eu
+build=${1:?Indiquer le même répertoire que lors de la compilation}
+build=${build:A}
+cd "${0:A:h}/.."
+ressources="$build/BITUME.app/Contents/Resources"
+flags=(-arch arm64 -std=c++20 -mmacosx-version-min=15.0 -fobjc-arc -Wall -Wextra -Werror -O3 -I . -framework Foundation -framework JavaScriptCore)
+for nom in championnat route physique physique-salon tour seance; do
+    frameworks=()
+    if [[ "$nom" == "seance" ]];then
+        frameworks=(-framework Metal -framework MetalKit -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework GameController -framework AudioToolbox -framework ImageIO)
+    fi
+    xcrun --sdk macosx clang++ "${flags[@]}" "tests/$nom.mm" "${frameworks[@]}" -o "$build/test-$nom"
+    codesign --force --sign - --timestamp=none --entitlements physique/jit.plist "$build/test-$nom"
+    if [[ "$nom" == "seance" && -n "${2:-}" ]];then
+        mkdir -p "$2"
+        "$build/test-$nom" "$ressources" "$2"
+    else
+        "$build/test-$nom" "$ressources"
+    fi
+done
+xcrun clang++ -O3 -std=c++20 -Wall -Wextra -Werror -I . tests/son.cpp -framework AudioToolbox -o "$build/test-son"
+"$build/test-son"

@@ -3,7 +3,7 @@ using namespace metal;
 
 struct Vue {
     float4 oeil,axe,droit,haut,soleil,gazon,cimes,temps;
-    float4 centre,ombreX,ombreY;
+    float4 centre,ombreX,ombreY,climat;
 };
 struct Objet {float4 p,a,d,h,pilote,livree;};
 struct Sol {float4 p,n,c;};
@@ -46,13 +46,16 @@ inline float3 film(float3 c){
 inline float3 voile(float3 c,float d,constant Vue& v){
     float humidite=v.temps.w;
     float3 fond=mix(float3(.82,.705,.57),float3(.633,.63,.621),humidite);
+    fond*=mix(float3(.092,.135,.223),float3(1),v.climat.x);
     return mix(c,fond,saturate(1.f-exp2(-d*(.0031f+.0037f*humidite))+smoothstep(335.f,520.f,d)));
 }
 inline float3 source(constant Vue& v){
-    return mix(float3(2.84,1.79,.81),float3(3.57,2.13,.91),v.temps.w);
+    float3 jour=mix(float3(2.84,1.79,.81),float3(3.57,2.13,.91),v.temps.w);
+    jour=mix(jour,float3(1.79,1.69,1.53),smoothstep(.26f,.91f,v.climat.w));
+    return mix(float3(.082,.124,.24),jour,v.climat.x);
 }
 inline float3 diffus(constant Vue& v){
-    return mix(float3(.29,.335,.415),float3(.232,.259,.29),v.temps.w);
+    return mix(float3(.028,.039,.078),mix(float3(.29,.335,.415),float3(.232,.259,.29),v.temps.w),v.climat.x);
 }
 vertex float4 fond(uint id [[vertex_id]]){
     return float4(float2((id<<1u)&2u,id&2u)*2.f-1.f,1,1);
@@ -62,7 +65,7 @@ fragment half4 ciel(float4 pos [[position]],constant Vue& v [[buffer(0)]],textur
     float3 r=normalize(v.axe.xyz+v.droit.xyz*(ndc.x/v.droit.w)+v.haut.xyz*(ndc.y/v.haut.w));
     float l=saturate(dot(r,v.soleil.xyz)),w=v.temps.w;
     float3 couleur=mix(float3(1.04,.72,.44),float3(.124,.27,.54),smoothstep(-.02f,.53f,r.y));
-    float2 p=r.xz/(.045f+max(.0f,r.y))*.0023f+v.temps.z*float2(.000027f,0);
+    float2 p=r.xz/(.045f+max(.0f,r.y))*.0023f+v.temps.z*v.climat.y*float2(.000027f,0);
     float nuage=bruit.sample(lin,p).r*.52f+bruit.sample(lin,p*2.7f).g*.27f+
                  bruit.sample(lin,p*7.9f).b*.14f+bruit.sample(lin,p*18.6f).a*.07f;
     float densite=smoothstep(.47f-.26f*w,.64f,nuage);
@@ -94,6 +97,7 @@ fragment half4 ciel(float4 pos [[position]],constant Vue& v [[buffer(0)]],textur
     relief=mix(mix(massif*.66f,horizon,.25f),relief,smoothstep(proche-.001f,proche+.001f,r.y));
     relief=mix(relief,horizon,.49f*(1.f-smoothstep(-.02f,.075f,r.y)));
     couleur=mix(float3(.102,.093,.081),relief,smoothstep(-.115f,-.006f,r.y));
+    couleur*=mix(float3(.009,.019,.052),float3(1),v.climat.x);
     return half4(half3(film(couleur)),1);
 }
 
@@ -105,7 +109,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
                    texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],texture2d<float> reflet [[texture(2)]]){
     float3 delta=v.oeil.xyz-f.p;float d=length(delta);
     float3 vue=delta/max(d,.01f),n=normalize(f.n);
-    float w=v.temps.w;
+    float w=v.temps.w*(1.f-f.teinte.z);
     float2 uv=f.uv;
     float k=f.teinte.x;
     float2 q=k==0.f?uv*float2(f.teinte.y,1):f.p.xz;
@@ -134,6 +138,8 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
         base=v.gazon.xyz*(.45f+.7f*zones.y+.44f*grain.r);
         base*=mix(float3(.56,.42,.26),float3(1),smoothstep(0.f,.85f,uv.x+zones.z*.21f));
         base*=1.f-.57f*exp2(-abs(uv.x-3.3f)*2);
+    }else if(k==5.f){
+        base=float3(f.uv.x,f.uv.y,f.teinte.y);soleil+=float3(f.teinte.w);
     }else {
         float pli=saturate((3.28f-uv.x)/.07f);
         float joint=abs(fract(uv.y/3.f+.5f)-.5f)*3.f;
@@ -144,7 +150,9 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
         soleil+=source(v)*e*pow(saturate(dot(reflect(-vue,n),v.soleil.xyz)),36.f);
         soleil+=float3(.17,.18,.21)*sommet;
     }
-    float3 c=film(base*(diffus(v)+soleil));
+    float3 galerie=float3(.54f,.41f,.275f)*(.82f+.18f*cos(uv.y*.39f));
+    if(v.climat.z==3.f&&k==0.f)base=mix(base,float3(.48,.52,.57),smoothstep(.78f,1.f,abs(uv.x))*.73f);
+    float3 c=film(base*mix(diffus(v)+soleil,galerie,f.teinte.z));
     if(rugosite>0.f){
         float2 dv=((grain.xy-.5f)*.006f+(zones.xy-.5f)*.011f)*float2(.86f,1.35f);
         float2 ecran=f.pos.xy/v.temps.xy;
@@ -193,7 +201,7 @@ fragment half4 feuilles(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float4 a=foret.sample(bord,f.uv);
     if(a.a<.15f||(f.n.z>.5f&&a.g<.19f))discard_fragment();
     float d=distance(v.oeil.xyz,f.p),k=f.teinte.z;
-    float3 feuilles=mix(v.cimes.xyz,float3(.414,.171,.025),pow(k,2.f)*(f.teinte.w==1.f?.06f:1.f));
+    float3 feuilles=mix(v.cimes.xyz,float3(.414,.171,.025),pow(k,2.f)*(v.climat.z==2.f?1.f:.06f)*(f.teinte.w==1.f?.06f:1.f));
     if(f.teinte.w==2.f)feuilles=mix(v.gazon.xyz*.56f,float3(.165,.145,.028),k);
     float3 dir=normalize(f.p-v.oeil.xyz);
     float soleil=saturate(dot(dir,v.soleil.xyz));
@@ -207,6 +215,11 @@ fragment half4 feuilles(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float degrade=smoothstep(.0f,.68f,f.uv.y);
     float lumiereLocale=.63f+.72f*grain.g+.25f*lat+.16f*bordure;
     float3 c=film(base*lumiere*(.21f+a.r*1.29f)*(.52f+.48f*degrade)*lumiereLocale);
+    // Diffusion en contre-jour dans les interstices. Le voile suit la
+    // direction du soleil et reste lié à la profondeur de chaque couronne.
+    float lumiereDiffuse=pow(soleil,14.f)*(.11f+.27f*pow(soleil,54.f));
+    float feuille=saturate(a.g*1.8f)*(.28f+.72f*grain.g);
+    c+=v.climat.x*lumiereDiffuse*float3(1,.659,.32)*saturate(d*.052f)*(.51f+feuille);
     c+=pow(soleil,25.f)*float3(.31,.172,.051)*(.56f*ombre+.36f)+pow(soleil,450.f)*float3(.76,.44,.144);
     return half4(half3(voile(c,d,v)),half(saturate(a.a*1.6f)));
 }
@@ -217,9 +230,17 @@ struct Semis {float4 p,d,a,db;};
 // La base se referme à 145 m. La pointe et la racine restent fixes.
 vertex Trace herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],device const Semis* donnees [[buffer(1)]]){
     Semis t=donnees[inst];
+    // En route continue, le décalage ramène la fenêtre à son origine absolue.
+    inst+=uint(t.db.w);
     uint j=id/3u+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);
     float3 d=t.d.xyz+u*t.db.xyz;
     float3 p=t.p.xyz+d*(t.p.w+z*4.3f)+u*t.a.xyz;
+    // Le sol FERRO est fait de deux triangles ABC et ACD. Suivre la
+    // diagonale AC, au lieu de tendre une surface bilinéaire sur le talus.
+    if(t.a.w>0.f){
+        float s=(t.d.w+u)/t.a.w;
+        p+=t.db.xyz*((4.3f*t.a.w)*(min(s,z)-s*z));
+    }
     float facteur=1.f-smoothstep(42.f,145.f,distance(v.oeil.xyz,p));
     // Seule la largeur suit le fondu. Sinon l'aire varie comme son carré et
     // le brin paraît pousser devant la voiture en deux ou trois images.
@@ -304,6 +325,10 @@ vertex Trace voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
 fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
                        texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],
                        texture2d<float> gauche [[texture(4)]],texture2d<float> droite [[texture(5)]]){
+    if(o.livree.w>1.f){
+        float bord=1.f-abs(dot(normalize(f.n),normalize(v.oeil.xyz-f.p)));
+        return half4(half3(mix(float3(.21,.56,.73),float3(.77,.94,1),bord)),half((.10f+bord*.21f)*(o.livree.w-1.f)));
+    }
     if(f.teinte.w<0.f){
         float3 image=f.teinte.w> -2.f?gauche.sample(bord,f.uv).rgb:droite.sample(bord,f.uv).rgb;
         float2 q=abs(2.f*f.uv-1.f);
@@ -372,6 +397,12 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         pointChaud+=float3(.65,.46,.32)*pow(saturate(n.y),16.f);
     }
     float brillant=chrome?(interne?.19f:.42f):vernis?.079f:gomme?.039f:cuir?.012f:.009f;
+    if(vernis){
+        float cielClair=smoothstep(.35f,.83f,.65f*canopee.r+.35f*detail.b);
+        ciel+=mix(float3(.018,.012,.008),float3(1.35,.86,.54),cielClair)*saturate(r.y+.15f);
+        brillant+=.046f+.037f*w;
+    }
+    ciel*=mix(float3(.13,.21,.38),float3(1),v.climat.x);
     float3 reflet=(brillant+(cuir?.08f:gomme?.24f:.67f)*fresnel)*(ciel*(.66f+.34f*e)+pointChaud*(.14f+.86f*e));
     float ombre=smoothstep(-.041f,.32f,f.uv.y);
     // Éclairage indirect des flancs par le ciel et la chaussée humide.
@@ -385,6 +416,12 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         float3 pigment=base/max(max(base.x,base.y),max(base.z,.001f));
         float masque=(1.f-smoothstep(.989f,.9997f,l))*(1.f-smoothstep(.48f,1.f,fresnel));
         c*=mix(float3(1),float3(.125f)+.875f*pigment,.83f*masque);
+    }
+    if(vernis||chrome||roue){
+        // Réflexion étirée du ciel sur l'épaulement des pneus et le vernis.
+        float arrete=pow(1.f-face,2.1f)*smoothstep(-.32f,.74f,r.y);
+        float puits=smoothstep(.27f,.76f,.76f*canopee.r+.24f*detail.z);
+        c+=float3(1.05f,.75f,.51f)*arrete*(.33f+puits)*(.19f+.27f*w)*v.climat.x;
     }
     if(roue||vernis||chrome){
         float tranche=pow(1.f-face,2.4f);
@@ -401,7 +438,7 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         c=base*mix(float3(.109,.096,.092),float3(1.31,1.10f,.86f),smoothstep(.085f,.24f,base.r));
         c+=reflet*.11f;
     }
-    if(bande&&w>.01f){
+    if(bande&&o.p.w>.5f){
         // Sculpture de gomme sur le même tore que le pneu. La rainure
         // suit la rotation de la roue et reste filtrée à distance.
         float z=abs(uv.x);
@@ -415,8 +452,13 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         float gorge=min(z,abs(z-.072f));
         float rigole=1.f-smoothstep(.0022f,.0047f+dz,gorge);
         float rainure=max(rigole,creux);
+        if(o.p.w<1.5f)rainure=max(rigole*.87f,creux*smoothstep(.058f,.093f,z));
+        if(o.p.w>2.5f){
+            float pavage=min(abs(fract(uv.y*13.f+z*2)-.5f),abs(fract(z*24.f)-.5f));
+            rainure=max(rigole,1.f-smoothstep(.027f,.084f+filtre,pavage));
+        }
         float bord=exp2(-abs(profil-.065f)*70.f)+exp2(-abs(gorge-.006f)*900.f);
-        float visible=w*(1.f-smoothstep(.13f,.29f,filtre))*(1.f-smoothstep(.127f,.151f,z));
+        float visible=(1.f-smoothstep(.13f,.29f,filtre))*(1.f-smoothstep(.127f,.151f,z));
         c=c*(1.f-.88f*rainure*visible)+float3(.019f,.014f,.011f)*bord*visible;
     }
     if(w>0.f&&proche>0.f&&(laque||roue||bulle)){
@@ -433,6 +475,7 @@ fragment half4 matiere(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],consta
         c=mix(c,c*.48f+float3(1.25f,1.f,.72f)*(lentille*.91f+bord*.21f),intensite);
     }
     c*=.53f+.47f*ombre;
+    c*=mix(float3(.34,.48,.65),float3(1),v.climat.x);
     return half4(half3(voile(film(c),d,v)),half(f.teinte.w));
 }
 vertex Trace contact(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]]){
@@ -456,7 +499,7 @@ vertex Trace gerbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue&
     uint j=n*7u+uint(o.pilote.y)*1601u;
     float a=alea(j+1),b=alea(j+2),c=alea(j+3),d=alea(j+4);
     float vitesse=o.pilote.x;
-    float pression=smoothstep(3.f,34.f,vitesse)*v.temps.w;
+    float pression=smoothstep(3.f,34.f,vitesse)*v.temps.w*v.gazon.w;
     float vie=brume?.181f:.075f+.085f*d;
     // Décaler les naissances pour éviter les bouffées simultanées aux deux pneus.
     float phase=brume?(float(k)+alea(j+5))/22.f+alea(uint(o.pilote.y)*2u+(n&1u)):alea(j+5);
@@ -491,7 +534,7 @@ vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;
     float2 uv=coin[id%6];
     float3 p=(float3(alea(i*3),alea(i*3+1),alea(i*3+2))-.5f)*28.f;
-    float3 vitesse=float3(2,-24,-.8);
+    float3 vitesse=float3(2*v.climat.y,-24,-.8*v.climat.y);
     p=fract((p-v.oeil.xyz+vitesse*v.temps.z)/28.f+.5f)*28.f-14.f;
     float distance=length(p);
     float3 q=v.oeil.xyz+p+v.droit.xyz*((uv.x-.5f)*(.002f+.00048f*distance));
@@ -501,7 +544,7 @@ vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
 }
 fragment half4 goutte(Trace f [[stage_in]],constant Vue& v [[buffer(0)]]){
     float2 s=1.f-abs(2.f*f.uv-1.f);
-    return half4(.897h,.886h,.814h,half(.65f*s.x*s.y*f.teinte.x*v.temps.w));
+    return half4(.897h,.886h,.814h,half(.65f*s.x*s.y*f.teinte.x*v.temps.w*v.gazon.w));
 }
 struct Glyph {float4 pos [[position]];float2 uv;};
 vertex Glyph tableau(uint id [[vertex_id]],constant float4& cadre [[buffer(0)]]){
@@ -510,4 +553,126 @@ vertex Glyph tableau(uint id [[vertex_id]],constant float4& cadre [[buffer(0)]])
 }
 fragment half4 pixel(Glyph f [[stage_in]],texture2d<half> image [[texture(0)]]){
     return image.sample(bord,f.uv);
+}
+
+// Nappes indexées de decor.js et mobilier instancié du registre FERRO.
+struct TerrainSommet {packed_float3 p;uint normale,teinte;};
+struct PieceSite {float4 p,a,b,c,teinte;};
+vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                           device const TerrainSommet* sommets [[buffer(1)]],device const PieceSite* poses [[buffer(2)]],
+                           constant uint& type [[buffer(3)]]){
+    TerrainSommet t=sommets[id];
+    uint u=t.normale,x=t.teinte;
+    float3 n=float3(int3(u<<22u,u<<12u,u<<2u)>>22)/511.f;
+    float3 col=float3(uint3(x,x>>8u,x>>16u)&255u)/255.f;
+    float4 teinte=float4(col*col,float(x>>24u)*.125f);
+    float3 p=t.p;
+    float flags=0;
+    if(type>=4u){
+        PieceSite o=poses[inst];
+        teinte=o.teinte;
+        if(type>=5u){
+            uint t=x&255u,os=x>>8u;
+            float k=fract(dot(o.p.xz,float2(.1073f,.1457f)));
+            if(t==0u)teinte.xyz=mix(float3(.138,.067,.039),float3(.71,.406,.244),k);
+            else if(t==2u)teinte.xyz=mix(float3(.024,.033,.051),float3(.132,.118,.089),k);
+            else if(t==3u)teinte.xyz=float3(.034,.031,.029);
+            else if(t!=1u)teinte.xyz=mix(float3(.024,.018,.012),float3(.135,.071,.028),k);
+            if(os==1u){
+                float phase=sin(6.283f*k+1.62f*v.temps.z);
+                p.x+=.014f*phase;
+                p.y+=.009f*phase;
+            }
+        }
+        p=o.p.xyz+o.a.xyz*p.x+o.b.xyz*p.y+o.c.xyz*p.z;
+        n=o.a.xyz*(o.a.w*n.x)+o.b.xyz*(o.b.w*n.y)+o.c.xyz*(o.c.w*n.z);
+        flags=o.p.w;
+    }
+    return {projet(p,v),p,n,float2(float(type),flags),teinte};
+}
+fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]],
+                       depth2d<float> ombres [[texture(1)]],texture2d<float> reflet [[texture(2)]]){
+    float3 delta=v.oeil.xyz-f.p;
+    float d=length(delta);
+    float3 vue=delta/max(d,.01f),n=normalize(f.n);
+    float3 base=f.teinte.rgb;
+    float e=eclat(f.p,v,ombres,.00076f);
+    float3 soleil=source(v)*e;
+    if(v.climat.x<1.f&&v.oeil.w==0.f){
+        float portee=1.f-smoothstep(8.f,112.f,d);
+        float halo=smoothstep(.72f,.98f,-dot(vue,v.axe.xyz))*portee;
+        soleil+=float3(1.48f,1.24f,.89f)*halo*(1.f-v.climat.x);
+        base+=float3(.091f,.081f,.067f)*halo*(1.f-v.climat.x);
+    }
+    if(f.uv.x>=5.f){
+        float3 c=base*(diffus(v)*(.68f+.23f*n.y)+soleil*.64f*saturate(dot(n,v.soleil.xyz)));
+        return half4(half3(voile(film(c),d,v)),1);
+    }
+    if(f.uv.x==2.f){
+        float2 houle=bruit.sample(lin,f.p.xz*float2(.004,.012)+v.temps.z*float2(.001,.0012)).rg;
+        float2 onde=bruit.sample(lin,f.p.xz*float2(.022,.038)-v.temps.z*float2(.001,.0005)).ba;
+        float2 pente=(houle-.5f)*.18f+(onde-.5f)*.073f;
+        n=normalize(float3(pente.x,1,pente.y));
+        float angle=saturate(dot(n,vue)),fresnel=.055f+.89f*pow(1.f-angle,5.f);
+        float3 r=reflect(-vue,n);
+        float3 ciel=mix(float3(.8,.675,.53),float3(.174,.3,.44),saturate(r.y*2));
+        float reflet=pow(saturate(dot(r,v.soleil.xyz)),340.f);
+        float3 c=mix(base*(diffus(v)+soleil*.13f),ciel*mix(.039f,1.f,v.climat.x),fresnel)+reflet*soleil;
+        return half4(half3(voile(film(c),d,v)),1);
+    }
+    float2 uv=f.p.xz+f.p.y*float2(.84f,.53f);
+    bool route=f.uv.x==1.f&&(abs(f.teinte.w-21.125f)<.12f||abs(f.teinte.w-14.25f)<.12f);
+    if(route){
+        // Les nuances de gomme et les reprises du revêtement viennent
+        // du ruban de FERRO, sur la chaussée et sur la voie des stands.
+        float4 grain=bruit.sample(lin,f.p.xz*.26f);
+        float4 zones=bruit.sample(lin,f.p.xz*.0026f);
+        float4 granulats=bruit.sample(lin,f.p.xz*.041f);
+        float dehors=v.gazon.w;
+        float3 naturel=diffus(v)+soleil*saturate(dot(n,v.soleil.xyz));
+        float3 galerie=float3(.43,.334,.227)*(.79f+.21f*cos((f.p.x+f.p.z)*.36f));
+        base*=.32f+.78f*grain.r+.49f*granulats.b;
+        float3 c=film(base*mix(galerie,naturel,dehors));
+        if(v.temps.w>0.f){
+            float2 dv=((grain.xy-.5f)*.006f+(zones.xy-.5f)*.011f)*float2(.86f,1.35f);
+            float3 miroir=v.oeil.w>=3.f?float3(.51f,.54f,.56f)*(.52f+.48f*e):
+                            reflet.sample(bord,f.pos.xy/v.temps.xy+dv).rgb;
+            float fresnel=.14f+.63f*pow(saturate(1.f-dot(n,vue)),4.f);
+            float flaque=smoothstep(.22f,.77f,.65f*zones.y+.35f*grain.z);
+            float humidite=v.temps.w*dehors;
+            float rugosite=humidite*(.4f+smoothstep(.25f,.76f,zones.r)*.6f);
+            c*=1.f+humidite*(.46f*grain.y-.26f);
+            c=mix(c,miroir,rugosite*fresnel*(.50f+.48f*flaque));
+            c+=float3(1,.65,.36)*pow(saturate(dot(reflect(-vue,n),v.soleil.xyz)),57.f)*rugosite*e*(.34f+grain.z)*v.climat.x;
+        }
+        return half4(half3(voile(c,d,v)),1);
+    }
+    float4 grain=bruit.sample(lin,uv*.142f);
+    float4 nappe=bruit.sample(lin,uv*.0021f);
+    float k=f.uv.x==4.f?.18f:.52f;
+    base*=1.f+k*(grain.g+.84f*nappe.x-.92f);
+    float3 lumiere=diffus(v)*(.68f+.32f*saturate(n.y))+soleil*saturate(dot(n,v.soleil.xyz));
+    if(f.uv.y>2.5f)lumiere=float3(.34f,.286f,.207f)*(.9f+.25f*n.y);
+    float3 c=base*lumiere;
+    if(f.uv.x==4.f&&f.teinte.w==.25f){
+        float metal=pow(saturate(dot(reflect(-vue,n),v.soleil.xyz)),45.f);
+        c+=soleil*metal*.42f+diffus(v)*smoothstep(.69f,.95f,n.y)*.45f;
+    }
+    if(f.uv.y==2.f||f.uv.y==4.f)c+=2.9f*base;
+    return half4(half3(voile(film(c),d,v)),1);
+}
+
+struct Empreinte {float4 a,b,d0,d1;};
+vertex Trace empreinte(uint id [[vertex_id]],uint inst [[instance_id]],
+                      constant Vue& v [[buffer(0)]],constant Empreinte* traces [[buffer(1)]]){
+    Empreinte m=traces[inst];float2 uv=coin[id%6];
+    float3 axe=mix(m.d0.xyz,m.d1.xyz,uv.y);
+    float3 p=mix(m.a.xyz,m.b.xyz,uv.y)+axe*((id>=6?.883f:-.883f)+(uv.x-.5f)*.295f);
+    float trace=m.b.w*(1.f-smoothstep(8.f,24.f,v.temps.z-m.a.w));
+    return {projet(p,v),p,0,uv,float4(trace,0,0,0)};
+}
+fragment half4 caoutchouc(Trace f [[stage_in]],texture2d<float> bruit [[texture(0)]]){
+    float k=1.f-smoothstep(.33f,.5f,abs(f.uv.x-.5f));
+    float grain=bruit.sample(lin,f.p.xz*.19f).y;
+    return half4(.037h,.029h,.018h,half(saturate(f.teinte.x)*k*(.21f+.36f*grain)));
 }

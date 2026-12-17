@@ -1,10 +1,10 @@
-# BITUME sur macOS
+# BITUME sur macOS 0.2.0
 
-Cette première application jouable nécessite un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. Elle contient les neuf tracés issus du jeu, le cockpit, la monoplace extérieure et les onze concurrents. Le jeu fonctionne hors ligne avec AppKit et MetalKit. Les couleurs, les modèles, les sons et les textures sont calculés localement. Les polices sont celles du système.
+L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
 ## Construire et lancer
 
-Depuis la racine du dépôt, avec Node.js 24 et les outils de développement Apple. Réutiliser le même répertoire pour tous les essais. L’export lit les modules JavaScript de ce dépôt pour écrire les données dans les ressources de l’application. Le jeu installé se lance sans Node.js.
+Depuis la racine du dépôt avec Node.js 24 et les outils de développement Apple, réutiliser le même répertoire pour tous les essais. L’export lit le jeu et prépare les modèles, les neuf tracés, les [décors FERRO](DECOR.md) et les modules de simulation. Le jeu installé se lance sans Node.js.
 
 ```sh
 BUILD="$HOME/Library/Caches/BITUME/build"
@@ -12,43 +12,55 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Le script `compiler.zsh` accepte `--sans-export` en deuxième argument si seules les sources natives ont changé et si les ressources du même format sont déjà présentes. Il fabrique une application locale arm64 avec signature ad hoc. La signature Developer ID et la notarisation Apple restent à préparer.
+Le script accepte `--sans-export` en deuxième argument après une modification des seules sources natives ou de Piste.metal. Relancer la construction complète si un module JS ou le format des ressources a changé. La signature locale ad hoc autorise le JIT pour JavaScriptCore. Les licences du runtime PhysX accompagnent le programme. La signature Developer ID et la notarisation Apple restent à préparer.
 
 ## Jouer
 
-Choisir le circuit, le mode, la météo et la vue, puis appuyer sur Entrée. La souris agit aussi sur les cartes, les chevrons et les rubans du menu. Les boucles se disputent sur un, trois ou cinq tours. La Corniche est une épreuve de point à point. La perte du focus met la course en pause.
+Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le circuit puis les conditions. La touche **D** lance directement la configuration courante. Sur les boucles, choisir un, deux, trois ou cinq tours. La Corniche se dispute de point à point. En course locale, la perte du focus met le jeu en pause.
 
-Le mode Course réunit douze voitures. En Chrono, le pilote part seul au centre de la piste. Le jeu enregistre le meilleur tour de la série à l’arrivée, séparément par tracé et par météo. Changer la météo en cours de tentative, même pendant une pause, exclut la série des records personnels. Les essais automatiques n’accèdent pas aux records.
+- **Course** réunit le joueur et onze concurrents. Le menu de pause permet de demander les gommes du prochain arrêt. Entrer dans la voie des stands et s’immobiliser au box pour effectuer le service.
+- **Championnat** propose Europe, Monde et Intégral. La sauvegarde contient les manches validées et le classement. Quitter une manche en pause conserve la progression antérieure. L’abandon classé valide la manche.
+- **Chrono** enregistre le meilleur tour de la série à l’arrivée sur le Mac. Les records sont séparés par tracé, météo, intensité de pluie et niveau de réalisme. Le fantôme ne participe ni aux collisions ni au classement. Une météo variable ou modifiée exclut la série des records personnels. Les bancs et captures ne lisent ni n’écrivent les records.
+- **Route sans fin** utilise la génération continue, le trafic à double sens, un départ lancé et des contrôles tous les 1 500 m. Chaque contrôle ajoute du temps. Le tracé se renouvelle par fenêtres et dispose de sa propre conduite cinématique.
+- **Multijoueur local** partage l’écran entre deux à quatre pilotes. Les commandes sont les flèches pour J1, les positions ZQSD sur clavier français pour J2, IJKL pour J3 et 8, 4, 5, 6 du pavé numérique pour J4. Les manettes sont affectées dans l’ordre des contrôleurs disponibles.
+- **En ligne** utilise le relais WebSocket du jeu. L’hôte crée un salon et communique le code à quatre lettres. Les invités le saisissent dans Rejoindre. Chaque machine gère un ou deux joueurs locaux, avec quatre pilotes au total. Après la proposition de l’hôte, les participants valident leur disponibilité. Échap quitte la partie en ligne. Elle ne s’arrête pas quand une fenêtre perd le focus.
 
 | Action | Clavier | Manette avec profil étendu |
 |---|---|---|
-| Choisir un parcours | Flèches ou 1 à 9 | Croix directionnelle |
-| Course ou chrono au menu | T | Bouton supérieur gauche |
-| Nombre de tours | N | Bouton supérieur droit |
-| Partir, reprendre, rejouer | Entrée | A |
+| Choisir un parcours | Flèches ou 1 à 9 à l’accueil | Croix directionnelle |
+| Changer de mode à l’accueil | Tab, T pour alterner Course et Chrono | Bouton supérieur gauche |
+| Régler une valeur | ← et → | Boutons supérieurs |
+| Conditions, garage, multijoueur | C, G, J | |
+| Valider, reprendre, rejouer | Entrée | A |
 | Braquer | ← et → | Stick gauche |
 | Accélérer | ↑ | Gâchette droite |
 | Freiner | ↓ ou espace | Gâchette gauche |
-| Cockpit ou poursuite | V | X |
+| Rapport supérieur ou inférieur | E ou A sur clavier français | Boutons supérieurs |
+| Dérive, retour sur la piste | Maj, B | |
+| Changer de caméra | V, puis F2 à F4 pour les autres pilotes | X |
 | Pluie ou sec | M | Y |
 | Pause et reprise | P | Menu |
 | Pause puis choix du circuit | Échap | B |
 | Redémarrer la course | R | |
+| Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | |
 | Plein écran | F | |
 | Quitter | ⌘Q | |
 
-Le paramètre `--muet` désactive la sortie audio. Le synthétiseur AudioToolbox produit les sons de moteur, de gomme, de vent et de pluie.
+Le paramètre `--muet` désactive la sortie audio. Le rendu s’effectue à la définition de la fenêtre. Le menu Image et effets permet d’ajuster le champ de vision, les secousses, la résolution des ombres, des rétroviseurs et des reflets, la densité de la pluie et les instruments. Par défaut, le jeu utilise les valeurs maximales de ces ressources à la définition native avec MSAA 4×. Les commandes de mesure ne modifient aucun réglage personnel.
 
 ## Vérifier
 
 ```sh
 zsh natif/macos/tests/verifier.sh "$BUILD"
+zsh natif/macos/tests/integration.zsh "$BUILD"
+zsh natif/macos/tests/prairie-ferro.zsh "$BUILD"
+zsh natif/macos/tests/pixels.zsh "$BUILD" > prairie.tsv
 node natif/macos/tests/rendu.cjs "$BUILD"
 JEU="$BUILD/BITUME.app/Contents/MacOS/BITUME"
 "$JEU" --test-fenetre
 ```
 
-Le premier script contrôle les données, la simulation, la prairie, le son hors ligne et la manette par entrées simulées. Le [protocole de la prairie](tests/prairie.md) détaille les pas et les bornes. Le second script exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Il faut vérifier dans la ligne JSON la valeur 50, une vitesse positive et la vue 1. Ce test n’établit pas la cadence du compositeur.
+Les tests d’intégration couvrent le championnat, la route, la simulation à 120 Hz, le relais avec deux machines simulées en mémoire, la conduite à plusieurs, le son et les transitions de l’interface. Ils n’ouvrent aucun salon distant. Fournir un deuxième argument à `integration.zsh` pour enregistrer les écrans de la séance dans un répertoire. Les tests de prairie couvrent le sol natif et les [bandes triangulées de FERRO](DECOR.md). Le [protocole](tests/prairie.md) détaille les pas et les bornes. Le test de rendu exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Vérifier la vitesse positive et la vue 1 en plus du nombre de dessins.
 
 ## Capturer et mesurer
 
@@ -71,6 +83,5 @@ Le premier script contrôle les données, la simulation, la prairie, le son hors
 
 Les géométries proviennent de `export.cjs`. Les fichiers de tracé contiennent des points au format `Point` précédés de leur nombre sur 32 bits. Les consignes de trajectoire et de vitesse sont deux flottants par point. Les modèles sont exportés sous forme de triangles `Sommet`. Au chargement, le moteur indexe les sommets strictement identiques sur les 48 octets de chaque enregistrement. Chaque monoplace extérieure du peloton et du menu conserve ses 139 107 triangles, avec une vue embarquée de 141 794 triangles pour le joueur. Les champs sont décrits dans [Types.hpp](Types.hpp). Seuls les fichiers sources et scripts doivent être versionnés.
 
-La simulation C++ suit le ruban en tenant compte du relief, des dévers, des pneus et des contacts. PhysX p65, les détails des neuf environnements, les effets de météo et les matériaux du moteur WebGPU ne sont que partiellement ou pas encore portés. Le rendu utilise un reflet planaire de chaussée, deux vues arrière en cockpit, une carte d’ombres filtrée et deux couches de feuillage par arbre. Sous la pluie, les rainures suivent la rotation et le braquage des roues. Les pneus arrière soulèvent des embruns à partir de 3 m/s. L’implantation de la prairie reste constante pour tout le circuit. Les brins gardent leur hauteur et leur largeur s’atténue entre 42 et 145 m. Les résultats de ce portage restent distincts du profil Max du jeu web.
 
-La version 0.1.0 couvre la monoplace en Course et Chrono hors ligne. Le championnat, le multijoueur, les autres véhicules et les réglages détaillés du jeu web manquent encore. Les essais hors écran du GPU ne prouvent pas la cadence du jeu complet à l’écran.
+Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. La simulation des neuf circuits reprend PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La comparaison au modèle photographique et la cadence réellement présentée restent à contrôler sur écran actif.

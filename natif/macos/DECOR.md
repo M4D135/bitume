@@ -1,0 +1,22 @@
+# Décors FERRO sur macOS
+
+## Production
+
+La compilation complète de `compiler.zsh` appelle `node decor.cjs "$bundle/Resources"`. Cette étape est nécessaire après une modification des tracés, du catalogue, des modules de décor, du public ou du format des archives. Régénérer ensemble les dix fichiers `.btd` avant la signature de l’application.
+
+- `decor.cjs` utilise le catalogue de `src/jeu.js`, les raccords et reliefs de `src/circuit.js`, les sauts et les limites physiques. Les nappes et les objets de chaque piste viennent de `BITUME.decor.construire`. Le ruban inclut la voie des stands ainsi que les bordures, les éventuels tremplins et les galeries.
+- `formes.btd` contient les primitives indexées du registre FERRO et les maillages du public. La scène de chaque circuit référence ces formes par plages. Les neuf pistes partagent le même registre. Le rendu Metal conserve en mémoire ce registre et le décor du tracé actif.
+- Les archives sont en Deflate brut. Les positions restent en simple précision. Chaque normale utilise trois composantes signées sur 10 bits et chaque pigment trois composantes sur 8 bits avec une échelle en racine carrée. La géométrie porte aussi un identifiant de matière au huitième près. `Decor.hpp` vérifie les tailles et les plages avant d’utiliser les données.
+- La route sans fin garde son générateur local, ses propres barrières et des semis indexés par distance absolue. Le rendu d’un circuit sans archive spécifique utilise le générateur local. Le registre de formes commun reste nécessaire.
+
+## Prairie et vérifications
+
+Depuis la racine du dépôt avec `BUILD` fixé au répertoire de compilation existant, exécuter `zsh natif/macos/tests/prairie-ferro.zsh "$BUILD"`. Un deuxième argument facultatif indique un répertoire de ressources alternatif. Cette vérification Objective-C++ décompresse les archives avec Foundation. Elle n’ouvre ni fenêtre ni appareil Metal.
+
+Le test de `tests/prairie-native.cpp` fonctionne aussi en C++ seul sur les accotements du générateur local. Le mode FERRO ajoute le contrôle des vraies paires de triangles des bandes enherbables. Pour chaque brin, il compare l’expression Metal à une interpolation barycentrique sur les sommets du sol. La tolérance est de 1 mm avant l’enfoncement de 19 mm appliqué à la base. Il vérifie ensuite la sélection des lots, la continuité du fondu et les arrêts selon le protocole de [tests/prairie.md](tests/prairie.md). Le contrôle porte sur la géométrie avant projection. La comparaison de pixels requiert un test Metal distinct.
+
+## Limites du rendu
+
+Les matières, les reflets d’eau et la lumière ambiante ont un traitement Metal spécifique. La végétation native prend appui sur le relief FERRO. Les arbres utilisent des couronnes texturées. Les teintes du terrain sont exportées en automne, avec des variations en cours de jeu sur le feuillage et les brins. La couverture d’un tunnel agit sur la pluie et les projections depuis la position de la voiture suivie.
+
+Les places et les tailles du public proviennent de `src/public.js`. `foule.cjs` prépare deux poses, assise et debout, pour les maillages intermédiaires et lointains du jeu. Les spectateurs proches ont un mouvement de tête. Les réactions collectives, accessoires météorologiques et détails du visage du niveau le plus fin restent à porter.
