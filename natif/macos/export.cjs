@@ -1,0 +1,146 @@
+/* BITUME Mac — la géométrie provient des modules du jeu. Sans dépendance ni contexte graphique.
+   node natif/macos/export.cjs <dossier Resources de l’application> */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const racine = path.resolve(__dirname, '../..');
+assert(process.argv.length === 3, 'node natif/macos/export.cjs DOSSIER_RESSOURCES');
+const dossier = path.resolve(process.argv[2]);
+fs.mkdirSync(dossier, {recursive:true});
+function publier(nom, donnees) {
+  fs.writeFileSync(path.join(dossier, nom), donnees);
+}
+const lire = nom => fs.readFileSync(path.join(racine, 'src', nom + '.js'), 'utf8');
+const contexte = vm.createContext({console, atob, btoa, TextDecoder, TextEncoder});
+contexte.window = contexte;
+function charger(modules) {
+  for (const nom of modules) vm.runInContext(lire(nom), contexte, {filename:nom + '.js'});
+}
+function flottant(buf, offset, x) {
+  assert(Number.isFinite(Math.fround(x)), 'composante invalide');
+  buf.writeFloatLE(x, offset);
+}
+charger(['circuit','couverts','circuit-raccords-data','circuit-raccords','route-des-cimes','marseille','marseille-relief-data']);
+const B = contexte.BITUME;
+const catalogue = vm.runInContext(lire('jeu').match(/  const CATALOGUE = \[[\s\S]*?\n  \];/)[0] + '\nCATALOGUE', contexte);
+assert.equal(catalogue.length, 9);
+function exporterPiste(k) {
+  // Comme jeu.js, fonction circuit. Les profils complets des reliefs et les tremplins
+  // sont appliqués avant de prendre un seul échantillon de l’axe.
+  const c = k.troncons ? B.raccords.creer(k) : k.id === 'marseille'
+    ? B.marseille.creer(k.graine)
+    : B.circuit.creer(k.graine, {theme:k.theme, longueur:k.longueur, nom:k.nom, partition:k.partition});
+  B.circuit.adoucirRelief(c, c.croisement ? {garder:[{debut:c.croisement.haut-63, fin:c.croisement.haut+63}]} : undefined);
+  if (k.sauts) B.circuit.poserSauts(c, typeof k.sauts === 'number' ? {nombre:k.sauts} : k.sauts);
+  assert(c.n > 2 && c.pas > 0 && c.longueur > 0);
+  const buffer = Buffer.alloc(4 + 32*c.n);
+  const ia = Buffer.alloc(8*c.n);
+  buffer.writeUInt32LE(c.n);
+  for (let i=0; i<c.n; i++) {
+    const s = i*c.pas;
+    const {r} = B.circuit.repere(c, s);
+    flottant(ia, i*8, c.ligne[i]);
+    flottant(ia, i*8+4, c.vitesse[i]);
+    // Le dévers inclinant le ruban, la traverse en 3D est plus longue que
+    // sa projection sur le plan horizontal. Conserver les deux bords réels.
+    const gauche = B.circuit.largeurA(c, s, -1), droite = B.circuit.largeurA(c, s, 1);
+    const demiLargeur = (droite + gauche) * .5 / Math.cos(c.devers[i]);
+    const centre = B.circuit.point(c, s, (droite - gauche) * .5);
+    assert(demiLargeur > 1 && Math.abs(Math.hypot(...r)-1) < 1e-6);
+    [...centre, demiLargeur, ...r, s].forEach((x,j)=>flottant(buffer,4+32*i+4*j,x));
+  }
+  const nom = k.id + '.bin';
+  publier(nom, buffer);
+  publier(k.id + ".ia", ia);
+  console.log(nom, c.n, 'points', c.longueur, 'm', c.ouvert ? 'arrivée à ' + c.arrivee : 'boucle');
+  return [k.id,k.nom,k.theme,c.longueur,c.ouvert ? 1 : 0].join('\t');
+}
+const index = catalogue.map(exporterPiste);
+charger(['moteur/renderer','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite','course',
+  'carene','world/ferro-human','pilote-anatomie','main','cockpit-matieres','poste/aileron-avant-a','poste/derive-avant-a',
+  'poste/aileron-arriere-a','poste/roue','poste/train','pneus-lettrage','poste/coque','voiture',
+  'poste/cuve','poste/cadrans','poste/volant','poste/gants','poste/retroviseurs','poste/suspension','poste/pneus',
+  'poste-pilotage','ferroview-geometrie']);
+const V = B.voiture, R = contexte.FRender;
+B.ferroviewGeometrie.enregistrerMonoplace(R);
+const [couleur,seconde,casque] = B.course.LIVREE_JOUEUR;
+const mod = V.modele({couleur,seconde,casque,combinaison:seconde,numero:1,pneus:'slicks'},{peintureSRVB:true});
+const pose = {p:[0,0,0],cap:0,v:0,roule:0,braquage:0};
+const joueur = [], cockpit = [];
+V.poser(mod,pose,joueur,{detail:'complet',rouesDetail:0,contactSol:true});
+assert(B.postePilotage.pour(mod));
+V.cockpit(mod,pose,cockpit,{poste:true,volant:0,regime:0,rapport:1,passage:1});
+const poste = mod.objetsRendu.poste;
+const groupes = new Map(poste.pieces.map(p => [p.objet,p.g.nom]));
+const {vertices,indices,ranges} = R.shared.geometry(false);
+function groupe(p) {
+  const g = groupes.get(p) || '';
+  if (g === 'volant' || g.startsWith('main-')) return 5;
+  if (g === 'aiguille-tours') return 6;
+  if (g === 'glace-g') return 11;
+  if (g === 'glace-d') return 12;
+  if (g.startsWith('avant-bras-')) return 10;
+  if (/^bitume-(pneu-|jante-|rayons-|moyeu-roue-|bague-pneu-|valve-roue)/.test(p.shape))
+    return (p.p[0] > 0 ? 1 : 3) + Number(p.p[2] > 0);
+  if (p.mat >= 16 && p.mat < 18 && p.color[0]>.25) {
+    if (p.color[1]<.1 && p.color[2]<.1) return 8;
+    if (p.color[1]>.40 && p.color[2]>.35) return 9;
+  }
+  return 0;
+}
+function exporterVoiture(nom, pieces) {
+  const n = pieces.reduce((t,p)=>t + ranges[p.shape].count,0);
+  assert(n && n % 3 === 0);
+  const buffer = Buffer.alloc(n*48), totaux = {};
+  let i=0;
+  // La bulle est dessinée après les opaques. Les ombres de contact se font au sol côté Metal.
+  pieces.sort((a,b)=>Number(a.alpha!=null)-Number(b.alpha!=null));
+  for (const p of pieces) {
+    const {offset,count} = ranges[p.shape], debut = offset/4, M = V.euler(...p.r);
+    const id = groupe(p);
+    totaux[id] = (totaux[id] || 0) + count/3;
+    for (let k=debut;k<debut+count;k++) {
+      const j = indices[k]*6;
+      const pos = V.mul(M,[vertices[j]*p.s[0],vertices[j+1]*p.s[1],vertices[j+2]*p.s[2]]);
+      const normale = V.mul(M,[vertices[j+3]/p.s[0],vertices[j+4]/p.s[1],vertices[j+5]/p.s[2]]);
+      const l = Math.hypot(...normale);
+      assert(l>0);
+      for (let a=0;a<3;a++) {
+        flottant(buffer,i+a*4,pos[a]+p.p[a]);
+        flottant(buffer,i+12+a*4,normale[a]/l);
+        flottant(buffer,i+24+a*4,p.color[a]);
+      }
+      flottant(buffer,i+36,p.alpha??1);
+      flottant(buffer,i+40,p.mat);
+      flottant(buffer,i+44,id);
+      i+=48;
+    }
+  }
+  assert.equal(i,buffer.length);
+  for (const id of nom==='cockpit' ? [1,2,5,6,10] : [1,2,3,4,8,9]) assert(totaux[id], nom+' sans groupe '+id);
+  if (nom==='cockpit') {
+    // Le premier sommet de chaque triangle est le pivot du miroir.
+    // Les deux passes arrière y projettent chacune leur propre point de vue.
+    const centres = [[.295,.5605,-.335],[.295,.557,.3377]];
+    for (const id of [11,12]) assert.equal(totaux[id],32);
+    for (let debut=0;debut<buffer.length;debut+=144) {
+      const id=buffer.readFloatLE(debut+44);
+      if (id!==11 && id!==12) continue;
+      const pivot=centres[id-11];
+      for (let a=0;a<3;a++) assert(Math.abs(buffer.readFloatLE(debut+4*a)-pivot[a])<1e-6);
+      for (const j of [0,48,96]) assert(pivot[2]*buffer.readFloatLE(debut+j+8)>0);
+    }
+    for (const shape of ['bitume-robe-bulle','bitume-robe-jonc-bulle']) {
+      const p=pieces.find(e=>e.shape===shape);
+      assert(p,'vitrage absent '+shape);
+      console.log(shape,ranges[shape].count/3,'triangles, opacité',p.alpha??1);
+    }
+  }
+  publier(nom+'.bin',buffer);
+  console.log(nom,pieces.length,'instances,',n/3,'triangles,',JSON.stringify(totaux));
+}
+exporterVoiture('voiture',joueur);
+exporterVoiture('cockpit',cockpit);
+publier('index.txt',index.join('\n')+'\n');
