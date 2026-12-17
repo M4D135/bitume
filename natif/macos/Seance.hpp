@@ -10,6 +10,7 @@ struct Jeu {
     RouteSansFin route;
     Championnat coupe;
     Preferences prefs;
+    OptionsMenu optionsMenu;
     Reprise reprise;
     Fantome fantome;
     Phase phase=Phase::Choix;
@@ -26,7 +27,17 @@ struct Jeu {
     RecordChrono record;
     std::array<bool,128> touches{};
     Son son;
+    bool sonActif=true;
     std::array<Manette,4> manettes;
+    std::array<RetourManette,4> vibrations;
+    std::array<GuideVirages,4> guides{};
+    std::vector<ViragePilote> virages;
+    VoixVirage voix;
+    bool voixPermise=false;
+    void silence(){
+        voix.silence();
+        for(auto& moteur:vibrations)moteur.arreter();
+    }
     std::array<LectureManette,4> pads{};
     std::array<Texture,4> ecrans{};
     std::array<Tableau,4> compteurs;
@@ -36,7 +47,13 @@ struct Jeu {
     explicit Jeu(const Options& o):rendu(MTLCreateSystemDefaultDevice(),o.ressources),
        circuits(catalogue(o.ressources)),physique(o.ressources),numero(o.circuit),plan(o.plan),participants(o.participants),
        nbTours(o.tours),joueurs(o.joueurs),pluie(o.pluie),interactif(o.interactif),ressources(o.ressources){
-        if(interactif){prefs.stocker(false);coupe.charger(circuits);}
+        voixPermise=interactif&&!o.muet;
+        if(interactif){
+            prefs.stocker(false);coupe.charger(circuits);
+            auto args=NSProcessInfo.processInfo.arguments;
+            plans=prefs.cameras;
+            if(![args containsObject:@"--vue"]&&![args containsObject:@"--poursuite"])plan=plans[0];
+        }
         prefs.saison=o.saison;prefs.moment=o.moment;prefs.meteo=pluie>0;
         prefs.intensite=std::clamp(int(round(pluie*4)),0,4);
         mode=o.route?Infini:o.coupe>=0?ChampionnatMode:participants==1?Chrono:GrandPrix;
@@ -58,11 +75,12 @@ struct Jeu {
         // Retour, Conditions et Garage valident la sélection courante.
         if(page==Parcours&&p!=Parcours)chargerSelection();
         page=p;ligne=0;sale=true;confirmer=false;
+        optionsMenu.section=0;optionsMenu.confirmer=false;
         if(p==Garage)rotation=0;
         if(p==Reglages&&phase==Phase::Pause)ligne=1;
     }
     void choisir(int n){
-        calculClassement=false;
+        silence();calculClassement=false;
         if(sansFin){route.arreter();sansFin=false;}
         if(enCoupe){coupe.annuler();enCoupe=false;}
         reprise.effacer();record={};fantome={};
@@ -92,6 +110,7 @@ struct Jeu {
     }
     NSString* cleFantome()const{return [cleRecord() stringByAppendingString:@".trace"];}
     void commencer(){
+        silence();guides={};virages.clear();
         calculClassement=false;
         if(mode==ChampionnatMode){
             if(!coupe.active()||coupe.termine()){ouvrir(Saisons);return;}
@@ -101,7 +120,7 @@ struct Jeu {
         if(sansFin)route.arreter();
         sansFin=mode==Infini;
         physique.saison=prefs.saison;physique.vent=prefs.vent;
-        physique.feux=interactif&&participants>1&&!physique.salon.depart;physique.niveau=prefs.niveau;physique.manuelle=prefs.boite;
+        physique.feux=interactif&&participants>1&&!physique.salon.depart;physique.niveau=prefs.niveau;physique.aide=prefs.aide;physique.manuelle=prefs.boite;
         physique.difficulte=prefs.rivaux;physique.joueurs=joueurs;physique.pneusDepart=prefs.gommes;
         physique.haut={};physique.bas={};physique.derive={};physique.analogique={};
         if(sansFin){
@@ -138,7 +157,7 @@ struct Jeu {
         if(enCoupe&&coupe.valider(course,piste(),pluie,abandon,physique.etats)&&interactif)coupe.sauver();
     }
     void terminer(bool abandon=false){
-        phase=Phase::Arrivee;ouvrir(Accueil);son.emettre(course,pluie,false);
+        silence();phase=Phase::Arrivee;ouvrir(Accueil);son.musique(false);son.emettre(course,pluie,false);
         calculClassement=!abandon&&!sansFin&&!physique.salon.course&&participants>1&&!physique.finirClassement(course,16);
         if(!calculClassement)validerCoupe(abandon);
         if(sansFin&&interactif){
@@ -152,9 +171,9 @@ struct Jeu {
         fantome.sauver(cleFantome());record.temps=t;record.nouveau=true;
     }
     void pause(){
-        relacher();touches.fill(false);if(physique.salon.course)return;
+        silence();relacher();touches.fill(false);if(physique.salon.course)return;
         if(phase==Phase::Piste){phase=Phase::Pause;ouvrir(Arret);}
-        reprise.lecture=false;son.emettre(course,pluie,false);
+        reprise.lecture=false;son.musique(false);son.emettre(course,pluie,false);
     }
     #include "Salon.hpp"
     void reprendre(){
@@ -172,6 +191,7 @@ struct Jeu {
         const auto& p=prefs;
         auto gomme=[](int n){return n<0||n>3?"Auto":pneus[n];};
         const Ligne retour={"Retour","",true};
+        if(optionsMenu.compose(page))return optionsMenu.lire(page,prefs,rendu.profilMachine()).lignes;
         switch(page){
           case Conditions:return {
             {"Distance",mode==Infini?"Sans fin":piste().ouvert?"Point à point":texte(nbTours==1?"%d tour":"%d tours",nbTours)},
@@ -185,16 +205,14 @@ struct Jeu {
               l.push_back({"Conditions","",true});l.push_back({"Départ","",true});return l;
           }
           case Reglages:return {{"Niveaux de réalisme",niveau[p.niveau]},{"Boîte",p.boite?"Manuelle":"Automatique"},
-            {"Aide au volant",p.niveau==0?"Forte":p.niveau==1?"Légère":"Aucune"},
-            {"Champ vertical cockpit",texte("%d°",p.champ)},{"Secousses",texte("%d %%",p.secousses*10)},
-            {"Gouttes sur la visière",texte("%d %%",50+25*p.pluvio)},
+            {"Aide au volant",p.aide<0?"Profil":p.aide==2?"Forte":p.aide==1?"Légère":"Aucune"},
+            {"Champ vertical cockpit",texte("%d°",p.champ)},{"Secousses",texte("%d %%",p.secousses*5)},
+            {"Gouttes sur la visière",texte("%d %%",p.gouttes)},
             {"Sensibilité de direction",texte("%d %%",p.sensibilite*10)},{"Fantôme du chrono",p.ghost?"Visible":"Masqué"},retour};
-          case SonPage:return {{"Volume général",texte("%d %%",p.volume*10)},retour};
-          case ImagePage:return {
-            {"Ombres",texte("%d px",1024*(p.ombres+1))},{"Rétroviseurs",texte("%d %%",50+25*p.retro)},
-            {"Reflets de la chaussée",texte("%d %%",50+25*p.reflets)},{"Grain auto",texte("%d px",256<<p.materiaux)},
-            {"Feuillage",texte("%d px",512<<p.vegetation)},{"Filtrage feuillage",texte("%d×",2<<p.anisotropie)},
-            {"Instruments de course",p.info?"Affichés":"Masqués"},retour};
+          case SonPage:return {{"Volume général",texte("%d %%",p.volume*5)},
+              {"Moteurs",texte("%d %%",p.moteurs*5)},{"Effets",texte("%d %%",p.effets*5)},
+              {"Musique d’accueil",p.musiqueTitre?"Oui":"Non"},
+              {"Radio en route",Son::stationRadio(p.stationRadio)},retour};
           case CommandesPage:return {{"Pilote 1","Flèches",true},{"Pilote 2","Z Q S D",true},{"Pilote 3","I J K L",true},
             {"Pilote 4","Pavé 8 4 5 6",true},{"Rapport +  /  −","E  /  A",true},{"Dérive","Majuscule",true},
             {"Vue  /  Météo  /  Pause","V  /  M  /  P",true},{"Revoir la course","L en pause",true},retour};
@@ -208,7 +226,8 @@ struct Jeu {
                       {"Quitter le salon","",true}};
           }
           case Partage:return {{"Écran partagé",texte("%d pilote%s",joueurs,joueurs==1?"":"s")},{"Commandes","",true},
-                              {"Garage et pilotes","",true},{"Départ local","",true},{"En ligne","",true},retour};
+                              {"Garage et pilotes","",true},{"Départ local","",true},{"En ligne","",true},
+                              {"À deux",p.vertical?"Côte à côte":"Haut et bas"},retour};
           case Saisons:{
               static constexpr const char* noms[]={"Europe","Monde","Intégral"};
               Lignes r;
@@ -245,6 +264,19 @@ struct Jeu {
         else ouvrir(Accueil);
     }
     Page parentCommandes=Reglages;
+    void changerSection(int n){
+        auto noms=OptionsMenu::rubriques(page);
+        if(noms.empty())return;
+        relacher();optionsMenu.section=boucle(n,int(noms.size()));
+        optionsMenu.confirmer=false;ligne=page==Reglages&&!optionsMenu.section&&phase==Phase::Pause?1:0;
+        sale=true;
+    }
+    void changerCamera(int j){
+        auto& vue=j?plans[j]:plan;
+        vue=vueSuivante(vue);
+        prefs.cameras[j]=vue;
+        if(interactif)prefs.stocker(true);
+    }
     void action(int d){
         auto l=lignes();
         if(ligne>=int(l.size()))return;
@@ -252,6 +284,17 @@ struct Jeu {
         auto cycle=[&](int& n,int taille){n=boucle(n+d,taille);};
         auto gomme=[&](int& n){n=boucle(n+1+d,5)-1;};
         auto& item=l[ligne];
+        if(optionsMenu.compose(page)){
+            if(ligne==int(l.size())-1){retour();return;}
+            if(!item.action)optionsMenu.confirmer=false;
+            optionsMenu.regler(page,p,rendu.profilMachine(),ligne,d);
+            if(page==Reglages&&optionsMenu.section==1){
+                if(ligne)plans[ligne]=p.cameras[ligne];
+                else plan=p.cameras[0];
+            }
+            enregistrerOptions();
+            return;
+        }
         switch(page){
           case Conditions:
             if(ligne==0)changerTours(d);
@@ -270,34 +313,31 @@ struct Jeu {
           case Garage:
             if(ligne==0)cycle(p.livree,12);
             else if(ligne==1)rotation=boucle(rotation+d*15,360);
-            else if(ligne==2)plan=vueSuivante(plan,d);
+            else if(ligne==2)p.cameras[0]=plan=vueSuivante(plan,d);
             else if(ligne<3+joueurs)gomme(p.gommes[ligne-3]);
             else if(ligne==3+joueurs)ouvrir(Conditions);
             else commencer();
             break;
           case Reglages:
             if(ligne==0||ligne==2){
-                if(phase==Phase::Choix)p.niveau=boucle(p.niveau+(ligne==0?d:-d),3);
+                if(phase==Phase::Choix){
+                    if(!ligne)cycle(p.niveau,3);
+                    else p.aide=boucle(p.aide+1+d,4)-1;
+                }
             }else if(ligne==1){cycle(p.boite,2);physique.manuelle=p.boite;}
             else if(ligne==3)p.champ=std::clamp(p.champ+d,45,105);
-            else if(ligne==4)p.secousses=std::clamp(p.secousses+d,0,10);
-            else if(ligne==5)p.pluvio=std::clamp(p.pluvio+d,0,2);
+            else if(ligne==4)p.secousses=std::clamp(p.secousses+d,0,20);
+            else if(ligne==5)p.gouttes=std::clamp(p.gouttes+10*d,0,200);
             else if(ligne==6)p.sensibilite=std::clamp(p.sensibilite+d,1,20);
             else if(ligne==7)cycle(p.ghost,2);
             else retour();
             break;
           case SonPage:
-            if(ligne==0)p.volume=std::clamp(p.volume+d,0,10);
-            else retour();
-            break;
-          case ImagePage:
-            if(ligne==0)cycle(p.ombres,3);
-            else if(ligne==1)cycle(p.retro,3);
-            else if(ligne==2)cycle(p.reflets,3);
-            else if(ligne==3)cycle(p.materiaux,3);
-            else if(ligne==4)cycle(p.vegetation,3);
-            else if(ligne==5)cycle(p.anisotropie,3);
-            else if(ligne==6)cycle(p.info,2);
+            if(ligne==0)p.volume=std::clamp(p.volume+d,0,20);
+            else if(ligne==1)p.moteurs=std::clamp(p.moteurs+d,0,20);
+            else if(ligne==2)p.effets=std::clamp(p.effets+d,0,20);
+            else if(ligne==3)cycle(p.musiqueTitre,2);
+            else if(ligne==4)cycle(p.stationRadio,4);
             else retour();
             break;
           case EnLigne:
@@ -319,6 +359,7 @@ struct Jeu {
             else if(ligne==2)ouvrir(Garage);
             else if(ligne==3)commencer();
             else if(ligne==4)ouvrir(EnLigne);
+            else if(ligne==5)cycle(p.vertical,2);
             else retour();
             break;
           case CommandesPage:retour();break;
@@ -347,7 +388,7 @@ struct Jeu {
             break;
           default:break;
         }
-        if(interactif)p.stocker(true);
+        enregistrerOptions();
     }
     void multijoueur(){
         int n=joueurs;
@@ -376,14 +417,28 @@ struct Jeu {
     void toucherPage(int code,bool entree){
         if(code==53){retour();return;}
         if(pageOptions(page)&&(code==48||code==30||code==33)){changerOnglet(code==33?-1:1);return;}
+        if(pageOptions(page)&&(code==12||code==14||code==116||code==121)){
+            changerSection(optionsMenu.section+((code==12||code==116)?-1:1));return;
+        }
         auto l=lignes();
         if(l.empty())return;
+        if(optionsMenu.compose(page)&&(code==115||code==119||((code==123||code==124)&&touches[56]))){
+            const auto fiche=optionsMenu.lire(page,prefs,rendu.profilMachine());
+            if(ligne<int(fiche.champs.size())&&fiche.champs[ligne].crans){
+                auto& champ=fiche.champs[ligne];
+                int grandPas=std::max(1,champ.crans/20);
+                int delta=code==115?-champ.position:code==119?champ.crans-champ.position:code==123?-grandPas:grandPas;
+                if(delta)action(delta);
+                return;
+            }
+        }
         if(code==125||code==126||code==48){
-            if(page==CommandesPage){ligne=int(l.size())-1;return;}
+            if(page==CommandesPage&&!optionsMenu.section){ligne=int(l.size())-1;return;}
+            optionsMenu.confirmer=false;
             int d=code==126?-1:1;
             do{
                 ligne=boucle(ligne+d,int(l.size()));
-            }while((page==Reglages&&phase==Phase::Pause&&(ligne==0||ligne==2))||
+            }while((page==Reglages&&!optionsMenu.section&&phase==Phase::Pause&&(ligne==0||ligne==2))||
                    (page==Conditions&&((ligne==0&&(piste().ouvert||mode==Infini))||
                                        (ligne==1&&(mode==Chrono||mode==Infini)))));
             if(page==Arret&&!l[ligne].action){piloteStand=ligne-1;refusPneu=false;}
@@ -395,10 +450,11 @@ struct Jeu {
             mode==Chrono||mode==Infini,mode==ChampionnatMode);
         else if(page==Arret)m.pause(piloteStand,physique.etats[piloteStand].prochains,
             !sansFin&&physique.stands?joueurs:0,refusPneu?"Changement de pneus indisponible pendant le service":indication());
-        else m.options(page,indication());
+        else m.options(page,indication(),optionsMenu,rendu.profilMachine());
     }
     void touche(int code,bool bas){
         if(code<0||code>=int(touches.size()))return;
+        if(code==100&&bas&&touches[code])return;
         touches[code]=bas;
         if(!bas)return;
         // Un changement de valeur au clavier ou à la manette met fin à la
@@ -407,6 +463,11 @@ struct Jeu {
         sale=true;
         bool entree=code==36||code==76;
         if(calculClassement)return;
+        if(code==100&&sansFin&&(phase==Phase::Piste||phase==Phase::Pause)){
+            prefs.stationRadio=(prefs.stationRadio+1)%4;
+            if(interactif)prefs.stocker(true);
+            return;
+        }
         if(physique.salon.course){
             if(code==53||(phase==Phase::Arrivee&&entree)){physique.fermerSalon();choisir(numero);return;}
             if(code==35||code==15||code==11||code==46||code==41)return;
@@ -419,18 +480,18 @@ struct Jeu {
             if(code==9)plan=vueSuivante(plan);
             return;
         }
-        if(code==9){plan=vueSuivante(plan);return;}
+        if(code==9){changerCamera(0);return;}
         if(phase==Phase::Piste&&joueurs>1){
-            if(code==120)plans[1]=vueSuivante(plans[1]);
-            if(code==99)plans[2]=vueSuivante(plans[2]);
-            if(code==118)plans[3]=vueSuivante(plans[3]);
+            if(code==120)changerCamera(1);
+            if(code==99)changerCamera(2);
+            if(code==118)changerCamera(3);
         }
         if((code==46||code==41)&&phase!=Phase::Arrivee){changerMeteo();return;}
         if(phase==Phase::Piste){
             if(code==53||code==35)pause();
             else if(code==15)commencer();
             else if(code==11&&!sansFin)physique.replacer(course);
-            else if(code==5||(code>=18&&code<=20))son.klaxon(code==5?1:code-17,prefs.volume*.1f);
+            else if(code==5||(code>=18&&code<=20))son.klaxon(code==5?1:code-17,prefs.volume*.05f);
             else if(code==14)physique.haut[0]=true;
             else if(code==12)physique.bas[0]=true;
             return;
@@ -471,7 +532,18 @@ struct Jeu {
     int ligneGlissee=-1;
     float debutGlisse=0,largeurGlisse=1,ecartPrise=0;
     int crans=0,valeurGlissee=0;
-    void relacher(){ligneGlissee=-1;}
+    bool enregistrerAuRelachement=false;
+    void enregistrerOptions(){
+        if(!interactif)return;
+        // Pendant un glissement le rendu suit la valeur à chaque pas, seule
+        // la dernière valeur est envoyée au magasin de préférences.
+        if(ligneGlissee>=0)enregistrerAuRelachement=true;
+        else prefs.stocker(true);
+    }
+    void relacher(){
+        ligneGlissee=-1;
+        if(enregistrerAuRelachement){enregistrerAuRelachement=false;enregistrerOptions();}
+    }
     void glisser(float x,float,float largeur,float hauteur){
         float e=std::min(largeur/1512.f,hauteur/950.f);
         if(e<=0||ligneGlissee<0||ligneGlissee!=ligne||reprise.active)return;
@@ -487,9 +559,11 @@ struct Jeu {
         disposition(m);
         for(const auto& z:m.zones)if(z.contient(x,y)){
             sale=true;
+            if(z.ligne!=ligne)optionsMenu.confirmer=false;
             switch(z.effet){
                 case Effet::Retour:retour();return;
                 case Effet::Onglet:onglet(z.valeur);return;
+                case Effet::Section:changerSection(z.valeur);return;
                 case Effet::Pilote:ligne=z.ligne;piloteStand=ligne-1;refusPneu=false;return;
                 case Effet::Action:ligne=z.ligne;action(1);return;
                 case Effet::Selection:
@@ -534,32 +608,41 @@ struct Jeu {
             }
             return;
         }
-        if(y>=128&&y<=292&&x>=465&&x<1405)discipline(int((x-465)/235));
-        else if(x>=0&&x<=463){
-            // Compenser le galbe des boutons à gauche de l'écran.
-            y+=.204f*x;
-            if(y>=301&&y<478)solo();
-            else if(y>=478&&y<614&&x<=414)multijoueur();
-            else if(y>=614&&y<=737&&x<=396)ouvrir(Reglages);
-        }
+        int zone=AccueilFerro::cible(x,y);
+        if(zone>=0&&zone<4)discipline(zone);
+        else if(zone==4)solo();
+        else if(zone==5)multijoueur();
+        else if(zone==6)ouvrir(Reglages);
     }
     void commandesManette(bool active){
         auto liste=active?GCController.controllers:nil;
         for(int j=0;j<joueurs;j++){
             auto& pad=pads[j];
+            manettes[j].zoneMorte=prefs.zone;
             bool liee=pad.connectee;
             auto manette=liste.count>NSUInteger(j)?liste[j]:nil;
-            pad=joueurs==1?manettes[0].lire(active):manettes[j].lireDepuis(manette?@[manette]:nil,manette);
+            bool menu=phase!=Phase::Piste&&!reprise.active;
+            pad=joueurs==1?manettes[0].lire(active,menu):manettes[j].lireDepuis(manette?@[manette]:nil,manette,menu);
+            if(interactif&&prefs.vibrations&&phase==Phase::Piste&&pad.connectee&&active)
+                vibrations[j].suivre(manettes[j].controleur(),course.pilotes[j],
+                    j||sansFin?nullptr:&physique.sonPiste,prefs.force*.05f,course.temps);
+            else if(vibrations[j].moteur)vibrations[j].arreter();
             if(!pad.connectee){if(liee&&phase==Phase::Piste)pause();continue;}
+            if((pad.navigation||pad.valider||pad.retour||pad.pause||pad.vue||pad.meteo||pad.formule||pad.tours||
+               pad.commandes.gaz>.15f||pad.commandes.frein>.15f||std::abs(pad.commandes.direction)>.2f)&&geste())continue;
             auto impulsion=[&](int code){touche(code,true);touche(code,false);};
             if(pad.pause)impulsion(35);
-            if(j){if(pad.vue)plans[j]=vueSuivante(plans[j]);continue;}
+            if(j){if(pad.vue)changerCamera(j);continue;}
             if(pad.retour)impulsion(53);
             else if(pad.valider)impulsion(36);
-            else if(phase!=Phase::Piste&&pad.navigation)impulsion(pad.navigation>0?125:126);
+            else if(phase!=Phase::Piste&&pad.navigation){
+                if(pad.horizontal&&page!=Accueil)impulsion(pad.navigation>0?124:123);
+                else impulsion(pad.navigation>0?125:126);
+            }
             else if(phase!=Phase::Piste&&pad.formule)impulsion(page==Accueil?48:123);
             else if(phase!=Phase::Piste&&pad.tours)impulsion(page==Accueil?45:124);
-            else if(pad.vue)impulsion(pageOptions(page)?48:9);
+            else if(pad.vue)impulsion(pageOptions(page)?48:phase==Phase::Choix&&page==Accueil?43:9);
+            else if(pad.meteo&&pageOptions(page))impulsion(14);
             else if(pad.meteo)impulsion(46);
         }
     }
@@ -600,6 +683,9 @@ struct Jeu {
         if(course.fini)terminer();
     }
     void miseAJour(bool simulation=false){
+        son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre,
+                    sonActif&&sansFin&&phase==Phase::Piste?prefs.stationRadio:0);
+        son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;
         if(calculClassement){
             calculClassement=!physique.finirClassement(course,20);
             if(!calculClassement){validerCoupe(false);sale=true;}
@@ -607,7 +693,7 @@ struct Jeu {
         if(physique.salon.course&&phase==Phase::Piste){
             int n=physique.pasSalon();
             for(int i=0;i<n&&!course.fini;i++)pas(false);
-            son.emettre(course,pluie,!course.fini,prefs.volume*.1f,
+            son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
                      sansFin||piste().ouvert?0.f:piste().longueur,sansFin?nullptr:&physique.sonPiste);return;
         }
         double t=heure();
@@ -618,8 +704,22 @@ struct Jeu {
         }
         dernier=t;
         while(accu>=1./120){pas(simulation);accu-=1./120;}
-        son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.1f,
+        son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
                      sansFin||piste().ouvert?0.f:piste().longueur,sansFin?nullptr:&physique.sonPiste);
+    }
+    void appliquerHUD(std::vector<Carte>& cartes,int camera,float W,float H,float e,const Course& etat,int j){
+        placerInstruments(cartes,prefs,camera,W,H,e);
+        if(!prefs.annonces)return;
+        if(virages.empty())virages=ViragePilote::planifier(piste());
+        auto& guide=guides[j];
+        const auto& pilote=physique.etats[j];
+        bool actif=physique.feuxAllumes<0&&!pilote.stand&&!pilote.abandon;
+        bool nouveau=guide.lire(piste(),virages,etat.pilotes[0],pilote.progression,pluie,actif);
+        if(guide.index<0){if(!j)voix.silence();return;}
+        const auto& virage=virages[guide.index];
+        cartes.push_back(guide.dessiner(rendu.gpu,W,H,e,virage));
+        if(!j&&nouveau&&voixPermise&&prefs.annonces==2)
+            voix.annoncer(virage.libelle(),guide.distance,prefs.volume*prefs.effets*.0025f);
     }
     #include "Affichage.hpp"
 };

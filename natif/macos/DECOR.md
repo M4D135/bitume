@@ -21,3 +21,10 @@ Le test de `tests/prairie-native.cpp` fonctionne aussi en C++ seul sur les accot
 Les matières, les reflets d’eau et la lumière ambiante ont un traitement Metal spécifique. La végétation native prend appui sur le relief FERRO. Les arbres utilisent des couronnes texturées. Les teintes du terrain sont exportées en automne, avec des variations en cours de jeu sur le feuillage et les brins. La couverture d’un tunnel agit sur la pluie et les projections depuis la position de la voiture suivie.
 
 Les places et les tailles du public proviennent de `src/public.js`. `foule.cjs` prépare deux poses, assise et debout, pour les maillages intermédiaires et lointains du jeu. Les spectateurs proches ont un mouvement de tête. Les réactions collectives, accessoires météorologiques et détails du visage du niveau le plus fin restent à porter.
+
+
+## Faune et tribunes en 0.2.2
+
+L’export de chaque circuit produit un compagnon `.faune` avec les poses, clefs d’articulation et trajectoires issues des générateurs Web. Les indices communs restent dans `formes.btd`. Le rendu sélectionne les groupes visibles, la saison et le niveau de détail à partir de leur taille projetée. Les gradins utilisent trois maillages. Le fragment des animaux est séparé du paysage opaque.
+
+Pour une image donnée, les douze voitures alimentent une seule réaction du groupe, réutilisée par les glaces et le reflet. La fuite au sol est limitée à trois mètres selon le terrain. Les oiseaux suivent des cycles et les insectes se concentrent près de la prairie. La présentation de la voiture reste sans déclencheur de fuite. Le test `tests/faune.mm` lit les neuf circuits, les quatre saisons, les poses, les cycles et les retours au repos sans sortie vidéo.

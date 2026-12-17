@@ -13,7 +13,7 @@
   // Une seule traversée JSCore par pas, aucun JSON ni objet Objective-C par roue.
   // Entête 0..15, 4 commandes de 4 doubles en 16..31, voie en 32..47.
   // Les 12 lignes de pilote suivent. Le format miroir est dans Physique.hpp.
-  const AUDIO = 48 + 12 * 40, table = new Float64Array(AUDIO+9);
+  const AUDIO = 48 + 12 * 40, table = new Float64Array(AUDIO+10);
   const sol = {};
   let choc = 0;
 
@@ -120,7 +120,7 @@
         FPhysX.status().worlds !== 1 || !p.solids.statistiques.trianglesSol)
       throw new Error('Monde PhysX incomplet');
     if (enLigne) salonMetal.commencer(co,enLigne);
-    table.fill(0);
+    table.fill(0);table[AUDIO+9]=-1;
     table[13]=p.solids.statistiques.trianglesSol;
     table[14]=p.voitures.length;
     const S = c.stands;
@@ -193,7 +193,8 @@
       meteo.pluie=table[8];
       meteo.mouille=meteo.precipitationsNeige?0:table[8];
     }
-    const aide = B.niveauxRealisme.preset(niveaux[table[9]]).aide;
+    const assistance = table[AUDIO+9];
+    const aide = assistance >= 0 && assistance <= 2 ? .35 * assistance : B.niveauxRealisme.preset(niveaux[table[9]]).aide;
     for (let i=0;i<locaux;i++) {
       const cmd = saisies[i], id=ordre[i];
       if (table[10]) {

@@ -89,7 +89,7 @@ class Physique : public LiaisonSalon {
         }
     }
 public:
-    int niveau=1,difficulte=1,joueurs=1,saison=2,vent=0;
+    int niveau=1,aide=-1,difficulte=1,joueurs=1,saison=2,vent=0;
     float ventX=0,ventZ=0,pluiePiste=0;
     bool manuelle=false,stands=false,feux=false,chronoParti=false;
     int feuxAllumes=-1;
@@ -138,7 +138,7 @@ public:
             }
             version=texte(jeu[@"version"]);
             table=jeu[@"table"];avancer=jeu[@"pas"];
-            if ([table[@"length"] toInt32]!=son+9)
+            if ([table[@"length"] toInt32]!=son+10)
                 throw std::runtime_error("Format de trame PhysX incompatible");
         }
     }
@@ -172,7 +172,7 @@ public:
         if (course.fini) return;
         if (!piste || course.participants!=corps) throw std::logic_error("Course p65 non initialisée");
         double *t=donnees();
-        t[8]=pluie;t[9]=niveau;t[10]=autoPilote;t[11]=manuelle;
+        t[8]=pluie;t[9]=niveau;t[10]=autoPilote;t[11]=manuelle;t[son+9]=aide;
         const Commandes commandes[]={c,c2,c3,c4};
         for (int i=0;i<4;i++) {
             double *u=t+16+i*4;

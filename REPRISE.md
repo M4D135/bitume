@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.2 sur macOS
+
+- [Réglages et mesures](natif/macos/README.md). Cinq profils, textures par famille ou matière, reflets humides hybrides, TAA facultatif, éclairage, faune, public, entrée manette, radio et aide au volant indépendante. Le Max conserve la définition native avec MSAA 4×.
+- Le contrôle de la prairie compare les images de sept vues aux mêmes images avec toutes les parcelles. Les tests de démonstration et d’écran partagé exercent les changements de ressources pendant la simulation.
+- Les limites connues concernent notamment la conduite cinématique en Route sans fin, le relais sans WebRTC direct et les différences de rendu. La cadence sur écran actif doit être mesurée pour chaque version. La version web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.1 sur macOS
 
 - [Construire et jouer](natif/macos/README.md). Quatre saisons FERRO, ombres indexées, matériaux et végétation réglables séparément. Nouvelles commandes pour les conditions, les pneus par pilote et les réglages. Le client Web peut héberger les joueurs Mac par relais. Le test utilise le vrai serveur de salon en mémoire avec quatre clients. Le départ est recalculé après le retrait d’un invité. Les poignées peuvent être prises par le bord et la route continue distingue les feuillus des conifères dès le premier affichage.

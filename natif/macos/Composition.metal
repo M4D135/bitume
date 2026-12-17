@@ -1,0 +1,90 @@
+
+// Composition en pleine définition. Seule la couleur de la piste humide
+// porte le masque de réflexion. Les transparences renforcent son alpha
+// et occultent progressivement le reflet derrière le verre ou les embruns.
+struct EcranMetal {float4 position [[position]];float2 uv;};
+vertex EcranMetal ecranMetal(uint i [[vertex_id]]){
+    float2 uv=float2((i<<1)&2u,i&2u);
+    return {float4(uv*float2(2,-2)+float2(-1,1),0,1),uv};
+}
+struct PerspectiveMetal {float4 oeil,axe,droit,haut,projection;};
+struct RaccordMetal {PerspectiveMetal vue,avant;float4 effets;};
+inline float profondeurVue(float z,constant PerspectiveMetal& vue){
+    return .045f/max(.00001f,vue.projection.z-z);
+}
+inline float3 positionVue(float2 uv,float z,constant PerspectiveMetal& vue){
+    float2 q=uv*float2(2,-2)+float2(-1,1)-vue.projection.xy;
+    return z*(vue.axe.xyz+q.x*vue.droit.xyz/vue.droit.w+q.y*vue.haut.xyz/vue.haut.w);
+}
+inline float2 positionEcran(float3 q,constant PerspectiveMetal& vue,float z){
+    float2 clip=float2(dot(q,vue.droit.xyz)*vue.droit.w,dot(q,vue.haut.xyz)*vue.haut.w);
+    return .5f+(clip/max(.001f,z)+vue.projection.xy)*float2(.5f,-.5f);
+}
+constexpr sampler compositionLineaire(coord::normalized,address::clamp_to_edge,filter::linear);
+constexpr sampler compositionProche(coord::normalized,address::clamp_to_edge,filter::nearest);
+
+// Rayon spéculaire dans la profondeur courante. L'image planaire reste
+// visible aux bords, sur les objets hors champ et en cas de discontinuité.
+inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
+                         texture2d<half> scene,depth2d<float> fond,constant RaccordMetal& c){
+    constant PerspectiveMetal& v=c.vue;
+    if(z<1.6f||z>94.f||abs(normale.y)<.65f)return base;
+    float3 dir=reflect(normalize(q),normale);
+    float avant=dot(dir,v.axe.xyz);
+    if(avant<.12f)return base;
+    float pas=.28f+.026f*z;
+    float t=pas;
+    float2 point=uv;
+    float confiance=0;
+    for(int i=0;i<9;++i){
+        float profondeur=z+avant*t;
+        point=positionEcran(q+dir*t,v,profondeur);
+        if(any(point<=0.f)||any(point>=1.f))break;
+        float mur=profondeurVue(fond.sample(compositionProche,point),v);
+        float ecart=profondeur-mur;
+        if(ecart>0.f){
+            // Rejeter le nez de la voiture et les premiers plans disjoints.
+            confiance=(1.f-smoothstep(.15f,.4f+pas,ecart))*smoothstep(.15f,1.3f,mur-z);
+            break;
+        }
+        pas*=1.53f;t+=pas;
+    }
+    if(confiance<=0.f)return base;
+    float2 bordure=min(point,1.f-point);
+    confiance*=smoothstep(0.f,.08f,min(bordure.x,bordure.y))*(1.f-smoothstep(42.f,94.f,z));
+    half4 incident=scene.sample(compositionLineaire,point);
+    float fresnel=1.f-saturate(abs(dot(normalize(q),normale)));
+    return mix(base,incident.rgb,half(confiance*c.effets.x*fresnel*.23f)*smoothstep(.24h,.9h,incident.a));
+}
+fragment half4 compositionMetal(EcranMetal f [[stage_in]],constant RaccordMetal& c [[buffer(0)]],
+    texture2d<half> scene [[texture(0)]],depth2d<float> fond [[texture(1)]],texture2d<half> passe [[texture(2)]]){
+    float2 uv=f.uv;
+    half4 pixel=scene.sample(compositionLineaire,uv);
+    // Les dérivées doivent rester disponibles sur le groupe complet.
+    if(c.effets.y==0.f&&simd_all(pixel.a>=.2h))return half4(pixel.rgb,1.h);
+    float z=profondeurVue(fond.sample(compositionProche,uv),c.vue);
+    float3 q=positionVue(uv,z,c.vue);
+    float3 n=cross(dfdx(q),dfdy(q));
+    if(c.effets.x>0.f&&pixel.a<.2h&&dot(n,n)>1e-16f)
+        pixel.rgb=refletEcran(uv,q,z,normalize(n),pixel.rgb,scene,fond,c);
+    if(c.effets.y>0.f){
+        float3 relatif=q+(c.vue.oeil.xyz-c.avant.oeil.xyz);
+        float ancienZ=dot(relatif,c.avant.axe.xyz);
+        // Les éléments solidaires du pilote (instruments, gants) suivent
+        // l'écran. Le décor et les autres voitures suivent la caméra.
+        float2 ancien=z<1.4f?uv:positionEcran(relatif,c.avant,ancienZ);
+        if(ancienZ>.04f&&all(ancien>0.f)&&all(ancien<1.f)){
+            half3 histoire=passe.sample(compositionLineaire,ancien).rgb;
+            half3 a=scene.sample(compositionLineaire,uv,int2(-1,0)).rgb;
+            half3 b=scene.sample(compositionLineaire,uv,int2(1,0)).rgb;
+            half3 d=scene.sample(compositionLineaire,uv,int2(0,-1)).rgb;
+            half3 e=scene.sample(compositionLineaire,uv,int2(0,1)).rgb;
+            half3 bas=min(pixel.rgb,min(min(a,b),min(d,e)));
+            half3 haut=max(pixel.rgb,max(max(a,b),max(d,e)));
+            histoire=clamp(histoire,bas,haut);
+            float poids=.79f-.34f*smoothstep(.001f,.06f,length(ancien-uv));
+            pixel.rgb=mix(pixel.rgb,histoire,half(poids));
+        }
+    }
+    return half4(pixel.rgb,1.h);
+}

@@ -35,22 +35,54 @@ struct FondCircuit {
     float e=0;
     std::vector<uint8_t> pixels;
 };
+// Une toile CPU par instrument en mouvement. Les textures sont réutilisées
+// en rotation, avec au plus deux commandes en vol sur la file. Une texture
+// peut rester affichée plusieurs images, la rotation ne compte que les écritures.
+struct Toile {
+    std::array<Texture,3> textures{};
+    CGContextRef ctx=nullptr;
+    unsigned tour=0,allocations=0;
+    int w=0,h=0;
+    float echelle=0;
+    Toile()=default;
+    Toile(const Toile&)=delete;
+    Toile& operator=(const Toile&)=delete;
+    ~Toile(){if(ctx)CGContextRelease(ctx);}
+    Texture ouvrir(id<MTLDevice> gpu,int largeur,int hauteur,float e){
+        if(!ctx||w!=largeur||h!=hauteur||e!=echelle){
+            textures={};w=largeur;h=hauteur;echelle=e;tour=0;
+            if(ctx)CGContextRelease(ctx);
+            auto s=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+            ctx=CGBitmapContextCreate(nullptr,w,h,8,w*4,s,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
+            CGColorSpaceRelease(s);
+            verifier(ctx,"Initialisation du tableau impossible");
+            CGContextTranslateCTM(ctx,0,h);CGContextScaleCTM(ctx,e,-e);
+            CGContextSetLineJoin(ctx,kCGLineJoinRound);CGContextSetLineCap(ctx,kCGLineCapRound);
+        }else{
+            // Nettoyer aussi les fractions de pixel aux dimensions non entières.
+            std::memset(CGBitmapContextGetData(ctx),0,size_t(w)*h*4);
+        }
+        auto& t=textures[tour++%textures.size()];
+        if(!t){
+            auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format width:w height:h mipmapped:NO];
+            d.usage=MTLTextureUsageShaderRead;d.storageMode=MTLStorageModeShared;
+            t=[gpu newTextureWithDescriptor:d];++allocations;
+            verifier(t!=nil,"Texture du tableau indisponible");
+        }
+        return t;
+    }
+};
 struct Peintre {
+    Toile unique;
     CGContextRef ctx;
     int w,h;
     Texture texture;
-    Peintre(id<MTLDevice> gpu,float e,int l,int haut):w(ceilf(e*l)),h(ceilf(e*haut)){
-        auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:format width:w height:h mipmapped:NO];
-        d.usage=MTLTextureUsageShaderRead;d.storageMode=MTLStorageModeShared;
-        texture=[gpu newTextureWithDescriptor:d];
-        auto s=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-        ctx=CGBitmapContextCreate(nullptr,w,h,8,w*4,s,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
-        CGColorSpaceRelease(s);
-        verifier(texture&&ctx,"Initialisation du tableau impossible");
-        CGContextTranslateCTM(ctx,0,h);CGContextScaleCTM(ctx,e,-e);
-        CGContextSetLineJoin(ctx,kCGLineJoinRound);CGContextSetLineCap(ctx,kCGLineCapRound);
+    Peintre(id<MTLDevice> gpu,float e,int l,int haut,Toile* cache=nullptr):w(ceilf(e*l)),h(ceilf(e*haut)){
+        Toile& toile=cache?*cache:unique;
+        texture=toile.ouvrir(gpu,w,h,e);ctx=toile.ctx;
+        CGContextSaveGState(ctx);
     }
-    ~Peintre(){CGContextRelease(ctx);}
+    ~Peintre(){CGContextRestoreGState(ctx);}
     void couleur(uint32_t c,float a=1){
         float r=((c>>16)&255)/255.f,g=((c>>8)&255)/255.f,b=(c&255)/255.f;
         CGContextSetRGBFillColor(ctx,r,g,b,a);CGContextSetRGBStrokeColor(ctx,r,g,b,a);
@@ -169,10 +201,239 @@ struct Peintre {
         return {texture,V4{x/largeur,y/hauteur,w/largeur,h/hauteur}};
     }
 };
+// Repère de l’accueil, 1512 × 950. La découpe des lames est aussi leur
+// surface de clic. Les onglets suivent la même arche sur toute sa largeur.
+struct AccueilFerro {
+    Peintre& p;
+    CGContextRef c;
+    explicit AccueilFerro(Peintre& toile):p(toile),c(toile.ctx){}
+    static float arche(float x){return 167.f+.00023f*(x-909)*(x-909);}
+    static float pente(float x){return .00046f*(x-909);}
+    static CGPathRef lame(int i){
+        auto t=CGPathCreateMutable();
+        if(i==0){
+            CGPathMoveToPoint(t,nullptr,-38,421);
+            CGPathAddCurveToPoint(t,nullptr,26,303,108,282,222,262);
+            CGPathAddCurveToPoint(t,nullptr,303,248,386,234,430,248);
+            CGPathAddCurveToPoint(t,nullptr,464,259,459,288,447,316);
+            CGPathAddLineToPoint(t,nullptr,429,360);
+            CGPathAddCurveToPoint(t,nullptr,420,381,407,386,378,390);
+            CGPathAddCurveToPoint(t,nullptr,240,412,49,442,-38,532);
+        }else if(i==1){
+            CGPathMoveToPoint(t,nullptr,-38,580);
+            CGPathAddCurveToPoint(t,nullptr,20,482,109,461,224,435);
+            CGPathAddCurveToPoint(t,nullptr,315,415,370,404,399,420);
+            CGPathAddCurveToPoint(t,nullptr,422,431,420,455,412,480);
+            CGPathAddLineToPoint(t,nullptr,400,518);
+            CGPathAddCurveToPoint(t,nullptr,393,541,386,544,362,549);
+            CGPathAddCurveToPoint(t,nullptr,215,580,46,615,-38,693);
+        }else{
+            CGPathMoveToPoint(t,nullptr,-38,736);
+            CGPathAddCurveToPoint(t,nullptr,18,633,101,617,215,588);
+            CGPathAddCurveToPoint(t,nullptr,309,565,367,553,392,572);
+            CGPathAddCurveToPoint(t,nullptr,413,589,406,610,399,633);
+            CGPathAddLineToPoint(t,nullptr,389,664);
+            CGPathAddQuadCurveToPoint(t,nullptr,384,683,355,690);
+            CGPathAddCurveToPoint(t,nullptr,196,730,56,763,-38,860);
+        }
+        CGPathCloseSubpath(t);return t;
+    }
+    static CGPathRef onglet(int k){
+        float x=494+226*k,r=x+225;
+        auto t=CGPathCreateMutable();
+        CGPathMoveToPoint(t,nullptr,x+23,arche(x+23));
+        CGPathAddQuadCurveToPoint(t,nullptr,x+107,arche(x+107)-2,x+205,arche(x+205));
+        CGPathAddQuadCurveToPoint(t,nullptr,r+4,arche(r),r-2,arche(r)+20);
+        CGPathAddLineToPoint(t,nullptr,r-18,arche(r-18)+61);
+        CGPathAddQuadCurveToPoint(t,nullptr,r-24,arche(r-24)+79,r-43,arche(r-43)+79);
+        CGPathAddQuadCurveToPoint(t,nullptr,x+76,arche(x+76)+76,x+2,arche(x+2)+80);
+        CGPathAddQuadCurveToPoint(t,nullptr,x-24,arche(x-24)+80,x-17,arche(x-17)+60);
+        CGPathAddLineToPoint(t,nullptr,x+1,arche(x+1)+16);
+        CGPathAddQuadCurveToPoint(t,nullptr,x+7,arche(x+7),x+23,arche(x+23));
+        CGPathCloseSubpath(t);return t;
+    }
+    static int cible(float x,float y){
+        if(x<0||x>1406||y<128||y>874)return -1;
+        for(int i=0;i<7;i++){
+            auto t=i<4?onglet(i):lame(i-4);
+            bool dedans=CGPathContainsPoint(t,nullptr,CGPointMake(x,y),false);
+            CGPathRelease(t);if(dedans)return i;
+        }
+        // Le chant supérieur et les petits joints entre onglets sont actifs.
+        float v=y-arche(x);
+        if(x>=465&&x<1405&&v>=-22&&v<=91)
+            return std::clamp(int((x-486+v*.31f)/226),0,3);
+        return -1;
+    }
+    void ombre(float rayon,float profondeur,bool orClair=false){
+        auto teinte=CGColorCreateGenericRGB(orClair?1:.04,orClair?.46:.02,orClair?.035:.01,orClair?.93:.8);
+        CGContextSetShadowWithColor(c,CGSizeMake(0,profondeur),rayon,teinte);
+        CGColorRelease(teinte);
+    }
+    void trait(CGPathRef t,float largeur,unsigned ton,float alpha=1){
+        p.couleur(ton,alpha);CGContextSetLineWidth(c,largeur);
+        CGContextAddPath(c,t);CGContextStrokePath(c);
+    }
+    void fondu(CGPathRef t,CGPoint a,CGPoint b,const CGFloat* tons,const CGFloat* positions,int n){
+        CGContextSaveGState(c);CGContextAddPath(c,t);CGContextClip(c);
+        auto cs=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        auto g=CGGradientCreateWithColorComponents(cs,tons,positions,n);
+        CGContextDrawLinearGradient(c,g,a,b,kCGGradientDrawsBeforeStartLocation|kCGGradientDrawsAfterEndLocation);
+        CGGradientRelease(g);CGColorSpaceRelease(cs);CGContextRestoreGState(c);
+    }
+    void reflet(CGPathRef t,float x,float y,float largeur,float haut,float intensite){
+        CGContextSaveGState(c);
+        if(t){CGContextAddPath(c,t);CGContextClip(c);}
+        CGContextTranslateCTM(c,x,y);CGContextScaleCTM(c,largeur,haut);
+        auto cs=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        CGFloat tons[]={1,.925,.78,intensite,1,.62,.27,.39*intensite,1,.41,.13,0};
+        CGFloat lieux[]={0,.33,1};
+        auto g=CGGradientCreateWithColorComponents(cs,tons,lieux,3);
+        CGContextDrawRadialGradient(c,g,CGPointZero,0,CGPointZero,1,0);
+        CGGradientRelease(g);CGColorSpaceRelease(cs);CGContextRestoreGState(c);
+    }
+    void volume(CGPathRef t,float x,float y,float h,float angle,bool actif,bool lateral){
+        CGContextSaveGState(c);ombre(lateral?20:9,lateral?13:6);
+        p.couleur(0x160f0c);CGContextAddPath(c,t);CGContextFillPath(c);
+        CGContextSetShadowWithColor(c,CGSizeZero,0,nullptr);
+        CGFloat positions[]={0,.045,.30,.71,.955,1};
+        CGFloat brun[]={.54,.425,.36,1,.355,.281,.245,1,.272,.211,.183,1,.197,.15,.13,1,.178,.134,.117,1,.184,.141,.123,1};
+        CGFloat cuivre[]={.73,.468,.284,1,.413,.264,.18,1,.258,.174,.144,1,.198,.136,.117,1,.29,.166,.094,1,.59,.295,.098,1};
+        fondu(t,CGPointMake(x,y),CGPointMake(x-h*angle,y+h),actif?cuivre:brun,positions,6);
+        CGFloat lumiere[]={.015,.009,.006,.42,.03,.02,.02,.05,.916,.704,.519,.095,.99,.765,.561,.26};
+        CGFloat pas[]={0,.42,.81,1};
+        fondu(t,CGPointMake(lateral?25:x-114,y),CGPointMake(lateral?428:x+132,y),lumiere,pas,4);
+        if(actif){
+            reflet(t,x+97,y+5,lateral?187:145,99,.29f);
+            ombre(18,0,true);trait(t,4.7f,0xff8423,lateral?.56f:.67f);
+            ombre(6,0,true);trait(t,2.5f,0xffc36a,.90f);
+            CGContextSetShadowWithColor(c,CGSizeZero,0,nullptr);
+            auto bord=CGPathCreateCopyByStrokingPath(t,nullptr,3.8,kCGLineCapRound,kCGLineJoinRound,1);
+            reflet(bord,lateral?91:x-67,lateral?296:y+6,lateral?206:113,52,.97f);
+            reflet(bord,lateral?399:x+69,lateral?381:y+73,lateral?192:105,57,.90f);
+            CGPathRelease(bord);
+        }else trait(t,1.35f,0xffdebf,.36f);
+        CGContextRestoreGState(c);
+    }
+    void modes(int choix){
+        auto base=CGPathCreateMutable();
+        CGPathMoveToPoint(base,nullptr,344,268);
+        CGPathAddCurveToPoint(base,nullptr,416,178,673,156,873,152);
+        CGPathAddCurveToPoint(base,nullptr,1085,149,1305,179,1390,220);
+        CGPathAddQuadCurveToPoint(base,nullptr,1410,230,1399,256);
+        CGPathAddLineToPoint(base,nullptr,1373,321);
+        CGPathAddCurveToPoint(base,nullptr,1073,247,717,220,423,353);
+        CGPathCloseSubpath(base);
+        CGContextSaveGState(c);ombre(18,11);
+        p.couleur(0x1e1512);CGContextAddPath(c,base);CGContextFillPath(c);CGContextRestoreGState(c);
+        CGFloat positions[]={0,.26,.61,1};
+        CGFloat tons[]={.49,.405,.345,1,.29,.215,.176,1,.16,.105,.08,1,.105,.067,.048,1};
+        fondu(base,{0,149},{0,320},tons,positions,4);
+        trait(base,1.4f,0xf8c290,.29);
+        reflet(base,485,219,168,67,.53);CGPathRelease(base);
+        const char* titres[]={"Course","Championnat","Chrono","Route sans fin"};
+        constexpr float offsets[]={-57,-95,-57,-94};
+        for(int k=3;k>=0;k--){
+            auto t=onglet(k);
+            float x=595+226*k,y=arche(x);
+            volume(t,x,y,78,pente(x),choix==k,false);
+            CGContextSaveGState(c);CGContextTranslateCTM(c,x,y+41);
+            CGContextRotateCTM(c,std::atan(pente(x)));ombre(4,2);
+            p.label(titres[k],offsets[k],10,k%2?28:31,k==choix?creme:0xe6cfb7,true,false,194);
+            CGContextRestoreGState(c);CGPathRelease(t);
+        }
+    }
+    void lateral(int i){
+        auto t=lame(i);
+        float y=i==0?269:i==1?439:590;
+        // La face est décalée de son chant poli. Ne pas épaissir le liseré
+        // au sommet de la courbe, là où le contraste vient déjà du biseau.
+        CGContextSaveGState(c);CGContextTranslateCTM(c,-7,i==0?-20:-13);ombre(13,5);
+        p.couleur(0x483a35);CGContextAddPath(c,t);CGContextFillPath(c);
+        CGContextSetShadowWithColor(c,CGSizeZero,0,nullptr);
+        CGFloat lieux[]={0,.5,.89,1};
+        CGFloat tons[]={.254,.202,.17,1,.168,.126,.112,1,.583,.449,.353,1,.93,.739,.558,1};
+        fondu(t,{0,0},{430,0},tons,lieux,4);trait(t,1.4,0xf5c9a1,.36);
+        reflet(t,i?371:410,y-12,94,46,i?.37:.64);
+        CGContextRestoreGState(c);
+        volume(t,181,y,i?146:161,-.206f,i==0,true);
+        if(i==0){
+            reflet(t,429,301,126,150,.36);
+            reflet(nullptr,114,285,105,19,.32);
+            reflet(nullptr,398,386,93,15,.41);
+        }
+        CGPathRelease(t);
+        CGContextSaveGState(c);
+        unsigned encre=i?0xe2c4a8:0xffead1;
+        CGContextTranslateCTM(c,i==0?99:i==1?87:91,i==0?380:i==1?553:706);
+        CGContextRotateCTM(c,i==0?-.193:-.218);
+        CGContextConcatCTM(c,CGAffineTransformMake(1,0,-.17,1,0,0));
+        ombre(5,2);
+        if(i==0){
+            for(int j=0;j<3;j++)for(int k=0;k<5;k++)if((j+k)%2==0)
+                p.cadre(CGRectMake(11*k-2*j,-33+11*j,11.3,11.3),.6,encre);
+            p.couleur(encre);CGContextSetLineWidth(c,3);
+            CGContextMoveToPoint(c,-1,-33);CGContextAddLineToPoint(c,-10,13);CGContextStrokePath(c);
+            p.cadre(CGRectMake(72,-43,3,58),1,ocre);
+        }else if(i==1){
+            for(int k=1;k>=0;k--){
+                float x=k*20,y=-k*7;
+                p.couleur(k?0xab8973:encre);
+                CGContextFillEllipseInRect(c,CGRectMake(x-9,y-30,18,18));
+                p.cadre(CGRectMake(x-18,y-9,36,19),9,k?0xab8973:encre);
+            }
+        }else{
+            CGContextSaveGState(c);CGContextTranslateCTM(c,0,-12);
+            for(int k=0;k<8;k++){
+                p.cadre(CGRectMake(-4,-24,8,11),1,encre);CGContextRotateCTM(c,.785398);
+            }
+            p.couleur(encre);CGContextSetLineWidth(c,8);
+            CGContextStrokeEllipseInRect(c,CGRectMake(-13,-13,26,26));CGContextRestoreGState(c);
+        }
+        CGContextConcatCTM(c,CGAffineTransformMake(1,0,.055,1,0,0));
+        if(!i)p.label("Solo",105,7,62,encre,true);
+        else if(i==1)p.label("Multijoueur",65,6,40,encre,true,false,235);
+        else p.label("Réglages",58,1,44,encre,true,false,219);
+        CGContextRestoreGState(c);
+    }
+    void peindre(int choix,int joueurs){
+        p.voile(0,318,.54f,0);p.voile(734,950,0,.47f);
+        CGContextSaveGState(c);CGContextTranslateCTM(c,71,102);CGContextScaleCTM(c,1.42,1);
+        ombre(6,3);p.label("BITUME",0,0,75,creme,true);CGContextRestoreGState(c);
+        p.label("C O U R S E    P R O C É D U R A L E",94,135,15,0xc3a17e,true);
+        auto aile=CGPathCreateMutable();CGPathMoveToPoint(aile,nullptr,-19,268);
+        CGPathAddCurveToPoint(aile,nullptr,62,131,288,186,627,102);
+        CGPathAddCurveToPoint(aile,nullptr,246,202,45,138,21,322);
+        CGPathAddLineToPoint(aile,nullptr,-19,331);CGPathCloseSubpath(aile);
+        CGFloat tons[]={.26,.205,.177,1,.117,.094,.084,1,.266,.181,.137,1,.574,.379,.219,1};
+        CGFloat lieux[]={0,.24,.68,1};fondu(aile,{0,0},{560,0},tons,lieux,4);
+        CGPathRelease(aile);
+        aile=CGPathCreateMutable();CGPathMoveToPoint(aile,nullptr,-19,268);
+        CGPathAddCurveToPoint(aile,nullptr,62,131,288,186,627,102);
+        CGContextSaveGState(c);ombre(11,0,true);trait(aile,2.35,0xfbba66,.81f);
+        CGContextRestoreGState(c);CGPathRelease(aile);
+        modes(choix);
+        for(int i=2;i>=0;i--)lateral(i);
+        auto pied=CGPathCreateMutable();
+        CGPathMoveToPoint(pied,nullptr,-28,904);
+        CGPathAddCurveToPoint(pied,nullptr,190,774,487,927,823,960);
+        CGPathAddLineToPoint(pied,nullptr,-28,978);CGPathCloseSubpath(pied);
+        CGFloat bas[]={.309,.212,.149,1,.216,.154,.124,1,.126,.101,.092,1,.095,.073,.065,1};
+        fondu(pied,{0,843},{0,970},bas,lieux,4);
+        trait(pied,1.6f,0xe7a863,.63);reflet(pied,154,853,188,30,.46);CGPathRelease(pied);
+        p.label("Entrée   Choisir",39,922,18,0xe9d2bb);
+        p.label("Tab   Mode",204,922,18,0xe9d2bb);
+        p.label("D   Départ rapide",328,922,18,0xe9d2bb);
+        p.label("F E R R O",1358,926,17,0xe6c9ac);
+        if(joueurs>1)p.label(texte("%d pilotes",joueurs),49,811,23,ocre,true);
+    }
+};
 struct Tableau {
     std::vector<Carte> cartes;
     Carte vitesse{};
     FondCircuit fondCircuit;
+    Toile compteTour,chronometre,trace;
+    unsigned allocations()const{return compteTour.allocations+chronometre.allocations+trace.allocations;}
     std::array<int,9> chiffres{};
     int choix=-1,camera=-1,participants=-1,tours=-1;
     float W=0,H=0,meteo=-1;
@@ -189,72 +450,14 @@ struct Tableau {
         float e=std::min(W/1512.f,H/950.f);
         if(phase==Phase::Choix){
             Peintre p(gpu,e,1512,950);
-            p.voile(0,296,.46f,0);p.voile(688,950,0,.56f);
-            CGContextSaveGState(p.ctx);
-            CGContextTranslateCTM(p.ctx,60,101);
-            CGContextScaleCTM(p.ctx,1.42,1);
-            p.label("BITUME",0,3,75,0x231815,true);
-            p.label("BITUME",0,0,75,creme,true);
-            CGContextRestoreGState(p.ctx);
-            p.label("C O U R S E    P R O C É D U R A L E",79,134,16,0xffdbac);
-            // La ligne d'épaule se prolonge au-dessus du capot, sans le masquer.
-            p.couleur(0xffbe66,.89f);CGContextSetLineWidth(p.ctx,2.1);
-            CGContextMoveToPoint(p.ctx,-12,251);
-            CGContextAddCurveToPoint(p.ctx,97,121,455,197,641,133);
-            CGContextStrokePath(p.ctx);
-            const char* modes[]={"Course","Championnat","Chrono","Route sans fin"};
-            for(int i=0;i<4;i++){
-                float x=473+i*235,y=151+12*(i-1.6f)*(i-1.6f);
-                p.ruban(x,y,238,76,23-14*i,mode==i,false);
-                p.label(modes[i],x+(i%2?25:59),y+57-7*i,29,creme,true,false,184);
-            }
-            p.ruban(-91,227,544,143,97,true);
-            p.ruban(-76,405,492,112,85);
-            p.ruban(-69,540,470,108,87);
-            // Les icônes et les textes épousent la pente du même ruban.
-            CGContextSaveGState(p.ctx);
-            CGContextTranslateCTM(p.ctx,105,361);CGContextRotateCTM(p.ctx,-.19);
-            for(int j=0;j<3;j++)for(int i=0;i<5;++i){
-                if((i+j)%2==0)p.cadre(CGRectMake(11*i-2*j,-33+11*j,11.3,11.3),.6,creme);
-            }
-            p.couleur(creme);CGContextSetLineWidth(p.ctx,3);
-            CGContextMoveToPoint(p.ctx,-1,-33);CGContextAddLineToPoint(p.ctx,-10,13);
-            CGContextStrokePath(p.ctx);
-            p.cadre(CGRectMake(72,-43,3,58),1,ocre);
-            p.label("Solo",105,3,60,creme,true);
-            CGContextRestoreGState(p.ctx);
-            CGContextSaveGState(p.ctx);
-            CGContextTranslateCTM(p.ctx,83,516);CGContextRotateCTM(p.ctx,-.211);
-            for(int i=1;i>=0;i--){
-                float x=i*20,y=i*-7;
-                p.couleur(i?0xe8c5a5:creme);
-                CGContextFillEllipseInRect(p.ctx,CGRectMake(x-9,y-30,18,18));
-                p.cadre(CGRectMake(x-18,y-9,36,19),9,i?0xe8c5a5:creme);
-            }
-            p.label("Multijoueur",65,6,40,creme,true,false,239);
-            CGContextRestoreGState(p.ctx);
-            CGContextSaveGState(p.ctx);
-            CGContextTranslateCTM(p.ctx,87,650);CGContextRotateCTM(p.ctx,-.231);
-            p.label("Réglages",58,1,44,creme,true);
-            CGContextTranslateCTM(p.ctx,1,-13);
-            for(int i=0;i<8;i++){
-                p.cadre(CGRectMake(-4,-24,8,11),1,creme);CGContextRotateCTM(p.ctx,.785398);
-            }
-            p.couleur(creme);CGContextSetLineWidth(p.ctx,8);
-            CGContextStrokeEllipseInRect(p.ctx,CGRectMake(-13,-13,26,26));CGContextRestoreGState(p.ctx);
-            p.ruban(-105,852,785,127,45,false);
-            p.label("Entrée   Choisir",51,929,20,creme);
-            p.label("Tab   Mode",256,929,20,creme);
-            p.label("D   Départ rapide",420,929,20,creme);
-            p.label("F E R R O",1358,926,17,0xe6c9ac);
-            if(joueurs>1)p.label(texte("%d pilotes",joueurs),65,772,25,ocre,true);
+            AccueilFerro(p).peindre(mode,joueurs);
             cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(phase==Phase::Piste){
             auto& pilote=course.pilotes[0];
             const std::array<int,9> etatMoteur={int(W),int(H),participants,course.position,pilote.tour,
                 course.tours,pilote.rapport,int(pilote.vitesse*3.6f+.5f),int(std::ceil(pilote.regime/500))};
             if(!vitesse.image||chiffres!=etatMoteur){
-            Peintre p(gpu,e,392,102);
+            Peintre p(gpu,e,392,102,&compteTour);
             p.cadre(CGRectMake(0,0,392,102),14,0x0c1219,.81);
             p.cadre(CGRectMake(12,6,365,2),1,0xdb4d32);
             p.label(participants==1?"CHRONO":"POSITION",18,32,12);p.label("TOUR",135,32,12);p.label("RAPPORT",233,32,12);
@@ -269,7 +472,7 @@ struct Tableau {
             cartes.push_back(vitesse);
             const bool solo=participants==1;
             const int largeurTemps=solo?266:233,hauteurTemps=record.actif?120:90;
-            Peintre temps(gpu,e,largeurTemps,hauteurTemps);
+            Peintre temps(gpu,e,largeurTemps,hauteurTemps,&chronometre);
             temps.cadre(CGRectMake(0,0,largeurTemps,hauteurTemps),14,0x0c1219,.73);
             temps.label("TOUR",18,34,13);
             temps.label(chrono(course.tempsTour),solo?112:82,36,26,creme,true);
@@ -284,7 +487,7 @@ struct Tableau {
                 }
             }
             cartes.push_back(temps.sortie(W-temps.w-24*e,22*e,W,H));
-            Peintre plan(gpu,e,225,222);
+            Peintre plan(gpu,e,225,222,&trace);
             plan.circuit(piste,CGRectMake(14,14,197,194),&course,&fondCircuit,e);
             cartes.push_back(plan.sortie(15*e,H-plan.h-21*e,W,H));
         }else{

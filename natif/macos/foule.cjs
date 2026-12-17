@@ -1,11 +1,11 @@
 /* Le module web décide des places, de la taille et de la couleur du public.
-   Quatre maillages articulés partagés entre les neuf scènes évitent de
+   Six maillages articulés partagés entre les neuf scènes évitent de
    dupliquer les corps, même sur des gradins de plusieurs milliers de places. */
 'use strict';
 module.exports=function foule(B,bibliotheque){
   const modeles=new Map();
   function corps(assis,niveau){
-    const cle=2*Number(assis)+niveau;
+    const cle=3*Number(assis)+niveau;
     if(modeles.has(cle))return modeles.get(cle);
     const m=B.public.maillages(),g=m.niveaux[niveau],b=new Uint8Array(m.sommets),f=new Float32Array(m.sommets);
     const points=[],indices=[],sommets=new Map();
@@ -68,7 +68,7 @@ module.exports=function foule(B,bibliotheque){
     for(const {assis,poses} of tuiles.values()){
       const centre=[0,1,2].map(j=>poses.reduce((s,v)=>s+v.p[j],0)/poses.length);
       const rayon=2.2+Math.max(...poses.map(o=>Math.hypot(...o.p.map((p,j)=>p-centre[j]))));
-      for(const niveau of [2,1])
+      for(const niveau of [2,1,0])
         archive.lots.push([...centre,rayon,...corps(assis,niveau),archive.poses.length,poses.length,7-niveau]);
       archive.poses.push(...poses);
     }

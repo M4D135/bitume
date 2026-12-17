@@ -1,5 +1,7 @@
 #pragma once
 #include "Monde.hpp"
+#include "Definition.hpp"
+#include "Faune.hpp"
 #import <Metal/Metal.h>
 #include <cstring>
 
@@ -8,14 +10,13 @@ namespace bitume {
 // de primitives de FERRO est partagé entre les neuf scènes.
 struct Tuile {
     float x,y,z,rayon;
-    uint32_t premier,nombre,origine,instances,type; // 1 talus, 2 eau, 3 panorama, 4 objet, 5 public lointain, 6 public proche
+    uint32_t premier,nombre,origine,instances,type; // 1 talus, 2 eau, 3 panorama, 4 objet, 5..7 public
 };
 struct PoseDecor {
     float x,y,z,sx,sy,sz,rx,ry,rz;
     uint32_t pigment;
     float emission,interieur;
 };
-struct InstanceDecor { V4 p,a,b,c,teinte; };
 struct EnteteDecor {
     uint32_t cle,sommets,indices,tuiles,poses,abris,nx,nz;
     float x,z,pas;uint32_t bandes;
@@ -25,6 +26,11 @@ struct Decor {
     id<MTLBuffer> sommets,indices,poses,palettes;
     NSUInteger pasPalette=0;
     std::vector<Tuile> lots;
+    Faune faune;
+    struct Tribune {size_t indice;uint32_t niveaux;};
+    struct TribuneVisible {Tribune tribune;float distance;};
+    std::vector<Tribune> tribunes;
+    mutable std::vector<TribuneVisible> proches;
     Abords abords;
     uint32_t nombreIndices=0;
     // Rz·Ry·Rx. Les trois composantes w contiennent les inverses des
@@ -79,9 +85,24 @@ struct Decor {
             lire(lots,h.tuiles);
             for(auto& t:lots){
                 uint64_t fin=uint64_t(t.premier)+t.nombre;
-                verifier(t.type<=6&&t.nombre%3==0&&fin<=(t.type>=4?indicesCommuns:h.indices)&&
+                verifier(t.type<=7&&t.nombre%3==0&&fin<=(t.type>=4?indicesCommuns:h.indices)&&
                          (t.type<4||uint64_t(t.origine)+t.instances<=h.poses),"Plage de décor invalide");
             }
+            // Une seule épreuve du champ par gradin. Les niveaux consécutifs
+            // partagent les mêmes spectateurs, y compris dans les anciens BTD.
+            tribunes.clear();
+            for(size_t i=0;i<lots.size();i++){
+                const auto& t=lots[i];
+                if(t.type<5)continue;
+                if(t.type==5)tribunes.push_back({i,1});
+                else {
+                    verifier(i>0&&!tribunes.empty()&&lots[i-1].type+1==t.type&&
+                             lots[i-1].origine==t.origine&&lots[i-1].instances==t.instances,
+                             "Plages du public incompatibles");
+                    ++tribunes.back().niveaux;
+                }
+            }
+            proches.reserve(tribunes.size());
             std::vector<PoseDecor> objets;lire(objets,h.poses);
             if(gpu&&!objets.empty()){
                 poses=[gpu newBufferWithLength:objets.size()*sizeof(InstanceDecor) options:MTLResourceStorageModeShared];
@@ -103,6 +124,8 @@ struct Decor {
                 abords.bandes.push_back({suivant(),suivant(),suivant(),suivant()});
             abords.nx=h.nx;abords.nz=h.nz;abords.x0=h.x;abords.z0=h.z;abords.pas=h.pas;
             verifier(p==static_cast<const uint8_t*>(brut.bytes)+brut.length,"Données de décor incomplètes");
+            faune.charger(fs::path(nom).replace_extension(".faune"),indicesCommuns);
+            if(nom.stem()!="baikal"&&nom.stem()!="sierra")faune.peupler(abords);
             palettes=nil;pasPalette=0;
             auto couleurs=fs::path(nom).replace_extension(".saisons");
             if(fs::exists(couleurs)){
@@ -122,7 +145,10 @@ struct Decor {
         }
     }
     template<typename Visible> void afficher(id<MTLRenderCommandEncoder> enc,const Decor& formes,
-                                             Visible visible,bool ombres,bool reflet,int saison=2)const{
+                                             Visible visible,bool ombres,bool reflet,int saison=2,
+                                             const ProfilImage& profil={},float temps=0,V oeil={},
+                                             float focale=900,float pluie=0,float nuit=0,
+                                             id<MTLRenderPipelineState> animaux=nil)const{
         if(lots.empty())return;
         // Les plages restent regroupées par tampon. Conserver les bâtiments
         // et les volumes rocheux dans les reflets, jamais le dessous du sol.
@@ -133,15 +159,7 @@ struct Decor {
         NSUInteger debut=variante?pasPalette*(saison==3?2:saison):0;
         [enc setVertexBuffer:(variante?palettes:sommets) offset:debut atIndex:4];
         uint32_t type=99;
-        for(auto& l:lots){
-            if((reflet||ombres)&&l.type<4)continue;
-            if(!visible(V{l.x,l.y,l.z},l.rayon,ombres?136.f:622.f))continue;
-            if(l.type>=5){
-                // Deux maillages du public partagent les mêmes instances.
-                // Une seule plage est émise par groupe, ombres comprises.
-                bool proche=!ombres&&!reflet&&visible(V{l.x,l.y,l.z},l.rayon,65.f);
-                if((l.type==6)!=proche)continue;
-            }
+        auto dessiner=[&](const Tuile& l,uint32_t origine,uint32_t n){
             const auto& g=l.type>=4?formes:*this;
             if(l.type!=type){
                 if(type==99||(type>=4)!=(l.type>=4))[enc setVertexBuffer:g.sommets offset:0 atIndex:1];
@@ -150,7 +168,61 @@ struct Decor {
                 [enc setVertexBytes:&programme length:sizeof(programme) atIndex:3];
             }
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:l.nombre indexType:MTLIndexTypeUInt32
-                  indexBuffer:g.indices indexBufferOffset:l.premier*4ul instanceCount:l.instances baseVertex:0 baseInstance:l.origine];
+                  indexBuffer:g.indices indexBufferOffset:l.premier*4ul instanceCount:n baseVertex:0 baseInstance:origine];
+        };
+        const int detail=std::clamp(profil.detail,0,3);
+        constexpr float distances[]={156,280,450,622};
+        const float distance=ombres?136.f:distances[detail];
+        for(const auto& l:lots){
+            if(l.type>=5||((reflet||ombres)&&l.type<4))continue;
+            // Le réglage de détail concerne le mobilier. Le terrain continu
+            // et la mer ne doivent pas se trouer quand l'horizon est lointain.
+            float portee=l.type==3?float(profil.portee()):l.type==4?distance:622.f;
+            if(visible(V{l.x,l.y,l.z},l.rayon,portee))dessiner(l,l.origine,l.instances);
+        }
+        if(profil.public3d){
+            proches.clear();
+            for(const auto& t:tribunes){
+                const auto& l=lots[t.indice];
+                const V centre={l.x,l.y,l.z};
+                if(!visible(centre,l.rayon,distance))continue;
+                proches.push_back({t,std::max(1.f,simd_length(centre-oeil)-l.rayon)});
+            }
+            std::sort(proches.begin(),proches.end(),[](auto& a,auto& b){
+                return a.distance<b.distance||(a.distance==b.distance&&a.tribune.indice<b.tribune.indice);
+            });
+            // Plafonds des maillages articulés de public.js. Un rang coupé
+            // entre deux niveaux reste complet, sans double soumission.
+            uint32_t fins=detail==3?64:0,moyens=detail==3?560:detail?220:0;
+            for(const auto& t:proches){
+                const auto& l=lots[t.tribune.indice];
+                const float px=1.75f*focale/t.distance;
+                uint32_t reste=l.instances;
+                auto tranche=[&](uint32_t niveau,uint32_t& budget){
+                    const auto n=std::min(budget,reste);
+                    if(!n||t.tribune.niveaux<=niveau)return;
+                    dessiner(lots[t.tribune.indice+niveau],l.origine+(l.instances-reste),n);
+                    reste-=n;budget-=n;
+                };
+                if(!ombres&&!reflet){
+                    if(px>=95.f)tranche(2,fins);
+                    if(px>=18.f||(detail==3&&t.distance<=65.f))tranche(1,moyens);
+                    // En Max, les places déjà détaillées à 65 m avant
+                    // l'ajout du niveau fin conservent au moins ce maillage.
+                    if(detail==3&&t.distance<=65.f&&reste){
+                        uint32_t places=reste;
+                        tranche(1,places);
+                    }
+                }
+                if(reste)dessiner(l,l.origine+(l.instances-reste),reste);
+            }
+        }
+        if(profil.faune){
+            faune.reagir(abords,temps,saison);
+            if(animaux)[enc setRenderPipelineState:animaux];
+            faune.afficher(enc,formes.sommets,formes.indices,visible,saison,profil.faune,temps,
+                           oeil,focale,pluie,nuit,ombres);
+            if(!ombres)faune.insectes(enc,visible,saison,profil.faune,temps,oeil,focale,pluie,nuit);
         }
     }
 };

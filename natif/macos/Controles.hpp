@@ -90,7 +90,7 @@ struct Pneumatiques {
 inline bool pageOptions(Page p){return p==Reglages||p==ImagePage||p==SonPage||p==CommandesPage;}
 inline bool pageSpeciale(Page p){return p==Conditions||p==Arret||pageOptions(p);}
 inline constexpr Page ongletsOptions[]={ImagePage,Reglages,SonPage,CommandesPage};
-enum class Effet {Action,Retour,Onglet,Selection,Glissiere,Pilote};
+enum class Effet {Action,Retour,Onglet,Section,Selection,Glissiere,Pilote};
 struct ZoneMenu {
     float x,y,w,h;
     int ligne;
@@ -337,7 +337,42 @@ struct CommandesMenu {
         if(focus==7)ligne(712,909,1023,900);
         if(focus==8)ligne(1293,114,1426,124,3);
     }
-    void options(Page page,const std::string& note){
+    void ficheOptions(const FicheOptions& fiche){
+        int n=int(fiche.champs.size());
+        panneau(190,1096,53+n*82);
+        for(int i=0;i<n;i++){
+            const auto& champ=fiche.champs[i];
+            const float y=258+i*82,x=437-i*7,w=588;
+            nom(i,114-4*i,y+9,24);
+            if(i+1<n)ligne(105-i*4,y+41,x+w-5,y+41,1,sable,.14f);
+            if(champ.crans){
+                glissiere(i,x,y,w-144,champ.position,champ.crans);
+            }else if(lignes[i].action){
+                touche(x,y-23,w,46,focus==i);
+                centre(lignes[i].valeur,x+w*.5f,y,22,w-29);
+                zones.push_back({x,y-27,w,54,i});
+            }else{
+                int nb=int(champ.etiquettes.size());
+                if(nb>5&&!std::all_of(champ.etiquettes.begin(),champ.etiquettes.end(),[](auto& s){return s.size()<=5;})){
+                    touche(x,y-23,66,46,false,focus==i);
+                    touche(x+w-66,y-23,66,46,false,focus==i);
+                    touche(x+69,y-23,w-138,46,true);
+                    centre("‹",x+33,y-2,34,41);centre("›",x+w-33,y-2,34,41);
+                    centre(lignes[i].valeur,x+w*.5f-25,y,23,w-216);
+                    centre(texte("%d/%d",champ.position+1,nb),x+w-112,y,17,51,sable);
+                    zones.push_back({x,y-28,67,56,i,Effet::Selection,1,0});
+                    zones.push_back({x+67,y-28,w-67,56,i,Effet::Selection,0,1});
+                }else for(int k=0;k<nb;k++){
+                    bool actif=k==champ.position;
+                    float pas=w/nb;
+                    touche(x+k*pas,y-23,pas-3,46,actif);
+                    centre(champ.etiquettes[k],x+(k+.5f)*pas,y,21,pas-16,actif?creme:sable);
+                    zones.push_back({x+k*pas,y-27,pas,54,i,Effet::Selection,champ.position,k});
+                }
+            }
+        }
+    }
+    void options(Page page,const std::string& note,const OptionsMenu& menu={},int machine=4){
         signature(nullptr);
         label("RÉGLAGES",74,151,51);
         const char* titres[]={"Image","Pilotage","Son","Commandes"};
@@ -348,7 +383,11 @@ struct CommandesMenu {
             zones.push_back({x[i]-8,y[i]-7,x[i+1]-x[i],79,-1,Effet::Onglet,0,i});
         }
         int fin=int(lignes.size())-1;
-        if(page==Reglages){
+        std::string conseil=note;
+        if(menu.compose(page)){
+            auto fiche=menu.lire(page,prefs,machine);
+            ficheOptions(fiche);conseil=fiche.conseil;
+        }else if(page==Reglages){
             panneau(188,1096,255,focus<3);
             panneau(451,1068,365,focus>=3&&focus<=7);
             for(int i=0;i<3;i++){
@@ -359,28 +398,25 @@ struct CommandesMenu {
             }
             choix(0,482,230,542,prefs.niveau,{"Arcade","Sport","Simulation"},enPause);
             choix(1,470,302,542,prefs.boite,{"Automatique","Manuelle"});
-            choix(2,458,374,542,2-prefs.niveau,{"Aucune","Légère","Forte"},enPause);
+            choix(2,458,374,542,1+prefs.aide,{"Profil","Aucune","Légère","Forte"},enPause);
             pictogramme(3,83,494);ligne(110,510,121,477,2);label("Caméra et effets",139,504,32);
-            const int pos[]={prefs.champ-45,prefs.secousses,prefs.pluvio,prefs.sensibilite-1};
-            const int max[]={60,10,2,19};
+            const int pos[]={prefs.champ-45,prefs.secousses,prefs.gouttes/10,prefs.sensibilite-1};
+            const int max[]={60,20,20,19};
             for(int i=0;i<4;i++){
                 nom(3+i,112-5*i,560+55*i,22);
                 glissiere(3+i,415-5*i,552+55*i,431,pos[i],max[i]);
             }
             nom(7,88,780,23);choix(7,381,748,565,prefs.ghost,{"Masqué","Visible"});
-        }else if(page==ImagePage){
-            panneau(190,1096,627,false);
-            for(int i=0;i<7;i++)nom(i,114-4*i,268+i*82,25);
-            choix(0,476,235,538,prefs.ombres,{"1 024 px","2 048 px","3 072 px"});
-            choix(1,468,317,538,prefs.retro,{"50 %","75 %","100 %"});
-            choix(2,460,399,538,prefs.reflets,{"50 %","75 %","100 %"});
-            choix(3,452,481,538,prefs.materiaux,{"256 px","512 px","1 024 px"});
-            choix(4,444,563,538,prefs.vegetation,{"512 px","1 024 px","2 048 px"});
-            choix(5,436,645,538,prefs.anisotropie,{"2×","4×","8×"});
-            choix(6,428,727,538,prefs.info,{"Masqués","Affichés"});
         }else if(page==SonPage){
-            panneau(208,1070,178,true);nom(0,117,302,28);
-            glissiere(0,408,292,441,prefs.volume,10);
+            panneau(208,1070,527,true);
+            int volumes[]={prefs.volume,prefs.moteurs,prefs.effets};
+            for(int i=0;i<3;i++){
+                nom(i,117-i*6,302+92*i,26);
+                glissiere(i,408-i*6,292+92*i,441,volumes[i],20);
+            }
+            nom(3,98,573,25);choix(3,388,540,545,prefs.musiqueTitre,{"Non","Oui"});
+            nom(4,92,647,25);choix(4,365,614,617,prefs.stationRadio,{"Éteinte","Nuit","Crête","Port"});
+            centre(lignes[4].valeur,673,694,21,565,sable);
         }else{
             panneau(183,1094,622,false);
             for(int i=0;i<fin;i++){
@@ -390,8 +426,22 @@ struct CommandesMenu {
             }
         }
         retour(fin);
-        label(note,299,897,20,sable,1137,false);
-        label("Tab    Onglet suivant",1245,924,16,sable);
+        auto noms=menu.rubriques(page);
+        int n=int(noms.size());
+        if(n){
+            float pas=std::min(217.f,1160.f/n);
+            for(int i=0;i<n;i++){
+                float x=313+pas*i;
+                touche(x,856,pas-4,50,i==menu.section);
+                centre(noms[i],x+pas*.5f-2,881,23,pas-22,i==menu.section?creme:sable);
+                zones.push_back({x-2,849,pas,64,-1,Effet::Section,0,i});
+            }
+            label(conseil,302,934,17,sable,807,false);
+            label("A / E ou Y    Page      Tab ou X    Onglet",1138,934,17,sable,349);
+        }else{
+            label(conseil,299,897,20,sable,900,false);
+            label("Tab    Onglet suivant",1245,924,16,sable);
+        }
     }
     void pause(int pilote,int gomme,int nb,const std::string& note){
         signature("PAUSE");

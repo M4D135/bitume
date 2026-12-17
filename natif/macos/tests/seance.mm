@@ -3,13 +3,130 @@
 #define main DemarrerBitume
 #include "BITUME.mm"
 #undef main
+static void verifierProfils(){
+    Definition d;
+    auto maximum=d.resoudre(0);
+    verifier(maximum.qualite==4&&maximum.definition==4&&maximum.aa==2&&maximum.penombre==3&&
+             !maximum.foveal()&&!maximum.raycast()&&!maximum.allegement&&d.filtreEffectif(0)==4,"Maximum sans réduction");
+    d.selectionnerProfil(0);
+    auto leger=d.resoudre(4);
+    verifier(leger.definition==1&&leger.aa==1&&!leger.penombre&&!leger.public3d&&!leger.route&&
+             !leger.glaces&&!leger.halo&&!leger.matieres&&leger.pluie==0&&d.filtreEffectif(4)==2,"Profil léger");
+    d.selectionnerProfil(1);
+    auto moyen=d.resoudre(0);
+    verifier(moyen.definition==2&&moyen.aa==2&&moyen.halo&&moyen.public3d&&moyen.horizon==1&&
+             !moyen.route&&moyen.penombre==1&&moyen.glaces==1&&d.filtreEffectif(0)==3,"Profil moyen");
+    d.selectionnerProfil(2);
+    verifier(d.resoudre(0).qualite==0&&d.resoudre(1).qualite==1&&d.resoudre(4).qualite==3,"Auto sans imposer Maximale");
+    d.selectionnerProfil(3);
+    auto fin=d.resoudre(0);
+    verifier(fin.aa==2&&fin.horizon==2&&fin.penombre==3&&fin.route==2&&fin.allegement&&
+             fin.raycast()&&fin.foveal()&&fin.glaces==2,"Profil fin");
+    d.route=0;d.aa=3;d.halo=0;d.definition=1;d.detail=0;d.pluie=0;d.glaces=1;d.cadence=2;
+    d.couches[43]={128,55,-1,-2,1};d.filtre=0;
+    d.selectionnerProfil(4);
+    verifier(d.route==2&&d.aa==2&&d.definition==4&&d.detail==3&&d.pluie==2&&d.halo&&
+             d.optimisations==3&&d.glaces==1&&d.cadence==2&&!d.couches[43].propre&&d.filtre==-1,
+             "Entrée en qualité Maximale avec ses propres textures");
+    d.couches[43]={512,165,3,7,1};d.filtre=3;d.faune=0;d.aa=3;d.allegement=1;
+    d.selectionnerProfil(1);
+    verifier(d.route==-1&&!d.definition&&d.halo==-1&&d.detail==-1&&d.pluie==-1&&d.optimisations==-1&&
+             d.faune==0&&d.aa==3&&d.allegement==1&&d.glaces==1&&d.surface(43).motif==55&&!d.filtre,
+             "Sortie de Maximale sans perdre les choix explicites");
+    d.selectionnerProfil(4);
+    verifier(d.surface(43).motif==165&&d.filtre==3,"Textures de Maximale conservées");
+    for(int q=0;q<5;q++)for(int opt=0;opt<=3;opt++)for(int aa=1;aa<=3;aa++){
+        d.selectionnerProfil(q);d.optimisations=opt;d.aa=aa;
+        auto profil=d.resoudre(1);
+        verifier(profil.raycast()==(opt==0||opt==1)&&profil.foveal()==(opt==0||opt==2)&&profil.aa==aa,
+                 "Optimisations et anticrénelage explicites");
+    }
+}
+static void verifierPreferences(){
+    NSMutableDictionary* memoire=[@{@"BITUME.options.volume":@7,@"BITUME.options.secousses":@4,
+        @"BITUME.options.champ":@86,@"BITUME.options.vue1":@2,@"BITUME.options.anisotropie":@2} mutableCopy];
+    Preferences p;
+    p.stocker(false,memoire);
+    verifier(p.volume==14&&p.secousses==8&&p.champ==86&&p.cameras[1]==1&&p.image.filtre==3,"Migration des préférences 0.2.1");
+    p.moteurs=15;p.effets=3;p.vibrations=1;p.force=7;p.zone=21;p.gouttes=180;
+    p.cameras={7,5,4,0};p.aide=0;p.annonces=2;p.coin=3;p.tailleCarte=2;p.instruments=0;
+    p.image.couches[43]={2048,305,-2,2,1};p.image.filtre=4;
+    p.image.selectionnerProfil(3);p.image.horizon=0;p.image.aa=3;p.image.budget=512;p.image.proche=24;
+    p.image.densite=3;p.image.halo=0;p.image.pluie=1;p.image.faune=4;p.image.glaces=2;
+    for(int i=0;i<7;i++)p.image.familles[i]={256,75+5*i,-4,4,0};
+    for(int i=0;i<47;i++)p.image.couches[i]={512,125+5*i,-7,11,i%2};
+    p.stocker(true,memoire);
+    Preferences q;
+    q.stocker(false,memoire);
+    verifier(q.moteurs==15&&q.effets==3&&q.vibrations&&q.force==7&&q.zone==21&&q.gouttes==180,"Son et manette persistants");
+    verifier(q.aide==0&&q.cameras==p.cameras&&q.annonces==2&&q.coin==3&&q.tailleCarte==2&&!q.instruments,"Instruments persistants");
+    verifier(q.image.qualite==3&&q.image.horizon==0&&q.image.aa==3&&q.image.budget==512&&q.image.proche==24&&
+        q.image.densite==3&&!q.image.halo&&q.image.pluie==1&&q.image.faune==4&&q.image.glaces==2,"Image persistante");
+    for(int i=0;i<47;i++){
+        auto& surface=q.image.surface(i);
+        verifier(surface.taille==(i%2?512:256)&&surface.motif==(i%2?125+5*i:75+5*familleMatiere[i])&&
+            surface.pres==(i%2?-7:-4)&&surface.loin==(i%2?11:4),"Héritage après rechargement");
+    }
+    q.image.selectionnerProfil(4);
+    verifier(q.image.surface(43).motif==305&&q.image.filtre==4,"Deuxième catalogue persistant");
+    memoire[@"BITUME.options.reglages"]=@{@"image.budget":@566,@"image.source":@139,
+        @"image.proche":@80,@"image.loin":@3,@"vue0":@2,@"annonces":@9,@"champ":@"erreur"};
+    Preferences r;r.stocker(false,memoire);
+    verifier(!r.image.budget&&!r.image.source&&r.image.loin==81&&r.cameras[0]==0&&!r.annonces&&r.champ==58,
+        "Préférences hors domaine");
+}
+static void verifierInstruments(){
+    Preferences p;
+    std::vector<Carte> cartes(5);
+    cartes[2].rect=V4{.015f,.75f,.15f,.23f};
+    cartes[4].rect=V4{.016f,.22f,.13f,.24f};
+    for(int coin=0;coin<4;coin++){
+        p.coin=coin;p.tailleCarte=2;auto hud=cartes;
+        placerInstruments(hud,p,0,1512,950,1);
+        auto r=hud[2].rect;
+        verifier(r.z>.15&&r.w>.23&&(r.x>.5f)==bool(coin%2)&&(r.y<.5f)==(coin>=2)&&
+            r.x+r.z<=1&&r.y+r.w<=1,"Coin et taille de la carte");
+        if(coin==2)verifier(r.x>hud[4].rect.x+hud[4].rect.z,"Carte hors du classement");
+    }
+    p.instruments=p.carte=0;
+    auto vue=cartes;placerInstruments(vue,p,1,1512,950,1);
+    verifier(vue.size()==4,"Compteurs conservés hors cockpit");
+    placerInstruments(cartes,p,0,1512,950,1);
+    verifier(cartes.size()==3,"Planche seule et carte masquée");
+    Circuit c;c.longueur=300.f;c.ouvert=true;
+    for(int i=0;i<=300;i++){
+        float a=.025f*std::clamp(i-90,0,100);
+        c.points.push_back({float(i),0,0,6,-sinf(a),0,cosf(a),float(i)});
+    }
+    auto virages=ViragePilote::planifier(c);
+    verifier(virages.size()==1&&virages[0].sens==1&&virages[0].difficulte==3,"Épingle à droite reconnue");
+    GuideVirages guide;Pilote pilote;pilote.vitesse=32;pilote.s=45;
+    verifier(guide.lire(c,virages,pilote,45,0,true)&&guide.distance==50,"Annonce à l'approche du virage");
+    verifier(!guide.lire(c,virages,pilote,45,0,true)&&guide.index==0,"Une annonce par passage");
+    verifier(!guide.lire(c,virages,pilote,45,0,false)&&guide.index<0,"Aucune annonce au stand");
+    auto pad=[GCController controllerWithExtendedGamepad];Manette manette;
+    manette.zoneMorte=30;[pad.extendedGamepad.leftThumbstick setValueForXAxis:.25f yAxis:0];
+    verifier(!manette.lireDepuis(@[pad],pad).commandes.direction,"Zone morte réglée à 30 %");
+    manette.zoneMorte=0;
+    verifier(manette.lireDepuis(@[pad],pad).commandes.direction>0,"Zone morte désactivée");
+    [pad.extendedGamepad.leftThumbstick setValueForXAxis:-.92f yAxis:0];
+    auto horizontal=manette.lireDepuis(@[pad],pad,true);
+    verifier(horizontal.horizontal&&horizontal.navigation==-1,"Navigation horizontale au stick");
+    [pad.extendedGamepad.leftThumbstick setValueForXAxis:0 yAxis:-.91f];
+    auto vertical=manette.lireDepuis(@[pad],pad,true);
+    verifier(!vertical.horizontal&&vertical.navigation==1,"Navigation verticale au stick");
+    acoustique::Contact contact;contact.choc=1;
+    verifier(RetourManette::intensite(pilote,&contact,false,true)==1&&
+        RetourManette::intensite(pilote,&contact,false,false)==0,"Impact haptique ponctuel");
+}
 int main(int argc,char** argv){
  @autoreleasepool {
   try{
     verifier(argc==2||argc==3,"Dossier de ressources et répertoire de captures facultatif");
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
+    verifierProfils();verifierPreferences();verifierInstruments();
     Jeu j(o);
-    verifier(j.prefs.champ==70,"Champ vertical initial");
+    verifier(j.prefs.champ==58,"Champ vertical initial");
     auto appuyer=[&](int code){j.touche(code,true);j.touche(code,false);};
     auto cliquer=[&](int x,int y){j.clic(x,y,1512,950);};
     auto ligne=[&](int i){cliquer(654,debutListe+i*pasListe+33);};
@@ -23,6 +140,14 @@ int main(int argc,char** argv){
         }
     };
     image("accueil");
+    for(int k=0;k<4;k++){
+        int x=595+226*k;
+        verifier(AccueilFerro::cible(x,AccueilFerro::arche(x)+40)==k&&
+            AccueilFerro::cible(x,AccueilFerro::arche(x)+103)==-1,"Onglets courbes de l’accueil");
+    }
+    verifier(AccueilFerro::cible(416,335)==4&&AccueilFerro::cible(391,488)==5&&
+        AccueilFerro::cible(371,636)==6&&AccueilFerro::cible(438,640)==-1,"Bords des trois lames d’accueil");
+    j.clic(540,1330,3024,1900);verifier(j.page==Reglages,"Réglages depuis la lame en Retina");appuyer(53);
     appuyer(36);image("parcours");
     {
         auto sol=j.rendu.decor.sommets;
@@ -47,11 +172,13 @@ int main(int argc,char** argv){
     appuyer(53);appuyer(5);ligne(0);ligne(1);ligne(3);
     verifier(j.prefs.gommes[0]==0&&j.rotation==15&&j.prefs.livree==1,"Garage");image("livree");
     appuyer(53);appuyer(43);image("pilotage");
-    cliquer(935,398);verifier(j.prefs.niveau==0,"Aide forte et préréglage arcade");
-    cliquer(745,253);verifier(j.prefs.niveau==1,"Rétablissement du préréglage sport");
-    cliquer(610,552);verifier(j.prefs.champ==70,"Pas de saut à la prise excentrée de la poignée");
-    j.glisser(653,552,1512,950);j.relacher();
-    verifier(j.prefs.champ==76,"Glissement relatif au point de prise");
+    cliquer(935,398);verifier(j.prefs.aide==2&&j.prefs.niveau==1,"Aide forte indépendante du profil");
+    cliquer(520,253);verifier(j.prefs.aide==2&&j.prefs.niveau==0,"Profil arcade et aide personnalisée");
+    cliquer(745,253);cliquer(510,398);
+    verifier(j.prefs.niveau==1&&j.prefs.aide==-1,"Rétablissement du préréglage sport");
+    cliquer(524,552);verifier(j.prefs.champ==58,"Pas de saut à la prise excentrée de la poignée");
+    j.glisser(567,552,1512,950);j.relacher();
+    verifier(j.prefs.champ==64,"Glissement relatif au point de prise");
     cliquer(416,552);j.glisser(846,552,1512,950);j.relacher();
     verifier(j.prefs.champ==105,"Champ de vision");
     cliquer(856,552);j.glisser(813,552,1512,950);j.relacher();
@@ -63,18 +190,66 @@ int main(int argc,char** argv){
     cliquer(846,552);appuyer(123);j.glisser(415,552,1512,950);j.relacher();
     verifier(j.prefs.champ==104,"Le clavier interrompt le glissement en cours");
     cliquer(834,662);j.relacher();appuyer(124);
-    verifier(j.prefs.pluvio==2,"La densité maximale ne revient pas au minimum");
+    verifier(j.prefs.gouttes==200&&j.prefs.pluvio==2,"Densité maximale indépendante de la pluie extérieure");
+    cliquer(410,607);appuyer(124);verifier(j.prefs.secousses==1,"Secousses par pas de 5 %");
+    appuyer(14);appuyer(123);appuyer(125);appuyer(124);
+    verifier(j.plan==7&&j.plans[1]==3&&j.prefs.cameras[0]==7&&j.prefs.cameras[1]==3,"Caméras indépendantes sans présentation");
+    cliquer(489,258);cliquer(471,340); // les deux chevrons gauches
+    verifier(j.plan==6&&j.plans[1]==1,"Changement de caméra au clic");
+    cliquer(610,258);cliquer(610,258);verifier(j.plan==0,"Boucle des vues du premier pilote");
+    appuyer(14);cliquer(531,421);cliquer(914,585);
+    verifier(!j.prefs.annonces&&j.prefs.coin==3,"Position de carte et annonces");
+    if(argc==3)image("instruments");
     appuyer(48);verifier(j.page==SonPage,"Onglet son");
     cliquer(408,293);verifier(j.prefs.volume==0,"Volume minimal");
+    cliquer(402,384);appuyer(124);cliquer(396,476);appuyer(124);appuyer(124);
+    j.miseAJour();
+    verifier(j.prefs.moteurs==1&&j.prefs.effets==2&&j.son.moteurs==.05f&&j.son.effets==.1f,"Volumes indépendants");
     appuyer(48);verifier(j.page==CommandesPage,"Onglet commandes");
+    appuyer(14);cliquer(437,258);appuyer(125);appuyer(124);
+    verifier(!j.prefs.zone&&j.prefs.vibrations,"Réglages de manette");
     cliquer(522,121);verifier(j.page==ImagePage,"Onglet image");
+    if(argc==3)image("profil");
+    cliquer(505,258);verifier(!j.prefs.image.qualite,"Profil léger");
+    cliquer(735,750);verifier(j.prefs.image.qualite==j.rendu.profilMachine(),"Profil de la machine");
+    j.prefs.image=Definition{};
+    appuyer(14);appuyer(124);appuyer(125);appuyer(123);
+    verifier(!j.prefs.image.horizon&&j.prefs.image.detail==3,"Décor au clavier");
+    if(argc==3)image("decor");
+    appuyer(14);appuyer(124);appuyer(125);appuyer(123);
+    verifier(!j.prefs.image.penombre&&j.prefs.image.route==2,"Éclairage au clavier");
+    appuyer(14);verifier(j.optionsMenu.section==3,"Rubrique finesse");
     cliquer(548,257);cliquer(553,337);cliquer(554,423);cliquer(542,506);cliquer(523,587);cliquer(523,670);
-    verifier(j.prefs.materiaux==0&&j.prefs.vegetation==0&&j.prefs.anisotropie==0,"Détails de rendu");
+    verifier(j.prefs.image.filtre==0,"Filtrage 1×");
+    cliquer(653,670);
+    verifier(j.prefs.materiaux==0&&j.prefs.vegetation==0&&j.prefs.image.filtre==1,"Détails de rendu");
     auto details=j.lignes();
     verifier(details[3].valeur=="256 px"&&details[4].valeur=="512 px"&&details[5].valeur=="2×","Tailles des textures et filtrage");
+    j.prefs.image=Definition{};j.prefs.image.filtre=1;
     image("effets");
     verifier(j.rendu.grainMateriau.width==256&&j.rendu.foret.width==512,"Textures réellement allouées");
     verifier(j.rendu.ombre.width==1024&&j.rendu.reflet.width==756,"Cibles ajustables");
+    cliquer(1183,881);appuyer(123);appuyer(125);appuyer(124);
+    verifier(j.prefs.image.budget==8192&&j.prefs.image.source==64,"Budget et taille de la source");
+    cliquer(867,421);j.relacher();
+    verifier(j.prefs.image.proche==500&&j.prefs.image.loin==501,"Ordre des plages de transition");
+    appuyer(125);appuyer(119);verifier(j.prefs.image.loin==5000,"Accès direct à la distance maximale");
+    appuyer(115);verifier(j.prefs.image.loin==501,"Accès direct à la distance minimale");
+    if(argc==3)image("textures");
+    cliquer(1376,881);verifier(j.optionsMenu.section==5,"Rubrique matières");
+    cliquer(416,504);j.relacher();
+    verifier(j.prefs.image.surface(43).motif==25,"Héritage de toute la famille");
+    cliquer(983,340);appuyer(125);appuyer(124);
+    verifier(j.prefs.image.couches[43].propre&&j.prefs.image.surface(43).taille==64&&
+        j.prefs.image.surface(43).motif==25&&!j.prefs.image.familles[0].taille,"Copie personnalisée de la matière");
+    if(argc==3)image("matieres");
+    cliquer(517,750);
+    verifier(!j.prefs.image.couches[43].propre&&!j.prefs.image.surface(43).taille,"Rétablissement de l’héritage");
+    cliquer(951,258);verifier(j.optionsMenu.famille==1&&!j.optionsMenu.matiere,"Nouvelle famille");
+    cliquer(1183,881);cliquer(690,586);
+    verifier(j.prefs.image.budget==8192,"Remise à zéro à confirmer");
+    cliquer(690,586);
+    verifier(!j.prefs.image.budget&&!j.prefs.image.source&&j.prefs.image.surface(43).motif==100,"Remise à zéro confirmée");
     appuyer(53);appuyer(53);j.prefs={};
     cliquer(174,501);verifier(j.page==Partage&&j.joueurs==2,"Multijoueur");
     ligne(0);ligne(3);attendre(480);image("trois");verifier(j.joueurs==3,"Trois pilotes");

@@ -17,12 +17,12 @@ if [[ "${2:-}" != "--sans-export" ]]; then
   cp ../../src/{circuit,route-sans-fin,route-sans-fin-fenetre,route-sans-fin-seance}.js route/pont.js "$bundle/Resources/route/"
   node decor.cjs "$bundle/Resources"
 fi
-cp Piste.metal "$bundle/Resources/"
+cat Piste.metal Composition.metal > "$bundle/Resources/Piste.metal"
 cp Info.plist "$bundle/"
 xcrun --sdk macosx clang++ -arch arm64 -std=c++20 -mmacosx-version-min=15.0 \
   -fobjc-arc -Wall -Wextra -Werror -O3 BITUME.mm -framework Metal -framework MetalKit \
   -framework Foundation -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText \
-  -framework GameController -framework AudioToolbox -framework ImageIO -framework JavaScriptCore -o "$bundle/MacOS/BITUME"
+  -framework GameController -framework CoreHaptics -framework AVFoundation -framework AudioToolbox -framework ImageIO -framework JavaScriptCore -o "$bundle/MacOS/BITUME"
 mkdir -p "$build/BITUME.iconset"
 xcrun --sdk macosx clang++ -arch arm64 -std=c++20 -mmacosx-version-min=15.0 \
   -fobjc-arc -Wall -Wextra -Werror -O2 Icone.mm -framework AppKit -framework CoreGraphics -framework CoreText -o "$build/icone"

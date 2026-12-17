@@ -10,7 +10,10 @@ const ctx=vm.createContext({console,atob,btoa,performance,TextDecoder,TextEncode
 ctx.window=ctx;
 const lire=nom=>fs.readFileSync(path.resolve(__dirname,'../../src/'+nom+'.js'),'utf8');
 for(const nom of [
-  'moteur/renderer','world/ferro-human','pilote-anatomie','public','carene','circuit','couverts','circuit-raccords-data','circuit-raccords',
+  // Comme sur le Web, résoudre les finitions avant le décor. Sans le catalogue,
+  // les buttes de la Sierra et l’îlot du phare héritent de la roche générique.
+  'moteur/renderer','world/ferro-world','world/ferro-surfaces','catalogue-ferro',
+  'world/ferro-human','pilote-anatomie','public','carene','circuit','couverts','circuit-raccords-data','circuit-raccords',
   'route-des-cimes','route-des-cimes-decor','coniferes-alpins','marseille','marseille-relief-data',
   'marseille-bati-data','marseille-bati','marseille-frioul-data','marseille-frioul','marseille-decor',
   'destinations','virages','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite',
@@ -18,6 +21,12 @@ for(const nom of [
   'lagon','ovale-forges-decor','decor'
 ])vm.runInContext(lire(nom),ctx,{filename:nom});
 const B=ctx.BITUME;
+// Rendre accessibles les trois poseurs locaux dans la seule VM d’export.
+// Les formes, les pivots, la cinématique et les teintes restent ceux du jeu.
+vm.runInContext(lire('animaux').replace('B.animaux = { PAS,',
+  'B.animaux = { objetVide,poserQuadrupede,poserOiseau,poserBaleine,PAS,'),ctx,{filename:'animaux'});
+assert.equal(typeof B.animaux.poserOiseau,'function');
+vm.runInContext(lire('faune-colonies'),ctx,{filename:'faune-colonies'});
 const catalogue=vm.runInContext(lire('jeu').match(/  const CATALOGUE = \[[\s\S]*?\n  \];/)[0]+'\nCATALOGUE',ctx);
 assert.equal(catalogue.length,9);
 
@@ -123,6 +132,14 @@ function paysage(c,saison){
 // multibiomes sont calculés dans le module de terrain, avant l'export.
 // La position, le matériau et les indices restent ceux de l'unique BTD.
 function palettes(k,reference,n){
+  if(process.argv.includes('--garder-palettes')){
+    const existante=path.join(destination,k.id+'.saisons');
+    const brut=zlib.inflateRawSync(fs.readFileSync(existante));
+    assert.equal(brut.length,8+12*n);
+    assert.equal(brut.readUInt32LE(0),0x42545331);
+    assert.equal(brut.readUInt32LE(4),n);
+    return;
+  }
   const nappes=reference.nappes.filter(t=>t.indices.length);
   const brut=Buffer.alloc(8+12*n);
   entier(brut,0,0x42545331);entier(brut,4,n);
@@ -147,6 +164,116 @@ function palettes(k,reference,n){
   const donnees=zlib.deflateRawSync(brut,{level:6});
   fs.writeFileSync(path.join(destination,k.id+'.saisons'),donnees);
   console.log(JSON.stringify({id:k.id,palettes:3,octets:donnees.length}));
+}
+// Chaque morphologie conserve les trois maillages du Web. Les 16 clés
+// articulées sont partagées entre les robes, tailles et saisons d'une espèce.
+// Les translations mises à part, les quaternions évitent les bras d'aile
+// raccourcis et les retournements au franchissement de ±π.
+function faune(k,c,decor,R){
+  const A=B.animaux,tour=2*Math.PI,cles=16;
+  const modeles=new Map(),pieces=[],membres=[],positions=[],couleurs=[];
+  const reserve=Array.from({length:48},()=>A.objetVide());
+  function rotation([x,y,z]){
+    const [a,b,c]=[x,y,z].map(t=>Math.sin(t*.5)),[d,e,f]=[x,y,z].map(t=>Math.cos(t*.5));
+    return [a*e*f-d*b*c,d*b*f+a*e*c,d*e*c-a*b*f,d*e*f+a*b*c];
+  }
+  function modele(g,an,genre){
+    const vol=genre>=1&&genre<=3, marin=genre===4;
+    const cle=[g.cle,an.cornes,vol].join('/');
+    const poser=g.md.q?A.poserQuadrupede:marin?A.poserBaleine:A.poserOiseau;
+    const ps={x:0,y:0,z:0,echelle:1,cap:0,tangage:0,roulis:0,cornes:an.cornes,
+      vol:+vol,phase:0,v:0,debout:0,couche:0,enfoui:0,lueur:0,patte:0,souffle:0,caudale:0,
+      diedre:genre===1?.14:.05,bat:genre===1?.12:.66};
+    const connu=modeles.get(cle),debut=couleurs.length;
+    const offsets=[],formes=[];
+    let rayon=0;
+    for(let lod=1;lod<=3;lod++){
+      offsets.push(pieces.length);
+      for(let j=0;j<(connu?1:cles);j++){
+        const phase=tour*j/cles;
+        ps.cou=-.74+.13*Math.cos(phase*3)+1.4*Math.pow(.5+.5*Math.cos(phase),6);
+        ps.regard=.29*Math.sin(phase*2);ps.queue=.35*Math.sin(phase*3);
+        ps.battement=j/cles;ps.caudale=marin?.17*Math.sin(phase):0;
+        const n=poser(ps,g.e,g.md,lod,reserve,0,an.couleurs,null);
+        for(let i=0;i<n;i++){
+          const o=reserve[i];
+          if(!j){
+            couleurs.push(pigment(...o.color,o.mat));
+            if(connu)continue;
+            const [premier,nombre]=enregistrer(o.shape,R).plageMetal;
+            pieces.push({premier,nombre,taille:o.s.slice(),cles:[]});
+            formes.push(o.shape);
+          }
+          const indice=offsets[lod-1]+i;
+          assert.equal(o.shape,formes[indice-offsets[0]]);
+          pieces[indice].cles.push([...o.p,...rotation(o.r)]);
+          rayon=Math.max(rayon,Math.hypot(...o.p)+.5*Math.hypot(...o.s));
+        }
+      }
+    }
+    offsets.push(pieces.length);
+    if(!connu)modeles.set(cle,{offsets,rayon});
+    const m=modeles.get(cle);
+    assert.equal(couleurs.length-debut,m.offsets[3]-m.offsets[0]);
+    return {offsets:m.offsets,rayon:m.rayon,debut};
+  }
+  // La grille d'habitat dépend des reliefs et des bords, identiques pour
+  // les quatre palettes. Les naissances, robes et migrations en dépendent.
+  const grilleAnimaux=A.grille(c,decor);
+  for(const [saison,nom] of ['printemps','ete','automne','hiver'].entries()){
+    const etat=A.creer(c,{...decor,grilleAnimaux},{saison:nom});
+    function ajouter(g,an,genre,poses,temps,duree,periode,frequence){
+      const m=modele(g,an,genre),echelle=poses[0].echelle;
+      const hauteur=genre===4?g.md.longueur*.3:genre>0&&genre<4?g.md.envergure*.5:g.md.rig?.hauteur||g.md.hauteur;
+      membres.push({u:[...m.offsets,m.debut,saison,genre,positions.length,poses.length],
+        f:[m.rayon*echelle,hauteur*echelle,echelle,an.graine,temps,duree,periode,frequence]});
+      for(const p of poses)positions.push([p.x,p.y,p.z,p.cap,p.tangage,p.roulis]);
+    }
+    for(const [i,an] of etat.animaux.entries()){
+      const g=etat.groupes[an.g],p=A.poseAnimal(etat,i,0);
+      ajouter(g,an,0,[p],0,1,1,.095+.055*an.graine);
+    }
+    // Les pâturages secondaires gardent les appuis exacts du maillage.
+    for(const site of etat.colonies.patures.sites)for(let i=0;i<site.n;i++){
+      const g=site.groupe,an=etat.animaux[g.debut+i%g.n];
+      const angle=site.phase+i*2.399963,rayon=1.8+2.25*Math.sqrt(i+.5);
+      A.poserBrouteur(etat,site,i,site.x+Math.cos(angle)*rayon,site.z+Math.sin(angle)*rayon,0,1,1,reserve,0);
+      ajouter(g,an,5,[site.appuis[i]],0,1,1,.095+.055*an.graine);
+    }
+    for(const g of etat.volants)for(const [i,o] of g.oiseaux.entries()){
+      const genre={plane:1,cotier:2,migrateur:3,marin:4}[g.famille];
+      const an={cornes:0,couleurs:g.e.couleurs[0],graine:o.flap%1};
+      const rayon=genre===1?o.r:Math.hypot(g.A,g.B)/Math.SQRT2;
+      const ouvert=genre>=3, duree=genre===3?2*g.D/g.v:genre===4?.24*g.periode:tour*rayon/g.v;
+      if(genre===3)g.periode=Math.max(duree+1,g.periode);
+      const periode=ouvert?g.periode:duree,temps=ouvert?g.phase%periode:0;
+      const poses=[],nombre=genre===3?Math.ceil(g.D/4):48;
+      // Une boucle de thermique ou de côte, une traversée en V, une
+      // remontée de cétacé. Les hauteurs proviennent du sol de FERRO.
+      for(let j=0;j<nombre+(ouvert?1:0);j++){
+        const p={},t=ouvert?Math.min(j/nombre,.999999)*duree-g.phase:j*duree/nombre;
+        assert(A.poseVolant(etat,g,i,t,p));
+        poses.push(p);
+      }
+      ajouter(g,an,genre,poses,temps,duree,periode,[0,3.1,g.cle==='pelican'?1.9:3.4,2.9,.45][genre]);
+    }
+  }
+  const brut=Buffer.alloc(20+68*membres.length+(20+28*cles)*pieces.length+24*positions.length+4*couleurs.length);
+  let j=0;
+  const u=x=>{entier(brut,j,x);j+=4;},f=x=>{reel(brut,j,x);j+=4;};
+  [0x42464131,membres.length,pieces.length,positions.length,couleurs.length].forEach(u);
+  for(const m of membres){m.u.forEach(u);m.f.forEach(f);}
+  for(const p of pieces){
+    assert.equal(p.cles.length,cles);
+    u(p.premier);u(p.nombre);p.taille.forEach(f);
+    for(const cle of p.cles)cle.forEach(f);
+  }
+  for(const pos of positions)pos.forEach(f);
+  couleurs.forEach(u);
+  assert.equal(j,brut.length);
+  const donnees=zlib.deflateRawSync(brut,{level:6});
+  fs.writeFileSync(path.join(destination,k.id+'.faune'),donnees);
+  console.log(JSON.stringify({id:k.id,modeles:modeles.size,animaux:membres.length,octets:donnees.length}));
 }
 function exporter(k){
   const c=circuit(k),decor=paysage(c,'automne');
@@ -205,6 +332,7 @@ function exporter(k){
     sol.altitudes[j*sol.nx+i]=Number.isFinite(eau)&&y<eau+.12?-1e5:y;
   }
   archive.spectateurs=foule(c,decor,archive);
+  faune(k,c,decor,R);
   const sections=[...(c.couverts||(c.tunnel?[c.tunnel]:[]))];
   if(c.stands)sections.push({...c.stands,type:'stands'});
   archive.ecrire(k.id,sections,sol);

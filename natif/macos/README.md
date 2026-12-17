@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.1
+# BITUME sur macOS 0.2.2
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,7 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Le script accepte `--sans-export` en deuxième argument après une modification des seules sources natives ou de Piste.metal. Relancer la construction complète si un module JS ou le format des ressources a changé. La signature locale ad hoc autorise le JIT pour JavaScriptCore. Les licences du runtime PhysX accompagnent le programme. La signature Developer ID et la notarisation Apple restent à préparer.
+Le script accepte `--sans-export` en deuxième argument après une modification des seules sources natives ou de Piste.metal et Composition.metal. Relancer la construction complète si un module JS ou le format des ressources a changé. La signature locale ad hoc autorise le JIT pour JavaScriptCore. Les licences du runtime PhysX accompagnent le programme. La signature Developer ID et la notarisation Apple restent à préparer.
 
 ## Jouer
 
@@ -44,12 +44,27 @@ Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le c
 | Redémarrer la course | R | |
 | Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | |
 | Klaxon en course | G ou 1, 2, 3 pour le timbre | |
+| Changer de station en Route sans fin, en conduite ou en pause | F8 | |
 | Afficher la cadence, le 95ᵉ percentile des intervalles et la définition | F9 ou ⌘I | |
 | Alterner 60 Hz et la fréquence de l’écran jusqu’à 120 Hz | F10 | |
 | Plein écran | F | |
 | Quitter | ⌘Q | |
 
-Le paramètre `--muet` désactive la sortie audio. Le rendu s’effectue à la définition de la fenêtre. Dans **Réglages**, déplacer les curseurs à la souris ou avec les touches de direction. **Pilotage** règle le champ du cockpit de 45 à 105° (70° par défaut), les secousses, la présence de gouttes, la direction et le fantôme. **Image** sépare ombres, rétroviseurs, reflets, grain de la voiture (256, 512 ou 1 024 pixels), feuillage (512, 1 024 ou 2 048 pixels), filtrage anisotrope du feuillage (2×, 4× ou 8×) et instruments. Le GPU choisit le niveau de détail des textures selon la taille de leur projection. Les poignées gardent leur point de prise pendant le glissement, y compris aux extrémités. Le réglage du feuillage conserve le nombre de brins et leur portée. Par défaut, le jeu utilise les valeurs maximales de ces ressources à la définition native avec MSAA 4×. Les commandes de mesure ne modifient aucun réglage personnel.
+## Régler le jeu
+
+Dans **Réglages**, Tab change d’onglet. A et E ou Fn + ↑ et ↓ changent de rubrique. Les flèches déplacent la sélection et ajustent les valeurs. Sur les curseurs avancés, Début et Fin rejoignent les bornes. La souris garde le point de prise et enregistre la valeur au relâchement. À la manette, X ouvre les options ou change d’onglet et Y avance d’une rubrique.
+
+- **Image** propose les profils Léger, Moyen, Auto, Fin et Max. En Max le moteur conserve la définition native, le MSAA 4×, les pénombres PCSS, le reflet planaire complété par les rayons en espace écran sur les surfaces humides, le halo et la pluie dense. Le profil désactive la réduction dynamique de définition et le biais périphérique. Les glaces et la cadence restent réglables séparément. Le menu fixe cesse de redessiner entre deux actions. Une démo facultative lance après cinq secondes une simulation indépendante à douze pilotes.
+- **Décor et éclairage** séparent portée, détail, densité, faune, tribunes, ombres, pluie, reflets et glaces. La portée maximale de la projection est de 3,6 km, avec des distances propres aux objets et aux semis. Le rejet par rayon écarte les sphères entièrement hors des angles du champ. Il ne modifie pas les lots d’herbe. Le réglage fovéal module la finesse des matières en périphérie. Ces deux algorithmes diffèrent du masque de relief et de la direction du regard sur le Web.
+- **Finesse, textures et matières** ajustent les cibles de rendu, le filtrage de 1× à 16×, le budget et la résolution du grain entre 64 et 8 192 pixels. Max et les autres profils ont deux catalogues mémorisés. Les 47 entrées héritent de sept familles. Chacune peut fixer une période de motif et deux biais de mip selon la distance. La résolution par matière plafonne les niveaux utilisables dans une source commune. Le budget porte sur cette source et les atlas de feuillage, hors géométrie et cibles de rendu. Le mode libre reste soumis aux capacités de Metal et à la mémoire physique.
+- **Pilotage et instruments** séparent réalisme, boîte et aide au volant. Le champ vertical du cockpit va de 45° à 105° avec 58° par défaut. Les vues des quatre pilotes, les secousses, les gouttes, les annonces des virages et la position de la carte se règlent indépendamment. Le menu **Multijoueur** permet le partage côte à côte ou haut et bas à deux.
+- **Son et commandes** règlent le volume général, les moteurs, les effets, la musique d’accueil, la radio de la Route, la zone morte et les vibrations des manettes compatibles. La touche F8 parcourt les trois stations et le silence. La synthèse reprend les notes et les rythmes de `src/son.js`. Les timbres, le bruit et le limiteur sont propres à la version native. `--muet` désactive la sortie audio.
+
+### Rendu et cadence
+
+Le TAA, en option, décale la projection sur huit images, reprojette le décor à partir de la profondeur et limite le mélange aux couleurs du voisinage. Les instruments sont composés après le traitement. Les glaces et l’historique temporel appartiennent à chaque pilote. Le mode Auto de cadence observe les présentations, peut passer de 120 à 60 puis 30 Hz et tente de remonter après vingt secondes régulières. La cadence fixe de 60 Hz reste la valeur initiale. Un objectif de cadence ne garantit pas la présentation de chaque image.
+
+Les commandes de mesure ignorent les préférences personnelles. `--profil 0..4` sélectionne le profil dans l’ordre du menu, `--definition 0..4` le profil, 720p, 1080p, 1440p ou la définition de la cible. `--aa 0..3` sélectionne le profil, sans anticrénelage, MSAA 4× ou TAA. `--reflets 0..2` choisit sans reflet, planaire ou hybride. `--optimisations 0..3` active les deux optimisations, les rayons seuls, le biais périphérique seul ou aucune. `--hz` accepte 30, 60 ou 120.
 
 ## Vérifier
 
@@ -64,7 +79,7 @@ JEU="$BUILD/BITUME.app/Contents/MacOS/BITUME"
 "$JEU" --test-fenetre
 ```
 
-Les tests d’intégration couvrent le championnat, la route, la simulation à 120 Hz, le serveur de salon en mémoire avec trois clients natifs et un client Web, avec alternance de l’hôte et reconnexion, la conduite à plusieurs, le son et les transitions de l’interface. Ils n’ouvrent aucun salon distant. Fournir un deuxième argument à `integration.zsh` pour enregistrer les écrans de la séance dans un répertoire. Les tests de prairie couvrent le sol natif et les [bandes triangulées de FERRO](DECOR.md). Le [protocole](tests/prairie.md) détaille les pas et les bornes. Le test de rendu exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Vérifier la vitesse positive et la vue 1 en plus du nombre de dessins.
+Les tests d’intégration couvrent la démo, les changements de profil en course, les historiques par pilote, les boucles musicales, les réactions de la faune, le championnat, la route, la simulation à 120 Hz, le serveur de salon en mémoire avec trois clients natifs et un client Web, avec alternance de l’hôte et reconnexion, la conduite à plusieurs, le son et les transitions de l’interface. Ils n’ouvrent aucun salon distant. Fournir un deuxième argument à `integration.zsh` pour enregistrer les écrans de la séance dans un répertoire. Les tests de prairie couvrent le sol natif et les [bandes triangulées de FERRO](DECOR.md). Le [protocole](tests/prairie.md) détaille les pas et les bornes. Le test de rendu exécute le programme natif hors écran et vérifie seize captures 3 420 × 2 146, dont deux images strictement identiques d’un même instant sur le même GPU. Les PNG temporaires sont retirés après le contrôle. Le test de fenêtre ouvre une vue muette, injecte les commandes au niveau du jeu, demande cinquante images via une minuterie puis quitte. Vérifier la vitesse positive et la vue 1 en plus du nombre de dessins.
 
 ## Capturer et mesurer
 

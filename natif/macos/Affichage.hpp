@@ -53,13 +53,14 @@
     }
     Carte infoRoute(float W,float H,bool fin){
         float e=std::min(W/1512.f,H/950.f);
-        Peintre p(rendu.gpu,e,609,fin?264:118);
-        p.cadre(CGRectMake(0,0,609,fin?264:118),18,0x0c1219,.87f);
+        Peintre p(rendu.gpu,e,609,fin?264:151);
+        p.cadre(CGRectMake(0,0,609,fin?264:151),18,0x0c1219,.87f);
         p.label(fin?"FIN DU PARCOURS":"ROUTE SANS FIN",22,35,22,ocre,true);
         p.label(texte("%.2f km",route.distance*.001),20,88,42,creme,true);
         p.label(texte("%.1f s",route.restant),285,83,32,route.restant<10?0xff7347:creme,true);
         p.label(texte("%d km/h",int(course.pilotes[0].vitesse*3.6)),454,83,26,creme,true);
         p.label(texte("Contrôles   %d     /     Prochain   %.0f m",int(route.checkpoints),std::max(0.,double(route.prochain-route.distance))),257,34,17);
+        if(!fin)p.label(texte("F8    Radio     %s",Son::stationRadio(prefs.stationRadio)),22,129,19,ocre);
         if(fin){
             NSInteger rec=interactif?[NSUserDefaults.standardUserDefaults integerForKey:@"BITUME.distance"]:route.score();
             p.label(texte("Record personnel    %ld m",long(rec)),25,158,24,ocre);
@@ -83,6 +84,7 @@
         compteurRevision=cadence.revision;compteurLargeur=w;compteurHauteur=h;
         return compteurCadence=p.sortie(.5f*(w-p.w),15*e,w,h);
     }
+#include "Demo.hpp"
     void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
         int camera=j?plans[j]:plan;
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
@@ -94,13 +96,23 @@
         auto& tableau=divise?compteurs[j]:hud;
         std::vector<Carte> cartes;
         if(j){std::swap(etat.pilotes[0],etat.pilotes[j]);etat.position=physique.etats[j].position;}
-        if(phase==Phase::Choix){
+        if(demonstration){
+            constexpr int plansDemo[]={1,0,4,5,3,6,0,7};
+            etat=defilement;camera=plansDemo[int(etat.temps/7)%8];
+        }else if(phase==Phase::Choix){
             // Présentation en bord de forêt, sans les stands sur le capot.
-            etat.pilotes[0].s=std::min(decorVue.longueur*.39f,650.f);
-            etat.pilotes[0].d=0;
+            bool foret=decorVue.id=="forets-du-pacifique";
+            etat.pilotes[0].s=foret?1955.f:std::min(decorVue.longueur*.39f,650.f);
+            etat.pilotes[0].d=foret?3.45f:0.f;
             etat.pilotes[0].gomme=prefs.gommes[0];
         }
-        if(calculClassement){
+        if(demonstration){
+            Peintre p(rendu.gpu,e,312,40);
+            p.cadre(CGRectMake(0,0,312,40),12,0x100c09,.76f);
+            p.label("DÉMO",16,27,17,ocre,true);
+            p.label("Une touche pour revenir",85,27,16,creme);
+            cartes.push_back(p.sortie(26*e,H-p.h-24*e,W,H));
+        }else if(calculClassement){
             Peintre p(rendu.gpu,e,520,95);
             p.cadre(CGRectMake(0,0,520,95),16,fond,.9f);
             p.label("Arrivée    /    Classement en cours",41,58,25,ocre,true);
@@ -135,6 +147,7 @@
             if(phase==Phase::Piste){
                 cartes.push_back(infoCourse(W,H,j));
                 if(participants==12&&joueurs==1)cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
+                appliquerHUD(cartes,camera,W,H,e,etat,j);
             }
         }
         if(!sansFin&&phase==Phase::Piste&&physique.feuxAllumes>=0){
@@ -149,21 +162,23 @@
         rendu.joueur=j;rendu.livree=prefs.livree;
         rendu.orbite=page==Garage?rotation*.017453293f:0;
         rendu.saison=prefs.saison;rendu.moment=prefs.moment;rendu.vent=prefs.vent;
-        rendu.fov=prefs.champ;rendu.secousses=prefs.secousses*.1f;
-        rendu.materiaux=prefs.materiaux;rendu.vegetation=prefs.vegetation;rendu.anisotropie=prefs.anisotropie;
+        rendu.fov=prefs.champ;rendu.secousses=prefs.secousses*.05f;
+        rendu.materiaux=prefs.materiaux;rendu.vegetation=prefs.vegetation;rendu.anisotropie=prefs.image.filtreEffectif(rendu.profilMachine());
+        rendu.regler(prefs.image,prefs.gouttes);
         rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio,divise);
         rendu.avecFantome=record.actif&&prefs.ghost&&!record.meteoChangee&&phase==Phase::Piste&&
             fantome.chercher(etat.tempsTour,piste().longueur,piste().ouvert,rendu.fantome);
         if(!divise&&cadence.visible&&phase==Phase::Piste&&!reprise.active)
             cartes.push_back(cadenceAffichee(W,H));
-        rendu.dessiner(cmd,cible,decorVue,etat,phase==Phase::Choix?2:camera,etat.temps,eau,cartes);
+        rendu.dessiner(cmd,cible,decorVue,etat,phase==Phase::Choix&&!demonstration?2:camera,etat.temps,eau,cartes);
     }
     Commande image(Texture sortie){
         auto cmd=[rendu.file commandBuffer];
-        rendu.ombrePrete=false;
+        rendu.debutImage(cmd,prefs.image);
         if(phase==Phase::Piste&&joueurs>1){
-            int colonnes=joueurs==2?1:2;
-            int W=sortie.width,H=sortie.height,w=(W+colonnes-1)/colonnes,h=(H+1)/2;
+            int colonnes=joueurs==2&&!prefs.vertical?1:2;
+            int rangees=joueurs==2&&prefs.vertical?1:2;
+            int W=sortie.width,H=sortie.height,w=(W+colonnes-1)/colonnes,h=(H+rangees-1)/rangees;
             for(int j=0;j<joueurs;j++){
                 if(ecrans[j].width!=NSUInteger(w)||ecrans[j].height!=NSUInteger(h))ecrans[j]=rendu.cible(format,w,h,1);
                 vueJoueur(cmd,ecrans[j],j,true);
@@ -184,7 +199,7 @@
                 [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
             };
             for(int j=0;j<joueurs;j++)
-                dessiner(ecrans[j],V4{float(j%colonnes)/colonnes,.5f*(j/colonnes),1.f/colonnes,.5f});
+                dessiner(ecrans[j],V4{float(j%colonnes)/colonnes,float(j/colonnes)/rangees,1.f/colonnes,1.f/rangees});
             if(joueurs==3){
                 float e=std::min(w/500.f,h/420.f);
                 Peintre carte(rendu.gpu,e,500,420);carte.label(piste().nom,30,45,28,creme,true,false,440);

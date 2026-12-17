@@ -27,6 +27,8 @@ struct Options {
     int largeur=3420,hauteur=2146,images=0,presentation=0,circuit=0,plan=0,participants=12,tours=0;
     float pluie=1,instant=0;
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
+    int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
+    bool hzImpose=false;
     Page page=Accueil;
     bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
@@ -63,7 +65,12 @@ struct Options {
             else if(option=="--vue")plan=std::stoi(valeur());
             else if(option=="--pluie")pluie=std::stof(valeur());
             else if(option=="--saison")saison=std::stoi(valeur());
-            else if(option=="--hz")hz=std::stoi(valeur());
+            else if(option=="--hz"){hz=std::stoi(valeur());hzImpose=true;}
+            else if(option=="--profil")profil=std::stoi(valeur());
+            else if(option=="--aa")aa=std::stoi(valeur());
+            else if(option=="--reflets")reflets=std::stoi(valeur());
+            else if(option=="--definition")definition=std::stoi(valeur());
+            else if(option=="--optimisations")optimisations=std::stoi(valeur());
             else if(option=="--moment")moment=std::stoi(valeur());
             else if(option=="--parcours"){menu=true;page=Parcours;}
             else if(option=="--conditions"){menu=true;page=Conditions;}
@@ -75,7 +82,9 @@ struct Options {
             else if(option.starts_with("-psn_"))continue;
             else throw std::invalid_argument("Option inconnue "+option);
         }
-        verifier(hz==60||hz==120,"Fréquence attendue de 60 ou 120 Hz");
+        verifier(hz==30||hz==60||hz==120,"Fréquence attendue de 30, 60 ou 120 Hz");
+        verifier(profil>=-1&&profil<=4&&aa>=-1&&aa<=3&&reflets>=-1&&reflets<=2&&
+                 definition>=-1&&definition<=4&&optimisations>=-1&&optimisations<=3,"Option d’image invalide");
         verifier(joueurs>=1&&joueurs<=4&&coupe>=-1&&coupe<3&&plan>=0&&plan<=7&&plan!=2&&pluie>=0&&pluie<=1&&
                  saison>=0&&saison<4&&moment>=0&&moment<5,"Mode ou conditions hors domaine");
         verifier(int(joueurs>1)+int(participants==1)+int(coupe>=0)+int(route)<=1,"Modes incompatibles");
@@ -111,12 +120,23 @@ void capturer(Jeu& jeu,Texture sortie,const fs::path& nom){
     unsigned char sha[CC_SHA256_DIGEST_LENGTH];CC_SHA256_Final(sha,&hash);
     std::printf("{\"sha256_bgra\":\"");for(auto h:sha)std::printf("%02x",unsigned(h));std::printf("\"}\n");
 }
+void configurer(Jeu& jeu,const Options& o){
+    auto& p=jeu.prefs.image;
+    if(o.profil>=0)p.selectionnerProfil(o.profil);
+    if(o.definition>=0)p.definition=o.definition;
+    if(o.aa>=0)p.aa=o.aa;
+    if(o.reflets>=0)p.route=o.reflets;
+    if(o.optimisations>=0)p.optimisations=o.optimisations;
+    if(o.hzImpose)p.cadence=o.hz==120?2:o.hz==30?4:3;
+}
 void banc(Jeu& jeu,const Options& o){
+    configurer(jeu,o);
+    auto profil=jeu.prefs.image.resoudre(jeu.rendu.profilMachine());
     auto cible=jeu.rendu.cible(format,o.largeur,o.hauteur,1);
     if(!o.menu)jeu.commencer();
     for(int i=0;i<int(o.instant*120+.5f);++i)jeu.pas(true);
-    std::printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":4,\"pluie\":%.1f,\"vue\":%d,\"temps\":%.3f,\"images\":%d,\"participants\":%d,\"tours\":%d}\n",
-       jeu.rendu.gpu.name.UTF8String,jeu.piste().id.c_str(),o.largeur,o.hauteur,jeu.pluie,o.menu?2:jeu.plan,jeu.course.temps,o.images,jeu.course.participants,jeu.course.tours);
+    std::printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"temps\":%.3f,\"images\":%d,\"participants\":%d,\"tours\":%d}\n",
+       jeu.rendu.gpu.name.UTF8String,jeu.piste().id.c_str(),o.largeur,o.hauteur,profil.aa==2?4:1,profil.qualite,profil.aa,profil.route,jeu.pluie,o.menu?2:jeu.plan,jeu.course.temps,o.images,jeu.course.participants,jeu.course.tours);
     auto une=[&](){
         @autoreleasepool {
             auto cmd=jeu.image(cible);
@@ -162,8 +182,10 @@ void banc(Jeu& jeu,const Options& o){
         for(int i=0;i<n;++i)
             printf("{\"image\":%d,\"gpu_ms\":%.6f,\"intervalle_recolte_ms\":%.6f}\n",i+1,gpu[i],tot[i]);
         std::sort(gpu.begin(),gpu.end());
-        printf("{\"en_vol\":2,\"mesurees\":%d,\"joueurs\":%d,\"duree_s\":%.6f,\"images_s\":%.3f,\"gpu_p95_ms\":%.4f}\n",
-               n,jeu.joueurs,duree,n/duree,gpu[(n-1)*95/100]);
+        unsigned textures=jeu.hud.allocations();
+        for(auto& vue:jeu.compteurs)textures+=vue.allocations();
+        printf("{\"toiles\":%u,\"en_vol\":2,\"mesurees\":%d,\"joueurs\":%d,\"duree_s\":%.6f,\"images_s\":%.3f,\"gpu_p95_ms\":%.4f}\n",
+               textures,n,jeu.joueurs,duree,n/duree,gpu[(n-1)*95/100]);
         return;
     }
     auto depart=heure();
@@ -192,23 +214,26 @@ using namespace bitume;
 -(BOOL)acceptsFirstResponder{return YES;}
 -(void)keyDown:(NSEvent*)e{
     if(e.isARepeat)return;
+    if(self.jeu->geste())return;
     if(self.jeu->saisirSalon(e.charactersIgnoringModifiers,e.keyCode))return;
     if(e.keyCode==101||((e.modifierFlags&NSEventModifierFlagCommand)&&e.keyCode==34)){
         auto& c=self.jeu->cadence;c.reinitialiser(!c.visible);return;
     }
     if(e.keyCode==109){
-        auto h=self.window.screen.maximumFramesPerSecond;
-        self.preferredFramesPerSecond=self.preferredFramesPerSecond==60?std::clamp(h,60L,120L):60;
+        self.jeu->prefs.image.cadence=self.preferredFramesPerSecond==60?2:3;
         self.jeu->cadence.reinitialiser(true);return;
     }
     if(e.keyCode==3){[self.window toggleFullScreen:nil];return;}
     self.jeu->touche(e.keyCode,true);
 }
 -(void)mouseDown:(NSEvent*)e{
+    if(self.jeu->geste())return;
     [self.window makeFirstResponder:self];
     NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
     self.jeu->clic(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
+-(void)scrollWheel:(NSEvent*)e{(void)e;self.jeu->geste();}
+-(void)mouseMoved:(NSEvent*)e{(void)e;self.jeu->geste();}
 -(void)mouseDragged:(NSEvent*)e{
     NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
     self.jeu->glisser(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
@@ -228,6 +253,7 @@ using namespace bitume;
     PisteView* vue;
     dispatch_semaphore_t limite;
     bool repeindre,enPiste;
+    CadenceAuto regulation;
 }
 @end
 @implementation LanceurMac
@@ -250,6 +276,7 @@ using namespace bitume;
         [fenetre center];
     }
     vue=[[PisteView alloc]initWithFrame:rect device:jeu->rendu.gpu];
+    fenetre.acceptsMouseMovedEvents=YES;
     vue.jeu=jeu;vue.autoResizeDrawable=YES;vue.colorPixelFormat=format;
     vue.preferredFramesPerSecond=std::min(long(options->hz),std::max(60L,NSScreen.mainScreen.maximumFramesPerSecond));
     vue.paused=YES;vue.delegate=self;fenetre.contentView=vue;
@@ -257,11 +284,12 @@ using namespace bitume;
     if(options->presentation){
         jeu->commencer();
         for(int i=0;i<int(options->instant*120+.5f);++i)jeu->pas(true);
+        auto profil=jeu->prefs.image.resoudre(jeu->rendu.profilMachine());
         pres=std::make_unique<Presentation>(options->presentation);
         vue.autoResizeDrawable=NO;
         vue.drawableSize=NSMakeSize(options->largeur,options->hauteur);
-        printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":4,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
-            jeu->rendu.gpu.name.UTF8String,jeu->piste().id.c_str(),options->largeur,options->hauteur,jeu->pluie,jeu->plan,jeu->course.tours,
+        printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
+            jeu->rendu.gpu.name.UTF8String,jeu->piste().id.c_str(),options->largeur,options->hauteur,profil.aa==2?4:1,profil.qualite,profil.aa,profil.route,jeu->pluie,jeu->plan,jeu->course.tours,
             vue.preferredFramesPerSecond,options->presentation);
         fflush(stdout);
         [fenetre orderFrontRegardless];
@@ -294,15 +322,23 @@ using namespace bitume;
     if(!muet)jeu->son.ouvrir();
 }
 -(void)rafraichir:(CADisplayLink*)lien{
+    if(!pres&&!test){
+        auto n=jeu->prefs.image.cadence;
+        NSInteger ecran=std::max(30L,vue.window.screen.maximumFramesPerSecond);
+        regulation.regler(n==0&&jeu->phase==Phase::Piste?int(ecran):0);
+        NSInteger cible=n==0?(regulation.cible?:ecran):n==1?ecran:n==4?30:n==2?120:60;
+        auto nouveau=std::min(ecran,cible);
+        if(nouveau!=vue.preferredFramesPerSecond)vue.preferredFramesPerSecond=nouveau;
+    }
     float hz=vue.preferredFramesPerSecond;
     if(lien.preferredFrameRateRange.preferred!=hz)lien.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);
     [vue draw];
 }
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
--(void)windowDidResignKey:(NSNotification*)notification{if(!pres)jeu->pause();}
+-(void)windowDidResignKey:(NSNotification*)notification{jeu->sonActif=false;if(!pres)jeu->pause();}
 -(void)windowWillClose:(NSNotification*)notification{[affichage invalidate];affichage=nil;vue.paused=YES;jeu->pause();}
 -(void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)taille{repeindre=true;}
--(void)windowDidBecomeKey:(NSNotification*)notification{repeindre=true;}
+-(void)windowDidBecomeKey:(NSNotification*)notification{jeu->sonActif=true;repeindre=true;}
 -(void)windowDidChangeOcclusionState:(NSNotification*)notification{repeindre=true;}
 -(void)drawInMTKView:(MTKView*)view{
     @autoreleasepool{
@@ -312,6 +348,7 @@ using namespace bitume;
         if(!pres&&!test){
             jeu->actualiserSalon();
             jeu->commandesManette(fenetre.isKeyWindow);
+            jeu->animerAccueil(fenetre.isKeyWindow&&(fenetre.occlusionState&NSWindowOcclusionStateVisible));
             // Les rubans et la caméra de choix sont fixes. Laisser le
             // compositeur conserver leur dernière image entre deux entrées.
             const auto& hud=jeu->hud;
@@ -344,11 +381,15 @@ using namespace bitume;
             bool roule=jeu->phase==Phase::Piste&&!jeu->reprise.active;
             auto& c=jeu->cadence;
             if(roule!=enPiste){c.reinitialiser(c.visible);enPiste=roule;}
-            if(roule&&c.visible){
+            if(roule&&(c.visible||regulation.cible)){
+                unsigned serieAuto=regulation.serie;
                 unsigned epoch=c.serie;
                 [sortie addPresentedHandler:^(id<MTLDrawable> drawable){
                     double t=drawable.presentedTime;
-                    dispatch_async(dispatch_get_main_queue(),^{self->jeu->cadence.noter(epoch,t);});
+                    dispatch_async(dispatch_get_main_queue(),^{
+                        self->regulation.noter(serieAuto,t);
+                        self->jeu->cadence.noter(epoch,t);
+                    });
                 }];
             }
         }
@@ -399,7 +440,7 @@ int main(int argc,char** argv){
             auto menu=[NSMenu new];auto item=[NSMenuItem new];[menu addItem:item];
             auto sous=[NSMenu new];[sous addItemWithTitle:@"Quitter BITUME" action:@selector(terminate:) keyEquivalent:@"q"];
             item.submenu=sous;app.mainMenu=menu;
-            Jeu jeu(o);
+            Jeu jeu(o);configurer(jeu,o);
             __attribute__((objc_precise_lifetime)) LanceurMac *delegate=[LanceurMac new];
             delegate->options=&o;delegate->jeu=&jeu;delegate->muet=o.muet;delegate->test=o.test;
             app.delegate=delegate;[app run];

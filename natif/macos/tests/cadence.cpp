@@ -2,6 +2,15 @@
 #include <cassert>
 #include <cstdio>
 int main(){
+    bitume::CadenceAuto a;a.regler(120);
+    for(int i=1;i<=90;i++)a.noter(a.serie,i/60.);
+    assert(a.cible==60);
+    double t=90./60;
+    for(int i=0;i<1100;i++){t+=1./a.cible;a.noter(a.serie,t);}
+    assert(a.cible==60);
+    for(int i=0;i<220;i++){t+=1./a.cible;a.noter(a.serie,t);}
+    assert(a.cible==120);
+    a.regler(0);assert(a.cible==0);
     bitume::CadenceEcran c;
     c.reinitialiser(true);
     for(int i=0;i<620;++i)c.noter(c.serie,2.+(i^1)/60.);

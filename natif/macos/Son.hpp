@@ -1,6 +1,7 @@
 #pragma once
 #include "Types.hpp"
 #include "Klaxons.hpp"
+#include "Radio.hpp"
 #include <AudioToolbox/AudioToolbox.h>
 #include <algorithm>
 #include <atomic>
@@ -11,6 +12,7 @@ namespace bitume {
 namespace acoustique {
 constexpr unsigned frequence=48000, taille=512;
 static_assert(frequence==Pavillons::hz);
+static_assert(frequence==Radio::hz);
 constexpr float tour=6.28318530718f;
 struct Contact {
     float gaz=0,derive=0,patinage=0,blocage=0,roulement=0,vibreurG=0,vibreurD=0;
@@ -22,9 +24,12 @@ struct Passage {
 };
 struct Consigne {
     float regime, charge, vitesse, crissement, pluie, gain;
+    float moteurs=1,effets=1;
     float frequenceGomme=880,roulement=0,vibreurG=0,vibreurD=0,choc=0;
     uint64_t numero=0;
     std::array<Passage,11> rivaux{};
+    int station=0;
+    float general=1;
 };
 inline float borner(float x){return std::clamp(x,0.f,1.f);}
 inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume=1.f,
@@ -107,7 +112,7 @@ public:
 
 struct Voix {
     float phase=0,regime=0,gauche=0,droite=0;
-    void melanger(float* stereo,unsigned n,const Passage& r){
+    void melanger(float* stereo,unsigned n,const Passage& r,float volume=1){
         if(r.regime<=0&&gauche+droite<1e-5f){regime=gauche=droite=0;return;}
         if(!regime)regime=r.regime;
         const float cible=r.regime>0?r.regime:regime;
@@ -119,13 +124,14 @@ struct Voix {
             if(phase>=tour)phase-=tour;
             // Une seule évaluation pour les ordres 3, 6 et 12.
             const float a=std::cos(phase),b=2*a*a-1;
-            const float x=.31f*a+.54f*b+.15f*(2*b*b-1);
+            const float x=volume*(.31f*a+.54f*b+.15f*(2*b*b-1));
             stereo[i*2]+=x*gauche;stereo[i*2+1]+=x*droite;
         }
     }
 };
 struct Synthese {
     Klaxons klaxons;
+    Radio radio;
     float phase=0, regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
     float air=0, souffle=0, eauG=0, eauD=0, contact=0, phaseGomme=0;
     float gomme=880,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
@@ -145,7 +151,9 @@ struct Synthese {
         if(cible.gain<=0)klaxons.melanger(stereo,n,false);
         if(cible.gain<=0&&gain<1e-6f){
             impact=gain=vibreurG=vibreurD=crissement=roulement=0; rivaux={};
-            std::fill_n(stereo,n*2,0.f);return;
+            std::fill_n(stereo,n*2,0.f);
+            radio.melanger(stereo,n,cible.station,cible.general);
+            return;
         }
         for (unsigned i=0;i<n;++i) {
             // Les paramètres de course arrivent par image. Ramper les changements pour
@@ -174,7 +182,7 @@ struct Synthese {
             if (phaseGomme>tour) phaseGomme-=tour;
             const float pneus=crissement*(.16f*std::sin(phaseGomme)+.35f*contact);
             const float vent=.74f*vitesse*vitesse, eau=.072f*pluie+.082f*roulement;
-            float commun=moteur+pneus;
+            float commun=pneus;
             if(impact>1e-5f){
                 // Attaque brève de la carrosserie, puis résonance assourdie.
                 phaseChoc+=(68+93*impact)*tour/frequence;
@@ -185,17 +193,18 @@ struct Synthese {
             phaseBord+=vitesse*85/(2.4f*frequence);
             if(phaseBord>=1)phaseBord-=1;
             const float bord=(1-4*std::abs(phaseBord-.5f))*(.16f+.28f*contact);
-            stereo[2*i]=commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD);
-            stereo[2*i+1]=commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG);
+            stereo[2*i]=moteur*cible.moteurs+cible.effets*(commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD));
+            stereo[2*i+1]=moteur*cible.moteurs+cible.effets*(commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG));
         }
         if(cible.gain>0)klaxons.melanger(stereo,n,true);
-        for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j]);
+        for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j],cible.moteurs);
         for(unsigned i=0;i<n;++i){
             gain+=(cible.gain-gain)*.002f;
             if(gain<1e-6f&&cible.gain==0){gain=0;std::fill(stereo+2*i,stereo+2*n,0.f);break;}
             stereo[2*i]=gain*std::tanh(stereo[2*i]);
             stereo[2*i+1]=gain*std::tanh(stereo[2*i+1]);
         }
+        radio.melanger(stereo,n,cible.station,cible.general);
     }
 };
 } // namespace acoustique
@@ -206,6 +215,7 @@ class Son {
     acoustique::Transmission consignes;
     std::atomic<bool> ouvert{false};
     bool audible=false;
+    int station=0;
     static void rappel(void* objet,AudioQueueRef q,AudioQueueBufferRef b) {
         auto& s=*static_cast<Son*>(objet);
         if (!s.ouvert.load()) return;
@@ -240,13 +250,22 @@ public:
         if (!erreur) {ouvert=true; erreur=AudioQueueStart(file,nullptr);}
         if (erreur) {fermer(); std::fprintf(stderr,"BITUME — sortie audio indisponible (%d)\n",int(erreur));}
     }
+    float moteurs=1,effets=1;
+    // Appels sur le fil jeu, avant emettre. Les notes et le séquenceur
+    // ne sont manipulés que par le consommateur AudioQueue.
+    void musique(bool titre,int canal=0){station=acoustique::Radio::selection(titre,canal);}
+    static constexpr const char* stationRadio(int canal){return acoustique::Radio::nom(canal);}
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr) {
         audible=actif&&volume>0;
-        consignes.publier(acoustique::ecouter(course,pluie,actif,volume,longueur,sol));
+        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol);
+        c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);
+        c.station=station;c.general=acoustique::borner(volume);
+        if(station==acoustique::Radio::titre)c.moteurs*=.4f;
+        consignes.publier(c);
     }
     bool klaxon(int timbre,float niveau=1.f,float pan=0.f){
-        return audible&&ouvert.load()&&synthese.klaxons.jouer(timbre,niveau,pan);
+        return audible&&ouvert.load()&&synthese.klaxons.jouer(timbre,niveau*effets,pan);
     }
     ~Son(){fermer();}
 };

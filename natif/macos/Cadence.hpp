@@ -5,6 +5,32 @@
 #include <cstddef>
 
 namespace bitume {
+// En Auto, le contrôleur suit uniquement les images présentées. Une chute
+// isolée n'engage aucun changement. Aucun effet ni pixel ne dépend de ce choix.
+struct CadenceAuto {
+    int ecran=0,cible=0;
+    double dernier=0,depart=0,stable=0;
+    int retard=0,total=0;
+    unsigned serie=0;
+    void regler(int hz){
+        if(hz==ecran)return;
+        ++serie;cible=ecran=hz;dernier=depart=stable=0;retard=total=0;
+    }
+    void noter(unsigned epoch,double temps){
+        if(epoch!=serie||!cible||!std::isfinite(temps)||temps<=dernier)return;
+        if(!dernier||temps-dernier>.25){
+            depart=dernier=stable=temps;retard=total=0;return;
+        }
+        if((temps-dernier)*cible>1.5){++retard;stable=temps;}
+        dernier=temps;++total;
+        if(temps-depart<1.)return;
+        int suivant=cible;
+        if(retard*10>=total)suivant=std::max(30,cible>60?60:cible/2);
+        else if(temps-stable>=20.)suivant=std::min(ecran,2*cible);
+        if(suivant!=cible){cible=suivant;++serie;stable=temps;}
+        depart=temps;retard=total=0;
+    }
+};
 // Les rappels arrivent depuis le compositeur, parfois hors ordre. Un trou se
 // retrouve dans l'intervalle de deux présentations, même si le GPU était libre.
 struct CadenceEcran {

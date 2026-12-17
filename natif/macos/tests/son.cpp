@@ -21,6 +21,17 @@ Bloc rendre(const Consigne& c,int n=15){
     for(int i=0;i<n;++i)s.rendre(b.data(),taille,c);
     return b;
 }
+void sousGroupes(){
+    Consigne c{10600,.68f,.9f,.71f,1,.15f};
+    c.rivaux[0]={9000,.32f,.11f};
+    auto tout=rendre(c);c.moteurs=0;
+    auto piste=rendre(c);c.effets=0;
+    auto silence=rendre(c);c.moteurs=1;
+    auto moteurs=rendre(c);
+    for(float x:silence)exiger(x==0,"Les deux groupes coupés doivent rendre le silence");
+    exiger(ecart(tout,piste,0)>.001f&&ecart(moteurs,tout,1)>.001f&&ecart(moteurs,piste,0)>.001f,
+           "Groupes audio indépendants");
+}
 void passages(){
     Course course;
     auto& p=course.pilotes[0];
@@ -205,5 +216,5 @@ void budget(){
 }
 }
 int main()try{
-    passages();surfaces();avertisseurs();transmission();budget();return 0;
+    sousGroupes();passages();surfaces();avertisseurs();transmission();budget();return 0;
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}
