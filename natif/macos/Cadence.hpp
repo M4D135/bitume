@@ -12,6 +12,13 @@ template<class Serie> double medianeTriee(const Serie& t){
     const auto n=t.size();
     return n ? .5*(t[(n-1)/2]+t[n/2]) : 0.;
 }
+// Garder la même échéance absolue lorsque la physique recouvre la fin
+// des commandes précédentes. Un rappel tardif peut utiliser un créneau
+// déjà libre, sans attendre davantage ni emprunter une troisième toile.
+inline double echeanceFile(double debut,double cible,long hz){
+    if(hz<1||!std::isfinite(cible)||cible<=debut)return debut;
+    return std::min(cible,debut+.75/hz);
+}
 // En Auto, le contrôleur suit uniquement les images présentées. Une chute
 // isolée n'engage aucun changement. Aucun effet ni pixel ne dépend de ce choix.
 struct CadenceAuto {

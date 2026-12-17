@@ -69,6 +69,10 @@ static void ciblesPresentation(){
     p.filePleine+=2;
     const auto c=p.soumettre(1.+5./60);
     assert(a==0&&b==1&&c==2&&p.pleine());
+    p.noterCPU(a,.9,.91,.92,.93,.94);
+    p.noterGPU(c,1.1,1.2);p.noterGPU(a,.96,.98);p.noterGPU(b,2.,1.);
+    assert(p.soumissions[c].etapes.finGPU==1.2&&p.soumissions[a].etapes.avantCommit==.94);
+    assert(p.soumissions[a].etapes.debutGPU==.96&&!p.soumissions[b].etapes.finGPU);
     assert(!p.noter(c,2.+2./60)&&!p.noter(a,2.)&&p.noter(b,2.+1./60));
     assert(p.soumissions[a].filePleine==0&&p.soumissions[b].filePleine==1&&p.soumissions[c].filePleine==3);
     assert(p.soumissions[a].cible==1.&&p.soumissions[b].cible==1.+2./60&&p.soumissions[c].cible==1.+5./60);
@@ -123,6 +127,14 @@ static void ordreAutomatique(){
 }
 
 int main(){
+    for(int hz:{30,60,120}){
+        const double debut=10., pas=1./hz;
+        const double borne=bitume::echeanceFile(debut,debut+pas,hz);
+        assert(std::abs(borne-(debut+.75*pas))<1e-10);
+        assert(bitume::echeanceFile(debut,debut+.5*pas,hz)==debut+.5*pas);
+        assert(bitume::echeanceFile(debut,debut-pas,hz)==debut);
+        assert(bitume::echeanceFile(debut,0,hz)==debut);
+    }
     bilanPresentation();
     absencesPresentation();
     ciblesPresentation();

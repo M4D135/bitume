@@ -27,6 +27,10 @@ function image(...args){
   return {empreinte:preuve.sha256_bgra,sortie,mesures};
 }
 try{
+  for(const option of ['--chronologie','--ecran-natif']){
+    assert.throws(()=>execFileSync(exe,['--capture',png,option],{stdio:'pipe'}),e=>
+      e.status===1&&String(e.stderr).includes(option+' requiert --presentation'));
+  }
   const pistes=new Set(),images=new Set();
   for(let n=1;n<=9;n++){
     const {sortie,empreinte}=image('--circuit',String(n),'--temps','6','--sec');

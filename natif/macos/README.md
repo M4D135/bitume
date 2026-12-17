@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.6
+# BITUME sur macOS 0.2.7
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -102,6 +102,7 @@ Les tests d’intégration couvrent la démo, les changements de profil en cours
 "$JEU" --circuit 1 --temps 12 --banc 240 > "$BUILD/hors-ecran.jsonl"
 "$JEU" --circuit 1 --tours 1 --banc 16000 > "$BUILD/tour.jsonl"
 "$JEU" --circuit 1 --presentation 240 > "$BUILD/presentation.jsonl"
+"$JEU" --circuit 1 --tours 1 --hz 60 --largeur 3420 --hauteur 2146 --ecran-natif --chronologie --presentation 12000 > "$BUILD/ecran.jsonl"
 ```
 
 - **Capture**. Le pilote automatique avance à pas fixes de 1/120 s jusqu’à l’instant demandé. Le PNG présente directement les pixels de la cible Metal résolue après l’interface. L’empreinte SHA-256 couvre les octets BGRA bruts de chaque ligne, sans le remplissage mémoire. Elle peut différer sur une autre puce ou version du système.
@@ -110,13 +111,25 @@ Les tests d’intégration couvrent la démo, les changements de profil en cours
 - **Présentation**. Une fenêtre sans activation exécute la simulation en temps réel avec un pilote automatique. La feuille de résultats distingue les dimensions réelles du drawable de celles de la fenêtre. La cadence est calculée depuis les dates positives de `CAMetalDrawable.presentedTime`. Vérifier les compteurs d’images soumises, présentées et absentes, ainsi que l’expiration. Une valeur nulle signale une image sans présentation et −1 un rappel manquant. Si l’écran principal est éteint ou inactif, le programme quitte avec le code 2 sans le réveiller. Le compteur en course calcule la cadence glissante sur deux secondes avec les mêmes horodatages. Le jeu et le banc suivent le même lien de rafraîchissement. Sur les écrans compatibles, `--hz 120` demande une fréquence supérieure aux 60 Hz par défaut. Seule une mesure sur écran actif renseigne la cadence affichée.
 - Les options `--largeur` et `--hauteur` fixent la définition de rendu pour ces essais. En utilisation interactive ordinaire, MetalKit suit la taille physique de la vue.
 
-Le test de reflet rend deux fois chaque vue. La première conserve la texture entière et l’ordre des arbres du tracé. La seconde dessine les ombres des arbres proches du soleil en premier et ignore les lignes que la route mouillée ne peut pas lire. Les lignes exclues sont initialisées en magenta pour révéler les erreurs. Chaque comparaison porte sur les quatre canaux de chaque pixel. Le calcul conservateur englobe les vibreurs et la voie des stands, le déplacement de la surface de l’eau, le décalage temporel, le filtrage et les bords MSAA. Si un triangle en hauteur traverse le plan proche, ou si le ruban est généré en continu, la texture reste entière.
+Pour une mesure à l’échelle 1:1, garder le bureau déverrouillé et choisir `--ecran-natif` avec `--presentation`. La fenêtre sans cadre occupe l’écran principal. Ajuster `--largeur` et `--hauteur` à la taille en pixels de sa surface AppKit. Toute discordance interrompt le test. En fenêtre réduite, la définition de calcul reste indépendante de la surface affichée. Les champs `vue_largeur` et `vue_hauteur` permettent de comparer celle-ci au drawable.
+
+L’option `--chronologie` détaille chaque soumission. Le journal sépare le temps de simulation, l’attente de la file, l’acquisition du drawable et l’encodage. La marge peut être négative si l’échéance est passée. Les champs du GPU apparaissent seulement après réception de sa notification de fin. Les durées de commandes qui se chevauchent ne s’additionnent pas. Sur circuit local, la simulation à 120 Hz avance pendant la fin des deux commandes précédentes. L’attente conserve son échéance et les ressources de rendu restent protégées par le sémaphore.
+
+Le test de reflet rend deux fois chaque vue. La première conserve la texture entière et l’ordre des arbres du tracé pour la carte d’ombres. La seconde dessine les ombres des arbres proches du soleil en premier et ignore les lignes que la route mouillée ne peut pas lire. Les lignes exclues sont initialisées en magenta pour révéler les erreurs. Chaque comparaison porte sur les quatre canaux de chaque pixel. Le calcul conservateur englobe les vibreurs et la voie des stands, le déplacement de la surface de l’eau, le décalage temporel, le filtrage et les bords MSAA. Si un triangle en hauteur traverse le plan proche, ou si le ruban est généré en continu, la texture reste entière.
 
 Pour les essais de présentation, la simulation suit l’horodatage cible du lien de rafraîchissement. Les rappels tardifs restent associés à leur numéro de commande. Le bilan distingue les images non soumises, les rappels absents et les présentations nulles. Il cesse de soumettre des images à l’arrivée, même si le nombre demandé dépassait la durée de la course.
 
 La fenêtre garde au plus deux commandes en vol. Quand les deux sont occupées, elle peut attendre une place jusqu’à la date cible du balayage, dans la limite de trois quarts de période (12,5 ms à 60 Hz). La simulation reste calée sur la date cible. Le journal enregistre celle-ci dans `cible_affichage_s` et le cumul des refus dans `file_pleine_cumul`. Le compteur `file_rattrapee` mesure les places obtenues après attente, avant l’acquisition du drawable.
 
 Les absences au début, à l’intérieur et à la fin de la série ont des compteurs distincts. L’intervalle maximal et les intervalles au-delà de 1,5 période sont calculés entre dates de présentation positives. Pour chaque intervalle long, `vblanks_manques` additionne le nombre estimé de périodes perdues, arrondi à la période la plus proche. Ces intervalles et les refus de file peuvent décrire le même retard. Une moyenne arrondie à 60 ne suffit donc pas à valider un tour sans à-coups.
+
+## Profondeur, végétation et pilote
+
+La caméra principale, les rétroviseurs et le reflet emploient une profondeur inversée en virgule flottante. Les objets éloignés se départagent près de zéro. Les reflets hybrides, la stabilisation temporelle et le contre-jour reconstruisent la distance avec la même projection. La carte solaire garde sa profondeur orthographique.
+
+Sur circuit, chaque objectif trie les lots d’arbres du premier plan au fond. Le masque solaire trie les arbres individuellement dans la direction de la lumière. Une tranche de 3 840 octets transmet les positions à Metal sans créer un tampon par vue. Les lisières mixtes de la Route sans fin conservent leurs deux atlas. Le champ du reflet exclut les lots de végétation entièrement au-dessus de la zone lue par le sol mouillé.
+
+Les rives et les brins partagent les mêmes pigments saisonniers. La [qualification de la prairie](tests/prairie.md) détaille les comparaisons avec toutes les parcelles. Les gants et les manches reçoivent à l’export une patine calculée sur la courbure réelle des plis. Après articulation, le bord du gant projette une pénombre locale sur la manche.
 
 ## Textures et sélection des circuits
 

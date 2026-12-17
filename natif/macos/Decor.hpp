@@ -111,17 +111,28 @@ struct Decor {
                 for(size_t i=0;i<objets.size();i++)sortie[i]=instance(objets[i]);
             }
             lire(abords.abris,h.abris);lire(abords.altitudes,grille);
-            auto suivant=[&](){
-                uint32_t i;
-                std::memcpy(&i,p,4);p+=4;
+            std::vector<simd_uint4> coins;
+            lire(coins,h.bandes);
+            auto position=[&](uint32_t i){
                 verifier(i<h.sommets,"Bande d’herbe hors du sol");
                 float xyz[3];
                 std::memcpy(xyz,positions+i*20ul,12);
                 return V{xyz[0],xyz[1],xyz[2]};
             };
             abords.bandes.clear();abords.bandes.reserve(h.bandes);
-            for(uint32_t i=0;i<h.bandes;++i)
-                abords.bandes.push_back({suivant(),suivant(),suivant(),suivant()});
+            abords.pigments.resize(h.bandes);
+            for(uint32_t i=0;i<h.bandes;++i){
+                auto q=coins[i];
+                abords.bandes.push_back({position(q.x),position(q.y),position(q.z),position(q.w)});
+                // Sans fichier .saisons, le décor emploie la palette du maillage toute l’année.
+                simd_uint4 tons;
+                for(int j=0;j<4;++j){
+                    uint32_t rgb;
+                    std::memcpy(&rgb,positions+q[j]*20ul+16,4);
+                    tons[j]=rgb;
+                }
+                abords.pigments[i].fill(tons);
+            }
             abords.nx=h.nx;abords.nz=h.nz;abords.x0=h.x;abords.z0=h.z;abords.pas=h.pas;
             verifier(p==static_cast<const uint8_t*>(brut.bytes)+brut.length,"Données de décor incomplètes");
             faune.charger(fs::path(nom).replace_extension(".faune"),indicesCommuns);
@@ -136,6 +147,15 @@ struct Decor {
                 uint32_t entete[2];
                 std::memcpy(entete,tons.bytes,8);
                 verifier(entete[0]==0x42545331&&entete[1]==h.sommets,"Palettes incompatibles");
+                const auto* palette=static_cast<const uint8_t*>(tons.bytes)+8;
+                for(int saison:{0,1,3}){
+                    const auto* debut=palette+pasPalette*(saison==3?2:saison);
+                    for(uint32_t i=0;i<h.bandes;++i)for(int j=0;j<4;++j){
+                        uint32_t rgb;
+                        std::memcpy(&rgb,debut+coins[i][j]*4ul,4);
+                        abords.pigments[i][saison][j]=rgb;
+                    }
+                }
                 if(gpu){
                     palettes=[gpu newBufferWithBytes:static_cast<const uint8_t*>(tons.bytes)+8
                         length:3*pasPalette options:MTLResourceStorageModeShared];

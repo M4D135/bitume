@@ -48,6 +48,14 @@ Pour un déplacement de l’œil de longueur `d`, la distance à une racine fixe
 
 Les mesures portent sur les triangles avant projection, occultation et éclairage. Elles ne quantifient ni la surface couverte en pixels ni le temps de rendu Metal. Le banc contrôle les expressions de `Piste.metal` et de `Rendu.hpp` utilisées par son calcul CPU. La validation visuelle de l’application reste distincte.
 
+## Éclairage des brins et projection CPU
+
+Le banc FERRO vérifie aussi la correspondance des quatre palettes de chaque semis avec la rive d’origine. Pour isoler le contrôle de projection et de couleur, exécuter `node natif/macos/tests/prairie-radiance.cjs "$BUILD/BITUME.app/Contents/Resources"`.
+
+Le modèle projette 234 lames d’une parcelle plane à 3 420 × 2 146, à 324 km/h, pour des champs horizontaux de 45°, 65° et 105°, par pas de 1/7 et 1/60 s. Une grille de quatre échantillons montre les pixels où le centre extrapolerait la hauteur hors de la lame. L’échantillon couvert reste dans le triangle. Les positions exactes des échantillons et le choix du centroïde sur GPU peuvent différer.
+
+Le même test vérifie les pigments saisonniers sur les deux triangles des rives. Il intègre la rampe de luminosité à partir de la hauteur émergée des brins, avec une humidité moyenne du terrain sec puis mouillé. À partir de 42 m, l’écart relatif au fond doit rester inférieur à 0,2 % dans ce modèle. Cette borne porte sur la moyenne avant textures, occultation, ombres, courbe de rendu et brouillard. Entre 3 et 42 m, un terme de lumière transmise par les pointes rejoint progressivement zéro. Une mesure de scintillement à l’écran demande une séquence rendue.
+
 ## Contrôle Metal en pleine résolution
 
 `zsh natif/macos/tests/pixels.zsh "$BUILD"` compare la scène à 3 420 × 2 146 en MSAA 4× avec les lots retenus et la même scène avec tous les lots. Une troisième image sans prairie confirme qu’elle était visible. Le test exige zéro pixel différent entre les deux premières images et un témoin sensible pour chacune des 504 poses. Il couvre les sept tracés enherbés, les deux bords, le cockpit et la poursuite, avec des déplacements jusqu’à 13 m par image, arrêt et reprise.

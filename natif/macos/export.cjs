@@ -90,16 +90,52 @@ function groupe(p) {
   }
   return 0;
 }
+// Ombre des vrais replis de la combinaison et du gant, dans leur pose de
+// repos. Aux coutures, les panneaux du même groupe partagent leur courbure
+// même si les sommets dupliqués ont des couleurs différentes.
+function patinerPilote(buffer, triangles) {
+  const peau = new Map(), lire = i => buffer.readFloatLE(i);
+  const cle = i => [lire(i+44), ...[0,4,8].map(a=>Math.round(lire(i+a)*1e5))].join('/');
+  for (const t of triangles) {
+    for (let i=t; i<t+144; i+=48) {
+      const j = i===t+96 ? t : i+48;
+      let longueur2=0, pente=0;
+      for (let a=0; a<12; a+=4) {
+        const d = lire(j+a)-lire(i+a);
+        longueur2 += d*d;
+        pente += d*(lire(j+a+12)-lire(i+a+12));
+      }
+      // Écarter les points de fil submillimétriques et les grandes calottes.
+      if (longueur2<1e-6 || longueur2>144e-6) continue;
+      const courbure = Math.max(-190,Math.min(190,pente/longueur2));
+      for (const k of [cle(i),cle(j)]) {
+        const q = peau.get(k) || {somme:0,n:0};
+        q.somme+=courbure; q.n++;
+        peau.set(k,q);
+      }
+    }
+  }
+  for (const t of triangles) for (let i=t; i<t+144; i+=48) {
+    const q = peau.get(cle(i));
+    if (!q) continue;
+    const h = q.somme/q.n;
+    const gain = 1 + (h<0 ? .43 : .19)*h/(65+Math.abs(h));
+    for (let a=i+24; a<i+36; a+=4) flottant(buffer,a,lire(a)*gain);
+  }
+}
 function exporterVoiture(nom, pieces) {
   const n = pieces.reduce((t,p)=>t + ranges[p.shape].count,0);
   assert(n && n % 3 === 0);
-  const buffer = Buffer.alloc(n*48), totaux = {};
+  const buffer = Buffer.alloc(n*48), totaux = {}, pilote = [];
   let i=0;
   // La bulle est dessinée après les opaques. Les ombres de contact se font au sol côté Metal.
   pieces.sort((a,b)=>Number(a.alpha!=null)-Number(b.alpha!=null));
   for (const p of pieces) {
     const {offset,count} = ranges[p.shape], debut = offset/4, M = V.euler(...p.r);
     const id = groupe(p);
+    if (id===10 || (groupes.get(p)||'').startsWith('main-')) {
+      for (let k=0;k<count;k+=3) pilote.push(i+k*48);
+    }
     totaux[id] = (totaux[id] || 0) + count/3;
     for (let k=debut;k<debut+count;k++) {
       const j = indices[k]*6;
@@ -121,6 +157,7 @@ function exporterVoiture(nom, pieces) {
   assert.equal(i,buffer.length);
   for (const id of nom==='cockpit' ? [1,2,5,6,10] : [1,2,3,4,8,9]) assert(totaux[id], nom+' sans groupe '+id);
   if (nom==='cockpit') {
+    patinerPilote(buffer,pilote);
     // Le premier sommet de chaque triangle est le pivot du miroir.
     // Les deux passes arrière y projettent chacune leur propre point de vue.
     const centres = [[.295,.5605,-.335],[.295,.557,.3377]];

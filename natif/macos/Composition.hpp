@@ -4,7 +4,7 @@
         V4 oeil,axe,droit,haut,projection;
         static Perspective depuis(const Vue& v){
             return {v.oeil,v.axe,v.droit,v.haut,{v.decalage.x,v.decalage.y,
-                1.f+.045f/(v.distances.z+32.f),0}};
+                .045f/(v.distances.z+32.f),0}};
         }
     };
     struct Historique {

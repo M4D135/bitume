@@ -10,7 +10,7 @@ vertex EcranMetal ecranMetal(uint i [[vertex_id]]){
 struct PerspectiveMetal {float4 oeil,axe,droit,haut,projection;};
 struct RaccordMetal {PerspectiveMetal vue,avant;float4 effets;};
 inline float profondeurVue(float z,constant PerspectiveMetal& vue){
-    return .045f/max(.00001f,vue.projection.z-z);
+    return .045f/max(.00001f,vue.projection.z+z);
 }
 inline float3 positionVue(float2 uv,float z,constant PerspectiveMetal& vue){
     float2 q=uv*float2(2,-2)+float2(-1,1)-vue.projection.xy;

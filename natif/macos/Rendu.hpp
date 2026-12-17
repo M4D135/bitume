@@ -34,6 +34,13 @@ struct Champ {
         plans={simd_normalize(a),simd_normalize(a+x),simd_normalize(a-x),
                simd_normalize(a+y),simd_normalize(a-y)};
     }
+    void limiterHaut(const Vue& v,NSUInteger y,NSUInteger hauteur){
+        // Dans projet(), w vaut la profondeur le long de l’axe, avant
+        // transformation de z. Garder deux lignes pour les arrondis.
+        if(y<=2||y>=hauteur)return;
+        float plafond=1.f-2.f*float(y-2)/float(hauteur)-v.decalage.y;
+        plans[4]=simd_normalize(plafond*v.axe.xyz-v.haut.w*v.haut.xyz);
+    }
     bool contient(V p,float rayon)const{
         for(auto n:plans)if(simd_dot(p-oeil,n)<-rayon)return false;
         return true;
@@ -85,9 +92,10 @@ struct Rendu {
 #else
     static constexpr bool refletEntier=false,ombresInitiales=false;
 #endif
-    std::vector<std::pair<float,size_t>> ordreOmbres;
+    std::vector<std::pair<float,size_t>> ordreArbres;
+    std::vector<std::pair<float,unsigned>> ordrePlantes;
     Programme herbeMiroir,routeArriere,ouvrageOmbre,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
-    Profondeur test,ecrire,toujours;
+    Profondeur test,ecrire,ecrireOmbre,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
     Texture grainMateriau;
     std::array<Texture,2> canopees{};
@@ -110,7 +118,7 @@ struct Rendu {
         if(detailRetro!=retro||detailReflets!=reflets)largeur=0;
         detailRetro=retro;detailReflets=reflets;detailPluie=pluie;
     }
-    Tampon sol,bosquet,gazon;
+    Tampon sol,bosquet,gazon,pigmentsHerbe;
     std::vector<Lot> lots;
     struct Lisiere {size_t lot,debut,nombre;bool sapins;};
     std::vector<Lisiere> lisieres;
@@ -318,7 +326,10 @@ struct Rendu {
         formes.charger(gpu,dossier/"formes.btd");
         auto z=[MTLDepthStencilDescriptor new];
         z.depthCompareFunction=MTLCompareFunctionLessEqual;
-        z.depthWriteEnabled=YES;ecrire=[gpu newDepthStencilStateWithDescriptor:z];
+        z.depthWriteEnabled=YES;ecrireOmbre=[gpu newDepthStencilStateWithDescriptor:z];
+        // Seule la carte orthographique conserve la comparaison usuelle.
+        z.depthCompareFunction=MTLCompareFunctionGreaterEqual;
+        ecrire=[gpu newDepthStencilStateWithDescriptor:z];
         z.depthWriteEnabled=NO;test=[gpu newDepthStencilStateWithDescriptor:z];
         z.depthCompareFunction=MTLCompareFunctionAlways;toujours=[gpu newDepthStencilStateWithDescriptor:z];
         ombre=cible(profondeur,3072,3072,1);
@@ -343,6 +354,7 @@ struct Rendu {
             lisieres=lisieresRoute(monde);
         }
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
+        pigmentsHerbe=charger(monde.pigments);
         lots=std::move(monde.lots);
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
         if(c.biome=="ovale")teinteArbre.w=3.f;
@@ -514,7 +526,7 @@ struct Rendu {
             auto cible=[MTLRenderPassDescriptor renderPassDescriptor];
             auto dep=cible.depthAttachment;
             dep.texture=occ?ombre:miroir?refletZ:retro?arriereZ:z;
-            dep.loadAction=MTLLoadActionClear;dep.clearDepth=1;
+            dep.loadAction=MTLLoadActionClear;dep.clearDepth=occ?1:0;
             dep.storeAction=occ?MTLStoreActionStore:MTLStoreActionDontCare;
             if(principal&&(taa||ssr||contrejour)){
                 if(echantillons==1){
@@ -540,12 +552,13 @@ struct Rendu {
             }
 #endif
             Passe enc=[cmd renderCommandEncoderWithDescriptor:cible];
+            NSUInteger debutReflet=0;
             if(miroir&&!sol&&!refletEntier){
-                auto y=limiteReflet.premiereLigne(vue,reflet.height);
+                debutReflet=limiteReflet.premiereLigne(vue,reflet.height);
 #ifdef BITUME_TEST_REFLET
-                hautIgnore=y;
+                hautIgnore=debutReflet;
 #endif
-                if(y)[enc setScissorRect:MTLScissorRect{0,y,reflet.width,reflet.height-y}];
+                if(debutReflet)[enc setScissorRect:MTLScissorRect{0,debutReflet,reflet.width,reflet.height-debutReflet}];
             }
             enc.label=occ?@"Ombres":miroir?@"Reflets":retro?@"Rétroviseur":@"Course";
             [enc setVertexBytes:&v length:sizeof(v) atIndex:0];[enc setFragmentBytes:&v length:sizeof(v) atIndex:0];
@@ -557,7 +570,7 @@ struct Rendu {
             [enc setFragmentSamplerState:repetition[anisotropie] atIndex:1];
             [enc setFragmentTexture:principal&&plan==0&&profil.glaces?gauche:bruit atIndex:4];
             [enc setFragmentTexture:principal&&plan==0&&profil.glaces?droite:bruit atIndex:5];
-            [enc setDepthStencilState:ecrire];
+            [enc setDepthStencilState:occ?ecrireOmbre:ecrire];
             [enc setFrontFacingWinding:miroir||retro?MTLWindingClockwise:MTLWindingCounterClockwise];
             Champ champ(v);Rayons rayons(v);
             auto visible=[&](V p,float rayon,float portee){
@@ -618,20 +631,46 @@ struct Rendu {
                 decor.afficher(enc,formes,visible,occ,miroir,saison,profil,v.temps.z,v.oeil.xyz,
                                v.temps.y*.5f*v.haut.w,v.temps.w,1.f-v.climat.x,occ?nil:principal?animal:animalSimple);
             }
+            // Le ciseau de la chaussée vaut aussi pour les cimes et la prairie.
+            if(debutReflet)champ.limiterHaut(v,debutReflet,reflet.height);
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                if(occ&&!ombresInitiales&&lisieres.empty()){
-                    // Les couronnes qui reçoivent le soleil en premier
-                    // occultent les plans suivants avant le test de l’alpha.
-                    ordreOmbres.clear();
+                if(occ&&lisieres.empty()&&!ombresInitiales){
+                    // Les cimes en premier, sans changer l'ordre des atlas sur route.
+                    auto arbres=static_cast<const Plante*>(bosquet.contents);
+                    ordrePlantes.clear();
+                    for(const auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,140)){
+                        for(size_t j=l.arbres;j<l.arbres+l.feuilles;j++){
+                            auto p=arbres[j].p;
+                            float d=-simd_dot(v.soleil.xyz,p.xyz+V{0,p.w*.5f,0});
+                            ordrePlantes.emplace_back(d,j);
+                        }
+                    }
+                    std::sort(ordrePlantes.begin(),ordrePlantes.end());
+                    // Metal copie chaque tranche immédiatement. Rester sous
+                    // la limite des 4 Kio sans allouer de tampon par image.
+                    constexpr size_t taille=3840/sizeof(Plante);
+                    Plante rangee[taille];
+                    for(size_t debut=0;debut<ordrePlantes.size();debut+=taille){
+                        auto n=std::min(taille,ordrePlantes.size()-debut);
+                        for(size_t k=0;k<n;k++)rangee[k]=arbres[ordrePlantes[debut+k].second];
+                        [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:n];
+                    }
+                }else if(!occ&&lisieres.empty()){
+                    // Un lot proche peut masquer les suivants avant la lecture
+                    // du feuillage. Refaire le tri pour chaque point de vue.
+                    // En cas d’égalité, l’indice départage les lots.
+                    V direction=v.axe.xyz;
+                    ordreArbres.clear();
                     for(size_t j=0;j<lots.size();j++){
                         auto& l=lots[j];
-                        if(l.feuilles&&visible(l.centre,l.rayonArbres,140))
-                            ordreOmbres.emplace_back(-simd_dot(v.soleil.xyz,l.centre),j);
+                        if(l.feuilles&&visible(l.centre,l.rayonArbres,profil.portee()))
+                            ordreArbres.emplace_back(simd_dot(direction,l.centre),j);
                     }
-                    std::sort(ordreOmbres.begin(),ordreOmbres.end());
-                    for(auto& entree:ordreOmbres){
+                    std::sort(ordreArbres.begin(),ordreArbres.end());
+                    for(auto& entree:ordreArbres){
                         const auto& l=lots[entree.second];
                         [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
                     }
@@ -655,6 +694,8 @@ struct Rendu {
             if(!occ&&gazon&&profil.densite){
                 [enc setRenderPipelineState:principal?herbe:herbeMiroir];
                 [enc setVertexBuffer:gazon offset:0 atIndex:1];
+                // La route continue emploie directement la teinte uniforme de son sol.
+                [enc setVertexBuffer:(pigmentsHerbe?pigmentsHerbe:gazon) offset:0 atIndex:2];
                 // Garder les mêmes limites de dessin quel que soit le champ.
                 // La fusion selon les voisins visibles modifiait l’arrondi de
                 // fragments MSAA à la jonction de deux lots sur Apple M5.

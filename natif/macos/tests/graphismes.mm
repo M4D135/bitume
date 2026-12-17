@@ -11,6 +11,22 @@ int main(int argc,char** argv){
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
     Jeu j(o);
     auto& r=j.rendu;
+    // Une même formule reconstruit les mètres du reflet et du filtre temporel.
+    for(float portee:{140.f,510.f,620.f}){
+        Vue v{};v.distances.z=portee;v.axe={0,0,1,0};v.haut={0,1,0,1};v.droit={1,0,0,1};
+        auto projection=Rendu::Perspective::depuis(v).projection;
+        float dernier=1.f;
+        for(float metres:{.045f,.2f,2.f,20.f,155.f,portee+32.f}){
+            float z=.045f/metres-.045f/(portee+32.f);
+            verifier(z>=0&&z<dernier,"Profondeur inversée décroissante");
+            verifier(fabsf(.045f/(projection.z+z)-metres)<.0002f,"Reconstruction en mètres");
+            dernier=z;
+        }
+        Champ champ(v);
+        champ.limiterHaut(v,400,1000);
+        verifier(champ.contient(V{0,2,10},0)&&champ.contient(V{0,3,10},1.1f)&&
+                 !champ.contient(V{0,3,10},.1f),"Cimes en bord de reflet");
+    }
     Texture cible=r.cible(format,1344,840,1);
     auto dessiner=[&](){
         @autoreleasepool{

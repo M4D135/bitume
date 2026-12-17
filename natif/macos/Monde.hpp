@@ -75,6 +75,7 @@ struct Monde {
     std::vector<Sol> sol;
     std::vector<Plante> arbres;
     std::vector<Semis> prairie;
+    std::vector<PigmentsHerbe> pigments;
     std::vector<Lot> lots;
     V gazon,feuillage;
     float densite=1;
@@ -278,7 +279,9 @@ struct Monde {
         // Sur les circuits FERRO les bords incluent les bretelles et les
         // vibreurs véritables. Une bande utilise les quatre sommets du sol.
         if(site&&!sable&&!neige){
-            for(const auto& rive:site->bandes){
+            verifier(site->pigments.size()==site->bandes.size(),"Palettes des rives incomplètes");
+            for(size_t i=0;i<site->bandes.size();++i){
+                const auto& rive=site->bandes[i];
                 V a=rive.a,b=rive.b,c=rive.c,d=rive.d;
                 V centre=(a+b+c+d)*.25f;
                 float longueur=.5f*(simd_distance(a,d)+simd_distance(b,c));
@@ -292,6 +295,7 @@ struct Monde {
                 V da=(b-a)/4.3f,db=(c-d)/4.3f;
                 for(int q=0;q<nb;q++){
                     float u=q/float(nb);
+                    pigments.push_back(site->pigments[i]);
                     // q et nb retrouvent la diagonale du maillage dans herbe.
                     prairie.push_back({vec(a+u*(d-a),0),vec(da+u*(db-da),float(q)),
                                        vec((d-a)/float(nb),float(nb)),vec((db-da)/float(nb),0)});

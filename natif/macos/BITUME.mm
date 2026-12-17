@@ -29,7 +29,7 @@ struct Options {
     float pluie=1,instant=0;
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
-    bool hzImpose=false;
+    bool hzImpose=false,chronologie=false,ecranNatif=false;
     Page page=Accueil;
     bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
@@ -56,6 +56,8 @@ struct Options {
                 debit=option=="--debit";images=std::stoi(valeur());
             }
             else if(option=="--presentation"){presentation=std::stoi(valeur());muet=true;}
+            else if(option=="--chronologie")chronologie=true;
+            else if(option=="--ecran-natif")ecranNatif=true;
             else if(option=="--ressources")ressources=valeur();
             else if(option=="--capture")capture=valeur();
             else if(option=="--poursuite")plan=1;
@@ -83,6 +85,8 @@ struct Options {
             else if(option.starts_with("-psn_"))continue;
             else throw std::invalid_argument("Option inconnue "+option);
         }
+        verifier(!ecranNatif||presentation>0,"--ecran-natif requiert --presentation");
+        verifier(!chronologie||presentation>0,"--chronologie requiert --presentation");
         verifier(hz==30||hz==60||hz==120,"Fréquence attendue de 30, 60 ou 120 Hz");
         verifier(profil>=-1&&profil<=4&&aa>=-1&&aa<=3&&reflets>=-1&&reflets<=2&&
                  definition>=-1&&definition<=4&&optimisations>=-1&&optimisations<=3,"Option d’image invalide");
@@ -265,11 +269,15 @@ using namespace bitume;
     limite=dispatch_semaphore_create(2);
     auto r=NSScreen.mainScreen.visibleFrame;
     NSRect rect=NSMakeRect(0,0,std::min(1440.,r.size.width*.88),std::min(900.,r.size.height*.86));
-    if(options->presentation||test){
+    if(options->ecranNatif){
+        rect=NSScreen.mainScreen.frame;
+    }else if(options->presentation||test){
         auto largeur=std::min(r.size.width*.47,790.);
         rect=NSMakeRect(NSMaxX(r)-largeur-12,NSMinY(r)+12,largeur,largeur*options->hauteur/options->largeur);
     }
-    fenetre=[[NSWindow alloc]initWithContentRect:rect styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable|NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO];
+    NSWindowStyleMask style=options->ecranNatif?NSWindowStyleMaskBorderless:
+        (NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable|NSWindowStyleMaskResizable);
+    fenetre=[[NSWindow alloc]initWithContentRect:rect styleMask:style backing:NSBackingStoreBuffered defer:NO];
     fenetre.title=@"BITUME";fenetre.releasedWhenClosed=NO;fenetre.delegate=self;
     if(options->presentation||test){
         fenetre.collectionBehavior=NSWindowCollectionBehaviorMoveToActiveSpace|NSWindowCollectionBehaviorFullScreenAuxiliary|NSWindowCollectionBehaviorTransient;
@@ -292,6 +300,16 @@ using namespace bitume;
         // Mesurer à la fréquence effectivement demandée au lien de la vue,
         // après plafonnement par l'écran, sans déduire la cible du débit.
         pres=std::make_unique<Presentation>(options->presentation,int(vue.preferredFramesPerSecond));
+        pres->chronologie=options->chronologie;
+        // La mesure 1:1 refuse toute mise à l’échelle de la surface par AppKit.
+        // La fenêtre réduite reste disponible pour les mesures comparatives.
+        if(options->ecranNatif){
+            auto pixels=[vue convertRectToBacking:vue.bounds].size;
+            if(pixels.width!=options->largeur||pixels.height!=options->hauteur){
+                fprintf(stderr,"Écran de %.0f × %.0f pixels. Vérifier --largeur et --hauteur.\n",pixels.width,pixels.height);
+                std::exit(2);
+            }
+        }
         vue.autoResizeDrawable=NO;
         vue.drawableSize=NSMakeSize(options->largeur,options->hauteur);
         printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
@@ -367,35 +385,46 @@ using namespace bitume;
                jeu->course.participants==hud.participants&&jeu->course.tours==hud.tours&&
                view.drawableSize.width==hud.W&&view.drawableSize.height==hud.H)return;
         }
-        // Deux commandes en vol au maximum. Une fin de commande peut
-        // arriver juste après le balayage. Récupérer alors le créneau
-        // sans emprunter une troisième toile ni changer l’horloge de jeu.
+        // La physique sur CPU peut avancer pendant les deux commandes GPU
+        // précédentes. Les toiles, les textures et l’encodage restent protégés.
+        const double debut=CACurrentMediaTime();
+        const double echeance=echeanceFile(debut,cibleAffichage,view.preferredFramesPerSecond);
+        const bool anticipe=pres||(!test&&cibleAffichage>0&&jeu->phase==Phase::Piste&&
+                                     !jeu->sansFin&&!jeu->physique.salon.course);
+        if(anticipe)jeu->miseAJour(bool(pres),cibleAffichage);
+        if(pres&&jeu->course.fini){
+            // Le classement immobile ne fait pas partie du tour mesuré.
+            // Seules les commandes déjà soumises peuvent encore se présenter.
+            if(pres->finirCourse()){pres->bilan(false);[NSApp terminate:nil];}
+            return;
+        }
+        const bool mesurer=pres&&pres->chronologie;
+        const double avantFile=mesurer?CACurrentMediaTime():0.;
         if(dispatch_semaphore_wait(limite,DISPATCH_TIME_NOW)){
-            double delai=cibleAffichage>0?std::min(.75/std::max(1L,view.preferredFramesPerSecond),
-                                                 cibleAffichage-CACurrentMediaTime()):0.;
+            double delai=echeance-CACurrentMediaTime();
             if(delai<=0||dispatch_semaphore_wait(limite,dispatch_time(DISPATCH_TIME_NOW,int64_t(delai*NSEC_PER_SEC)))){
                 if(pres)++pres->filePleine;
                 return;
             }
             if(pres)++pres->fileRattrapee;
         }
+        const double avantDrawable=mesurer?CACurrentMediaTime():0.;
         auto sortie=view.currentDrawable;
+        const double apresDrawable=mesurer?CACurrentMediaTime():0.;
         if(!sortie){
             if(pres)++pres->sansDrawable;
             dispatch_semaphore_signal(limite);return;
         }
         repeindre=false;
-        jeu->miseAJour(bool(pres),cibleAffichage);
-        if(pres&&jeu->course.fini){
-            // Le classement immobile ne fait pas partie du tour mesuré.
-            // Seules les commandes déjà soumises peuvent encore se présenter.
-            dispatch_semaphore_signal(limite);
-            if(pres->finirCourse()){pres->bilan(false);[NSApp terminate:nil];}
-            return;
-        }
+        if(!anticipe)jeu->miseAJour(false,cibleAffichage);
+        const size_t indice=pres?pres->soumettre(cibleAffichage):0;
         if(pres){
-            ++nombre; const auto indice=pres->soumettre(cibleAffichage);
-            if(indice==0)printf("{\"drawable_largeur\":%lu,\"drawable_hauteur\":%lu}\n",sortie.texture.width,sortie.texture.height);
+            ++nombre;
+            if(indice==0){
+                auto pixels=[view convertRectToBacking:view.bounds].size;
+                printf("{\"drawable_largeur\":%lu,\"drawable_hauteur\":%lu,\"vue_largeur\":%.0f,\"vue_hauteur\":%.0f,\"ecran_natif\":%s}\n",
+                       sortie.texture.width,sortie.texture.height,pixels.width,pixels.height,options->ecranNatif?"true":"false");
+            }
             if(indice==0)fflush(stdout);
             [sortie addPresentedHandler:^(id<MTLDrawable> drawable){
                 const double t=drawable.presentedTime;
@@ -427,8 +456,16 @@ using namespace bitume;
         [cmd addCompletedHandler:^(id<MTLCommandBuffer> b){
             if(b.error)NSLog(@"Erreur de rendu %@",b.error);
             dispatch_semaphore_signal(s);
+            if(mesurer){
+                const double premier=b.GPUStartTime,dernier=b.GPUEndTime;
+                dispatch_async(dispatch_get_main_queue(),^{
+                    self->pres->noterGPU(indice,premier,dernier);
+                });
+            }
         }];
-        [cmd presentDrawable:sortie];[cmd commit];
+        [cmd presentDrawable:sortie];
+        if(mesurer)pres->noterCPU(indice,debut,avantFile,avantDrawable,apresDrawable,CACurrentMediaTime());
+        [cmd commit];
         if(test){
             ++nombre;
             if(nombre==1){

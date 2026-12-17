@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 17 décembre 2026 · BITUME Metal 0.2.7 sur macOS
+
+- [Commandes et mesures](natif/macos/README.md). La simulation locale avance avant l’attente de la file Metal. Deux commandes restent autorisées en vol. Pour mesurer la présentation, lancer le tour avec `--ecran-natif --chronologie` et garder la session ouverte. Les 60 i/s constants sous la pluie à douze restent à vérifier à l’écran.
+- Profondeur inversée, tri des lots d’arbres pour chaque objectif et des arbres individuels vers le soleil. Sur M5 à 3 420 × 2 146 en Max, pluie, MSAA 4× et reflets hybrides, le tri des lots et la limite du reflet économisent environ 3 ms par commande dans la sonde GPU à 155–157 s. Le gain varie selon le virage. La toile et le cuir reprennent les plis du maillage et l’ombre du poignet suit le braquage.
+- [Prairie](natif/macos/tests/prairie.md). Interpolation sur la partie couverte des lames, palettes du sol et lumière transmise par les pointes. Aucun écart sur les 504 premières vues et un seul pixel différent sur les 588 vues extrêmes. Les 1 092 témoins sans herbe sont sensibles. Sur le Grand Huit, à 6,714 m, le pixel (1205, 1355) varie d’un niveau sur un canal dans 16 des 32 paires de dessins identiques et dans 13 des 32 paires avec toutes les parcelles. Le second passage sur les 588 vues n’a relevé aucun écart. Le seuil strict reste à zéro. Les 504 comparaisons de la carte d’ombres et du reflet passent sans écart.
+- Sur 992 rendus appariés à 324 km/h avec les deux shaders de prairie, sur deux circuits sous la pluie, le 95ᵉ percentile des variations locales maximales de contraste baisse de 68 % au pas de 1/60 s. Une partie du gain vient du raccord de teinte. Le contrôle ne garantit pas la disparition de tout scintillement. Le Web reste en 0.2.526.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.6 sur macOS
 
 - [Commandes et mesures](natif/macos/README.md). Transfert des atlas statiques vers le stockage privé Metal. Sur M5, douze instants du tour sous la pluie à douze en Max 3 420 × 2 146 et MSAA 4× donnent les mêmes empreintes BGRA avec les deux stockages. Sur les 84 paires de commandes GPU mesurées à 155, 156 et 157 s, l’écart médian est de −0,984 ms. Le temps par image reste proche du budget de 16,67 ms avant la présentation.

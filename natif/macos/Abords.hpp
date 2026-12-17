@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <simd/simd.h>
 #include <vector>
@@ -9,8 +10,12 @@ struct Abri {
     float debut,fin,demiLargeur,galerie;
 };
 struct BandeHerbe {simd_float3 a,b,c,d;};
+// Quatre saisons, chacune avec les quatre pigments FERRO du quadrilatère ABCD.
+using PigmentsHerbe=std::array<simd_uint4,4>;
+static_assert(sizeof(PigmentsHerbe)==64);
 struct Abords {
     std::vector<BandeHerbe> bandes;
+    std::vector<PigmentsHerbe> pigments;
     std::vector<Abri> abris;
     std::vector<float> altitudes;
     int nx=0,nz=0;

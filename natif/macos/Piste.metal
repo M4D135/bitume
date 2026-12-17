@@ -46,7 +46,9 @@ inline float4 projet(float3 p,constant Vue& v){
     float3 q=p-v.oeil.xyz;
     float z=dot(v.axe.xyz,q);
     float2 xy=float2(dot(v.droit.xyz,q)*v.droit.w,dot(v.haut.xyz,q)*v.haut.w);
-    return float4(xy+v.decalage.xy*z,z*(1.f+.045f/(v.distances.z+32.f))-.045f,z);
+    // Profondeur inversée en 32 bits flottants. Les arbres lointains
+    // se départagent près de zéro sans soustraire deux valeurs proches de 1.
+    return float4(xy+v.decalage.xy*z,.045f-z*(.045f/(v.distances.z+32.f)),z);
 }
 inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f){
     if(v.effets.x<.5f)return 1.f;
@@ -97,7 +99,7 @@ inline float3 diffus(constant Vue& v){
     return mix(float3(.028,.039,.078),mix(float3(.29,.335,.415),float3(.232,.259,.29),v.temps.w),v.climat.x);
 }
 vertex float4 fond(uint id [[vertex_id]]){
-    return float4(float2((id<<1u)&2u,id&2u)*2.f-1.f,1,1);
+    return float4(float2((id<<1u)&2u,id&2u)*2.f-1.f,0,1);
 }
 fragment half4 ciel(float4 pos [[position]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]]){
     float2 ndc=pos.xy/v.temps.xy*float2(2,-2)+float2(-1,1)-v.decalage.xy;
@@ -413,23 +415,47 @@ fragment half4 feuilles(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
 inline uint entier(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
 inline float alea(uint x){return float(entier(x)>>8u)/16777216.f;}
 struct Semis {float4 p,d,a,db;};
+// Une lame très mince peut couvrir un seul échantillon MSAA. Au centre
+// du pixel, hors de la lame, la hauteur et la position seraient extrapolées.
+struct Lame {
+    float4 pos [[position]];
+    float3 p [[centroid_perspective]];
+    float2 uv [[centroid_perspective]];
+    half3 pigment [[flat]];
+};
+inline float3 pigmentRive(uint4 coins,float s,float z){
+    // Même diagonale AC et même décodage quadratique que dans environnement.
+    float4 poids=float4(1.f-max(s,z),max(z-s,0.f),min(s,z),max(s-z,0.f));
+    float4 r=float4(coins&255u),g=float4((coins>>8u)&255u),b=float4((coins>>16u)&255u);
+    return float3(dot(poids,r*r),dot(poids,g*g),dot(poids,b*b))*(1.f/65025.f);
+}
 // [[instance_id]] contient baseInstance, adresse absolue du semis dans le circuit.
 // La base se referme à 145 m. La pointe et la racine restent fixes.
-vertex Trace herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],device const Semis* donnees [[buffer(1)]]){
+vertex Lame herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                  device const Semis* donnees [[buffer(1)]],device const uint4* pigments [[buffer(2)]]){
     // Sous-ensemble fixe des 234 lames de chaque semis. Aucune sélection par
     // distance, vitesse ou image. Les lots et leurs identifiants restent entiers.
-    if(v.ambiance.x<4.f&&id/3u>=uint(v.ambiance.x*58.5f))return {float4(2,2,2,1),0,0,0,0};
+    if(v.ambiance.x<4.f&&id/3u>=uint(v.ambiance.x*58.5f))return {float4(2,2,2,1),0,0,0};
     Semis t=donnees[inst];
+    uint local=inst;
     // En route continue, le décalage ramène la fenêtre à son origine absolue.
     inst+=uint(t.db.w);
     uint j=id/3u+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);
     float3 d=t.d.xyz+u*t.db.xyz;
     float3 p=t.p.xyz+d*(t.p.w+z*4.3f)+u*t.a.xyz;
+    float3 pigment=v.gazon.xyz;
     // Le sol FERRO est fait de deux triangles ABC et ACD. Suivre la
     // diagonale AC, au lieu de tendre une surface bilinéaire sur le talus.
     if(t.a.w>0.f){
         float s=(t.d.w+u)/t.a.w;
         p+=t.db.xyz*((4.3f*t.a.w)*(min(s,z)-s*z));
+    }
+    if(t.a.w>0.f){
+        // Dans le reflet de la chaussée, Decor emploie la couleur native.
+        uint saison=v.oeil.w==2.f?2u:uint(v.climat.z);
+        pigment=pigmentRive(pigments[local*4u+saison],(t.d.w+u)/t.a.w,z);
+        // Moyenne de la nappe d’humidité du sol, sans lecture de texture par brin.
+        pigment*=1.f-.35f*.79f*v.temps.w*v.gazon.w*(1.f-smoothstep(.48f,.78f,pigment.b));
     }
     float facteur=1.f-smoothstep(42.f,145.f,distance(v.oeil.xyz,p));
     // Seule la largeur suit le fondu. Sinon l'aire varie comme son carré et
@@ -439,11 +465,21 @@ vertex Trace herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue&
     bool sommet=id%3==2;
     p+=sommet?(float3(0,h,0)+b*.42f*h):b*(id%3==0?.034f:-.034f)*facteur;
     p.y-=.019f;
-    return {projet(p,v),p,d,float2(sommet?1.f:0.f,r),0};
+    return {projet(p,v),p,float2(sommet?1.f:0.f,r),half3(pigment)};
 }
-fragment half4 brin(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
-    float d=distance(f.p,v.oeil.xyz),e=eclat(f.p,v,ombres,.0008f);
-    float3 c=v.gazon.xyz*(.23f+f.uv.x+.46f*f.uv.y)*(diffus(v)+source(v)*(.41f*e));
+fragment half4 brin(Lame f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
+    float d=distance(f.p,v.oeil.xyz),e=eclat(f.p,v,ombres,.00076f);
+    // Le tiers inférieur pèse davantage dans le triangle. Après enfouissement
+    // de 19 mm, cette rampe conserve en moyenne la radiance du sol sous les brins.
+    float fibre=.30f+saturate(f.uv.x)+.46f*f.uv.y;
+    float3 c=float3(f.pigment)*fibre*(diffus(v)+source(v)*(saturate(v.soleil.y)*e));
+    // Les pointes laissent passer davantage de lumière que les bases.
+    // L’effet culmine sur les fibres vues à contre-jour et se confond
+    // progressivement avec le sol avant la réduction de largeur à 42 m.
+    float pointe=saturate(f.uv.x);
+    float incidence=saturate(dot(f.p-v.oeil.xyz,v.soleil.xyz)/max(.001f,d));
+    float blond=(.18f+.53f*pointe)*(.55f+.55f*f.uv.y)*(1.f-smoothstep(3.f,42.f,d));
+    c+=v.gazon.xyz*blond*(.47f*diffus(v)+(.25f+.42f*puissance4(incidence))*e*source(v));
     return half4(half3(voile(film(c),d,v)),1);
 }
 inline float3 tourner(float3 p,float3 axe,float angle){
@@ -467,7 +503,8 @@ inline float3 monde(float3 p,constant Objet& o){return o.a.xyz*p.x+o.h.xyz*p.y+o
 // Coordonnées matière dans la pose de repos, avant rotation du volant,
 // des gants et des manches. Pas de perte de précision liée au tour de piste.
 struct Carrosserie {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;float3 repos;};
-inline void articuler(thread float3& p,thread float3& n,int g,constant Objet& o){
+// Le facteur renvoyé est l'ombre du revers sur le tissu du poignet.
+inline float articuler(thread float3& p,thread float3& n,int g,constant Objet& o){
     if(g>=1&&g<=6||g==10){
         float3 centre,axe;
         float angle;
@@ -482,14 +519,25 @@ inline void articuler(thread float3& p,thread float3& n,int g,constant Objet& o)
             centre=float3(.308,.513,0);
             axe=normalize(float3(-.9605,.2783,0));angle=-1.60f*o.pilote.z;
         }
-        if(g==10&&angle!=0.f){
+        if(g==10){
             // Pivots anatomiques de poste/gants.js, différents sur chaque main.
             float cote=sign(p.z);
             float3 repos=cote<0?float3(.16909001f,.46249518f,-.14489043f)
                                 :float3(.16904799f,.46436655f,.13606098f);
-            float3 poignet=centre+tourner(repos-centre,axe,angle);
-            float3x3 m=avantBras(poignet,cote)*transpose(avantBras(repos,cote));
-            p=poignet+m*(p-repos);n=m*n;
+            float3 poignet=repos;
+            if(angle!=0.f){
+                poignet=centre+tourner(repos-centre,axe,angle);
+                float3x3 m=avantBras(poignet,cote)*transpose(avantBras(repos,cote));
+                p=poignet+m*(p-repos);n=m*n;
+            }
+            // Le plan de la doublure tourne avec le gant, tandis que le coude
+            // entraîne la manche. Fondu sur les deux derniers cm de toile.
+            float3 sortie=tourner(float3(-.812f,-.583f,.033f*cote),axe,angle);
+            float3 q=p-poignet;
+            // À fond de braquage, le plan frôle l'avant-bras. Limiter la
+            // pénombre au voisinage du poignet, entre 4 et 7 cm du pivot.
+            float dehors=smoothstep(.0016f,.0049f,dot(q,q));
+            return mix(.36f+.64f*smoothstep(.001f,.021f,dot(q,sortie)),1.f,dehors);
         }else{
             p=tourner(p-centre,axe,angle);n=tourner(n,axe,angle);
             if(g<=2){
@@ -498,6 +546,7 @@ inline void articuler(thread float3& p,thread float3& n,int g,constant Objet& o)
             p+=centre;
         }
     }
+    return 1.f;
 }
 vertex float4 silhouette(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                          device const float4* points [[buffer(1)]],constant Objet& o [[buffer(2)]]){
@@ -511,7 +560,7 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     Sommet s=donnees[id];
     float3 p=s.p,n=s.n;
     int g=int(s.g);
-    articuler(p,n,g,o);
+    float contact=articuler(p,n,g,o);
     float3 pos=o.p.xyz+monde(p,o);
     float4 couleur=s.rgba;
     if(g==8&&o.livree.w>0.f)couleur.rgb=o.livree.rgb;
@@ -523,7 +572,15 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
         float2 uv=.5f+float2(dot(p-c,h)/.093f,-dot(p-c,haut)/.056f);
         return {projet(pos,v),pos,monde(n,o),uv,float4(0,0,0,-k-2.f),s.p};
     }
-    return {projet(pos,v),pos,monde(n,o),float2(s.mat,p.y),couleur,s.p};
+    // Le volant et les mains partagent le groupe 5 et la matière 28,25.
+    // Les trois patines de la jante restent sous 0,15 de rouge linéaire.
+    bool doublure=g==5&&s.mat==29.125f;
+    bool gant=g==5&&s.mat==28.25f&&couleur.r>.19f;
+    if(g==10)couleur.rgb*=contact;
+    if(doublure)couleur.rgb*=float3(2.15f,2.50f,3.04f);
+    // Le signe distingue la tenue sans ajouter d'interpolant par pixel.
+    float mat=(gant||doublure||g==10)?-s.mat:s.mat;
+    return {projet(pos,v),pos,monde(n,o),float2(mat,p.y),couleur,s.p};
 }
 // Recettes de FRender.materialLibrary, une ligne par entier et une colonne
 // par huitième. La valeur est la clé persistante de textures.js. Zéro indique
@@ -564,7 +621,8 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     float3 delta=v.oeil.xyz-f.p;float d=length(delta);
     float3 vue=delta/max(d,.01f);
     // Restaurer les identifiants discrets après interpolation perspective.
-    float k=round(f.uv.x*16.f)*.0625f,w=v.temps.w;
+    bool tenue=f.uv.x<0.f;
+    float k=round(abs(f.uv.x)*16.f)*.0625f,w=v.temps.w;
     float3 base=f.teinte.rgb;
     bool vernis=k>=15.8f&&k<17.3f,chrome=(k>=1.f&&k<2.f)||k==17.375f;
     bool gomme=k==7.25f||k==7.f,cuir=k>=28.f,bulle=f.teinte.w<.5f&&k==0.f;
@@ -607,9 +665,12 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     float3 bitangent=cross(n,tangent);
     float2 bosselage=(grain.xy-.5f)+(relief.xy-.5f)*.24f;
     if(bande&&o.p.w<.5f)bosselage+=(relief.yz-.5f)*.41f;
-    if(cuir){
-        // Les petits plis s'organisent en travers de la manche. Leur creux
-        // absorbe la lumière et leur lèvre infléchit le reflet du cuir.
+    if(tenue){
+        // Les plis sont déjà modelés et ombrés à l'export. Le grain garde
+        // le cuir mat dans les pores et laisse briller les zones polies.
+        base*=.721f+.32f*grain.w+.15f*relief.w;
+        bosselage*=k==28.25f?1.12f:.73f;
+    }else if(cuir){
         float pli=sin(uv.y*213.f+sin(uv.x*90.f)*2.1f+1.12f*relief.b);
         float creux=puissance5(saturate(pli))*proche;
         bosselage.y+=.57f*creux;
@@ -715,6 +776,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         if(k>=29.f){
             float2 trame=float2(uv.x+.31f*uv.y,uv.y-.31f*uv.x)*658.f;
             float2 gain=1.f-smoothstep(.26f,.50f,fwidth(trame));
+            if(tenue)trame+=.32f*(relief.xy-.5f);
             fil+=.087f*dot(gain,cos(trame*6.2831853f));
         }
         float eclairage=.39f+.76f*saturate(dot(n,o.h.xyz)*.74f+.46f);
@@ -728,9 +790,14 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
             float crete=puissance4(saturate(.31f+.69f*r.y));
             float lustre=(.075f+.925f*lin)*(.17f+.83f*haut)*(.21f+.79f*fil);
             float satin=.129f*crete+.35f*puissance4(l)*(.24f+.76f*e)+.085f*bord;
+            if(tenue){
+                // Éclat chaud sur le sommet des phalanges, atténué dans
+                // les creux du cuir et sous la jante.
+                satin+=.25f*puissance4(crete)+.36f*puissance8(l)*e;
+            }
             c+=jour*satin*lustre*contact*v.climat.x;
         }
-        if(k>=29.f){
+        if(k>=29.f&&!tenue){
             float revers=1.f-smoothstep(.138f,.167f,t.x);
             c*=1.f-.61f*exp2(-abs(t.x-.161f)*138.f)*revers;
         }

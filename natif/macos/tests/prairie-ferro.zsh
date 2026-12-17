@@ -8,3 +8,4 @@ cd "${0:A:h:h}"
 xcrun clang++ -O3 -Wall -Wextra -Werror -std=c++20 -I. -fobjc-arc -DBITUME_PRAIRIE_FERRO \
   -x objective-c++ tests/prairie-native.cpp -framework Foundation -o "$build/prairie-ferro"
 "$build/prairie-ferro" "$ressources" .
+node tests/prairie-radiance.cjs "$ressources" >&2

@@ -10,6 +10,7 @@
 #include <iterator>
 #include <limits>
 #include <cctype>
+#include <cstring>
 
 using namespace bitume;
 namespace {
@@ -97,13 +98,18 @@ struct Audit {
     size_t rivesFerro(const Abords& site)const{
         size_t attendu=0;
         float erreur=0;
-        for(const auto& [a,b,c,d]:site.bandes){
+        verifier(site.bandes.size()==site.pigments.size(),"Rive sans pigments");
+        verifier(m.pigments.size()==m.prairie.size(),"Décalage des pigments et des semis");
+        for(size_t i=0;i<site.bandes.size();++i){
+            const auto& [a,b,c,d]=site.bandes[i];
             const float longueur=(simd_distance(a,d)+simd_distance(b,c))*.5f;
             const float largeur=(simd_distance(a,b)+simd_distance(d,c))*.5f;
             if(largeur<.05f||longueur<.05f)continue;
             const int nb=std::max(1,int(ceilf(longueur*1.35f)));
             for(int q=0;q<nb;q++,attendu++){
                 verifier(attendu<m.prairie.size(),"Semis FERRO absent");
+                verifier(std::memcmp(&m.pigments[attendu],&site.pigments[i],sizeof(PigmentsHerbe))==0,
+                         "Mauvaise palette de la rive");
                 const auto& semis=m.prairie[attendu];
                 verifier(semis.d.w==q&&semis.a.w==nb&&semis.db.w==0,"Rang du semis incorrect");
                 for(unsigned lame=0;lame<lames;lame++){

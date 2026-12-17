@@ -7,9 +7,15 @@ namespace bitume {
 // Les rappels CAMetalDrawable sont traités sur la file principale.
 // Seules les commandes soumises peuvent manquer de rappel à l'expiration.
 struct Presentation {
+    bool chronologie=false;
+    struct Etapes {
+        double debut=0,avantFile=0,avantDrawable=0,apresDrawable=0,avantCommit=0;
+        double debutGPU=0,finGPU=0;
+    };
     struct Soumission {
         double cible;
         size_t filePleine;
+        Etapes etapes{};
     };
     std::vector<double> temps;
     std::vector<Soumission> soumissions;
@@ -24,6 +30,16 @@ struct Presentation {
         // plusieurs balayages plus tard, après d'autres refus de la file.
         soumissions[soumises]={std::isfinite(cible)&&cible>0?cible:0.,filePleine};
         return soumises++;
+    }
+    void noterCPU(size_t indice,double debut,double file,double drawable,double encode,double commit){
+        if(indice<soumises)soumissions[indice].etapes={debut,file,drawable,encode,commit};
+    }
+    void noterGPU(size_t indice,double debut,double fin){
+        // Rappel rapporté sur la file principale. À l'expiration ou sur la
+        // dernière image, un rappel peut encore manquer. Omettre ses mesures.
+        if(indice>=soumises||!std::isfinite(debut)||!std::isfinite(fin)||debut<=0||fin<debut)return;
+        auto& e=soumissions[indice].etapes;
+        e.debutGPU=debut;e.finGPU=fin;
     }
     bool finirCourse(){
         arrivee=true;
@@ -82,9 +98,22 @@ struct Presentation {
     }
     void bilan(bool expiration)const{
         const auto m=mesures();
-        for(size_t i=0;i<soumises;i++)
-            printf("{\"image\":%zu,\"presented_time_s\":%.9f,\"cible_affichage_s\":%.9f,\"file_pleine_cumul\":%zu}\n",
-                   i+1,temps[i],soumissions[i].cible,soumissions[i].filePleine);
+        for(size_t i=0;i<soumises;i++){
+            const auto& s=soumissions[i];
+            printf("{\"image\":%zu,\"presented_time_s\":%.9f,\"cible_affichage_s\":%.9f,\"file_pleine_cumul\":%zu",
+                   i+1,temps[i],s.cible,s.filePleine);
+            if(chronologie){
+                const auto& e=s.etapes;
+                printf(",\"rappel_ms\":%.4f,\"simulation_ms\":%.4f,\"attente_file_ms\":%.4f,\"drawable_ms\":%.4f,"
+                       "\"encodage_ms\":%.4f,\"marge_cible_ms\":%.4f",
+                       (s.cible-e.debut)*1000,(e.avantFile-e.debut)*1000,(e.avantDrawable-e.avantFile)*1000,
+                       (e.apresDrawable-e.avantDrawable)*1000,(e.avantCommit-e.apresDrawable)*1000,(s.cible-e.avantCommit)*1000);
+                if(e.debutGPU>0)
+                    printf(",\"attente_gpu_ms\":%.4f,\"gpu_ms\":%.4f,\"fin_gpu_s\":%.9f",
+                           (e.debutGPU-e.avantCommit)*1000,(e.finGPU-e.debutGPU)*1000,e.finGPU);
+            }
+            puts("}");
+        }
         printf("{\"demandes\":%zu,\"soumises\":%zu,\"presentees\":%zu,\"absentes\":%zu,"
                "\"non_soumises\":%zu,\"sans_rappel\":%zu,\"sans_presentation\":%zu,"
                "\"file_pleine\":%zu,\"file_rattrapee\":%zu,\"sans_drawable\":%zu,\"expiration\":%s,\"arrivee\":%s,"
