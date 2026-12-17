@@ -1,5 +1,12 @@
 # BITUME — grande liste des demandes de David
 
+## 17 décembre 2026 · BITUME 0.2.526 en ligne et macOS Metal 0.1.0
+
+- [Production et mesures](rapports/bitume-0.2.526/PRODUCTION.json) du jeu web `609dae126181`, [qualification GitHub](https://github.com/M4D135/bitume/actions/runs/50010323974) puis [contrôle de main](https://github.com/M4D135/bitume/actions/runs/50012752077). WebGPU Max sous déluge à douze sur M5 en 3 420 × 2 146 avec MSAA 4×, 15,07 et 15,20 i/s lors des deux passages isolés.
+- [Prairie WebGPU](rapports/bitume-0.2.526/prairie/comparaison.json) sur les mêmes 151 poses. Les apparitions nettes passent de 59 à 0, les hausses de largeur supérieures à 20 points de 540 402 à 0. Le [protocole](../../tools/qualification/prairie/README.md) inclut 324 km/h à 7 i/s, le freinage et la reprise.
+- [Application Metal](../../natif/macos/README.md) `78258a7941ad` pour Apple Silicon. Course à douze et chrono sur neuf tracés. [Prairie native](../../natif/macos/tests/prairie.md) sans omission ni saut de plus de 20 points sur les sept tracés concernés. Contrôles de géométrie avant projection.
+- [Tour complet des Longues Ombres](rapports/bitume-0.2.526/metal/tour.jsonl.gz) sous la pluie en cockpit avec les onze adversaires. Débit hors écran de 96,10 i/s, 95 % des temps de calcul inférieurs ou égaux à 11,55 ms, 41 dépassements de 16,67 ms sur 14 528 images. Écran en veille. La cadence affichée, le jeu complet, les environnements et la parité du profil Max restent à valider ou à réaliser.
+
 ## 16 décembre 2026 · BITUME 0.2.525 en ligne
 
 [Qualification GitHub 49922962657](https://github.com/M4D135/bitume/actions/runs/49922962657) validée sur `2470d12ca489`. Publication depuis le Spark.

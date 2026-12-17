@@ -15,20 +15,20 @@
     "priorite": "0.2.343 déployé et vérifié en production sur https://bitume.estrasse.fr/ (7ba24a0, sha256 7f7a028fa7bd4ac6..., salon actif)."
   },
   "dernier_lot_verifie": {
-    "date": "2026-12-16",
-    "version": "0.2.525",
-    "sujet": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
-    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
-    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "date": "2026-12-17",
+    "version": "0.2.526",
+    "sujet": "Continuité de la prairie au premier dessin et à grande vitesse, première version macOS Metal jouable",
+    "build_sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae",
+    "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "deploie_par_ce_lot": true,
-    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 49922962657"
+    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 50010323974"
   },
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "etat_courant": {
-    "version_courante": "0.2.525",
-    "version_candidate": "0.2.525",
-    "version_publiee_signalee": "0.2.525",
-    "source_version_en_ligne": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "version_courante": "0.2.526",
+    "version_candidate": "0.2.526",
+    "version_publiee_signalee": "0.2.526",
+    "source_version_en_ligne": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "physique": "p65",
     "moteur": "FERRO 0.3.102 (35 modules vérifiés)",
     "circuits": 9,
@@ -36,59 +36,62 @@
     "consignes": "AGENTS.md",
     "suivi_lots": "docs/reprise/MEGA-LISTE-2026-11-29.md",
     "index": "REPRISE.md",
-    "commit_base": "6bdfa240dd9926d848e2ac4683b8e455f401cb6d",
-    "commit_sources_candidate": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "commit_base": "b64b1956265133835114c03c50817afd8fc6e90e",
+    "commit_sources_candidate": "609dae1261815c4b9ce9c2d8a7529da85df54424",
     "branche_candidate": "main",
-    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
-    "dernier_lot_clos": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
-    "lot_actif": "Performance Max sous la pluie",
-    "prochaine_action": "Mesurer le rendu du monde, les très grands déplacements de la prairie et les écarts de lumière avec les modèles. Préparer la parité Metal et PhysX sur macOS.",
-    "preuve_candidate": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
-    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "build_sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae",
+    "dernier_lot_clos": "Continuité de la prairie au premier dessin et à grande vitesse, première version macOS Metal jouable",
+    "lot_actif": "Parité du jeu natif et mesure de la cadence affichée sous la pluie",
+    "prochaine_action": "Vérifier la prairie en mouvement et la présentation Metal sur écran actif. Poursuivre la parité des circuits et de PhysX, les modes de jeu et la lumière sans baisse de définition.",
+    "preuve_candidate": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "branche_courante": "main",
-    "runtime_main": "0.2.525",
+    "runtime_main": "0.2.526",
     "publication_candidate": null,
-    "commit_outils_reception": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "commit_outils_reception": "609dae1261815c4b9ce9c2d8a7529da85df54424",
     "controle_retrait_vignette": "docs/reprise/rapports/retrait-vignette-0.2.372/CONTROLES.json",
-    "commit_livre": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "commit_livre": "609dae1261815c4b9ce9c2d8a7529da85df54424",
     "branche_travail": "codex/ciel-prairie-20261216"
   },
   "publication": {
-    "version_signalee": "0.2.525",
-    "source": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "version_signalee": "0.2.526",
+    "source": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "statut": "publication_verifiee",
     "site_deploiement_verifie": true,
     "versions_attendant_go": [],
     "autorisation_deploiement": true,
     "portee_autorisation": "Décision permanente de David du 02/12/2026 : « go push deploy dès que tu finis, toujours » — pousser sur main et publier via ./deposer.sh dès la fin de la qualification de chaque lot.",
-    "commit_deploye": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
-    "sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5"
+    "commit_deploye": "609dae1261815c4b9ce9c2d8a7529da85df54424",
+    "sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae"
   },
   "qualification": {
-    "version": "0.2.525",
+    "version": "0.2.526",
     "statut": "validee",
-    "commit_sources": "2470d12ca489b936db5ac66b74cb14ed9b2356db",
+    "commit_sources": "609dae1261815c4b9ce9c2d8a7529da85df54424",
     "moteur": "FERRO 0.3.102",
     "moteur_modules_verifies": 35,
-    "build_octets": 24793202,
-    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+    "build_octets": 24788646,
+    "build_sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae",
     "reconstruction_identique": true,
     "node_suites": 397,
     "python_tests": 8,
-    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "github": [
-      "https://github.com/M4D135/bitume/actions/runs/49922962657"
+      "https://github.com/M4D135/bitume/actions/runs/50010323974",
+      "https://github.com/M4D135/bitume/actions/runs/50012752077"
     ],
     "limites": [
-      "Max sous pluie modérée sur M5, 13,73 à 15,02 i/s en 3420 × 2146. En mode Déluge, 13,91 à 14,08 i/s.",
-      "De grands déplacements par image peuvent encore révéler une variation de largeur des brins au loin.",
-      "La photo et le rendu 3D divergent encore, notamment sur le capot et les feuillages."
+      "Le premier passage web sous déluge coïncide avec d’autres essais et comprend une vitesse négative. Les passages isolés C et D donnent 15,07 et 15,20 i/s.",
+      "Les contrôles de brins portent sur leur géométrie avant projection et occultation. Le parcours web échantillonne au-delà de 24 m.",
+      "Écran du Mac en veille pendant la tentative de mesure de la présentation. Le débit hors écran ne permet pas de confirmer 60 i/s affichées.",
+      "Metal 0.1.0 utilise une physique curviligne. PhysX p65, les autres véhicules, le championnat, le multijoueur, les réglages fins et la richesse visuelle du profil Max web restent à porter.",
+      "La lumière, les matériaux et la végétation diffèrent encore des références photographiques."
     ],
     "github_statut": "success",
     "github_tentative": 1,
     "demarrage_webgpu": "PASS",
-    "github_rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
-    "commit_qualification": "2470d12ca489b936db5ac66b74cb14ed9b2356db"
+    "github_rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
+    "commit_qualification": "609dae1261815c4b9ce9c2d8a7529da85df54424"
   },
   "acquis_0279": {
     "voiture": "126 CK et implantation commune à toutes les caméras",
@@ -245,12 +248,12 @@
     "programme": "docs/reprise/FILE-TRAVAIL.json"
   },
   "execution_autonome": {
-    "lot_actif": "Performance Max sous la pluie",
+    "lot_actif": "Parité du jeu natif et mesure de la cadence affichée sous la pluie",
     "statut": "a_poursuivre",
-    "prochain_lot": "Mesurer le rendu du monde, les très grands déplacements de la prairie et les écarts de lumière avec les modèles. Préparer la parité Metal et PhysX sur macOS.",
+    "prochain_lot": "Vérifier la prairie en mouvement et la présentation Metal sur écran actif. Poursuivre la parité des circuits et de PhysX, les modes de jeu et la lumière sans baisse de définition.",
     "dernieres_demandes": "docs/reprise/MEGA-LISTE-2026-11-29.md",
-    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
-    "priorite_utilisateur": "60 images/s en Max à pleine résolution sous la pluie, continuité de la prairie, ombres et monoplace photoréaliste. Puis application macOS."
+    "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
+    "priorite_utilisateur": "Éliminer l’apparition brusque de l’herbe en premier, puis jeu complet macOS natif Metal à 60 images/s en Max à pleine résolution sous la pluie, sans baisse de qualité, et photoréalisme des modèles."
   },
   "recus_historiques": {
     "etat_complet_avant_reconciliation": "docs/reprise/archives/ETAT-AVANT-MAINS-2026-11-21.json",
@@ -1308,13 +1311,13 @@
     "reception_reprise": "docs/reprise/rapports/205-GTI-R6-2026-11-29/reception-reprise-2026-11-29.json"
   },
   "derniere_publication": {
-    "date": "2026-12-16",
-    "version": "0.2.525",
-    "sujet": "Monoplace partagée, ombres de contact, verre WebGPU, transitions de prairie et course sous la pluie",
-    "build_sha256": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
-    "rapport": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
+    "date": "2026-12-17",
+    "version": "0.2.526",
+    "sujet": "Continuité de la prairie au premier dessin et à grande vitesse, première version macOS Metal jouable",
+    "build_sha256": "4763545fe2d157b064303bc1e214e0110cbf6e14ee757cefdfa657cfb745bcae",
+    "rapport": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
     "deploie_par_ce_lot": true,
-    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 49922962657"
+    "banc": "397 suites Node, 8 tests Python, Chrome WebGPU, exécution 50010323974"
   },
   "lot_terrain_arbres_2026_12_01": {
     "version": "0.2.402",
@@ -1367,10 +1370,31 @@
     "numerotation": "0.2.410 à 0.2.444 sont réservés par des candidats locaux du 3 décembre, non publiés ; 0.2.413 porte 27ef061."
   },
   "reference_macos": {
-    "date": "2026-12-16",
-    "source": "docs/reprise/rapports/bitume-0.2.525/PRODUCTION.json",
-    "version_web": "0.2.525",
-    "physique": "p65",
-    "precisions": "Les sections portage_natif_cpp et suivi_du_runtime du 22 novembre décrivent les anciens témoins. Le relevé courant contient 6 480 pas de physique sur trois circuits. Les bancs Metal sont des essais isolés. Le jeu natif reste à réaliser."
+    "date": "2026-12-17",
+    "source": "docs/reprise/rapports/bitume-0.2.526/PRODUCTION.json",
+    "version_web": "0.2.526",
+    "physique": "Simulation curviligne en natif, p65 sur le Web",
+    "precisions": "Les témoins historiques de novembre sont conservés. Le jeu natif 0.1.0 utilise une physique C++ à 120 Hz sur les neuf tracés. Les mesures Metal hors écran ne prouvent pas les 60 i/s affichées et ne couvrent pas encore tout le profil Max web.",
+    "version_native": "0.1.0",
+    "sources": "natif/macos/README.md",
+    "commit": "78258a7941ad141764b785846063cef8eb6a177c",
+    "tour_metal": {
+      "circuit": "forets-du-pacifique",
+      "pluie": 1.0,
+      "vue": 0,
+      "depart_s": 0.0,
+      "gpu_mediane_ms": 7.3599,
+      "gpu_p95_ms": 8.4933,
+      "mur_mediane_ms": 10.3569,
+      "mur_p95_ms": 11.5477,
+      "images_s": 96.102,
+      "distance_fin": 9708.236,
+      "terminee": true,
+      "mesurees": 14528,
+      "temps_fin": 242.125,
+      "mur_p99_ms": 12.380792,
+      "mur_max_ms": 22.822333,
+      "hors_budget_60": 41
+    }
   }
 }

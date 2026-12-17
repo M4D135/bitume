@@ -1,0 +1,33 @@
+{
+  "hash": "29fc7b8be938bf326b5cee89ad2a01425aeea5ce407af8896a5d6bbd768614c5",
+  "info": {
+    "debut": {
+      "backend": "webgpu",
+      "largeur": 3420,
+      "hauteur": 2146,
+      "msaa": 4,
+      "erreurs": 0,
+      "herbe": "ultra",
+      "sansReduction": "oui",
+      "allegement": "non",
+      "mouillage": 0.8001129166666667,
+      "grille": 12
+    },
+    "fin": {
+      "backend": "webgpu",
+      "largeur": 3420,
+      "hauteur": 2146,
+      "msaa": 4,
+      "erreurs": 0,
+      "herbe": "ultra",
+      "sansReduction": "oui",
+      "allegement": "non",
+      "mouillage": 1,
+      "grille": 12
+    },
+    "structure": "structLame{racine:vec3f,hauteur:f32,normale:vec3f,lumiere:f32,pigment:vec3f,largeur:f32,direction:vec2f,graine:f32,distanceOeil:f32,pointe:vec2f,couche:f32,court:f32}",
+    "seuil": "if(fade<.001)",
+    "lectures": 151
+  },
+  "errors": []
+}
