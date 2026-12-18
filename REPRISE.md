@@ -2,9 +2,10 @@
 
 ## 18 décembre 2026 · Accueil commun et premier paquet Windows
 
-- [Accueil](deploiement/index.html) avec trois choix. Le jeu autonome 0.2.527 reste disponible sur /bitume.html. Les liens de salon et les paramètres historiques sont conservés. [Les empreintes](deploiement/publications.sha256) identifient les deux ZIP et trois captures natives, déposés hors Git par deposer.sh.
-- [Windows x64 0.2.13 build 7](natif/windows/README.md), Direct3D 11, interface Direct2D et physique p65. Les neuf circuits, la Route, le partage, la reprise et le parcours de fenêtre ont été testés. Sur Intel Graphics à 1920 × 1200 en Max sous la pluie, DXGI a présenté 5 401 images en 5 402 rafraîchissements. Un intervalle à 33,39 ms. Salon validé par relais en mémoire uniquement.
-- macOS arm64 0.2.13 build 16, même moteur Metal, protocole p65 synchronisé avec le Web. Les deux paquets contiennent le même module de simulation. Pour publier, fournir les fichiers identifiés par le manifeste via BITUME_PUBLICATIONS sur le Spark.
+- [Accueil en production](https://bitume.estrasse.fr/) et [Web 0.2.527](https://bitume.estrasse.fr/bitume.html) publiés depuis le Spark au commit `61740b66a71104fd6e877c63ba35c8588228ccda` après [qualification sur main](https://github.com/M4D135/bitume/actions/runs/50283485793). Le lot 4 est passé à la deuxième tentative sans modification du seuil de 150 ms. Les deux ZIP téléchargés correspondent au [manifeste](deploiement/publications.sha256). Départ WebGPU dans Chrome à douze voitures depuis le nouvel accueil.
+- [Windows x64 0.2.13 build 7](natif/windows/README.md) en Direct3D 11 sur Intel Graphics, 1 920 × 1 200, Max, pluie, rétros et MSAA 4×. Sur 245 s, 14 688 présentations pour 14 704 rafraîchissements, 59,95 i/s, 12 intervalles supérieurs à 25 ms et un maximum de 59,17 ms. Recompilation sur Windows et 24 captures identiques au paquet sur le même PC.
+- macOS arm64 0.2.13 build 16 sur M5, 3 420 × 2 214, Max sous la pluie. Tour complet en 198,12 s à 60,000 i/s. La première image est sans date. Les 11 888 présentations horodatées sont espacées de 16,68 ms au plus.
+- Les modules p65 installés sur les deux machines ont pris un départ commun via le salon public avec le transport Node sur chaque poste. Restent à vérifier la partie depuis les deux interfaces natives, les manettes physiques et d’autres GPU. Le Mac est signé localement sans notarisation. Le binaire Windows est non signé.
 
 ## 18 décembre 2026 · BITUME Metal 0.2.13 sur macOS
 

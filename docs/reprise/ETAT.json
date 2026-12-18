@@ -1462,9 +1462,42 @@
       "maximum_ms": 33.3886
     },
     "a_verifier": [
-      "Salon entre machines sur le réseau réel",
+      "Partie via les deux interfaces graphiques et les transports natifs respectifs",
       "Manettes physiques",
-      "Autres GPU"
-    ]
+      "Autres GPU",
+      "Manque de régularité des présentations Windows sur 245 s",
+      "Première ouverture après téléchargement sur une machine vierge"
+    ],
+    "production": {
+      "commit": "61740b66a71104fd6e877c63ba35c8588228ccda",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/50283485793",
+      "accueil_sha256": "e6e1e93f9b942a0b5ea62ef10b982157fc92c40a4f225163a905ad59cc914c4d",
+      "web_sha256": "636be7258d518299544b6fd4505f4217302250db321f2f50b05f7cbc7d2f9cd2",
+      "telechargements_verifies": true,
+      "depart_chrome_webgpu": 12
+    },
+    "windows_pluie_longue": {
+      "secondes": 245.004,
+      "presentations": 14688,
+      "rafraichissements": 14704,
+      "images_s": 59.9499,
+      "p95_ms": 16.8921,
+      "maximum_ms": 59.1678,
+      "intervalles_plus_25_ms": 12
+    },
+    "macos_pluie": {
+      "gpu": "Apple M5",
+      "definition": [
+        3420,
+        2214
+      ],
+      "secondes": 198.11681,
+      "presentations_datees": 11888,
+      "images_s": 60,
+      "maximum_ms": 16.675917,
+      "sans_date_initiale": 1,
+      "intervalles_plus_25_ms": 0
+    },
+    "essais": "Recompilation sous Windows et 24 captures identiques au paquet sur le PC. Deux simulations p65 sur Mac et Windows via le salon public, départ commun et 471 paquets reçus de chaque côté."
   }
 }
