@@ -7,7 +7,7 @@
     <key>CFBundleName</key><string>BITUME</string>
     <key>CFBundleIconFile</key><string>BITUME.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>15</string>
+    <key>CFBundleVersion</key><string>16</string>
     <key>CFBundleShortVersionString</key><string>0.2.13</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.racing-games</string>
     <key>NSHighResolutionCapable</key><true/>

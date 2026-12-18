@@ -1,5 +1,7 @@
 #pragma once
+#ifndef _WIN32
 #import <CoreGraphics/CoreGraphics.h>
+#endif
 #include <array>
 #include <algorithm>
 #include <cmath>
@@ -343,6 +345,7 @@ struct Botanique {
     }
 };
 
+#ifndef _WIN32
 // Suréchantillonner le dessin des petites couronnes du sélecteur. Les
 // couleurs restent prémultipliées pendant la réduction et les reflets.
 inline CGImageRef silhouetteBois(size_t espece,int cote){
@@ -366,4 +369,5 @@ inline CGImageRef silhouetteBois(size_t espece,int cote){
     if(petit)CGContextRelease(petit);
     return resultat;
 }
+#endif
 }

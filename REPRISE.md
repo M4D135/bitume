@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · Accueil commun et premier paquet Windows
+
+- [Accueil](deploiement/index.html) avec trois choix. Le jeu autonome 0.2.527 reste disponible sur /bitume.html. Les liens de salon et les paramètres historiques sont conservés. [Les empreintes](deploiement/publications.sha256) identifient les deux ZIP et trois captures natives, déposés hors Git par deposer.sh.
+- [Windows x64 0.2.13 build 7](natif/windows/README.md), Direct3D 11, interface Direct2D et physique p65. Les neuf circuits, la Route, le partage, la reprise et le parcours de fenêtre ont été testés. Sur Intel Graphics à 1920 × 1200 en Max sous la pluie, DXGI a présenté 5 401 images en 5 402 rafraîchissements. Un intervalle à 33,39 ms. Salon validé par relais en mémoire uniquement.
+- macOS arm64 0.2.13 build 16, même moteur Metal, protocole p65 synchronisé avec le Web. Les deux paquets contiennent le même module de simulation. Pour publier, fournir les fichiers identifiés par le manifeste via BITUME_PUBLICATIONS sur le Spark.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.13 sur macOS
 
 - Le soleil rasant étirait les trous des ombres en bandes dans les arbres vus de côté. Le [rendu Metal](natif/macos/Piste.metal) module leur contraste selon l’angle, la hauteur et la densité du feuillage. Le sol conserve les ombres portées. Les [deux branches basses des hêtres](natif/macos/Canopee.hpp) suivent aussi des courbes distinctes.

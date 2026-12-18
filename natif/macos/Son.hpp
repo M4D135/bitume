@@ -3,7 +3,9 @@
 #include "Klaxons.hpp"
 #include "Claquements.hpp"
 #include "Radio.hpp"
+#ifndef _WIN32
 #include <AudioToolbox/AudioToolbox.h>
+#endif
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -254,6 +256,7 @@ struct Synthese {
 };
 } // namespace acoustique
 
+#ifndef _WIN32
 class Son {
     AudioQueueRef file=nullptr;
     acoustique::Synthese synthese;
@@ -315,4 +318,5 @@ public:
     }
     ~Son(){fermer();}
 };
+#endif
 } // namespace bitume

@@ -20,7 +20,7 @@ const marque = (() => {
 })();
 
 test("m4d135 permet d'enregistrer le jeu en HTML depuis l'écran titre", () => {
-  assert.match(titre, /<a class="signature" href="https:\/\/bitume\.estrasse\.fr\/" download="BITUME\.html" title="Télécharger BITUME"/);
+  assert.match(titre, /<a class="signature" href="https:\/\/bitume\.estrasse\.fr\/bitume\.html" download="BITUME\.html" title="Télécharger BITUME"/);
   const lien = titre.match(/<a class="signature"[^>]*>/)[0];
   assert.doesNotMatch(lien, /github\.com|target="_blank"/);
   assert.match(titre, />m4d135<\/a>/);

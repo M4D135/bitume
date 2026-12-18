@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Met https://bitume.estrasse.fr à jour avec la page construite du commit courant. Commande manuelle, sans timer :
-#     ./deposer.sh
+#     BITUME_PUBLICATIONS=/chemin/des/fichiers ./deposer.sh   pour de nouvelles publications natives
+#     ./deposer.sh                                            si elles sont déjà en cache
 # Sur amiga, compte ddd, sans root, même schéma que pdr.estrasse.fr :
-#     ~/apps/bitume/releases/<commit>/index.html   page d'un commit ; les 3 plus récentes sont gardées
+#     ~/apps/bitume/releases/<commit>/             accueil, bitume.html et versions/ du commit
+#     ~/apps/bitume/publications/sha256/<sha256>   ZIP et WebP immuables, hors Git et hors releases
 #     ~/apps/bitume/current                        lien vers la version en ligne, basculé d'un coup
 #     ~/apps/caddy-shared/vhosts.d/bitume.estrasse.fr.Caddyfile   copie de deploiement/, appliquée par caddy-shared-apply
 #     ~/apps/bitume/salon/salon.mjs                 salon du jeu en ligne (serveur/salon.mjs), service utilisateur
 #     ~/apps/bitume/salon/visites.mjs               compteur global ; données durables dans donnees/, hors releases
 #     ~/.config/systemd/user/bitume-salon.service   bitume-salon sur 127.0.0.1:8790, servi par Caddy sous /salon ;
 #                                                   reposé et relancé seulement s'il a changé (les parties en cours tombent)
-# Le VPS n'a pas accès au dépôt privé : la page part du Mac.
+# Le VPS n'a pas accès au dépôt privé. Le manifeste versionné se construit dans le dossier des publications
+# avec shasum -a 256 *.zip *.webp et ne contient que des noms de base, un fichier par ligne.
 # Refuse de déposer une page qui ne serait pas celle du commit : sources, page, vhost et ce script doivent être
 # commités, avant et après la construction.
 # Retour arrière : ssh amiga 'ln -sfn releases/<commit> ~/apps/bitume/current.new && mv -T ~/apps/bitume/current.new ~/apps/bitume/current'
@@ -29,57 +32,141 @@ propre || { echo "src, serveur, construire.py, dist, SIZE.json, VERSION.json, de
 commit=$(git -C "$depot" rev-parse HEAD)
 
 python3 "$depot/construire.py"
-propre || { echo "La page construite diffère de celle du commit : committer dist/bitume.html et SIZE.json, puis relancer." >&2; exit 1; }
-page="$depot/dist/bitume.html"
-empreinte=$(shasum -a 256 "$page" | cut -d' ' -f1)
+[ "$(git -C "$depot" rev-parse HEAD)" = "$commit" ] && propre || { echo "La page construite diffère de celle du commit : committer dist/bitume.html et SIZE.json, puis relancer." >&2; exit 1; }
+git -C "$depot" ls-files --error-unmatch deploiement/index.html deploiement/publications.sha256 dist/bitume.html >/dev/null
 
-# Préparer les variantes une fois sur le Mac. Le répertoire n'est visible qu'après
-# vérification des trois empreintes sur le serveur.
 paquet=$(mktemp -d)
 temp_distante=
+motif_temp="^$racine/releases/\\.tmp-$commit\\.[[:alnum:]]{8}$"
 nettoyer() {
   rm -rf -- "$paquet"
-  if [[ "$temp_distante" == "$racine/releases/.tmp-$commit."* ]]; then
+  if [[ "$temp_distante" =~ $motif_temp ]]; then
     ssh -o BatchMode=yes "$hote" "rm -rf -- '$temp_distante'" || true
   fi
 }
 trap nettoyer EXIT
-cp "$page" "$paquet/index.html"
-node "$depot/deploiement/precompresser.mjs" "$paquet/index.html"
-(cd "$paquet" && shasum -a 256 index.html index.html.br index.html.gz > SHA256SUMS)
-temp_distante=$(ssh -o BatchMode=yes "$hote" "install -d -m 755 '$racine/releases' && mktemp -d '$racine/releases/.tmp-$commit.XXXXXXXX'")
-[[ "$temp_distante" == "$racine/releases/.tmp-$commit."* ]]
-scp -q -o BatchMode=yes "$paquet"/{index.html,index.html.br,index.html.gz,SHA256SUMS} "$hote:$temp_distante/"
-ssh -o BatchMode=yes "$hote" bash -s -- "$racine" "$commit" "$temp_distante" <<'DISTANT'
+
+# Un manifeste strict évite qu'un nom soit interprété comme une option,
+# un chemin relatif ou une seconde commande. Même règle sur Mac et Linux.
+python3 - "$depot/deploiement/publications.sha256" > "$paquet/NATIFS" <<'MANIFESTE'
+import pathlib, re, sys
+noms = set()
+for i, ligne in enumerate(pathlib.Path(sys.argv[1]).read_bytes().splitlines(), 1):
+    m = re.fullmatch(rb"([0-9a-f]{64})  ([a-zA-Z0-9][a-zA-Z0-9._+-]*\.(?i:zip|webp))", ligne)
+    if not m or len(m[2]) > 255 or m[2].lower() in noms:
+        sys.exit(f"publications.sha256, ligne {i} invalide ou dupliquée")
+    noms.add(m[2].lower())
+    print(ligne.decode("ascii"))
+if not noms:
+    sys.exit("publications.sha256 est vide")
+MANIFESTE
+
+cp "$depot/deploiement/index.html" "$paquet/index.html"
+cp "$depot/dist/bitume.html" "$paquet/bitume.html"
+for page in index.html bitume.html; do
+  node "$depot/deploiement/precompresser.mjs" "$paquet/$page"
+done
+(cd "$paquet" && shasum -a 256 {index,bitume}.html{,.br,.gz} NATIFS > SHA256SUMS)
+[ "$(git -C "$depot" rev-parse HEAD)" = "$commit" ] && propre || { echo "Le dépôt a changé pendant la préparation." >&2; exit 1; }
+
+temp_distante=$(ssh -o BatchMode=yes "$hote" "mkdir -p '$racine/releases' && mktemp -d '$racine/releases/.tmp-$commit.XXXXXXXX'")
+[[ "$temp_distante" =~ $motif_temp ]]
+scp -q -o BatchMode=yes "$paquet"/{index,bitume}.html{,.br,.gz} "$paquet"/{NATIFS,SHA256SUMS} "$hote:$temp_distante/"
+
+# Le cache est adressé par contenu. Un changement du seul accueil ne
+# transfère donc jamais les archives, même avec BITUME_PUBLICATIONS défini.
+ssh -o BatchMode=yes "$hote" bash -s -- "$racine" "$temp_distante" > "$paquet/absents" <<'INVENTAIRE'
+set -euo pipefail
+cache=$1/publications/sha256
+cd "$2"
+sha256sum -c --quiet SHA256SUMS
+while read -r hash nom; do
+  if [ ! -f "$cache/$hash" ]; then printf '%s  %s\n' "$hash" "$nom"; fi
+done < NATIFS | awk '!vus[$1]++'
+INVENTAIRE
+while read -r hash nom; do
+  grep -Fqx -- "$hash  $nom" "$paquet/NATIFS" || { echo "Réponse d'inventaire invalide." >&2; exit 1; }
+  if [ -z "${BITUME_PUBLICATIONS:-}" ] || [ ! -f "$BITUME_PUBLICATIONS/$nom" ]; then
+    echo "$nom est absent du cache. Définir BITUME_PUBLICATIONS avec son dossier." >&2
+    exit 1
+  fi
+  source_locale=$(cd -- "$BITUME_PUBLICATIONS" && pwd -P)/$nom
+  [ "$(shasum -a 256 < "$source_locale" | cut -d' ' -f1)" = "$hash" ] || {
+    echo "Empreinte locale incorrecte pour $nom." >&2; exit 1;
+  }
+  scp -q -o BatchMode=yes "$source_locale" "$hote:$temp_distante/$hash" </dev/null
+done < "$paquet/absents"
+
+ssh -o BatchMode=yes "$hote" bash -s -- "$racine" "$commit" "$temp_distante" > "$paquet/tailles" <<'DISTANT'
 set -euo pipefail
 racine=$1 commit=$2 tmp=$3
+cache=$racine/publications/sha256
+version=$racine/releases/$commit
 (cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
-exec 9>"$racine/.publication.lock"
+exec 9>>"$racine/.publication.lock"
 flock 9
-if [ -d "$racine/releases/$commit" ]; then
-  # La page reste lisible pendant une reprise, y compris depuis une ancienne
-  # livraison sans précompression ou avec une autre version du compresseur.
-  cmp "$tmp/index.html" "$racine/releases/$commit/index.html"
-  for extension in br gz; do
-    cible="$racine/releases/$commit/index.html.$extension"
-    if ! cmp -s "$tmp/index.html.$extension" "$cible"; then
-      chmod 644 "$tmp/index.html.$extension"
-      mv -f "$tmp/index.html.$extension" "$cible"
+mkdir -p "$cache"
+mkdir -m 755 "$tmp/versions"
+while read -r hash nom; do
+  objet=$cache/$hash
+  if [ ! -e "$objet" ]; then
+    # Vérifier avant toute insertion. Un dépôt simultané peut avoir
+    # rempli le cache entre l'inventaire et l'acquisition du verrou.
+    (cd "$tmp" && printf '%s  %s\n' "$hash" "$hash" | sha256sum -c --quiet -)
+    chmod 444 "$tmp/$hash"
+    if ! ln "$tmp/$hash" "$objet" 2>/dev/null; then
+      # Si le cache est sur un autre volume, y préparer une copie privée.
+      copie=$(mktemp "$cache/.tmp-$hash.XXXXXXXX")
+      trap 'rm -f -- "$copie"' EXIT
+      cp "$tmp/$hash" "$copie"
+      chmod 444 "$copie"
+      printf '%s  %s\n' "$hash" "$copie" | sha256sum -c --quiet -
+      mv -nT "$copie" "$objet"
+      rm -f -- "$copie"
+      trap - EXIT
     fi
-  done
+  fi
+  [ -f "$objet" ] && [ ! -L "$objet" ] || { echo "Objet en cache invalide pour $nom." >&2; exit 1; }
+  rm -f -- "$tmp/$hash"
+  ln "$objet" "$tmp/versions/$nom" 2>/dev/null || cp -p "$objet" "$tmp/versions/$nom"
+done < "$tmp/NATIFS"
+# Contrôler aussi les fichiers du cache réutilisés et les copies inter-volumes.
+(cd "$tmp/versions" && sha256sum -c --quiet ../NATIFS)
+if [ -d "$version" ]; then
+  # Un autre dépôt du même commit ne doit pas retoucher une version en ligne.
+  for fichier in {index,bitume}.html{,.br,.gz}; do cmp "$tmp/$fichier" "$version/$fichier"; done
+  (cd "$version/versions" && sha256sum -c --quiet "$tmp/NATIFS")
+else
+  # Ne jamais appliquer chmod -R aux liens durs du cache.
+  chmod 644 "$tmp"/{index,bitume}.html{,.br,.gz}
+  chmod 755 "$tmp"
+fi
+while read -r hash nom; do
+  printf '%s %s\n' "$(stat -c %s "$tmp/versions/$nom")" "$nom"
+done < "$tmp/NATIFS"
+if [ -d "$version" ]; then
   rm -rf -- "$tmp"
 else
-  rm "$tmp/SHA256SUMS"
-  chmod -R u=rwX,go=rX "$tmp"
-  mv "$tmp" "$racine/releases/$commit"
+  rm "$tmp/SHA256SUMS" "$tmp/NATIFS"
+  mv -T "$tmp" "$version"
 fi
-touch "$racine/releases/$commit"
+
+precedente=$(readlink "$racine/current" || true)
 ln -sfn "releases/$commit" "$racine/current.new"
 mv -T "$racine/current.new" "$racine/current"
-echo "version en ligne : $commit"
+echo "Version en ligne $commit, précédente ${precedente:-aucune}" >&2
+# Conserver au moins trois versions, dont le retour arrière immédiat.
+# Les dépôts en cours et les dossiers étrangers ne sont jamais candidats.
 cd "$racine/releases"
-ls -1t | tail -n +4 | while read -r ancienne; do
-  [ "$ancienne" = "$commit" ] || { rm -rf -- "$ancienne" && echo "version retirée : $ancienne"; }
+ls -1t | while read -r ancienne; do
+  [[ $ancienne =~ ^[0-9a-f]{40}$ ]] || continue
+  [ -d "$ancienne" ] && [ ! -L "$ancienne" ] || continue
+  printf '%s\n' "$ancienne"
+done | tail -n +4 | while read -r ancienne; do
+  if [ "$ancienne" != "$commit" ] && [ "releases/$ancienne" != "$precedente" ]; then
+    rm -rf -- "$ancienne"
+    echo "Version retirée $ancienne" >&2
+  fi
 done
 DISTANT
 temp_distante=
@@ -107,21 +194,32 @@ if ! ssh -o BatchMode=yes "$hote" "cmp -s - $vhost_distant" < "$vhost_local"; th
   echo "vhost posé et appliqué"
 fi
 
-servie=
-for essai in $(seq 1 30); do
-  servie=$(curl -fsS -m 15 "$url" 2>/dev/null | shasum -a 256 | cut -d' ' -f1 || true)
-  [ "$servie" = "$empreinte" ] && break
-  sleep 2
+for page in index.html bitume.html; do
+  cible=$url
+  if [ "$page" != index.html ]; then cible=$url$page; fi
+  for format in identity br gzip; do
+    case "$format" in identity) extension= ;; gzip) extension=.gz ;; br) extension=.br ;; esac
+    attendue=$(shasum -a 256 "$paquet/$page$extension" | cut -d' ' -f1)
+    for essai in $(seq 1 30); do
+      servie=$(curl -fsS --max-time 30 -H "Accept-Encoding: $format" "$cible" 2>/dev/null | shasum -a 256 | cut -d' ' -f1 || true)
+      [ "$servie" = "$attendue" ] && break
+      sleep 2
+    done
+    [ "$servie" = "$attendue" ] || { echo "Réponse publique $cible ($format) différente du fichier déposé." >&2; exit 1; }
+  done
+  echo "EN LIGNE  $cible  commit ${commit:0:7}"
 done
-[ "$servie" = "$empreinte" ] || { echo "La page servie par $url n'est pas celle déposée (sha256 attendu ${empreinte:0:16})." >&2; exit 1; }
-for format in br gzip; do
-  extension=$format
-  if [ "$format" = gzip ]; then extension=gz; fi
-  attendue=$(shasum -a 256 "$paquet/index.html.$extension" | cut -d' ' -f1)
-  servie=$(curl -fsS --retry 2 --max-time 30 -H "Accept-Encoding: $format" "$url" | shasum -a 256 | cut -d' ' -f1)
-  [ "$servie" = "$attendue" ] || { echo "Réponse publique $format différente du fichier déposé." >&2; exit 1; }
-done
-echo "EN LIGNE  $url  commit ${commit:0:7}, sha256 ${empreinte:0:16}"
+
+# Le SHA-256 est déjà contrôlé sur les octets livrés. Vérifier les URL
+# publiques sans télécharger à nouveau les deux jeux complets.
+while read -r taille nom; do
+  cible="${url}versions/$nom"
+  longueur=$(curl -fsSI --retry 2 --max-time 30 -H 'Accept-Encoding: identity' "$cible" |
+    awk 'tolower($1)=="content-length:"{gsub(/\r/,"",$2);print $2}')
+  [ "$longueur" = "$taille" ] || { echo "Taille publique incorrecte pour $nom." >&2; exit 1; }
+  echo "FICHIER   $cible  $taille octets"
+done < "$paquet/tailles"
+
 for essai in $(seq 1 30); do
   sante=$(curl -fsS -m 10 "${url}salon/sante" 2>/dev/null || true)
   case "$sante" in "salon BITUME"*) echo "SALON     ${url}salon  ${sante}"; exit 0 ;; esac

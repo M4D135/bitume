@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170f0b">
+<title>BITUME — Course procédurale</title>
+<meta name="description" content="Course de monoplaces sur neuf circuits. Jouez à BITUME dans votre navigateur ou téléchargez le jeu pour macOS et Windows.">
+<script>
+const parametres=new URLSearchParams(location.search);
+if(['salon','menus','moteur','rendu','ouvrier'].some(n=>parametres.has(n)))location.replace('./bitume.html'+location.search+location.hash);
+</script>
+<link rel="preload" href="versions/longues-ombres.webp" as="image">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--or:#ffb857;--creme:#fff1df;--marge:clamp(28px,6.1vw,160px);--u:min(1vw,1.67svh)}
+body,h1,p,figure{margin:0}
+body{background:#160f0c;color:var(--creme);font:500 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0;font:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:7px}
+svg{display:block;fill:currentColor}
+.trait{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;min-height:max(100svh,550px);overflow:hidden;background:radial-gradient(ellipse at 74% 40%,#5e3a1c,#0d0a08 85%)}
+.decor,.decor:after,.decor img{position:absolute;inset:0;width:100%;height:100%}
+.decor{z-index:-1;overflow:hidden}
+.decor img{object-fit:cover;object-position:68% 57%;transition:opacity .42s ease-in-out}
+.decor img:not(.actif){opacity:0}
+.decor:after{content:"";background:linear-gradient(90deg,rgba(13,9,7,.9),rgba(22,13,9,.54) 25%,transparent 55%),linear-gradient(0deg,#100b09f7 0%,#180f0a52 18%,transparent 39%,transparent 76%,#23100624 100%)}
+.contenu{position:relative;padding-left:var(--marge);margin:7vh 0 15vh;width:max-content}
+.entete{width:clamp(294px,32.4vw,calc(59 * var(--u)));filter:drop-shadow(0 3px 7px #16090088);position:relative}
+h1 svg{width:100%;height:auto;color:#fff0d9}
+.sous{font-size:clamp(11px,1.16vw,2.1svh);font-style:italic;letter-spacing:.39em;font-weight:650;text-transform:uppercase;margin:3.4% 0 0 2.4%;color:#edd1a7;white-space:nowrap}
+.lame{position:absolute;width:159%;left:-30%;top:82%;pointer-events:none;filter:drop-shadow(0 0 4px #eb8100)}
+.choix{display:flex;flex-direction:column;gap:clamp(12px,1.6svh,24px);margin-top:clamp(48px,8.5svh,130px);width:clamp(333px,30.5vw,53svh);margin-left:.3vw}
+.lien{--angle:-11deg;position:relative;display:grid;align-items:center;grid-template-columns:16% 1fr 10%;gap:5%;padding:0 7%;min-height:clamp(72px,10.8svh,156px);border-radius:34px 11px 33px 11px;isolation:isolate;transition:translate .18s ease-out}
+.lien:nth-child(2){left:-3.6%}
+.lien:nth-child(3){left:-7.2%}
+.lien:before,.lien:after{content:"";position:absolute;inset:0;transform:skewX(var(--angle));border-radius:inherit;z-index:-1}
+.lien:before{background:linear-gradient(155deg,#ffe6bc 0%,#94705d 12%,#432f23 39%,#88644b 74%,#c49e73);box-shadow:0 6px 0 #160d09,0 12px 19px #080403ad}
+.lien:after{inset:1.4px;background:linear-gradient(171deg,#654d40 0%,#45332b 26%,#30231de8 77%,#594136 110%),#281b16;box-shadow:inset 0 1px 5px #ffe4c337,inset 0 -7px 14px #150c0738}
+.lien>svg{width:69%;max-height:5.6svh;justify-self:center;color:#ecd3b7}
+.lien .operation{width:86%;color:#dabb9a}
+.texte{display:flex;flex-direction:column;position:relative;gap:.24em}
+.texte:before{content:"";position:absolute;left:-9%;width:1px;transform:skewX(-11deg);height:83%;top:10%;background:linear-gradient(transparent,#f1c99b73 15% 85%,transparent)}
+strong{font-size:clamp(21px,1.96vw,3.55svh);font-weight:750;font-style:italic;letter-spacing:-.03em;line-height:1.08;white-space:nowrap;text-shadow:0 2px 3px #140b0780}
+small{font-size:clamp(12px,1vw,1.83svh);color:#e1cbb5;white-space:nowrap}
+.lien:first-child,.lien:is(:hover,:focus-visible){translate:2% 0}
+.lien:first-child:before,.lien:is(:hover,:focus-visible):before{background:linear-gradient(135deg,#fff1bc,#ffac35 36%,#ffe8af 80%,#ffc26b);box-shadow:0 0 5px #ffb13b,0 0 21px #ff841c8c,0 6px 0 #351803,0 12px 20px #000b}
+.lien:first-child:after,.lien:is(:hover,:focus-visible):after{inset:2px;background:linear-gradient(160deg,#956030,#703819 40%,#532610 80%,#9c5520);box-shadow:inset 0 1px 13px #ffb454,inset 0 -2px 17px #e8882c}
+.lien:first-child svg,.lien:hover svg,.lien:first-child small{color:#fff3dc}
+.lien:is(:hover,:focus-visible){translate:5% 0}
+.lien:active{translate:5% 3px}
+footer{position:absolute;bottom:max(4.5svh,env(safe-area-inset-bottom));left:var(--marge);right:var(--marge);display:flex;align-items:center;justify-content:space-between}
+.aide,.galerie{display:flex;align-items:center;gap:12px}
+.aide{font-weight:550;font-size:clamp(14px,1.04vw,20px);color:#ead9c5}
+.aide svg{width:24px}
+.aide:hover,dialog button:hover{color:var(--or)}
+.galerie button,dialog button{width:clamp(40px,3.35vw,62px);aspect-ratio:1;border:1px solid #ffe3c061;border-radius:50%;display:grid;place-items:center;background:#291c1680}
+.galerie button:hover{border-color:var(--or);background:#7b451ccc}
+.galerie svg,dialog button svg{width:51%}
+.galerie p{display:flex;align-items:center;gap:.8em;margin-right:1em;font-size:clamp(14px,1.2vw,24px);font-weight:600;font-style:italic;text-shadow:0 1px 4px #000}
+#numero{font-size:.77em;letter-spacing:.12em;color:#ffca81;font-style:normal}
+#legende{border-left:1px solid #f6dbb578;padding-left:.9em}
+dialog{background:linear-gradient(145deg,#3b291e,#19120f 65%);color:var(--creme);border:1px solid #ac7950;padding:clamp(24px,4.7vw,50px);width:min(92vw,550px);border-radius:26px 8px;box-shadow:0 10px 60px #0009}
+dialog::backdrop{background:#0b0604b8;backdrop-filter:blur(7px)}
+dialog h2{margin:0 0 1.15em;font-style:italic;font-size:27px}
+dialog button{position:absolute;right:5%;top:6%;width:38px}
+dl{margin:0}
+dl div{padding:10px 0;border-bottom:1px solid #ffcd8b2a;display:flex;justify-content:space-between;align-items:center;gap:8px}
+dd{margin:0;text-align:right;font-weight:600;color:#ffcd8b}
+dialog p{margin:1.5em 0 0;line-height:1.45;color:#e3cdb3;font-size:.92em}
+@media(min-aspect-ratio:2/1){.decor img{object-position:68% 55%}.contenu{margin:7vh 0 15vh}.entete{width:57svh}.choix{width:max(333px,50svh)}}
+@media(max-aspect-ratio:5/4) and (min-aspect-ratio:4/5){
+ .decor img{height:88%;object-position:55% 60%}.decor:after{background:linear-gradient(90deg,#120b09b5,transparent 71%),linear-gradient(0deg,#100b09 13%,transparent 40%)}
+ .contenu{margin:0 0 14vh;position:static}.entete{position:absolute;top:8%;width:44vw}
+ .choix{position:absolute;bottom:15%;width:34vw;min-width:300px;gap:10px}.lien{min-height:8.4svh}
+}
+@media(max-aspect-ratio:4/5),(max-width:680px) and (orientation:portrait){
+ :root{--marge:7vw}main{min-height:max(100svh,690px);justify-content:flex-end}
+ .contenu{position:static;width:100%;padding:0 8%;margin:0 0 max(12svh,84px)}
+ .entete{position:absolute;top:max(6svh,env(safe-area-inset-top));width:min(72vw,470px)}
+ .sous{font-size:min(2.6vw,16px)}.lame{top:78%}
+ .decor img{height:61%;object-position:85% 50%}
+ .decor:after{background:linear-gradient(#130b07b0,transparent 22%,transparent 39%,#150e0bf2 59%,#150e0b 64%)}
+ .choix{position:static;margin:0 auto;width:min(100%,460px);gap:clamp(11px,1.7svh,17px)}
+ .lien{min-height:clamp(69px,9.45svh,108px);border-radius:25px 9px}
+ .lien:nth-child(n){left:0;translate:none}
+ .lien>svg{max-height:34px}
+ strong{font-size:clamp(19px,5.1vw,26px)}small{font-size:clamp(11px,3.2vw,15px)}
+ footer{bottom:max(3svh,env(safe-area-inset-bottom))}.aide{font-size:13px;gap:7px}
+ .galerie{gap:7px}.galerie p{margin-right:5px;font-size:12px}.galerie button{width:36px}
+ #legende{position:absolute;clip-path:inset(100%)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ main{min-height:max(100svh,340px)}.contenu{margin:3vh 0 15vh}.entete{width:48svh}.sous{font-size:1.86svh}
+ .choix{width:max(245px,56svh);margin-top:7svh;gap:2.2svh}
+ .lien{min-height:max(49px,13svh);border-radius:20px 6px}.texte{gap:2px}.lien>svg{max-height:6svh}
+ strong{font-size:max(15px,3.6svh)}small{font-size:max(10px,2.36svh)}
+ footer{bottom:3svh}.aide,.galerie p{font-size:12px}.galerie button{width:34px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <figure class="decor" aria-hidden="true">
+  <img class="actif" fetchpriority="high" src="versions/longues-ombres.webp" alt="">
+  <img data-src="versions/cockpit.webp" alt="">
+  <img data-src="versions/peloton.webp" alt="">
+ </figure>
+ <div class="contenu">
+  <header class="entete">
+   <h1 aria-label="BITUME">
+    <svg viewBox="0 0 507 71" aria-hidden="true">
+     <g transform="translate(26 3) skewX(-22)" fill-rule="evenodd">
+      <path d="M0 0H54Q79 0 79 15Q79 26 66 30Q82 33 82 45Q82 65 54 65H0ZM21 13V25H49Q58 25 58 19Q58 13 49 13ZM21 38V51H51Q60 51 60 44Q60 38 51 38Z"/>
+      <path d="M91 0H113V65H91ZM120 0H197V16H170V65H147V16H120ZM204 0H227V37Q227 50 245 50Q263 50 263 37V0H286V39Q286 67 245 67Q204 67 204 39Z"/>
+      <path d="M297 0H328L350 38L372 0H402V65H381V23L356 65H343L318 23V65H297ZM413 0H481V15H435V25H477V39H435V50H482V65H413Z"/>
+     </g>
+    </svg>
+   </h1>
+   <p class="sous">Course procédurale</p>
+   <svg class="lame" viewBox="0 0 600 90" aria-hidden="true">
+    <defs><linearGradient id="l"><stop stop-color="#ab510e" stop-opacity="0"/><stop offset=".37" stop-color="#f8a84b"/><stop offset=".6" stop-color="#ffe4a8"/><stop offset="1" stop-color="#ec750a" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 90C77 6 260 85 600 0C274 86 83 11 0 90" fill="url(#l)"/>
+   </svg>
+  </header>
+  <nav class="choix" aria-label="Choisir une version">
+   <a class="lien" href="bitume.html">
+    <svg viewBox="0 0 32 32" class="trait" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6.3" ry="13"/><path d="M4.6 10.1Q16 12.5 27.4 10.1M4.6 21.9Q16 19.5 27.4 21.9"/></svg>
+    <span class="texte"><strong>Jouer sur le Web</strong><small>Dans le navigateur · WebGPU</small></span>
+    <svg class="operation" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></svg>
+   </a>
+   <a class="lien" download href="versions/BITUME-macOS-Metal-0.2.13-16.zip" aria-label="Télécharger BITUME pour macOS, Apple Silicon">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.3 1c.3 3.1-1.6 6.4-5.3 6.8-.4-3 2-6.3 5.3-6.8M26.8 11.2c-4.9 3.3-3.8 9.5 1.1 11.2-1.2 3.8-4 8-6.6 8-1.8 0-3.2-1.3-5.4-1.3-2.1 0-3.7 1.3-5.3 1.3-3.5 0-8-7.9-8-13.6 0-4.8 3.2-8.6 7.6-8.6 2.3 0 4.1 1.5 5.7 1.5 1.5 0 3.8-1.6 6.1-1.6 2.1 0 3.8.8 4.8 3.1Z"/></svg>
+    <span class="texte"><strong>macOS</strong><small>Apple Silicon · ZIP 36 Mo</small></span>
+    <svg class="operation trait" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V16M6.5 10.5 12 16l5.5-5.5M3 16v4q0 1 1 1h16q1 0 1-1v-4"/></svg>
+   </a>
+   <a class="lien" download href="versions/BITUME-Windows-x64-0.2.13-7.zip" aria-label="Télécharger BITUME pour Windows 10 et 11, 64 bits">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 5.4 13.6 3.8V15H2ZM15.4 3.5 30 1.5V15H15.4ZM2 16.8H13.6V28L2 26.4ZM15.4 16.8H30V30.5L15.4 28.3Z"/></svg>
+    <span class="texte"><strong>Windows</strong><small>x64 · ZIP 72 Mo</small></span>
+    <svg class="operation trait" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V16M6.5 10.5 12 16l5.5-5.5M3 16v4q0 1 1 1h16q1 0 1-1v-4"/></svg>
+   </a>
+  </nav>
+ </div>
+ <footer>
+  <button class="aide" type="button" aria-haspopup="dialog"><svg viewBox="0 0 28 20" class="trait" aria-hidden="true"><rect x="1" y="1" width="26" height="18" rx="3"/><path d="M6 6h.2M11.3 6h.2M16.6 6h.2M22 6h.2M6 10h.2M11.3 10h.2M16.6 10h.2M22 10h.2M9 14h10"/></svg>Commandes</button>
+  <div class="galerie" role="group" aria-label="Captures du jeu">
+   <p aria-live="polite"><span id="numero">01 / 03</span><span id="legende">Les Longues Ombres</span></p>
+   <button type="button" aria-label="Vue précédente"><svg viewBox="0 0 24 24" class="trait" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button type="button" aria-label="Vue suivante"><svg viewBox="0 0 24 24" class="trait" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+ </footer>
+</main>
+<dialog aria-labelledby="titre">
+ <form method="dialog"><button aria-label="Fermer"><svg class="trait" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+ <h2 id="titre">Commandes</h2>
+ <dl>
+  <div><dt>Accélérer et freiner</dt><dd>↑ &nbsp; ↓</dd></div>
+  <div><dt>Tourner</dt><dd>← &nbsp; →</dd></div>
+  <div><dt>Changer de caméra</dt><dd>V</dd></div>
+  <div><dt>Pause et retour</dt><dd>Échap</dd></div>
+ </dl>
+ <p>La version Web nécessite un navigateur compatible WebGPU. Les versions à télécharger fonctionnent sur macOS 15 ou ultérieur avec Apple Silicon, ou sur Windows 10 et 11 x64 avec DirectX 11. Décompressez l’archive avant de lancer BITUME.</p>
+ <p>Les applications sont des versions de test. L’application Mac n’est pas notariée et le programme Windows n’est pas signé.</p>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),vues=[...document.querySelectorAll('.decor img')],liens=[...document.querySelectorAll('.lien')];
+const noms=['Les Longues Ombres','Vue cockpit','Dans le peloton'];
+let vue=0,demande=0;
+async function montrer(pas){
+ const i=demande=(demande+pas+vues.length)%vues.length;
+ const image=vues[i];
+ if(!image.hasAttribute('src'))image.src=image.dataset.src;
+ try{await image.decode()}catch{demande=vue;return}
+ if(i!==demande)return;
+ vues[vue].classList.remove('actif');
+ image.classList.add('actif');vue=i;
+ $('#numero').textContent='0'+(i+1)+' / 03';$('#legende').textContent=noms[i];
+}
+const dialogue=$('dialog');
+$('.aide').onclick=()=>dialogue.showModal();
+dialogue.onclick=e=>{if(e.target===dialogue){const r=dialogue.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialogue.close()}};
+document.querySelectorAll('.galerie button').forEach((b,i)=>b.onclick=()=>montrer(i?1:-1));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||dialogue.open)return;
+ const i=liens.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();const d=e.key==='ArrowDown'?1:-1;
+  liens[i<0?(d===1?0:2):(i+3+d)%3].focus();
+ }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();montrer(e.key==='ArrowRight'?1:-1);
+ }else if(e.key==='Enter'&&document.activeElement===document.body)liens[0].click();
+});
+</script>
+</body>
+</html>

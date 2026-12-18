@@ -9,13 +9,15 @@ genre et les mécaniques inventées pour vroom-unreal, et ne reprend rien du Vro
 
 ## Jouer
 
-En ligne : <https://bitume.estrasse.fr>. On peut aussi ouvrir `dist/bitume.html` dans un navigateur qui fournit un adaptateur WebGPU avec l’accélération graphique activée. La version en ligne utilise HTTPS. Pour reconstruire la page autonome, exécuter
+L’[accueil de BITUME](https://bitume.estrasse.fr/) propose les versions Web, macOS et Windows. Pour ouvrir directement le jeu dans le navigateur, utilisez [BITUME Web](https://bitume.estrasse.fr/bitume.html). Le navigateur doit prendre en charge WebGPU avec l’accélération graphique activée.
+
+Pour jouer hors ligne, cliquez sur **m4d135** à l’écran titre de la version Web, puis ouvrez le fichier `BITUME.html` téléchargé. Depuis le dépôt, ouvrez `dist/bitume.html`. La commande suivante reconstruit cette page autonome.
 
 ```bash
 python3 construire.py
 ```
 
-La version en ligne est la page figée d'un commit. Elle ne change qu'à la main, depuis le Mac, sans timer :
+Le sélecteur et le jeu Web restent deux pages distinctes. La publication manuelle se fait depuis un commit vérifié.
 
 ```bash
 ./deposer.sh
@@ -81,7 +83,7 @@ Sur téléphone en portrait, le champ du cockpit est resserré et son ouverture 
 
 ### Xbox avec Microsoft Edge
 
-Ouvrir `https://bitume.estrasse.fr/` dans Edge. Maintenir le bouton Menu permet de basculer entre les contrôles
+Ouvrir [BITUME Web](https://bitume.estrasse.fr/bitume.html) dans Edge. Maintenir le bouton Menu permet de basculer entre les contrôles
 du navigateur et les contrôles de jeu ([aide Microsoft](https://www.microsoft.com/en-us/edge/learning-center/how-to-use-microsoft-edge-on-xbox)).
 En mode jeu, la croix parcourt les menus, A valide et View revient en arrière. En course, B déclenche le geste
 et Menu met en pause. Si le son n'a pas démarré, un clic

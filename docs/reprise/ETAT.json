@@ -1438,5 +1438,33 @@
       "mur_max_ms": 22.822333,
       "hors_budget_60": 41
     }
+  },
+  "distribution_0527": {
+    "date": "2026-12-18",
+    "web": "0.2.527",
+    "macos": "0.2.13 (16) arm64",
+    "windows": "0.2.13 (7) x64",
+    "accueil": "deploiement/index.html",
+    "jeu": "/bitume.html",
+    "publications": "deploiement/publications.sha256",
+    "revision": "deb9a619e21a069847a2dd0d5cb3a67354f43ab65ef7c651723c6c7cea0cd1d5",
+    "windows_pluie": {
+      "gpu": "Intel Graphics, Core Ultra 5 325",
+      "definition": [
+        1920,
+        1200
+      ],
+      "msaa": 4,
+      "secondes": 90.0101,
+      "presentations": 5401,
+      "rafraichissements": 5402,
+      "p95_ms": 16.9214,
+      "maximum_ms": 33.3886
+    },
+    "a_verifier": [
+      "Salon entre machines sur le réseau réel",
+      "Manettes physiques",
+      "Autres GPU"
+    ]
   }
 }
