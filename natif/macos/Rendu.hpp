@@ -494,7 +494,8 @@ struct Rendu {
             const auto& p=course.pilotes[i];auto f=orientation(c,p);
             int identite=i==0?joueur:i==joueur?0:i;
             int couleur=identite==0?livree:identite==livree?0:identite;
-            objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,0),vec(f.d,0),vec(f.h,0),
+            // La quatrième composante de l'axe porte le feu stop de cette voiture.
+            objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),vec(f.d,0),vec(f.h,0),
                        V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);

@@ -74,6 +74,7 @@ struct Pilote {
     // AVG, AVD, ARG, ARD. Neutre à zéro, positif en compression.
     std::array<float,4> debattement{};
     Echappement echappement{};
+    bool feuStop=false;
 };
 struct Course {
     std::array<Pilote,12> pilotes; // [0] joueur

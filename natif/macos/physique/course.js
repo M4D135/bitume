@@ -14,7 +14,8 @@
   // Entête 0..15, 4 commandes de 4 doubles en 16..31, voie en 32..47.
   // Les 12 lignes de pilote suivent. Le format miroir est dans Physique.hpp.
   const AUDIO = 48 + 12 * 40, POTS = AUDIO + 10;
-  const table = new Float64Array(POTS+12*B.potsMetal.TAILLE);
+  const FEUX_STOP = POTS + 12 * B.potsMetal.TAILLE;
+  const table = new Float64Array(FEUX_STOP+1);
   const sol = {};
   let choc = 0;
 
@@ -160,8 +161,12 @@
     table[6]=co.feux.vert ? -1 : co.feux.allumes;
     table[7]=co.chronoParti;
     if(co.sansFin)B.routePhysique.transmettre(co,table);
+    let feuxStop=0;
     for (let i=0;i<co.voitures.length;i++) {
       const v=co.voitures[ordre[i]], e=v.etat, ph=e._physx, st=e.stands;
+      // Même règle que poseRendu dans jeu.js. Le bit suit la pose à l'écran,
+      // y compris quand le premier joueur local est l'invité du salon.
+      if((e.rapport<0 && !e.boiteH ? e.gaz : e.frein)>.01)feuxStop|=1<<i;
       const k=48+i*40;
       table[k]=e.s;
       table[k+1]=e.v;
@@ -196,6 +201,7 @@
       table[k+38]=v.tempsFinal??-1;
       table[k+39]=v.meilleur??0;
     }
+    table[FEUX_STOP]=feuxStop;
   }
   function pas() {
     if(enLigne && !co.distant)enLigne=null;

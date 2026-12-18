@@ -16,8 +16,16 @@ static void verifierFonduOmbres(Rendu& r,const fs::path& dossier){
 fragment float2 sondeOmbres(float4 pos [[position]],constant Vue* vues [[buffer(0)]],
                             depth2d<float> libre [[texture(0)]],depth2d<float> opaque [[texture(1)]]){
     uint ligne=uint(pos.y);
-    constant Vue& v=vues[ligne/3u];
-    float3 axe=ligne%3u==0u?float3(1,0,0):ligne%3u==1u?float3(0,v.soleil.z,-v.soleil.y):v.soleil.xyz;
+    constant Vue& v=vues[ligne/4u];
+    if(ligne%4u==3u){
+        // Un quart de tour de la couronne à position fixe puis une
+        // mesure hors carte pour vérifier le retour à l'éclairage lointain.
+        float angle=min(1.f,floor(pos.x)/300.f)*1.57079633f;
+        float2 diffusion=diffusionRamure(float2(cos(angle),sin(angle)),.4f,.5f,v);
+        float3 p=float3(pos.x>=310.f?110.f:0.f,0,0);
+        return float2(eclat(p,v,libre,.0012f,diffusion),eclat(p,v,opaque,.0012f,diffusion));
+    }
+    float3 axe=ligne%4u==0u?float3(1,0,0):ligne%4u==1u?float3(0,v.soleil.z,-v.soleil.y):v.soleil.xyz;
     float3 p=axe*(floor(pos.x)-160.f);
     return float2(eclat(p,v,libre),eclat(p,v,opaque));
 }
@@ -46,7 +54,7 @@ fragment float2 sondeOmbres(float4 pos [[position]],constant Vue* vues [[buffer(
         v.ombreY={0,v.soleil.z/demi,-v.soleil.y/demi,0};
         vues.push_back(v);
     }
-    constexpr int largeur=320,lignes=3*int(std::size(cas)),pas=largeur*int(sizeof(simd_float2));
+    constexpr int largeur=320,lignes=4*int(std::size(cas)),pas=largeur*int(sizeof(simd_float2));
     auto valeurs=[r.gpu newBufferWithLength:pas*lignes options:MTLResourceStorageModeShared];
     verifier(valeurs!=nil,"Lecture du fondu des ombres");
     auto cmd=[r.file commandBuffer];
@@ -75,17 +83,35 @@ fragment float2 sondeOmbres(float4 pos [[position]],constant Vue* vues [[buffer(
     verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
     auto pixels=static_cast<const simd_float2*>(valeurs.contents);
     for(int y=0;y<lignes;y++)for(int sens:{-1,1}){
-        auto c=cas[y/3];
+        auto c=cas[y/4];
         float contraste=c.niveau?1.f:0.f;
+        if(y%4==3){
+            if(sens<0)continue;
+            for(int i=0;i<largeur;i++){
+                auto p=pixels[y*largeur+i];
+                float ecart=p.x-p.y;
+                bool ok=ecart>=-.0001f&&ecart<=contraste+.0001f;
+                if(i>=310||!c.niveau)
+                    ok&=fabsf(p.x-c.fond)<.001f&&fabsf(p.y-c.fond)<.001f;
+                else{
+                    ok&=contraste-ecart<.04f;
+                    if(i==0||c.hauteur>.7f)ok&=fabsf(ecart-1)<.001f;
+                    if(i==300&&c.hauteur==0)ok&=ecart<.08f&&p.y>.25f&&p.x<.42f;
+                }
+                verifier(ok,"Contraste des ombres dans les arbres en lumière rasante");
+                contraste=ecart;
+            }
+            continue;
+        }
         for(int d=0;d<160;d++){
             auto p=pixels[y*largeur+160+sens*d];
             float ecart=p.x-p.y;
             bool ok=ecart>=-.0001f&&ecart<=contraste+.0001f&&contraste-ecart<.055f;
             if(d<=32)ok&=fabsf(p.x-1)<.001f&&fabsf(p.y-(c.niveau?0.f:1.f))<.001f;
-            if(d>=(y%3==2?102:67)||!c.niveau)
+            if(d>=(y%4==2?102:67)||!c.niveau)
                 ok&=fabsf(p.x-c.fond)<.001f&&fabsf(p.y-c.fond)<.001f;
-            if(!ok)verifier(false,"Fondu des ombres, cas "+std::to_string(y/3)+", axe "+
-                std::to_string(y%3)+", position "+std::to_string(sens*d)+" m, libre "+
+            if(!ok)verifier(false,"Fondu des ombres, cas "+std::to_string(y/4)+", axe "+
+                std::to_string(y%4)+", position "+std::to_string(sens*d)+" m, libre "+
                 std::to_string(p.x)+", occulté "+std::to_string(p.y));
             contraste=ecart;
         }
@@ -284,6 +310,36 @@ int main(int argc,char** argv){
         }
         pots=initial;
         j.plan=plan;j.prefs.info=info;j.pluie=pluie;
+    }
+    {
+        // Un poursuivant voit le feu du rival, même sous la pluie. Changer
+        // le frein du poursuivant seul doit laisser le rival éteint.
+        const auto initial=j.course;
+        const int plan=j.plan,info=j.prefs.info,champ=j.prefs.champ;
+        const float pluie=j.pluie;
+        j.plan=0;j.prefs.info=0;j.prefs.champ=45;j.course.participants=2;
+        auto& nous=j.course.pilotes[0];auto& rival=j.course.pilotes[1];
+        nous.s=1150;nous.d=nous.lacet=0;nous.echappement={};
+        rival=nous;rival.s+=7.3f;
+        constexpr NSUInteger h=420,octets=w*h*4;
+        auto pixels=[r.gpu newBufferWithLength:3*octets options:MTLResourceStorageModeShared];
+        verifier(pixels!=nil,"Lecture du feu stop");
+        for(float eau:{0.f,1.f}){
+            j.pluie=eau;
+            for(NSUInteger i=0;i<3;i++){
+                nous.feuStop=i==2;rival.feuStop=i==1;
+                lireBande(pixels,i*octets,350,h);
+            }
+            const auto* base=static_cast<const uint8_t*>(pixels.contents);
+            size_t allumes=0,restes=0;
+            for(NSUInteger i=0;i<w*h;i++){
+                const auto k=4*i+2;
+                if(int(base[octets+k])-int(base[k])>60&&base[octets+k]>190)++allumes;
+                if(std::abs(int(base[2*octets+k])-int(base[k]))>60)++restes;
+            }
+            verifier(allumes>60&&allumes<1500&&restes<5,"Allumage ou extinction du feu stop du rival");
+        }
+        j.course=initial;j.plan=plan;j.prefs.info=info;j.prefs.champ=champ;j.pluie=pluie;
     }
     p.selectionnerProfil(4);p.glaces=1;p.aa=3;
     j.joueurs=2;j.plans[1]=0;j.commencer();avancer();

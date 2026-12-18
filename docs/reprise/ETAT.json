@@ -1372,7 +1372,9 @@
   "reference_macos": {
     "date": "2026-12-18",
     "version_web": "0.2.526",
-    "version_native": "0.2.12",
+    "version_native": "0.2.13",
+    "feu_stop": "Masque de freinage par voiture à 120 Hz, quinze lentilles par monoplace. Vérification du rival depuis le cockpit sur le sec et sous la pluie.",
+    "ramure": "Diffusion des ombres rasantes selon la hauteur et la densité des feuilles. Fourches basses du hêtre ramifiées et courbées.",
     "presentation": "Mesurer.command lance le tour Max sous la pluie à douze au premier plan. Écran principal détecté automatiquement, comparaison à chaque dessin des surfaces AppKit et Metal. 3 420 × 2 214 sur le M5 de test.",
     "menus": "Le sélecteur conserve trois tracés et prépare quatre variantes par essence. Arbres et ombres issus des mêmes dessins procéduraux que la course.",
     "sources": "natif/macos/README.md",

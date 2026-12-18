@@ -50,7 +50,17 @@ inline float4 projet(float3 p,constant Vue& v){
     // se départagent près de zéro sans soustraire deux valeurs proches de 1.
     return float4(xy+v.decalage.xy*z,.045f-z*(.045f/(v.distances.z+32.f)),z);
 }
-inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f){
+// Le feuillage est dessiné sur quatre pans verticaux. Quand les rayons
+// longent ces pans, chaque trou de la carte s'étire en une barre sombre.
+// La ramure diffuse la lumière selon sa densité et sa hauteur. La direction
+// est commune à la couronne pour éviter des coutures entre les quatre pans.
+inline float2 diffusionRamure(float2 droite,float lumi,float hauteur,constant Vue& v){
+    float tangence=abs(dot(droite,v.soleil.xz));
+    float ciel=clamp(.05f+.30f*lumi+.27f*hauteur,.12f,.62f);
+    return float2(ciel,.95f*smoothstep(.78f,.96f,tangence));
+}
+inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f,
+                   float2 diffusion=float2(0)){
     if(v.effets.x<.5f)return 1.f;
     float3 q=repereOmbre(p,v);
     float2 local=v.centre.w>1.f?q.xy*v.centre.w+float2(v.ombreX.w,v.ombreY.w):q.xy;
@@ -65,7 +75,8 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
     if(part==0.f)return fond;
     float2 uv=q.xy*float2(.5f,-.5f)+.5f;
     float z=q.z-biais;
-    if(v.effets.x<1.5f)return mix(fond,ombres.sample_compare(comparaison,uv,z),part);
+    if(v.effets.x<1.5f)return mix(fond,mix(ombres.sample_compare(comparaison,uv,z),
+                                              diffusion.x,diffusion.y),part);
     // PCSS directionnel. La profondeur est orthographique sur 240 m. Le rayon
     // apparent du soleil vaut 0,00465 rad. Le repère inclut l'éventuel partage
     // de la carte. Les quatre profondeurs du voisinage ne coûtent qu'un gather.
@@ -81,7 +92,7 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
                  +ombres.sample_compare(comparaison,uv+float2(1,2)*pas,z)
                  +ombres.sample_compare(comparaison,uv+float2(2,-1)*pas,z)
                  +ombres.sample_compare(comparaison,uv+float2(-1,-2)*pas,z));
-    return mix(fond,a,part);
+    return mix(fond,mix(a,diffusion.x,diffusion.y),part);
 }
 inline float3 film(float3 c){
     c=max(c,0.f);
@@ -438,7 +449,8 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     float2 q=(f.uv-float2(.5f,buisson?.45f:.61f))*float2(2.f,1.92f);
     float relief=saturate(1.f-dot(q,q))*lumi;
-    float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f);
+    float2 diffusion=diffusionRamure(f.droite,lumi,f.uv.y,v);
+    float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f,diffusion);
     float lat=dot(f.droite,v.soleil.xz)*q.x;
     float incidence=saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
     float soleil=saturate(dot(rayon,v.soleil.xyz)/max(d,.0001f));
@@ -612,6 +624,9 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     float contact=articuler(p,n,s.g,o);
     float3 pos=o.p.xyz+monde(p,o);
     float4 couleur=s.rgba;
+    // Le canal w distingue les lentilles allumées des surfaces opaques
+    // et des deux glaces. Teinte et émission de STOP_ALLUME dans voiture.js.
+    if(g==7&&o.a.w>.5f)couleur=float4(1,.014,.006,2.4);
     bool amortisseur=(g==17||g==18)&&s.mat==17.f&&couleur.r>.25f&&couleur.g<.1f&&couleur.b<.1f;
     if((g==8||amortisseur)&&o.livree.w>0.f)couleur.rgb=o.livree.rgb;
     if(g==11||g==12){
@@ -656,6 +671,17 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     if(o.livree.w>1.f){
         float bord=1.f-abs(dot(normalize(f.n),normalize(v.oeil.xyz-f.p)));
         return half4(half3(mix(float3(.21,.56,.73),float3(.77,.94,1),bord)),half((.10f+bord*.21f)*(o.livree.w-1.f)));
+    }
+    if(f.teinte.w>1.f){
+        // Émission du plastique bombé, jusque dans les reflets. Le boîtier
+        // et les espaces entre cabochons gardent leur éclairage normal.
+        float3 delta=v.oeil.xyz-f.p;
+        float face=saturate(dot(normalize(f.n),normalize(delta)));
+        float relief=smoothstep(.001f,.011f,-f.repos.x-1.523f);
+        float coeur=relief*relief*face;
+        float3 emission=f.teinte.rgb*f.teinte.w*(.34f+.66f*relief)
+                       +float3(1.f,.084f,.018f)*coeur;
+        return half4(half3(voile(film(emission),length(delta),v)),1.h);
     }
     if(f.teinte.w<0.f){
         float3 image;
@@ -963,6 +989,13 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         c=c*(1.f-.88f*rainure*visible)+levre*bord*visible;
         perlage*=1.f-rainure*visible;
     }
+    // Le saute-vent transmet davantage de lumière de face. Garder la
+    // teinte du bord à incidence rasante et le relief des gouttes.
+    float opacite=f.teinte.w;
+    if(bulle){
+        float bord=1.f-saturate(abs(dot(n,vue)));
+        opacite*=.38f+.62f*puissance5(bord);
+    }
     if(w>0.f&&proche>0.f&&(vernis||roue||bulle)){
         // Eau fixée à la pièce. La taille apparente régit le poids de la
         // lentille pour ne pas transformer une goutte lointaine en point blanc.
@@ -985,6 +1018,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float resolue=saturate(rayon/max(.001f,max(pixel.x,pixel.y)));
         float intensite=perlage*w*(roue?.74f:.96f)*smoothstep(.42f,.77f,eau.z)*
                         (1.f-smoothstep(.63f,1.08f,m))*resolue;
+        if(bulle)opacite=mix(opacite,f.teinte.w,intensite);
         float2 lumiereLocale=float2(dot(v.soleil.xyz,tangent),dot(v.soleil.xyz,bitangent));
         float2 refletEau=q-(float2(.22f,.33f)+.22f*lumiereLocale);
         float2 caustique=q+(float2(.20f,.422f)+.14f*lumiereLocale);
@@ -1011,7 +1045,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     c*=.53f+.47f*ombre;
     c*=mix(float3(.34,.48,.65),float3(1),v.climat.x);
-    return half4(half3(voile(film(c),d,v)),half(f.teinte.w));
+    return half4(half3(voile(film(c),d,v)),half(opacite));
 }
 vertex Trace contact(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]]){
     float2 uv=coin[id]*2.f-1.f;

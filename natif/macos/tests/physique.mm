@@ -61,6 +61,7 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         verifier(c.participants==n&&p.corps==n,"Corps surnuméraires");
         std::array<uint64_t,12> numeros{};
         std::array<bool,12> flammes{};
+        std::array<bool,12> freinage{},relache{};
         int detonations=0,crepitements=0;
         for(int k=0;k<n;k++){
             const auto& e=c.pilotes[k].echappement;
@@ -69,6 +70,10 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         }
         for(int i=0;i<120*140&&!c.fini;++i){
             p.pas(c,{},1,true);
+            for(int k=0;k<n;k++){
+                if(c.pilotes[k].feuStop)freinage[k]=true;
+                else if(freinage[k])relache[k]=true;
+            }
             if(i>=720)continue;
             for(int k=0;k<n;k++){
                 const auto& e=c.pilotes[k].echappement;
@@ -92,6 +97,7 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         verifier(detonations&&crepitements,"Passages de rapport silencieux");
         for(int k=0;k<n;k++){
             verifier(flammes[k],"Échappement absent pour un pilote");
+            verifier(relache[k],"Feu stop absent ou resté allumé en pilotage automatique");
             derniereSeance=std::max(derniereSeance,numeros[k]);
         }
         std::printf("Arrivée à %d en %.3f s, meilleur %.3f s, position %d, %.1f m\n",
@@ -136,6 +142,19 @@ void tester(const fs::path& circuits,const fs::path& ressources){
     }
     std::puts("Télémétrie audio de la chaussée, des pneus et des chocs validée.");
 
+    // Au recul sans levier en H, la commande de frein propulse la voiture.
+    // La commande d'accélérateur freine jusqu'à la reprise en première.
+    p.depart(c,*it,1,1,0);
+    const auto& joueur=c.pilotes[0];
+    p.pas(c,{0,1,0},0);
+    verifier(joueur.rapport==1&&joueur.feuStop,"Feu stop absent au freinage");
+    for(int i=1;i<120;i++)p.pas(c,{0,1,0},0);
+    verifier(joueur.rapport==-1&&joueur.vitesse<0&&!joueur.feuStop,"Feu stop allumé en recul");
+    p.pas(c,{1,0,0},0);
+    verifier(joueur.rapport==-1&&joueur.feuStop,"Feu stop absent au freinage du recul");
+    for(int i=1;i<120;i++)p.pas(c,{1,0,0},0);
+    verifier(joueur.rapport==1&&!joueur.feuStop,"Feu stop maintenu à la reprise");
+
     p.joueurs=4;p.niveau=2;p.difficulte=0;p.manuelle=true;p.pneusDepart={0,1,2,3};
     p.depart(c,liste.front(),12,3,0);
     verifier(p.stands&&p.voie.sBox>p.voie.debut&&p.voie.sBox<p.voie.fin&&p.voie.dBox!=0,"Voie de service absente");
@@ -154,9 +173,16 @@ void tester(const fs::path& circuits,const fs::path& ressources){
     p.pas(c,{},1);
     verifier(c.pilotes[2].rapport==1&&p.etats[0].pneus==0,"Rétrogradage ou changement automatique de gomme");
     verifier(p.replacer(c,3)&&!p.etats[3].tourValide,"Replacement de J4");
+    p.pas(c,{0,1,0},0,false,{},{},{0,1,0});
+    verifier(c.pilotes[0].feuStop&&!c.pilotes[1].feuStop&&!c.pilotes[2].feuStop&&c.pilotes[3].feuStop,
+             "Feux stop de J1 et J4 mal attribués");
+    p.pas(c,{},0,false,{0,1,0},{0,1,0},{});
+    verifier(!c.pilotes[0].feuStop&&c.pilotes[1].feuStop&&c.pilotes[2].feuStop&&!c.pilotes[3].feuStop,
+             "Feux stop de J2 et J3 mal attribués");
 
     p.feux=true;p.joueurs=1;p.niveau=0;p.difficulte=2;p.manuelle=false;
     p.depart(c,*it,12,5,0);
+    for(const auto& v:c.pilotes)verifier(!v.feuStop,"Feu stop conservé au départ");
     for(int i=0;i<120*4;i++)p.pas(c,{1,0,0},0);
     verifier(p.feuxAllumes>0&&c.temps==0&&std::abs(c.pilotes[0].vitesse)<.2f,"Retenue de grille");
     for(int i=0;i<120*4;i++)p.pas(c,{1,0,0},0);

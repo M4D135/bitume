@@ -32,6 +32,7 @@ class Physique : public LiaisonSalon {
     const Circuit *piste=nullptr;
     static constexpr int debut=48,taille=40,son=debut+12*taille;
     static constexpr int pots=son+10,taillePots=5+4*8;
+    static constexpr int feuxStop=pots+12*taillePots;
     static std::string texte(JSValue *v) {
         return v.toString.UTF8String ?: "Erreur JavaScriptCore";
     }
@@ -70,6 +71,9 @@ class Physique : public LiaisonSalon {
             if (!std::isfinite(t[i])) throw std::runtime_error("Trame p65 non finie, champ "+std::to_string(i));
         const double *a=t+son;
         for(int i=0;i<9;i++)if(!std::isfinite(a[i]))throw std::runtime_error("Télémétrie audio invalide");
+        const double masque=t[feuxStop];
+        if(!(masque>=0 && masque<(1<<course.participants) && masque==std::trunc(masque)))
+            throw std::runtime_error("Trame des feux stop invalide");
         sonPiste={float(a[0]),float(a[1]),float(a[2]),float(a[3]),float(a[4]),
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
@@ -81,6 +85,7 @@ class Physique : public LiaisonSalon {
             p.s=u[0];p.vitesse=u[1];p.volant=u[2];p.regime=u[3];p.braquage=u[4];
             p.rapport=int(u[5]);p.coupure=std::max(0.,u[6]);p.tour=int(u[7]);
             p.arrive=bool(u[8]);p.vertical=u[9];
+            p.feuStop=(int(masque)&(1<<i))!=0;
             pose(*piste,p,u+10);
             // 123 tours avant correspondent à 115 tours arrière de ROUES_VUES.
             if (tourner) p.rotation=std::fmod(p.rotation+p.vitesse/(120.f*.345f),123.f*6.283185307f);
@@ -159,7 +164,7 @@ public:
             }
             version=texte(jeu[@"version"]);
             table=jeu[@"table"];avancer=jeu[@"pas"];
-            if ([table[@"length"] toInt32]!=pots+12*taillePots)
+            if ([table[@"length"] toInt32]!=feuxStop+1)
                 throw std::runtime_error("Format de trame PhysX incompatible");
         }
     }

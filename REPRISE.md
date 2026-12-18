@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.13 sur macOS
+
+- Le soleil rasant étirait les trous des ombres en bandes dans les arbres vus de côté. Le [rendu Metal](natif/macos/Piste.metal) module leur contraste selon l’angle, la hauteur et la densité du feuillage. Le sol conserve les ombres portées. Les [deux branches basses des hêtres](natif/macos/Canopee.hpp) suivent aussi des courbes distinctes.
+- Le [pont de simulation](natif/macos/physique/course.js) transmet maintenant le freinage des douze monoplaces. Les quinze lentilles du feu stop s’allument ensemble sur la bonne voiture. Le saute-vent est plus transparent de face.
+- Refaire la [construction complète](natif/macos/README.md) pour régénérer le modèle et la physique. Les [sondes Metal](natif/macos/tests/graphismes.mm) contrôlent le contraste en lumière rasante et la séquence relâché, freinage du rival, freinage du poursuivant, sur le sec et sous la pluie.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.12 sur macOS
 
 - Le capot de la monoplace de course recouvrait les deux sorties hautes. Le [nouveau raccord](natif/macos/Echappements.cjs) déporte chaque axe de 80 mm vers l’extérieur et relie le bloc aux tuyères par deux coudes et deux brides. Les lèvres en inox entourent un conduit sombre de 136 mm de profondeur.

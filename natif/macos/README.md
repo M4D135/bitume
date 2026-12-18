@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.12
+# BITUME sur macOS 0.2.13
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,11 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour passer à la 0.2.12, exécuter une fois la commande complète ci-dessus. Le [maillage des sorties hautes](Echappements.cjs) place les deux axes à 295 mm de part et d’autre du centre de la monoplace. Il relie les collecteurs aux brides sous le capot et modélise le conduit intérieur en retrait. Le [contrôle géométrique](tests/echappements.cjs) mesure le dégagement de la carrosserie et vérifie que les jets restent centrés dans les embouchures. La commande exporte les quatre embouchures de la monoplace dans `echappements.bin` et ajoute [la logique d’échappement du jeu Web](../../src/echappement.js) au module `physique-p65.js`. Les deux fichiers doivent accompagner le nouvel exécutable.
+Pour passer à la 0.2.13, exécuter une fois la commande complète ci-dessus. Les quinze lentilles du feu stop font partie du nouveau `voiture.bin`. À chaque pas de 1/120 s, `physique-p65.js` transmet le freinage de chacune des douze monoplaces. La commande de frein doit dépasser 1 %. En marche arrière sans boîte en H, la pédale qui ralentit la voiture est celle des gaz.
+
+Pour revoir les branches et les ombres sous le même angle, lancer un chrono sec sur le premier circuit en automne. Les poses à 13 et 19 secondes montrent les arbres à droite de la piste. La lumière se diffuse dans le feuillage lorsque les rayons longent la couronne. Les ombres projetées sur la piste gardent leur contraste.
+
+Le [maillage des sorties hautes](Echappements.cjs) place les deux axes à 295 mm de part et d’autre du centre de la monoplace. Il relie les collecteurs aux brides sous le capot et modélise le conduit intérieur en retrait. Le [contrôle géométrique](tests/echappements.cjs) mesure le dégagement de la carrosserie et vérifie que les jets restent centrés dans les embouchures. La commande exporte les quatre embouchures de la monoplace dans `echappements.bin` et ajoute [la logique d’échappement du jeu Web](../../src/echappement.js) au module `physique-p65.js`. Les deux fichiers doivent accompagner le nouvel exécutable.
 
 Pour voir et entendre les détonations, démarrer un chrono, sélectionner la caméra de poursuite et accélérer à fond en boîte automatique. En cockpit, les flammes des voitures de devant restent visibles. Le pilote entend ses propres détonations à travers un filtre à 2,6 kHz. Le curseur **Moteurs** règle également les échappements.
 

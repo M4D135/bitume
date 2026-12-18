@@ -49,10 +49,12 @@ void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
         if (j>=2) verifier(souples[j],"cardans ou ressorts rigides");
     }
     if (nom=="cockpit") {
+        verifier(!groupes[7],"feu arrière dans le poste de conduite");
         verifier(!groupes[13] && !groupes[14],"casque dans la caméra du pilote");
         verifier(groupes[5] && groupes[6] && groupes[10],"poste incomplet");
         verifier(groupes[11]==96 && groupes[12]==96 && vitres>=960*3,"vitrage incomplet");
     } else {
+        verifier(groupes[7]==15*24*3,"quinze lentilles du feu stop attendues");
         verifier(groupes[3] && groupes[4],"essieu arrière absent");
         verifier(groupes[13]==48*3 && groupes[14]==996*3,"visière ou coque du casque incomplète");
     }

@@ -96,6 +96,8 @@ function groupe(p) {
   if (p.shape==='bitume-pilote-casque') return 14;
   if (g === 'volant' || g.startsWith('main-')) return 5;
   if (g === 'aiguille-tours') return 6;
+  // Garder les quinze cabochons distincts de la laque de la carrosserie.
+  if (p.shape === 'bitume-feu-stop-lentille') return 7;
   if (g === 'glace-g') return 11;
   if (g === 'glace-d') return 12;
   if (g.startsWith('avant-bras-')) return 10;
@@ -297,6 +299,7 @@ function exporterVoiture(nom, pieces) {
     }
   }
   if (nom==='voiture') {
+    assert.equal(totaux[7],15*8*3,'Cabochons du feu stop incomplets');
     require('./tests/pilote.cjs')(buffer,plages);
     require('./tests/echappements.cjs')(buffer,plages,echappements,B.echappement.RENTREE);
   }

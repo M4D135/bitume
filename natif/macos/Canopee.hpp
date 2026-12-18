@@ -64,13 +64,14 @@ struct Botanique {
         }
     }
     // Une charpentière rejoint une position cible en déviant à chaque noeud.
-    void bois(float x,float y,float a,float b,float r,float s,float teinte){
+    void bois(float x,float y,float a,float b,float r,float s,float teinte,float fleche=0){
         int n=std::max(2,int(hypotf(a-x,b-y)/14.f));
         float m=x,h=y,k=r;
         for(int i=1;i<=n;++i){
             float t=float(i)/n,d=i==n?0.f:.21f*r+1.6f;
             float u=x+(a-x)*t+d*(hasard()-.5f);
             float v=y+(b-y)*t+d*(hasard()-.5f);
+            v+=4*t*(1-t)*fleche;
             float l=r+(s-r)*t;
             tige(m,h,u,v,k,l,teinte);
             m=u;h=v;k=l;
@@ -113,7 +114,11 @@ struct Botanique {
             float mx=.44f*(xx-px)+px+32*(hasard()-.5f),my=py+.52f*(yy-py)+47*(hasard()-.5f);
             float rayon=r*(.44f-.23f*h);
             if(k==0)bois(axe,bas,axe-10,bas+(hetre?300:268),r*.79f,6,.29f);
-            bois(px,py,mx,my,rayon,rayon*.53f,.31f);
+            // Deux fourches basses du hêtre se projetaient en traits
+            // parallèles. Donner à chacune son port sans déplacer les
+            // extrémités ni changer les tirages de la couronne.
+            float fleche=hetre?(k==1?-8.f:k==3?24.f:0.f):0.f;
+            bois(px,py,mx,my,rayon,rayon*.53f,.31f,fleche);
             bois(mx,my,xx,yy,rayon*.53f,1.9f,.30f);
             for(int i=0;i<8;++i){
                 float t=.1f+.9f*hasard(),u=mx+(xx-mx)*t,v=my+(yy-my)*t;
@@ -129,6 +134,17 @@ struct Botanique {
             }
         }
         for(const auto& f:frondes)bouquet(f.x,f.y,f.r,f.jour);
+        if(hetre){
+            // Les jeunes pousses s'insèrent entre les deux branches et
+            // retombent devant le bois. Garder du ciel près de la fourche.
+            bois(492,370,527,423,3.8f,1.1f,.42f,6);
+            bois(561,387,600,361,3.1f,1.1f,.39f,-3);
+            bois(509,448,496,497,4.2f,1.3f,.34f,5);
+            bouquet(523,426,46,.42f);
+            bouquet(596,373,40,.38f);
+            bouquet(560,396,37,.46f);
+            bouquet(489,480,37,.43f);
+        }
     }
     void epicea(){
         // Verticilles vus de profil. Les branches arrière passent derrière
