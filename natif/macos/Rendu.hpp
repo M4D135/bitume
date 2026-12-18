@@ -121,7 +121,7 @@ struct Rendu {
     Tampon sol,bosquet,gazon,pigmentsHerbe;
     std::vector<Lot> lots;
     V4 teinteSol,teinteArbre;
-    V soleil;
+    V soleil,matin;
     int largeur=0,hauteur=0;
 
     Programme programme(NSString* v,NSString* f,int msaa=4,int alpha=0,bool ombres=false,bool final=false){
@@ -362,6 +362,9 @@ struct Rendu {
         if(c.biome=="ovale")teinteArbre.w=3.f;
         auto r=orientation(c,Pilote{});
         soleil=simd_normalize(r.a+r.d*.157f+V{0,.214f,0});
+        // Ancrer l'azimut du matin au circuit. Le volant et les virages
+        // ne doivent pas faire pivoter le soleil et les ombres avec l'auto.
+        matin=simd_normalize(soleil-.79f*r.d);
     }
     void dimensions(int w,int h){
         if(w==largeur&&h==hauteur)return;
@@ -408,12 +411,12 @@ struct Rendu {
         V d=simd_normalize(simd_cross(a,h));h=simd_cross(d,a);
         // En présentation, le contre-jour vient de la droite du capot.
         // Le même soleil éclaire les ombres, la carrosserie et sa réflexion.
-        V lumiere=vue==2?simd_normalize(-r.a-.71f*r.d+V{0,.23f,0}):soleil;
+        V lumiere=vue==2?simd_normalize(-r.a-.92f*r.d+V{0,.23f,0}):soleil;
         float cycle=cosf(temps*.017453293f);
         float jour=moment==3?0.f:moment==4?std::clamp(.65f+cycle,0.f,1.f):1.f;
         float elevation=moment==2?.92f:moment==4?.15f+.73f*std::abs(cycle):moment==3?.55f:.214f;
-        if(vue==2&&moment<=1)elevation=.128f;
-        if(moment==0)lumiere=simd_normalize(lumiere-.79f*r.d);
+        if(vue==2&&moment<=1)elevation=.18f;
+        if(moment==0)lumiere=vue==2?simd_normalize(lumiere-.79f*r.d):matin;
         lumiere=simd_normalize(V{lumiere.x,elevation,lumiere.z});
         if(vue==0&&hauteur*2<largeur)angle*=std::min(1.65f,float(largeur)/(2*hauteur));
         V ex=simd_normalize(simd_cross(-lumiere,V{0,1,0})),ey=simd_cross(ex,-lumiere);

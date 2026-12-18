@@ -12,12 +12,12 @@ constexpr float pas=1.f/120;
 void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
     auto v=flux<Sommet>(dossier/(nom+".bin"));
     verifier(v.size()==3*attendu,"compte des triangles de "+nom);
-    size_t groupes[13]{}, vitres=0;
+    size_t groupes[15]{}, vitres=0;
     for (size_t i=0;i<v.size();i++) {
         const auto& p=v[i];
         verifier(std::isfinite(p.x+p.y+p.z+p.r+p.g+p.b+p.matiere),"sommet invalide");
         verifier(std::abs(p.nx*p.nx+p.ny*p.ny+p.nz*p.nz-1)<1e-5,"normale non unitaire");
-        verifier(p.a>0 && p.a<=1 && p.groupe>=0 && p.groupe<=12 && p.groupe==std::floor(p.groupe),"attribut invalide");
+        verifier(p.a>0 && p.a<=1 && p.groupe>=0 && p.groupe<std::size(groupes) && p.groupe==std::floor(p.groupe),"attribut invalide");
         verifier(p.groupe==v[i-i%3].groupe,"triangle de plusieurs groupes");
         const int id=int(p.groupe);
         if (p.a<1) ++vitres;
@@ -30,9 +30,13 @@ void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
     }
     verifier(groupes[1] && groupes[2] && groupes[8] && groupes[9],"roues avant ou livrée absentes");
     if (nom=="cockpit") {
+        verifier(!groupes[13] && !groupes[14],"casque dans la caméra du pilote");
         verifier(groupes[5] && groupes[6] && groupes[10],"poste incomplet");
         verifier(groupes[11]==96 && groupes[12]==96 && vitres>=960*3,"vitrage incomplet");
-    } else verifier(groupes[3] && groupes[4],"essieu arrière absent");
+    } else {
+        verifier(groupes[3] && groupes[4],"essieu arrière absent");
+        verifier(groupes[13]==48*3 && groupes[14]==996*3,"visière ou coque du casque incomplète");
+    }
     std::cout<<nom<<"  "<<attendu<<" triangles\n";
 }
 void audio() {

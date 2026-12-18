@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.9 sur macOS
+
+- Le pilote descend de 97 mm dans le baquet. Le sommet du casque se trouve 123 mm sous l’arceau. Le centre de la visière rejoint la hauteur de la caméra en cockpit, inchangée. Le contrôle de [l’export](natif/macos/tests/pilote.cjs) vérifie la position des six pièces de la tête, le raccord de la nuque et les intersections avec la monoplace.
+- Le soleil du matin reste fixe en virage. Les ombres laissent passer la lumière entre les feuilles claires. Les crêtes lointaines, les nuages, les reflets du cuir, du métal et des gouttes dépendent du même éclairage. Faire une [compilation complète](natif/macos/README.md) pour régénérer la voiture.
+- Séance, 16 captures et contrôles CPU validés. Sur 1 092 comparaisons de prairie en 3 420 × 2 146, trois pixels différents sur une pose de Karst et Lagon au premier passage. La reprise des 588 poses limites est identique pixel par pixel. Une comparaison intégrale contre elle-même a aussi varié. Aucun écart sur les 504 essais des ombres et des reflets. Ces essais couvrent un ensemble de poses déterminées. [Mesurer.command](natif/macos/Mesurer.command) contrôle la cadence réelle sur un Mac déverrouillé.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.8 sur macOS
 
 - La [forêt native](natif/macos/DECOR.md) remplace les anciennes couronnes en double et les 155 arbres d’obstacle de six circuits. Les 84 conifères et les 71 feuillus de bord gardent leurs pieds et la bande ivoire à 1,10 m. Le contrôle des neuf archives retrouve les 98 524 autres poses intactes. Les palmiers 3D des sites spécifiques restent en place. Les quatre dessins de la canopée sont générés par le code et partagés avec les îlots du menu. Les pneus mouillés accrochent la lumière sur leurs épaules.

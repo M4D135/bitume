@@ -47,6 +47,20 @@ int main(int argc,char** argv){
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
     Jeu j(o);
     auto& r=j.rendu;
+    {
+        const Cadre depart={{0,0,0},{0,0,1},{0,1,0},{1,0,0}};
+        const Cadre virage={{0,0,0},{-1,0,0},{0,1,0},{0,0,1}};
+        verifier(fabsf(r.camera(depart,0,0,0,0).oeil.y-.779f)<.00005f,
+                 "Caméra au milieu de la visière de la monoplace");
+        int initial=r.moment;
+        for(int moment=0;moment<=4;++moment){
+            r.moment=moment;
+            auto soleil=r.camera(depart,10.f,0.f,0,0.f).soleil;
+            verifier(simd_equal(soleil,r.camera(virage,10.f,0.f,0,0.f).soleil),
+                     "Direction du soleil indépendante du cap de la voiture");
+        }
+        r.moment=initial;
+    }
     // Une même formule reconstruit les mètres du reflet et du filtre temporel.
     for(float portee:{140.f,510.f,620.f}){
         Vue v{};v.distances.z=portee;v.axe={0,0,1,0};v.haut={0,1,0,1};v.droit={1,0,0,1};

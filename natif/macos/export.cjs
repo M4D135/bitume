@@ -77,6 +77,8 @@ const groupes = new Map(poste.pieces.map(p => [p.objet,p.g.nom]));
 const {vertices,indices,ranges} = R.shared.geometry(false);
 function groupe(p) {
   const g = groupes.get(p) || '';
+  if (p.shape==='bitume-pilote-visiere') return 13;
+  if (p.shape==='bitume-pilote-casque') return 14;
   if (g === 'volant' || g.startsWith('main-')) return 5;
   if (g === 'aiguille-tours') return 6;
   if (g === 'glace-g') return 11;
@@ -123,16 +125,65 @@ function patinerPilote(buffer, triangles) {
     for (let a=i+24; a<i+36; a+=4) flottant(buffer,a,lire(a)*gain);
   }
 }
+// Repère de la monoplace Metal, en mètres. Replacer l’écran du casque à
+// la hauteur de l’œil en cockpit (779 mm). L’avance de 10 mm laisse le
+// galbe arrière près de l’appuie-tête sans empiéter sur le volant.
+const descente = .876 - .779;
+function posture(shape) {
+  if (/^bitume-pilote-(casque|bande|joint|attaches|visage|visiere)$/.test(shape))
+    return p => { p[0]+=.010; p[1]-=descente; };
+  if (shape==='bitume-pilote-cou-robe' || shape==='bitume-pilote-corps-robe') {
+    // Raccourcir la nuque et le col. Garder les ancrages du dossier,
+    // les épaules, les coudes et les poignets dans leur position de repos.
+    const [bas,haut]=shape==='bitume-pilote-cou-robe'?[.560,.730]:[.565,.710];
+    return (p,n)=>{
+      if (p[1]<=bas) return;
+      if (p[1]<haut) n[1]*=(haut-bas)/(haut-bas-descente);
+      p[1]-=descente*Math.min(1,(p[1]-bas)/(haut-bas));
+    };
+  }
+  if (shape==='bitume-robe-garniture') {
+    // Le liseré de cuir de la maquette flottait devant la tempe droite.
+    // L'encastrer dans la partie bombée du coussin, de la base au sommet.
+    return (p,n)=>{
+      p[0]=.345+.20*(p[0]+.30*(p[1]-.704)-.621);
+      p[2]=.0945+.47*(p[2]-.288);
+      n[1]-=.30*n[0];
+      n[0]/=.20;
+      n[2]/=.47;
+    };
+  }
+  if (shape==='bitume-robe-poste' || shape==='bitume-ferroview-accueil-goutte-dedans' || shape==='bitume-robe-jonc') {
+    // Creuser la lèvre arrière sous le casque. Le raccord de la coque à
+    // x=350 mm reste fixe. Le jonc conserve son diamètre sur le bord.
+    const jonc=shape==='bitume-robe-jonc';
+    return (p,n)=>{
+      const x=p[0],z=Math.abs(p[2]);
+      if (x>.49 || x<=.350 || z>=.240) return;
+      const u=jonc?1:Math.min(1,(x-.350)/.070);
+      const t=Math.min(1,(.240-z)/.162);
+      const v=t*t*(3-2*t);
+      p[0]-=.056*u*v;
+      // Inverse transposée de la déformation locale de la garniture.
+      if (u<1) n[0]/=1-.056*v/.070;
+      n[2]-=n[0]*Math.sign(p[2])*.056*u*6*t*(1-t)/.162;
+    };
+  }
+  return null;
+}
 function exporterVoiture(nom, pieces) {
   const n = pieces.reduce((t,p)=>t + ranges[p.shape].count,0);
   assert(n && n % 3 === 0);
   const buffer = Buffer.alloc(n*48), totaux = {}, pilote = [];
+  const plages=[];
   let i=0;
   // La bulle est dessinée après les opaques. Les ombres de contact se font au sol côté Metal.
   pieces.sort((a,b)=>Number(a.alpha!=null)-Number(b.alpha!=null));
   for (const p of pieces) {
     const {offset,count} = ranges[p.shape], debut = offset/4, M = V.euler(...p.r);
     const id = groupe(p);
+    const ajuster = nom==='voiture' && posture(p.shape);
+    plages.push({shape:p.shape,debut:i,fin:i+count*48});
     if (id===10 || (groupes.get(p)||'').startsWith('main-')) {
       for (let k=0;k<count;k+=3) pilote.push(i+k*48);
     }
@@ -141,10 +192,12 @@ function exporterVoiture(nom, pieces) {
       const j = indices[k]*6;
       const pos = V.mul(M,[vertices[j]*p.s[0],vertices[j+1]*p.s[1],vertices[j+2]*p.s[2]]);
       const normale = V.mul(M,[vertices[j+3]/p.s[0],vertices[j+4]/p.s[1],vertices[j+5]/p.s[2]]);
+      for (let a=0;a<3;a++) pos[a]+=p.p[a];
+      if (ajuster) ajuster(pos,normale);
       const l = Math.hypot(...normale);
       assert(l>0);
       for (let a=0;a<3;a++) {
-        flottant(buffer,i+a*4,pos[a]+p.p[a]);
+        flottant(buffer,i+a*4,pos[a]);
         flottant(buffer,i+12+a*4,normale[a]/l);
         flottant(buffer,i+24+a*4,p.color[a]);
       }
@@ -175,6 +228,7 @@ function exporterVoiture(nom, pieces) {
       console.log(shape,ranges[shape].count/3,'triangles, opacité',p.alpha??1);
     }
   }
+  if (nom==='voiture') require('./tests/pilote.cjs')(buffer,plages);
   publier(nom+'.bin',buffer);
   console.log(nom,pieces.length,'instances,',n/3,'triangles,',JSON.stringify(totaux));
 }

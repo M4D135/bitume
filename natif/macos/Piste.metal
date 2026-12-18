@@ -101,67 +101,108 @@ inline float3 diffus(constant Vue& v){
 vertex float4 fond(uint id [[vertex_id]]){
     return float4(float2((id<<1u)&2u,id&2u)*2.f-1.f,0,1);
 }
-fragment half4 ciel(float4 pos [[position]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]]){
-    float2 ndc=pos.xy/v.temps.xy*float2(2,-2)+float2(-1,1)-v.decalage.xy;
+// Les quatre canaux de bruit sont périodiques et filtrés par Metal.
+// Adoucir la pente aux limites des texels des grandes crêtes.
+inline float3 pli(texture2d<float> bruit,float2 p){
+    float2 t=fract(p*512.f-.5f);
+    p+=t*(1.f-t)*(2.f*t-1.f)*(1.f/512.f);
+    return bruit.sample(lin,p,level(0.f)).rgb;
+}
+inline half4 panorama(float2 pixel,constant Vue& v,texture2d<float> bruit){
+    float2 ndc=pixel/v.temps.xy*float2(2,-2)+float2(-1,1)-v.decalage.xy;
     float3 r=normalize(v.axe.xyz+v.droit.xyz*(ndc.x/v.droit.w)+v.haut.xyz*(ndc.y/v.haut.w));
     float l=saturate(dot(r,v.soleil.xyz)),w=v.temps.w;
-    float midi=smoothstep(.25f,.82f,v.climat.w);
-    float3 azur=mix(float3(.105,.235,.48),float3(.049,.188,.456),midi);
-    float3 brume=mix(float3(.95,.62,.381),float3(.574,.735,.909),midi);
-    float3 couleur=mix(brume,azur,smoothstep(-.084f,.51f,r.y));
-    // Intersection d'une couche sphérique. Au ras de l'horizon la distance
-    // reste finie, même quand les rétros passent sous le plan horizontal.
-    float2 p=r.xz*(.0047f/(r.y+sqrt(r.y*r.y+.018f)))+v.temps.z*v.climat.y*float2(.000029f,-.000007f);
-    float4 masse=bruit.sample(lin,p);
-    p+=(masse.ba-.5f)*.00096f;
-    float nuage=masse.r*.49f+bruit.sample(lin,p*2.7f).g*.28f+
-                 bruit.sample(lin,p*7.9f).b*.15f+bruit.sample(lin,p*18.6f).a*.08f;
-    float densite=smoothstep(.464f-.265f*w,.63f-.126f*w,nuage);
-    // La masse orageuse conserve des reliefs jusque dans les tons sombres.
-    float epaisseur=smoothstep(.262f,.862f,nuage+.132f*w);
-    float3 nuages=mix(float3(1.29,1.13,.97),float3(.064,.087,.134),epaisseur);
-    nuages*=.74f+.54f*masse.g;
-    float aureole=pow(l,26.f);
-    float halo=v.effets.z;
-    // Le soleil frise la masse nuageuse et éclaire le bord des trouées.
-    // Le champ continu reste le même dans le reflet et les deux miroirs.
-    float ourlet=4.f*densite*(1.f-densite);
-    nuages+=aureole*(1.f-epaisseur)*float3(1.86,.98,.46)*(.54f+.46f*halo+ourlet*.73f);
-    couleur=mix(couleur,nuages,densite);
-    couleur=mix(couleur,brume,(1.f-smoothstep(.025f,.204f,r.y))*(.36f+.13f*w));
-    float percee=1.f-.78f*densite*epaisseur;
-    couleur+=mix(float3(1,.50,.174),float3(1,.843,.63),midi)*percee*
-             ((aureole*.82f+pow(l,500.f)*3.3f)*halo+pow(l,44000.f)*32.f);
-    couleur+=halo*float3(.52f,.217f,.061f)*percee*pow(l,7.f)*(1.f-midi)*saturate(.91f-r.y);
-    // Relief continu sur le pourtour du ciel. Les coordonnées suivent une
-    // direction sur un cercle, donc aucune couture à la jonction d'azimut.
-    float2 a=normalize(r.xz+1e-6f)*.017f;
-    float4 fond=bruit.sample(lin,a),chaine=bruit.sample(lin,a*4.25f),detail=bruit.sample(lin,a*15.f);
-    float4 col=fond*.56f+chaine*.31f+detail*.10f+bruit.sample(lin,a*71.f)*.03f;
+    float midi=smoothstep(.25f,.82f,v.climat.w),halo=v.effets.z;
     bool alpes=v.cimes.w>=4.f,aride=v.cimes.w==1.f,neige=v.cimes.w==2.f;
-    float hauteur=alpes?.30f:aride?.17f:neige?.19f:.095f;
-    float lointain=hauteur*(.47f+.58f*col.x);
-    float crete=hauteur*(.21f+.82f*col.y);
-    float proche=hauteur*(.05f+.62f*col.z);
-    if(aride)crete=hauteur*(.24f+.39f*smoothstep(.286f,.458f,.72f*fond.y+.28f*chaine.y)+.23f*col.x+.06f*detail.w);
-    float2 uvRoche=a*float2(17,21)+r.y*float2(.083f,.137f)+.005f*detail.xz;
-    float4 roche=bruit.sample(lin,uvRoche),veines=bruit.sample(lin,uvRoche*3.74f);
-    float lumiere=.12f+.51f*roche.g+.21f*veines.r+.16f*detail.z;
-    float3 horizon=mix(mix(float3(.65,.535,.44),brume,midi),float3(.332,.346,.399),w);
-    horizon+=float3(.51,.28,.101)*pow(l,17.f);
-    horizon+=halo*float3(.87f,.382f,.114f)*puissance8(puissance8(l))*percee;
-    float3 massif=aride?float3(.342,.129,.054):float3(.134,.146,.173);
-    massif*=.62f+lumiere;
-    float pente=1.f-smoothstep(.0f,hauteur*.42f,crete-r.y);
-    float givrage=smoothstep(.41f,.59f,.69f*roche.g+.20f*veines.g+pente-.78f);
-    if(alpes||neige)massif=mix(massif,float3(.82,.80,.755),givrage*.96f);
-    float3 relief=mix(horizon*.75f,couleur,smoothstep(lointain-.001f,lointain+.0015f,r.y));
-    relief=mix(mix(massif,horizon,.42f),relief,smoothstep(crete-.001f,crete+.001f,r.y));
-    relief=mix(mix(massif*.66f,horizon,.25f),relief,smoothstep(proche-.001f,proche+.001f,r.y));
-    relief=mix(relief,horizon,.49f*(1.f-smoothstep(-.02f,.075f,r.y)));
-    couleur=mix(float3(.102,.093,.081),relief,smoothstep(-.115f,-.006f,r.y));
-    couleur*=mix(float3(.009,.019,.052),float3(1),v.climat.x);
-    return half4(half3(film(couleur)),1);
+    float hauteur=alpes?.308f:aride?.17f:neige?.198f:v.cimes.w==3.f?.055f:.095f;
+    float pas=2.f/(v.temps.y*v.haut.w);
+    float3 nuit=mix(float3(.009,.019,.052),float3(1),v.climat.x);
+    float3 couleur=float3(.102,.093,.081);
+    if(r.y<=-.115f)return half4(half3(film(couleur*nuit)),1);
+    // La première ligne de crête ne descend jamais sous 0,41 de la hauteur.
+    if(r.y>.41f*hauteur-2.1f*pas){
+        float3 azur=mix(float3(.105,.235,.48),float3(.049,.188,.456),midi);
+        float3 brume=mix(float3(.95,.62,.381),float3(.574,.735,.909),midi);
+        couleur=mix(brume,azur,smoothstep(-.084f,.51f,r.y));
+        // Intersection d'une couche sphérique. Au ras de l'horizon la distance
+        // reste finie, même quand les rétros passent sous le plan horizontal.
+        float racine=sqrt(r.y*r.y+.018f),echelle=.0047f/(r.y+racine);
+        // Le même niveau de détail dans le ciel et sur les dernières tuiles
+        // du relief, y compris au bord des primitives et dans les deux glaces.
+        float lod=log2(max(.001f,pas*512.f*echelle/racine));
+        float2 p=r.xz*echelle+v.temps.z*v.climat.y*float2(.000029f,-.000007f);
+        float4 masse=bruit.sample(lin,p,level(lod));
+        p+=(masse.ba-.5f)*.00096f;
+        float nuage=masse.r*.49f+bruit.sample(lin,p*2.7f,level(lod+1.433f)).g*.28f+
+                     bruit.sample(lin,p*7.9f,level(lod+2.982f)).b*.15f+bruit.sample(lin,p*18.6f,level(lod+4.217f)).a*.08f;
+        float densite=smoothstep(.464f-.265f*w,.63f-.126f*w,nuage);
+        // La masse orageuse conserve des reliefs jusque dans les tons sombres.
+        float epaisseur=smoothstep(.262f,.862f,nuage+.132f*w);
+        float3 nuages=mix(float3(1.29,1.13,.97),float3(.064,.087,.134),epaisseur);
+        nuages*=.74f+.54f*masse.g;
+        float aureole=pow(l,26.f);
+        // Le soleil frise la masse nuageuse et éclaire le bord des trouées.
+        // Le champ continu reste le même dans le reflet et les deux miroirs.
+        float ourlet=4.f*densite*(1.f-densite);
+        nuages+=aureole*(1.f-epaisseur)*float3(1.86,.98,.46)*(.54f+.46f*halo+ourlet*.73f);
+        couleur=mix(couleur,nuages,densite);
+        couleur=mix(couleur,brume,(1.f-smoothstep(.025f,.204f,r.y))*(.36f+.13f*w));
+        float percee=1.f-.78f*densite*epaisseur;
+        couleur+=mix(float3(1,.50,.174),float3(1,.843,.63),midi)*percee*
+                 ((aureole*.82f+pow(l,500.f)*3.3f)*halo+pow(l,44000.f)*32.f);
+        couleur+=halo*float3(.52f,.217f,.061f)*percee*pow(l,7.f)*(1.f-midi)*saturate(.91f-r.y);
+        if(r.y>hauteur*1.10f+2.1f*pas)return half4(half3(film(couleur*nuit)),1);
+    }
+    // Azimut sur le cercle unité, sans atan2 ni couture. Les six lectures
+    // couvrent simultanément les trois plans du panorama (R, V et B).
+    float2 a=normalize(r.xz),t=float2(-a.y,a.x);
+    float3 g=pli(bruit,a*.0097f-t*.00046f),d=pli(bruit,a*.0097f+t*.00046f);
+    float3 p=pli(bruit,a*.036f-t*.00049f),q=pli(bruit,a*.036f+t*.00049f);
+    float3 socle=.31f*(g+d)+.135f*(p+q);
+    // Les couloirs divergent vers le pied des massifs. Le changement de
+    // rayon empêche une même rayure de parcourir tout le flanc vertical.
+    float h=max(0.f,r.y/hauteur);
+    float2 sommet=a*.132f+t*((socle.x-.45f)*.007f);
+    float3 ride=bruit.sample(lin,sommet,level(0.f)).rgb;
+    // Le profil ne dépend que de l’azimut. Un rayon vertical ne coupe
+    // donc chaque crête qu’une fois, même sur les pentes les plus raides.
+    float3 plis=.092f*ride+.018f*abs(ride*2.f-1.f);
+    float2 uv=sommet*(4.15f-1.42f*h)+t*(.047f*h*h)+.0037f*ride.yz;
+    float3 veine=bruit.sample(lin,uv,level(log2(max(.01f,pas*344.f)))).rgb;
+    float3 roche=.54f*ride+.46f*veine;
+    float3 niveau=float3(.41,.19,.018)+float3(.69,.85,.61)*(socle+plis);
+    if(aride)niveau.y=.26f+.34f*smoothstep(.30f,.49f,socle.y)+.22f*socle.x+.73f*plis.y;
+    // Différence centrée suivant l'azimut. Un versant dirigé vers le
+    // soleil reçoit la lumière chaude, le versant opposé reste bleu-gris.
+    float3 pente=hauteur*(6.55f*(d-g)+9.92f*(q-p)+2.8f*(roche-.5f));
+    float3 largeur=pas*clamp(.78f+.52f*abs(pente),.75f,2.1f);
+    float3 masque=smoothstep(-largeur,largeur,hauteur*niveau-r.y);
+    float3 flanc=saturate((.54f*v.soleil.y-.33f*dot(a,v.soleil.xz)-pente*dot(t,v.soleil.xz))
+                         *rsqrt(.4005f+pente*pente));
+    float3 jour=mix(float3(1.34,.775,.375),float3(1.06,1.02,.92),midi)*(1.f-.75f*w);
+    float3 ambiant=mix(float3(.275,.375,.535),float3(.42,.49,.59),midi);
+    float3 pierre=aride?float3(.44,.186,.086):float3(.175,.176,.19);
+    float3 soleil=halo*float3(.72,.338,.125)*(.39f+.61f*(1.f-w))*puissance8(puissance4(l));
+    float3 brume=mix(mix(float3(.47,.415,.384),float3(.395,.495,.62),midi),
+                      float3(.295,.327,.395),w)+soleil;
+    float3 recul=saturate((niveau-h)*1.32f);
+    float3 voile=saturate(float3(.54,.273,.113)+.40f*w+.38f*recul+(.28f+.24f*w)*(1.f-smoothstep(.00f,.31f,h)));
+    float3 givre=float3(0);
+    if(alpes||neige){
+        float limite=neige?.51f:v.climat.z==3.f?.49f:v.climat.z==1.f?.82f:.705f;
+        givre=smoothstep(float3(limite-.049f),float3(limite+.047f),h+.24f*(roche-.5f)+.115f*(veine-.5f)-.091f*abs(pente));
+    }
+    float3 erosion=.60f+.38f*roche+.33f*veine;
+    for(int i=0;i<3;i++){
+        float3 matiere=mix(pierre*erosion[i],float3(.81,.848,.895),givre[i]);
+        float3 versant=matiere*(ambiant+jour*flanc[i]);
+        couleur=mix(couleur,mix(versant,brume,voile[i]),masque[i]);
+    }
+    couleur=mix(float3(.102,.093,.081),couleur,smoothstep(-.115f,-.006f,r.y));
+    return half4(half3(film(couleur*nuit)),1);
+}
+fragment half4 ciel(float4 pos [[position]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]]){
+    return panorama(pos.xy,v,bruit);
 }
 
 vertex Trace piste(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],device const Sol* donnees [[buffer(1)]]){
@@ -349,9 +390,13 @@ inline half4 ramage(Houppier f,texture2d_array<half> foret,sampler filtre){
     return a;
 }
 fragment void masque(Houppier f [[stage_in]],texture2d_array<half> foret [[texture(3)]]){
-    // L'alpha du détourage inclut les trouées entre les branches.
-    half couverture=ramage(f,foret,bord).a;
-    if(couverture<.48h)discard_fragment();
+    // Les jeunes feuilles claires transmettent une partie du soleil.
+    // Le pigment et la graine sont fixes dans l'arbre. Le bois et les
+    // balises gardent leur ombre pleine, sans bruit animé ni autre lecture.
+    half4 feuille=ramage(f,foret,bord);
+    half limbe=smoothstep(.008h,.048h,feuille.g-feuille.r);
+    half ajour=feuille.g+(.119h*half(f.graine.y)-.06h);
+    if(feuille.a<.48h||limbe*ajour>.34h)discard_fragment();
 }
 fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d_array<half> foret [[texture(3)]],
@@ -568,7 +613,9 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     if(g==10)couleur.rgb*=contact;
     if(doublure)couleur.rgb*=float3(2.15f,2.50f,3.04f);
     // Le signe distingue la tenue sans ajouter d'interpolant par pixel.
-    float mat=(gant||doublure||g==10)?-s.mat:s.mat;
+    // Deux variantes locales de la laque 16, à mi-chemin entre les
+    // recettes FERRO au huitième. La bande conserve la livrée du pilote.
+    float mat=g==13?16.0625f:g==14?16.1875f:(gant||doublure||g==10)?-s.mat:s.mat;
     return {projet(pos,v),pos,monde(n,o),float2(mat,p.y),couleur,s.p};
 }
 // Recettes de FRender.materialLibrary, une ligne par entier et une colonne
@@ -706,20 +753,41 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     float rasant=cuir?.08f:gomme?.20f:.67f;
     if(chrome){
         float brosse=motif(fibres,filtre,float2(uv.x*.041f,uv.y*1.48f),couche,d,f.pos.xy,v).x;
-        float trace=r.y-.125f;
-        float horizon=1.f/(1.f+carre(trace*(poli?26.f:10.f)));
-        float3 brossage=jour*(.037f+.43f*smoothstep(-.07f,.45f,r.y));
-        ciel=mix(brossage,ciel,poli?.71f:.29f)+jour*horizon*(.33f+.90f*ouverture);
-        ciel*=.87f+.26f*brosse;
-        brillant=interne?.19f:poli?.43f:.31f;
+        // Sur le tube poli, élargir le reflet d'autant que la normale
+        // varie dans un pixel, en conservant l'énergie du trait (Ferroview).
+        float trace=r.y-(poli?.71f:.125f);
+        float largeur=poli?.056f:.124f;
+        float flou=largeur+min(.36f,.32f*fwidth(trace));
+        float rai=largeur*flou/(carre(flou)+carre(trace));
+        float3 brossage=jour*(.058f+.49f*smoothstep(-.12f,.46f,r.y));
+        ciel=mix(brossage,ciel,poli?.71f:.32f)+jour*rai*((poli?.82f:.36f)+1.08f*ouverture);
+        ciel*=.79f+.42f*brosse;
+        brillant=interne?.215f:poli?.43f:.31f;
+    }else if(k==16.0625f){
+        // Écran fumé. Le front de la visière renvoie la piste, sa courbure
+        // découvre la lisière et le ciel. La lèvre haute abrite le verre.
+        float horizon=r.y-.022f-.073f*(detail.x-.5f);
+        float cielClair=smoothstep(.018f,.28f,horizon);
+        float refletPiste=1.f/(1.f+carre(21.f*horizon));
+        float3 metal=mix(float3(.79,.57,.39),float3(.42,.64,.85),cielClair);
+        ciel=(.34f*ciel+metal*(.065f+.24f*refletPiste+.56f*cielVisible))*(
+             1.f-.74f*smoothstep(.797f,.816f,f.repos.y));
+        brillant=.115f;
+        rasant=.85f;
     }else if(vernis){
-        // Un vernis incolore réfléchit le ciel sans blanchir le pigment.
-        // La trouée tournée vers le soleil produit le liseré le plus intense.
-        float bord=r.y-(.27f+.15f*dot(r.xz,v.soleil.xz)+.17f*(canopee.g-.5f));
-        float eclaircie=1.f/(1.f+carre(bord*(27.f+13.f*w)));
-        ciel+=jour*(.24f+2.6f*ouverture)*eclaircie;
-        ciel+=jour*puissance4(l)*(.13f+2.12f*ouverture)*smoothstep(-.07f,.37f,r.y);
-        brillant=.041f+.005f*w;
+        // Épaulements de Ferroview. La tôle roulée accroche la lisière
+        // latérale, même quand le centre du reflet passe sous l'horizon.
+        float pente=abs(dot(n,o.d.xyz));
+        float arc=1.f/(1.f+carre((pente-.735f)*8.f));
+        float trouee=smoothstep(.52f,.78f,.52f*detail.g+.31f*canopee.g+.17f*detail.b);
+        float bord=r.y-(.23f+.14f*dot(r.xz,v.soleil.xz)+.18f*(canopee.g-.5f));
+        float eclaircie=1.f/(1.f+carre(bord*(19.f+11.f*w)));
+        float verriere=(.28f+2.9f*ouverture)*eclaircie+
+                       (.13f+2.12f*ouverture)*puissance4(l)*smoothstep(-.07f,.37f,r.y);
+        float retour=arc*(.26f+.74f*tranche)*saturate(n.y*1.7f);
+        float flanc=retour*(.35f+1.4f*ouverture+4.8f*trouee);
+        ciel+=jour*(verriere+proche*(.83f+1.21f*w)*(flanc+cielVisible*trouee));
+        brillant=.041f+.007f*w;
         rasant=.81f;
     }else if(roue){
         float epaule=1.f/(1.f+carre((r.y-.29f)*(6.f+6.f*w)));
@@ -730,7 +798,10 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     ciel*=mix(float3(.13,.21,.38),float3(1),v.climat.x);
     float spec=saturate(brillant+rasant*fresnel);
-    float3 reflet=spec*(ciel*(.54f+.46f*e)+pointChaud*(.042f+.958f*e));
+    // Les trouées éclairent encore le vernis et le métal quand un arbre
+    // masque le disque solaire. Garder l'ombre directe sur le point chaud.
+    float indirect=(vernis||chrome)?.76f:.54f;
+    float3 reflet=spec*(ciel*mix(indirect,1.f,e)+pointChaud*(.042f+.958f*e));
     float ombre=smoothstep(-.041f,.32f,f.uv.y);
     // Le ciel éclaire les dessus, la chaussée renvoie une lumière plus
     // faible sous les pontons. Les chants de métal restent lisibles à l'ombre.
@@ -743,7 +814,9 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float abri=1.f-lateral*(.136f+.32f*puits);
         // Le pigment sous la laque ne reçoit que la part transmise. La
         // réflexion spéculaire sera additionnée après cette atténuation.
-        c*=(1.f-spec)*abri*(laque?.91f:.97f);
+        // Lumière indirecte sous la mentonnière et le long de la nuque.
+        if(k==16.1875f)abri*=.53f+.47f*smoothstep(.636f,.763f,f.repos.y);
+        c*=(1.f-spec)*abri*(laque?.91f-.106f*w*proche:.97f);
         reflet*=.52f+.48f*abri;
     }
     c+=reflet;
@@ -794,14 +867,17 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
             // Le lobe est large sur le cuir clair du gant, réduit sur le
             // bandage sombre du volant et dans la pince entre les doigts.
             float crete=puissance4(saturate(.31f+.69f*r.y));
-            float lustre=(.075f+.925f*lin)*(.17f+.83f*haut)*(.21f+.79f*fil);
+            float lustre=(tenue?.075f+.925f*lin:.235f+.48f*lin)*(.17f+.83f*haut)*(.21f+.79f*fil);
             float satin=.129f*crete+.35f*puissance4(l)*(.24f+.76f*e)+.085f*bord;
+            satin+=cielVisible*(.056f+.114f*bord)*(.47f+.53f*ouverture);
             if(tenue){
                 // Éclat chaud sur le sommet des phalanges, atténué dans
                 // les creux du cuir et sous la jante.
                 satin+=.25f*puissance4(crete)+.36f*puissance8(l)*e;
             }
-            c+=jour*satin*lustre*contact*v.climat.x;
+            // Le contact assombrit les doigts refermés sur la jante.
+            // Le cuir de la jante elle-même reste libre de réfléchir le ciel.
+            c+=jour*satin*lustre*(tenue?contact:.72f+.28f*contact)*v.climat.x;
         }
         if(k>=29.f&&!tenue){
             float revers=1.f-smoothstep(.138f,.167f,t.x);
@@ -811,15 +887,21 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     if(interne&&chrome&&k!=17.375f&&f.repos.x>.25f&&f.repos.x<.39f){
         // Aluminium tourné du moyeu et branches satinées. Le brossage
         // circulaire est solidaire de la pièce quand le volant pivote.
-        float2 disque=f.repos.zy-float2(0,.513f);
-        float rayon=length(disque);
-        float2 unit=disque/max(.0001f,rayon);
-        float lobe=dot(unit,float2(.78f,.6258f));
+        // Les stries restent en pose de repos. Calculer le reflet dans
+        // le plan incliné du volant déjà braqué, face à la lumière du jour.
+        float2 pente=float2(.2783f,.9605f);
+        float2 pivot=float2(.308f,.513f);
+        float rayon=length(float2(f.repos.z,dot(f.repos.xy-pivot,pente)));
+        float2 disque=float2(local.z,dot(local.xy-pivot,pente));
+        float2 unit=clamp(disque/max(.001f,rayon),-1.f,1.f);
+        float2 soleilLocal=float2(dot(v.soleil.xyz,o.d.xyz),dot(v.soleil.xyz,o.h.xyz));
+        float2 direction=normalize(float2(.37f,.66f)+.57f*soleilLocal);
+        float lobe=saturate(abs(dot(unit,direction)));
         float stries=motif(fibres,filtre,float2(rayon*1.51f,.5f),31u,d,f.pos.xy,v).r;
         float centre=1.f-smoothstep(.028f,.033f,rayon);
-        float contraste=mix(.69f+.31f*unit.y,.53f+.92f*lobe*lobe,centre);
-        float reflets=puissance8(abs(lobe))*centre*(.16f+.84f*haut);
-        c=c*contraste*(.93f+.13f*stries)+jour*.139f*reflets*v.climat.x;
+        float contraste=mix(.77f+.24f*unit.y,.52f+.96f*lobe*lobe,centre);
+        float reflets=puissance8(lobe)*(.25f+.75f*centre)*(.16f+.84f*haut);
+        c=(c*contraste+jour*.175f*reflets*v.climat.x)*(.87f+.26f*stries);
     }
     // Occlusion de la cuve sous le tableau de bord. Le plancher et les
     // flancs ne reçoivent pas la réflexion du ciel à travers la carrosserie.
@@ -869,9 +951,17 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         // Eau fixée à la pièce. La taille apparente régit le poids de la
         // lentille pour ne pas transformer une goutte lointaine en point blanc.
         float2 maille=uv*(roue?62.f:53.f);
+        if(vernis){
+            // Développer les deux retombées du capot de part et d'autre
+            // de l'axe. Une projection oblique unique étire les perles sur
+            // l'une des deux joues. Le raccord reste continu au milieu.
+            float3 t=f.repos;
+            float rive=clamp(4.f*t.z,-1.f,1.f);
+            maille=float2(t.x-.27f*t.y,.84f*t.z+.75f*rive*(.64f-t.y))*61.f;
+        }
         float2 cellule=floor(maille);
         float4 eau=bruit.sample(lin,(cellule+.5f)/512.f,level(0));
-        float rayon=.063f+.21f*carre(eau.w);
+        float rayon=vernis?.087f+.181f*carre(eau.w):.063f+.21f*carre(eau.w);
         float2 q=(fract(maille)-.5f-(eau.xy-.5f)*.439f)/rayon;
         q.x*=1.f+.25f*(1.f-haut);
         float m=dot(q,q);
@@ -882,11 +972,26 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float2 lumiereLocale=float2(dot(v.soleil.xyz,tangent),dot(v.soleil.xyz,bitangent));
         float2 refletEau=q-(float2(.22f,.33f)+.22f*lumiereLocale);
         float2 caustique=q+(float2(.20f,.422f)+.14f*lumiereLocale);
+        if(vernis){
+            // En sous-bois la perle renvoie la voûte, au soleil sa source
+            // directe. Projeter le demi-vecteur dans les axes de la tôle.
+            float3 h=vue+mix(o.h.xyz,v.soleil.xyz,e);
+            h-=n*dot(n,h);
+            float2 decalage=float2(dot(h,o.a.xyz),dot(h,o.d.xyz))*.30f;
+            refletEau=q-decalage;
+            caustique=q+decalage*1.26f;
+        }
         float lentille=puissance8(saturate(1.f-dot(refletEau,refletEau)));
         float bord=puissance5(saturate(1.f-dot(caustique,caustique)));
         float lisere=smoothstep(.57f,.88f,m);
         float3 lumiere=mix(float3(.16f,.21f,.31f),float3(1.35f,1.f,.72f),v.climat.x);
-        c=mix(c,c*(.72f-.49f*lisere)+lumiere*(lentille*(.46f+.93f*e)+bord*.23f+.028f*(1.f-m)),intensite);
+        float eclair=lentille*(.46f+.93f*e);
+        if(vernis){
+            // Un point vif côté ciel, un ménisque sombre et une caustique
+            // qui conserve la teinte de la peinture sous la lentille.
+            eclair=carre(lentille)*(.48f+.72f*cielVisible+1.44f*e)+.21f*lentille;
+            c=mix(c,c*(.67f-.54f*lisere+.58f*bord)+lumiere*(eclair+.11f*bord),intensite);
+        }else c=mix(c,c*(.72f-.49f*lisere)+lumiere*(eclair+bord*.23f+.028f*(1.f-m)),intensite);
     }
     c*=.53f+.47f*ombre;
     c*=mix(float3(.34,.48,.65),float3(1),v.climat.x);
@@ -1159,6 +1264,12 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
                        texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
     float3 delta=v.oeil.xyz-f.p;
     float d=length(delta);
+    // Les nappes de terrain ordinaires sortent par lots à partir de
+    // 622 m (Decor::afficher). Au bord de ces lots la couleur doit déjà
+    // être celle du rayon correspondant du panorama. Ne jamais modifier
+    // la géométrie, la chaussée, les objets, les rives ou les plans d’eau.
+    bool terrain=f.uv.x==0.f;
+    if(terrain&&d>=612.f)return panorama(f.pos.xy,v,bruit);
     float3 vue=delta/max(d,.01f),n=normalize(f.n);
     float3 base=f.teinte.rgb;
     float e=eclat(f.p,v,ombres,.00076f);
@@ -1235,6 +1346,11 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
                  (couche==43u||couche==24u||couche==25u||couche==26u);
     float3 resultat=film(c);
     if(mouille)resultat=filmEau(resultat,f.pos.xy,n,vue,e,v.temps.w*v.gazon.w*.55f,grain,nappe,grain,reflet,v);
+    if(terrain&&d>294.f){
+        float3 lointain=float3(panorama(f.pos.xy,v,bruit).rgb);
+        float fondu=smoothstep(294.f,612.f,d);
+        return half4(half3(mix(voile(resultat,d,v),lointain,fondu)),1);
+    }
     return half4(half3(voile(resultat,d,v)),alphaEau(mouille,v));
 }
 

@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.8
+# BITUME sur macOS 0.2.9
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,11 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour migrer depuis la 0.2.7, exécuter au moins une fois la commande complète ci-dessus. Elle remplace ensemble les archives du décor et le registre de formes.
+Pour passer à la 0.2.9, exécuter une fois la commande complète ci-dessus. Elle régénère notamment le modèle extérieur de la monoplace, les matériaux du casque et les archives BTD2 du décor.
+
+La position de conduite est définie en mètres dans le repère du véhicule. L’export descend le casque de 97 mm et l’avance de 10 mm. Son sommet atteint 938 mm sous un arceau de 1 061 mm. La visière s’étend entre 742 et 816 mm et son centre coïncide en hauteur avec la caméra au repos. Ces cotes appartiennent au modèle du jeu. L’accueil, les vues extérieures, les concurrents et leurs ombres utilisent le même maillage. Le cockpit conserve sa géométrie et son champ de vision.
+
+À chaque export, [pilote.cjs](tests/pilote.cjs) vérifie les dimensions des pièces et leurs intersections sur les triangles binaires. Le contrôle CPU vérifie les groupes 13 et 14 de la visière et de la coque. Le test graphique mesure la hauteur de l’œil et vérifie que l’azimut du soleil reste stable quand la voiture tourne.
 
 Le script accepte `--sans-export` en deuxième argument après une modification des seules sources natives ou de Piste.metal et Composition.metal. Relancer la construction complète si un module JS ou le format des ressources a changé. La signature locale ad hoc autorise le JIT pour JavaScriptCore. Les licences du runtime PhysX accompagnent le programme. La signature Developer ID et la notarisation Apple restent à préparer.
 
