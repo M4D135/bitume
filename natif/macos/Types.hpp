@@ -45,6 +45,19 @@ struct Circuit {
 struct Commandes {
     float gaz=0, frein=0, direction=0; // 0..1, 0..1, -1 gauche à +1 droite
 };
+// Les quatre sorties et la dernière impulsion sonore partagent
+// la même horloge de simulation, indépendante de la présentation.
+struct Flamme {
+    float intensite=0,longueur=0,largeur=0,teinte=0,bouffee=0,age=0,lacet=0,tangage=0;
+};
+struct Echappement {
+    uint64_t numero=0;
+    int genre=0;
+    float force=0;
+    std::array<Flamme,4> sorties{};
+    int variante=0;
+    float hauteur=1;
+};
 struct Pilote {
     float s=0, d=0, lacet=0, vitesse=0, volant=0, regime=0, rotation=0, braquage=0;
     // s distance sur le tracé (m), d décalage à droite (m), lacet (rad >0 à droite),
@@ -60,6 +73,7 @@ struct Pilote {
     // Décalage des moyeux en mètres le long du haut de la coque.
     // AVG, AVD, ARG, ARD. Neutre à zéro, positif en compression.
     std::array<float,4> debattement{};
+    Echappement echappement{};
 };
 struct Course {
     std::array<Pilote,12> pilotes; // [0] joueur

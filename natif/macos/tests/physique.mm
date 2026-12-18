@@ -55,10 +55,45 @@ void tester(const fs::path& circuits,const fs::path& ressources){
 
     auto it=std::find_if(liste.begin(),liste.end(),[](const auto& k){return k.id=="ovale-des-forges";});
     verifier(it!=liste.end(),"Autodrome absent");
+    uint64_t derniereSeance=0;
     for(int n:{12,1}){
         p.depart(c,*it,n,1,1);
         verifier(c.participants==n&&p.corps==n,"Corps surnuméraires");
-        for(int i=0;i<120*140&&!c.fini;++i)p.pas(c,{},1,true);
+        std::array<uint64_t,12> numeros{};
+        std::array<bool,12> flammes{};
+        int detonations=0,crepitements=0;
+        for(int k=0;k<n;k++){
+            const auto& e=c.pilotes[k].echappement;
+            verifier(!e.numero&&!e.genre&&!e.force&&e.hauteur==1,"Son du départ précédent");
+            for(const auto& f:e.sorties)verifier(!f.intensite&&!f.bouffee,"Flamme du départ précédent");
+        }
+        for(int i=0;i<120*140&&!c.fini;++i){
+            p.pas(c,{},1,true);
+            if(i>=720)continue;
+            for(int k=0;k<n;k++){
+                const auto& e=c.pilotes[k].echappement;
+                if(e.numero!=numeros[k]){
+                    verifier(e.numero>derniereSeance&&e.numero>numeros[k]&&e.genre>=1&&e.genre<=3&&
+                             e.force>0&&e.force<=1&&e.hauteur>=.9f&&e.hauteur<=1.1f&&e.variante>=0&&e.variante<7,
+                             "Impulsion d’échappement invalide ou rejouée");
+                    numeros[k]=e.numero;
+                    detonations+=e.genre==1;crepitements+=e.genre==2;
+                }
+                for(const auto& f:e.sorties){
+                    verifier(f.intensite>=0&&f.intensite<=1&&f.bouffee>=0&&f.bouffee<=1&&
+                             f.teinte>=0&&f.teinte<=1&&f.age>=0&&f.age<=.16f,"Enveloppe d’échappement");
+                    if(f.intensite>0){
+                        verifier(e.numero&&f.longueur>0&&f.largeur>0,"Flamme sans son ni volume");
+                        flammes[k]=true;
+                    }
+                }
+            }
+        }
+        verifier(detonations&&crepitements,"Passages de rapport silencieux");
+        for(int k=0;k<n;k++){
+            verifier(flammes[k],"Échappement absent pour un pilote");
+            derniereSeance=std::max(derniereSeance,numeros[k]);
+        }
         std::printf("Arrivée à %d en %.3f s, meilleur %.3f s, position %d, %.1f m\n",
             n,c.temps,c.meilleur,c.position,p.etats[0].progression);
         verifier(c.fini&&c.pilotes[0].arrive&&!p.etats[0].abandon&&p.etats[0].progression>=it->longueur,"Arrivée absente");

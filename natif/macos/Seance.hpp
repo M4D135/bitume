@@ -688,6 +688,7 @@ struct Jeu {
     void miseAJour(bool simulation=false,double cible=0){
         son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre,
                     sonActif&&sansFin&&phase==Phase::Piste?prefs.stationRadio:0);
+        son.dedans=plan==0;
         son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;
         if(calculClassement){
             calculClassement=!physique.finirClassement(course,20);

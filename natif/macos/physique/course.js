@@ -9,11 +9,12 @@
   const cmdIA = Array.from({length:4}, () => ({})), ventPas = [0,0,0,0];
   const saisons = ['printemps','ete','automne','hiver'];
   const vents = ['naturel','calme','brise','fort','tempete'];
-  let co, locaux, tours, meteo, ordre, enLigne, pasClassement;
+  let co, locaux, tours, meteo, ordre, enLigne, pasClassement, echappement;
   // Une seule traversée JSCore par pas, aucun JSON ni objet Objective-C par roue.
   // Entête 0..15, 4 commandes de 4 doubles en 16..31, voie en 32..47.
   // Les 12 lignes de pilote suivent. Le format miroir est dans Physique.hpp.
-  const AUDIO = 48 + 12 * 40, table = new Float64Array(AUDIO+10);
+  const AUDIO = 48 + 12 * 40, POTS = AUDIO + 10;
+  const table = new Float64Array(POTS+12*B.potsMetal.TAILLE);
   const sol = {};
   let choc = 0;
 
@@ -72,6 +73,8 @@
   }
 
   function liberer() {
+    if(echappement)B.echappement.liberer(echappement);
+    echappement=null;
     B.routePhysique.liberer();
     if (co) B.physique.liberer(co);
     co = null;
@@ -126,6 +129,8 @@
       throw new Error('Monde PhysX incomplet');
     if (enLigne) salonMetal.commencer(co,enLigne);
     table.fill(0);table[AUDIO+9]=-1;
+    echappement=B.echappement.creer(co.voitures.length,graine);
+    for(let i=0;i<ordre.length;i++)table[POTS+i*B.potsMetal.TAILLE+4]=1;
     table[13]=p.solids.statistiques.trianglesSol;
     table[14]=p.voitures.length;
     const S = c.stands;
@@ -225,6 +230,7 @@
       B.routePhysique.avancer();
     }
     if (enLigne) salonMetal.apresPas(ev);
+    B.potsMetal.pas(echappement,co,ordre,table,POTS);
     transmettre();
   }
   // Même délai et même plafond que finirClassement de jeu.js. La coque
@@ -238,6 +244,7 @@
     while (continuer() && (!limitePas || n<limitePas)) {
       co.termine=false;
       B.course.pas(co,null,DT,ev);
+      B.potsMetal.pas(echappement,co,ordre,table,POTS);
       n++;pasClassement++;
     }
     co.termine=true;

@@ -211,12 +211,23 @@ int main(int argc,char** argv){
     p.aa=1;p.definition=4;p.penombre=0;p.route=0;p.glaces=0;p.densite=0;
     avancer();
     verifier(r.echantillons==1&&!r.historique[0].couleur&&!r.glaces[0].gauche,"Sortie TAA et rétroviseurs simples");
+    constexpr NSUInteger w=1344;
+    auto lireBande=[&](id<MTLBuffer> pixels,NSUInteger position,NSUInteger y,NSUInteger h){
+        const NSUInteger octets=w*h*4;
+        auto cmd=j.image(cible);
+        auto copie=[cmd blitCommandEncoder];
+        [copie copyFromTexture:cible sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,y,0)
+            sourceSize:MTLSizeMake(w,h,1) toBuffer:pixels destinationOffset:position
+            destinationBytesPerRow:w*4 destinationBytesPerImage:octets];
+        [copie endEncoding];[cmd commit];[cmd waitUntilCompleted];
+        verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+    };
     {
         // Même instant de course, sans ombres, reflet, TAA ni instruments.
         // À 58° en 1344 × 840, le sommet du pneu avant passe de la ligne
         // 448 à la ligne 402 en compression. Isoler la bande qu'il découvre
         // ou recouvre, au-dessus des bras, pour tester aussi le sens du mouvement.
-        constexpr NSUInteger w=1344,h=48,octets=w*h*4;
+        constexpr NSUInteger h=48,octets=w*h*4;
         auto pixels=[r.gpu newBufferWithLength:3*octets options:MTLResourceStorageModeShared];
         verifier(pixels!=nil,"Lecture du débattement en cockpit");
         const int plan=j.plan,champ=j.prefs.champ,info=j.prefs.info;
@@ -227,13 +238,7 @@ int main(int argc,char** argv){
         for(NSUInteger i=0;i<3;i++){
             roues={};
             if(i)roues[i-1]=.075f; // AVG seule, puis AVD seule
-            auto cmd=j.image(cible);
-            auto copie=[cmd blitCommandEncoder];
-            [copie copyFromTexture:cible sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,392,0)
-                sourceSize:MTLSizeMake(w,h,1) toBuffer:pixels destinationOffset:i*octets
-                destinationBytesPerRow:w*4 destinationBytesPerImage:octets];
-            [copie endEncoding];[cmd commit];[cmd waitUntilCompleted];
-            verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+            lireBande(pixels,i*octets,392,h);
         }
         roues=initial;
         j.plan=plan;j.prefs.champ=champ;j.prefs.info=info;j.pluie=pluie;
@@ -250,6 +255,35 @@ int main(int argc,char** argv){
             verifier(ecarts[roue]>300&&ecarts[1-roue]<30,
                      roue?"Compression avant droite absente ou couplée":"Compression avant gauche absente ou couplée");
         }
+    }
+    {
+        // Même instant, quatre jets au maximum. Le pilote ne doit pas voir
+        // ses propres flammes traverser le siège en vue intérieure.
+        constexpr NSUInteger h=420,octets=w*h*4;
+        auto pixels=[r.gpu newBufferWithLength:2*octets options:MTLResourceStorageModeShared];
+        verifier(pixels!=nil,"Lecture des échappements");
+        const int plan=j.plan,info=j.prefs.info;
+        const float pluie=j.pluie;
+        auto& pots=j.course.pilotes[0].echappement;
+        const auto initial=pots;
+        j.prefs.info=0;j.pluie=0;
+        for(int vue:{1,0}){
+            j.plan=vue;
+            pots={};
+            lireBande(pixels,0,420,h);
+            pots.sorties.fill(Flamme{.96f,.58f,.24f,.94f,.78f,.016f,0,0});
+            lireBande(pixels,octets,420,h);
+            const auto* base=static_cast<const uint8_t*>(pixels.contents);
+            size_t jets[2]{};
+            for(NSUInteger i=0;i<w*h;i++){
+                const auto k=4*i+2; // rouge du BGRA
+                if(int(base[octets+k])-int(base[k])>32)++jets[i%w>=w/2];
+            }
+            verifier(vue?(jets[0]>25&&jets[1]>25):(jets[0]+jets[1]<10),
+                     vue?"Flammes absentes en poursuite":"Flammes du pilote visibles en cockpit");
+        }
+        pots=initial;
+        j.plan=plan;j.prefs.info=info;j.pluie=pluie;
     }
     p.selectionnerProfil(4);p.glaces=1;p.aa=3;
     j.joueurs=2;j.plans[1]=0;j.commencer();avancer();

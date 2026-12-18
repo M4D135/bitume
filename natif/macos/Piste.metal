@@ -1029,6 +1029,80 @@ fragment half4 tache(Trace f [[stage_in]]){
     float a=saturate(.76f*fond+.35f*essieu+.66f*roue);
     return half4(.013h,.009h,.007h,half(.92f*a*f.teinte.x));
 }
+// Une sortie de banc par instance. Les dimensions, l'intensité et l'âge
+// viennent de la simulation, y compris au ralenti et pendant le dernier tour.
+struct SortieGaz {float4 base,axe,haut,effet;};
+struct Panache {
+    float4 pos [[position]];
+    float2 metres;
+    float4 jet [[flat]],nuage [[flat]],effet [[flat]];
+};
+vertex Panache echappement(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                           constant SortieGaz* sorties [[buffer(1)]]){
+    constant SortieGaz& s=sorties[inst];
+    float3 rayon=s.base.xyz-v.oeil.xyz;
+    float3 vue=rayon*rsqrt(max(1.e-9f,dot(rayon,rayon)));
+    float profondeur=dot(s.axe.xyz,vue);
+    float3 direction=s.axe.xyz-profondeur*vue;
+    float oblique=length(direction);
+    // Dans l'axe du pot, la section du jet reste un disque. En vue de
+    // trois quarts, conserver le raccourci de sa longueur et sa profondeur.
+    float3 u=oblique>.0001f?direction/oblique:normalize(s.haut.xyz-vue*dot(s.haut.xyz,vue));
+    float3 t=cross(u,vue);
+    float2 haut=float2(dot(s.haut.xyz,u),dot(s.haut.xyz,t));
+    float longueur=s.axe.w*oblique,diametre=max(.001f,s.haut.w);
+    float age=clamp(s.effet.z,0.f,.16f),vie=1.f-age/.16f;
+    float vapeur=s.effet.y*(.14f+.5f*vie*vie)*vie*vie*saturate(age/.01f);
+    float taille=vapeur>0.f?(.2f+1.3f*age)*(.7f+.6f*s.effet.y):0.f;
+    float recul=taille>0.f?.06f+6.f*age+.32f*smoothstep(.01f,.075f,age):0.f;
+    float2 centre=float2(recul*oblique,0)+haut*(.5f*age);
+    float marge=diametre*.96f;
+    float2 debut=min(float2(-marge),centre-taille);
+    float2 fin=max(float2(longueur+marge,marge),centre+taille);
+    float2 xy=mix(debut,fin,coin[id]);
+    float z=profondeur*max(s.axe.w,recul)*coin[id].x;
+    float3 p=s.base.xyz+u*xy.x+t*xy.y+vue*z;
+    return {projet(p,v),xy,float4(longueur,diametre,s.base.w,abs(profondeur)),
+            float4(centre,taille,vapeur),s.effet};
+}
+fragment half4 combustion(Panache f [[stage_in]],texture2d<float> bruit [[texture(0)]]){
+    float2 q=f.metres/f.jet.y;
+    float longueur=f.jet.x/f.jet.y,face=f.jet.w;
+    float age=f.effet.z,graine=f.effet.w;
+    // Deux échelles de turbulence entraînées par les gaz. Le pied reste
+    // attaché au tube tandis que la pointe s'effiloche et se dédouble.
+    float2 flux=q*float2(2.4f,5.6f)-age*float2(43.f,3.f);
+    float2 origine=graine*float2(.73f,.37f);
+    float4 plis=bruit.sample(lin,origine+flux/512.f)-.5f;
+    float4 fil=bruit.sample(lin,origine.yx+(flux*2.7f+plis.xy*1.6f)/512.f)-.5f;
+    float x=(q.x+.44f*face)/(longueur+.88f*face+.001f);
+    float avance=saturate(x);
+    float y=q.y-(.26f*plis.z+.11f*fil.x)*avance;
+    float r=abs(y)/(.66f+.34f*smoothstep(0.f,.24f,x));
+    float pointe=x+(.32f*plis.r+.17f*fil.y)*avance*avance;
+    float entree=smoothstep(-.055f,.074f,x);
+    float bord=r*(1.f+.29f*plis.g+.16f*fil.a)+.49f*carre(max(0.f,(pointe-.28f)/.72f));
+    float langue=entree*(1.f-smoothstep(.22f,.54f,bord));
+    float coeur=entree*(1.f-smoothstep(.07f,.27f,r+.30f*carre((pointe-.25f)/.34f)));
+    float voileChaud=exp2(-6.f*q.y*q.y-8.f*carre(x-.39f));
+    float puissance=sqrt(saturate(f.jet.z));
+    float orange=smoothstep(.18f,.82f,f.effet.x);
+    float3 bleu=float3(.16f,.48f,1.f);
+    float3 ambre=float3(1.f,.31f+.32f*langue+.14f*plis.x,.046f);
+    float3 couleur=mix(bleu,ambre,orange*smoothstep(.015f,.22f,x));
+    couleur=mix(couleur,mix(float3(.65f,.91f,1.f),float3(1.f,.97f,.74f),orange),coeur);
+    float alpha=puissance*saturate(.76f*langue+.29f*coeur+.23f*voileChaud);
+    // La bouffée s'éloigne et refroidit indépendamment de la langue.
+    float2 bulle=(f.metres-f.nuage.xy)/max(.001f,f.nuage.z);
+    bulle.x*=.77f;
+    float distanceBulle=length(bulle)+.16f*plis.w+.09f*fil.z;
+    float fumee=f.nuage.w*(1.f-smoothstep(.08f,.57f,distanceBulle));
+    float3 braise=mix(float3(1.f,.49f,.12f),float3(.35f,.25f,.19f),smoothstep(.016f,.123f,age));
+    // Le mélange matériel attend une couleur non prémultipliée.
+    float reste=fumee*(1.f-alpha);
+    float opacite=alpha+reste;
+    return half4(half3((couleur*alpha+braise*reste)/max(.00001f,opacite)),half(opacite));
+}
 // Deux faisceaux de gouttelettes et de brume, ancrés aux contacts des pneus arrière.
 vertex Trace gerbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
                    constant Objet* voitures [[buffer(2)]]){

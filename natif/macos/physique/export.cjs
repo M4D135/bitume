@@ -26,6 +26,19 @@ const modules = [
   'trafic-civil'
 ];
 const morceaux = modules.map(nom => '// ' + nom + '.js\n' + lire(nom));
+// Les pots utilisent les mêmes cotes que la monoplace exportée. Charger
+// seulement les deux constantes, sans initialiser les maillages de voiture.js.
+const voiture = lire('voiture');
+const arriere = voiture.match(/const ARRIERE_126CK = Object\.freeze\((\{[^}]+\})\);/);
+const avance = voiture.match(/const AVANCE_ROBE = ([.\d]+);/);
+assert(arriere && avance, 'Géométrie des échappements à vérifier');
+morceaux.push(`(function(B){
+  const globalThis={BITUME:{conduite:B.conduite,carene:B.carene,
+    voiture:{ARRIERE_126CK:${arriere[1]},AVANCE_ROBE:${avance[1]}}}};
+  ${lire('echappement')}
+  B.echappement=globalThis.BITUME.echappement;
+})(globalThis.BITUME);`);
+morceaux.push(fs.readFileSync(path.join(__dirname,'pots.js'),'utf8'));
 morceaux.push('globalThis.catalogueMetal=' + JSON.stringify(catalogue));
 // Reproduire empreinte_sources() de construire.py. Les revues du protocole
 // portent donc sur le même tracé et les mêmes modules que la page web.

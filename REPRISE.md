@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.11 sur macOS
+
+- Le [module du jeu Web](src/echappement.js) pilote à nouveau les détonations, les crépitements et les ratés du rupteur. [Le pont natif](natif/macos/physique/pots.js) associe au même pas de simulation les impulsions sonores et les quatre jets de chaque monoplace.
+- La coupure du V12 dure 40 ms en cas de changement de rapport ou de raté. Depuis le cockpit, les pots du joueur restent audibles et les flammes des concurrents restent visibles.
+- Refaire la [construction complète](natif/macos/README.md) pour régénérer les positions des sorties et le module de physique. Les essais natifs vérifient les impulsions, le mélange sonore et la visibilité en poursuite et en cockpit.
+- La comparaison stricte de prairie sous la pluie a varié de 32 à 5 pixels différents sur 4 315 520 160 aux champs de vision extrêmes. Sur une troisième mesure, les sept écarts ont disparu en redessinant les mêmes poses à temps fixe. Garder la tolérance zéro pour détecter les écarts reproductibles.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.10 sur macOS
 
 - La [prise du volant](natif/macos/Prise.cjs) replie les doigts derrière la jante et marque les jointures. L’export calcule les ombres de contact entre les gants et le volant.

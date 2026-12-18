@@ -31,6 +31,7 @@ class Physique : public LiaisonSalon {
     JSValue *jeu=nil,*table=nil,*avancer=nil;
     const Circuit *piste=nullptr;
     static constexpr int debut=48,taille=40,son=debut+12*taille;
+    static constexpr int pots=son+10,taillePots=5+4*8;
     static std::string texte(JSValue *v) {
         return v.toString.UTF8String ?: "Erreur JavaScriptCore";
     }
@@ -91,6 +92,18 @@ class Physique : public LiaisonSalon {
             // ph.offsets de PhysX est déjà relatif au centre de chaque
             // roue au repos. Conserver ce pas dans la pose et la reprise.
             p.debattement=e.suspensions;
+            const double* z=t+pots+i*taillePots;
+            for(int k=0;k<taillePots;k++)if(!std::isfinite(z[k]))
+                throw std::runtime_error("Trame d’échappement invalide");
+            auto& ech=p.echappement;
+            ech.numero=uint64_t(z[0]);ech.genre=int(z[1]);ech.force=float(z[2]);
+            ech.variante=int(z[3]);ech.hauteur=float(z[4]);
+            z+=5;
+            for(auto& f:ech.sorties){
+                f={float(z[0]),float(z[1]),float(z[2]),float(z[3]),
+                   float(z[4]),float(z[5]),float(z[6]),float(z[7])};
+                z+=8;
+            }
             e.usure=*std::max_element(e.usures.begin(),e.usures.end());
             e.abandon=bool(u[35]);e.tourValide=bool(u[36]);e.progression=u[37];
             e.tempsFinal=u[38];e.meilleur=u[39];
@@ -146,7 +159,7 @@ public:
             }
             version=texte(jeu[@"version"]);
             table=jeu[@"table"];avancer=jeu[@"pas"];
-            if ([table[@"length"] toInt32]!=son+10)
+            if ([table[@"length"] toInt32]!=pots+12*taillePots)
                 throw std::runtime_error("Format de trame PhysX incompatible");
         }
     }

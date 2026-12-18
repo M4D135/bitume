@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.10
+# BITUME sur macOS 0.2.11
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,13 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour passer à la 0.2.10, exécuter une fois la commande complète ci-dessus. L’export reconstruit les gants et les deux maillages de la monoplace. [Prise.cjs](Prise.cjs) ajuste la courbe des doigts, les coutures et les jointures avant le regroupement des matériaux. L’ombre de contact est calculée à l’export, puisque les gants et la jante tournent ensemble. Le [contrôle de la prise](tests/prise.cjs) vérifie que les doigts contournent le boudin, les doigts voisins et les branches du volant.
+Pour passer à la 0.2.11, exécuter une fois la commande complète ci-dessus. Elle exporte les quatre embouchures de la monoplace dans `echappements.bin` et ajoute [la logique d’échappement du jeu Web](../../src/echappement.js) au module `physique-p65.js`. Les deux fichiers doivent accompagner le nouvel exécutable.
+
+Pour voir et entendre les détonations, démarrer un chrono, sélectionner la caméra de poursuite et accélérer à fond en boîte automatique. En cockpit, les flammes des voitures de devant restent visibles. Le pilote entend ses propres détonations à travers un filtre à 2,6 kHz. Le curseur **Moteurs** règle également les échappements.
+
+[Les impulsions](physique/pots.js) suivent le pas de simulation de 120 Hz. Le passage de rapport et les ratés du rupteur coupent le V12 du joueur pendant 40 ms. Le [mélangeur](Claquements.hpp) prépare treize timbres au démarrage et diffuse jusqu’à six voix en stéréo, avec atténuation selon la distance. Si plusieurs événements de la même voiture se produisent entre deux lectures audio, seul le dernier est transmis. Metal regroupe les sorties actives en un dessin par vue. La longueur des jets suit la vitesse et le mouvement de la fumée est approximé.
+
+Depuis la 0.2.10, l’export reconstruit les gants et les deux maillages de la monoplace. [Prise.cjs](Prise.cjs) ajuste la courbe des doigts, les coutures et les jointures avant le regroupement des matériaux. L’ombre de contact est calculée à l’export, puisque les gants et la jante tournent ensemble. Le [contrôle de la prise](tests/prise.cjs) vérifie que les doigts contournent le boudin, les doigts voisins et les branches du volant.
 
 En course, les quatre débattements de PhysX en mètres s’appliquent après rotation de la roue. Les groupes 15 à 18 de l’export désignent les trains avant gauche, avant droit, arrière gauche et arrière droit. La partie fractionnaire vaut la moitié du poids du sommet. Les ancrages sur la caisse restent fixes, les moyeux suivent la roue et les ressorts se déforment le long de leur axe. Le fantôme de record ne stocke pas ces mesures et conserve une pose neutre.
 

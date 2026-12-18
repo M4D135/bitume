@@ -165,6 +165,110 @@ void avertisseurs(){
     exiger(b==identique,"Sonnerie différée à la reprise");
     std::puts("Trois timbres Web, cinq voix, impulsion unique, panoramique et coupure validés.");
 }
+void echappements(){
+    // Mesures de BITUME.son.synthEchappement(48000), dans l'ordre des
+    // quatre détonations, six crépitements et trois ratés du rupteur.
+    constexpr double efficaces[]={.245593815,.225000645,.161622664,.227228983,
+        .152995875,.143511679,.142652102,.114103612,.122831702,.138898271,
+        .217405049,.235598419,.221121321};
+    constexpr float attaque[]={-.32235011f,.52110183f,-.23374461f,.46362641f,
+        -.20333774f,.09866188f,-.00935850f,-.07426547f,-.17898245f,-.46688253f,
+        -.44965166f,-.14673777f,.19325978f};
+    const auto& sons=TimbresEchappement::banque().sons;
+    for(unsigned j=0;j<sons.size();++j){
+        const auto& d=sons[j];
+        exiger(d.n==(j<4?8160u:j<10?3360u:6240u),"Durée des claquements");
+        double energie=0;
+        for(unsigned i=0;i<d.n;++i)energie+=double(d.onde[i])*d.onde[i];
+        exiger(std::abs(std::sqrt(energie/d.n)-efficaces[j])<1e-6 &&
+               std::abs(d.onde[172]-attaque[j])<1e-6f,"Timbre d'échappement différent du Web");
+    }
+    Course course;
+    course.participants=1;
+    auto& p=course.pilotes[0];
+    p.regime=11700;p.s=4;p.vitesse=60;
+    auto& e=p.echappement;
+    e.numero=1;e.genre=1;e.force=1;e.variante=5;e.hauteur=1.08f;
+    auto cible=[&](bool actif=true,bool dedans=true){return ecouter(course,0,actif,1,1000,nullptr,dedans);};
+    const auto proche=cible().echappements[0],dehors=cible(true,false).echappements[0];
+    exiger(proche.timbre==1&&proche.hauteur==e.hauteur&&proche.coupe==2600&&dehors.coupe==9500&&
+           std::abs(proche.niveau-.294f)<1e-6f&&dehors.niveau==.42f,"Masquage cockpit");
+    {
+        Claquements groupe,seul;
+        std::array<Claquement,12> tirs{};
+        Bloc douze{},un{};
+        tirs.fill(proche);
+        groupe.melanger(douze.data(),taille,tirs,1);
+        tirs={};tirs[0]=proche;
+        seul.melanger(un.data(),taille,tirs,1);
+        for(unsigned i=0;i<un.size();++i)
+            exiger(std::abs(douze[i]-6*un[i])<1e-6f,"Budget des six voix d'échappement");
+    }
+    {
+        // La coupure de 40 ms libère l'attaque du coup dans le mix final.
+        // Elle se termine même si la même consigne arrive plusieurs fois.
+        Synthese moteur,mix;
+        Bloc avant{},apres{};
+        auto c=cible();
+        c.effets=0;c.echappements={};
+        for(int i=0;i<10;i++){
+            moteur.rendre(avant.data(),taille,c);mix.rendre(apres.data(),taille,c);
+        }
+        p.coupure=.05f;
+        c=cible();c.effets=0;
+        p.coupure=0;
+        auto seul=c;seul.echappements={};
+        for(int i=0;i<2;i++){
+            moteur.rendre(avant.data(),taille,seul);mix.rendre(apres.data(),taille,c);
+        }
+        exiger(ecart(avant,Bloc{},0)<.00001f&&ecart(apres,avant,0)>.01f,
+               "Attaque masquée par le V12 en cockpit");
+        for(int i=0;i<6;i++)moteur.rendre(avant.data(),taille,seul);
+        exiger(ecart(avant,Bloc{},0)>.01f,"Coupure moteur prolongée");
+    }
+    Synthese s,temoin;
+    Bloc b{},t{};
+    auto comparer=[&](Consigne a){
+        a.effets=0;
+        s.rendre(b.data(),taille,a);
+        a.echappements={};
+        temoin.rendre(t.data(),taille,a);
+        return ecart(b,t,0);
+    };
+    exiger(comparer(cible())>.0001f,"Détonation absente du bus moteur");
+    for(int i=0;i<20;++i)comparer(cible());
+    exiger(b==t,"Détonation répétée sans événement");
+    ++e.numero;e.genre=2;
+    exiger(comparer(cible())>.0001f,"Crépitement absent");
+    ++e.numero;e.genre=3;
+    comparer(cible(false));
+    exiger(comparer(cible())==0,"Claquements rejoués après la pause");
+    ++e.numero;
+    exiger(comparer(cible())>.0001f,"Raté absent");
+    ++e.numero;
+    auto muet=cible();muet.moteurs=0;
+    exiger(comparer(muet)==0&&comparer(cible())==0,"Échappement différé après coupure des moteurs");
+    course.participants=5;
+    for(int i=1;i<=3;++i){course.pilotes[i].regime=8000;course.pilotes[i].s=4+i;}
+    auto& r=course.pilotes[4];
+    r.s=998;r.d=-6;r.regime=9000;r.echappement=e;r.echappement.genre=1;
+    auto gauche=cible();
+    exiger(!gauche.rivaux[3].regime&&gauche.echappements[4].pan<-.6f&&gauche.echappements[4].niveau>.15f,
+           "Quatrième moteur ou raccord de boucle incorrect");
+    comparer(gauche);
+    exiger(ecart(b,t,0)>2*ecart(b,t,1)&&ecart(b,t,0)>.0001f,"Panoramique échappement gauche");
+    ++r.echappement.numero;r.d=6;
+    comparer(cible(false));++r.echappement.numero;comparer(cible());
+    exiger(ecart(b,t,1)>2*ecart(b,t,0)&&ecart(b,t,1)>.0001f,"Panoramique échappement droit");
+    ++r.echappement.numero;r.civil=1;
+    exiger(!cible().echappements[4].niveau,"Échappement attribué à un civil");
+    r.civil=0;r.s=400;
+    exiger(!cible().echappements[4].niveau,"Détonation lointaine non masquée");
+    comparer(cible(false));++r.echappement.numero;comparer(cible());
+    r.s=p.s;
+    exiger(comparer(cible())==0,"Détonation ancienne entendue au rapprochement");
+    std::puts("Échappement, 13 timbres Web, cockpit, distance, panoramique et coupure validés.");
+}
 void transmission(){
     Transmission t;
     constexpr int n=100000;
@@ -173,6 +277,7 @@ void transmission(){
         for(int i=1;i<=n;++i){
             Consigne c{};
             c.numero=i;c.choc=i;c.rivaux[10].droite=-i;
+            c.echappements[11].numero=i;
             t.publier(c);
         }
         fini=true;
@@ -182,7 +287,7 @@ void transmission(){
     for(;;){
         const bool fin=fini.load();
         const auto& c=t.lire();
-        ordonne&=c.numero>=dernier&&c.numero==uint64_t(c.choc)&&c.choc==-c.rivaux[10].droite;
+        ordonne&=c.numero>=dernier&&c.numero==uint64_t(c.choc)&&c.choc==-c.rivaux[10].droite&&c.numero==c.echappements[11].numero;
         dernier=c.numero;
         if(fin)break;
     }
@@ -203,6 +308,10 @@ void budget(){
     float pic=0;
     for(int i=0;i<blocs;++i){
         course.pilotes[0].s=i%24;sol.numero=i/10;
+        if(i%10==0)for(auto& p:course.pilotes){
+            auto& e=p.echappement;
+            ++e.numero;e.genre=1+i/10%3;e.variante=i/10%7;e.force=1;
+        }
         s.rendre(b.data(),taille,ecouter(course,1,true,1,1000,&sol));
         for(auto x:b){
             exiger(std::isfinite(x)&&std::abs(x)<=.15f,"Saturation du mélange");
@@ -216,5 +325,5 @@ void budget(){
 }
 }
 int main()try{
-    sousGroupes();passages();surfaces();avertisseurs();transmission();budget();return 0;
+    sousGroupes();passages();surfaces();avertisseurs();echappements();transmission();budget();return 0;
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

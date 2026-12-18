@@ -1,11 +1,11 @@
 #!/bin/zsh
-# Exécuter un tour de BITUME Metal 0.2.10 sur l’écran principal du Mac.
+# Exécuter un tour de BITUME Metal 0.2.11 sur l’écran principal du Mac.
 set -eu
 cd "${0:A:h}"
 jeu="$PWD/BITUME.app"
 if [[ ! -x "$jeu/Contents/MacOS/BITUME" ]];then jeu="$HOME/Applications/BITUME.app";fi
-if [[ ! -x "$jeu/Contents/MacOS/BITUME" ]] || [[ "$(plutil -extract CFBundleShortVersionString raw "$jeu/Contents/Info.plist")" != 0.2.10 ]];then
- print 'Placez la version 0.2.10 de BITUME.app à côté de cette commande.'
+if [[ ! -x "$jeu/Contents/MacOS/BITUME" ]] || [[ "$(plutil -extract CFBundleShortVersionString raw "$jeu/Contents/Info.plist")" != 0.2.11 ]];then
+ print 'Placez la version 0.2.11 de BITUME.app à côté de cette commande.'
  exit 1
 fi
 codesign --verify --deep --strict "$jeu"

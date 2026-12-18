@@ -1,6 +1,7 @@
 #pragma once
 #include "Types.hpp"
 #include "Klaxons.hpp"
+#include "Claquements.hpp"
 #include "Radio.hpp"
 #include <AudioToolbox/AudioToolbox.h>
 #include <algorithm>
@@ -12,6 +13,7 @@ namespace bitume {
 namespace acoustique {
 constexpr unsigned frequence=48000, taille=512;
 static_assert(frequence==Pavillons::hz);
+static_assert(frequence==TimbresEchappement::hz);
 static_assert(frequence==Radio::hz);
 constexpr float tour=6.28318530718f;
 struct Contact {
@@ -30,13 +32,18 @@ struct Consigne {
     std::array<Passage,11> rivaux{};
     int station=0;
     float general=1;
+    std::array<Claquement,12> echappements{};
+    bool changement=false;
+    uint64_t rupteur=0;
 };
 inline float borner(float x){return std::clamp(x,0.f,1.f);}
 inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume=1.f,
-                         float longueur=0,const Contact* sol=nullptr) {
+                         float longueur=0,const Contact* sol=nullptr,bool dedans=true) {
     const auto& p=course.pilotes[0];
     const float v=borner(std::abs(p.vitesse)/85);
     Consigne c{std::clamp(p.regime,3000.f,13000.f),0,v,0,borner(pluie),actif?.15f*borner(volume):0};
+    c.changement=p.coupure>0;
+    if(p.echappement.genre==3)c.rupteur=p.echappement.numero;
     c.charge=p.coupure>0?0:borner(sol?sol->gaz:(p.regime-3400.f)/8500.f);
     c.frequenceGomme=880+530*v;
     c.roulement=v*c.pluie;
@@ -55,25 +62,37 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
         // La route sans fin ne fournit pas les efforts aux roues de PhysX.
         c.crissement=borner((std::abs(p.volant)-.68f)*3.125f)*std::min(1.f,2.f*v);
     }
-    if(!actif||course.participants<=1)return c;
+    // Transmettre les compteurs même en pause. Un changement de caméra,
+    // de volume ou de distance ne doit jamais rejouer un ancien coup.
+    for(unsigned i=0;i<c.echappements.size();++i)
+        c.echappements[i].numero=course.pilotes[i].echappement.numero;
+    if(!actif)return c;
+    if(!p.civil)c.echappements[0]=ecouterEchappement(p.echappement,dedans);
+    if(course.participants<=1)return c;
     // Trois sources proches. L'indice de la voiture reste stable lors des
     // dépassements et la voix sortante s'éteint sans voler celle d'un voisin.
     struct Source{int rang=-1;float distance=60,avant=0,cote=0;};
     std::array<Source,3> proches{};
+    const float ca=std::cos(p.lacet),sa=std::sin(p.lacet);
     for(int i=1;i<std::min(12,course.participants);i++){
         const auto& r=course.pilotes[i];
-        if(r.regime<=0)continue;
         float ds=r.s-p.s;
         if(longueur>0){
             if(ds>longueur*.5f)ds-=longueur;
             else if(ds<-longueur*.5f)ds+=longueur;
         }
-        if(std::abs(ds)>=proches.back().distance)continue;
         const float d=r.d-p.d;
+        // Budget indépendant des trois moteurs. Le son traverse la ligne
+        // de chronométrage sans sauter d'un côté à l'autre de la piste.
+        if(!r.civil && r.echappement.numero){
+            const float distance=std::sqrt(ds*ds+d*d);
+            const float pan=(d*ca-ds*sa)/std::max(.001f,distance);
+            c.echappements[i]=ecouterEchappement(r.echappement,false,distance,pan);
+        }
+        if(r.regime<=0||std::abs(ds)>=proches.back().distance)continue;
         Source s{i,std::sqrt(ds*ds+d*d),ds,d};
         for(auto& q:proches)if(s.distance<q.distance)std::swap(s,q);
     }
-    const float ca=std::cos(p.lacet),sa=std::sin(p.lacet);
     for(const auto& q:proches){
         if(q.rang<1)break;
         const auto& r=course.pilotes[q.rang];
@@ -131,6 +150,11 @@ struct Voix {
 };
 struct Synthese {
     Klaxons klaxons;
+    Claquements claquements;
+    unsigned coupure=0;
+    bool enPassage=false;
+    uint64_t dernierRate=0;
+    float allumage=1;
     Radio radio;
     float phase=0, regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
     float air=0, souffle=0, eauG=0, eauD=0, contact=0, phaseGomme=0;
@@ -148,7 +172,18 @@ struct Synthese {
             numero=cible.numero;
             if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
         }
-        if(cible.gain<=0)klaxons.melanger(stereo,n,false);
+        // Le V12 seul se tait au passage du rapport, comme dans coupureMoteur
+        // du jeu Web. Compter en échantillons, indépendamment du nombre
+        // d'images et de la taille des blocs demandés par AudioQueue.
+        const bool rupteur=cible.rupteur>dernierRate;
+        if(rupteur)dernierRate=cible.rupteur;
+        if(((cible.changement&&!enPassage)||rupteur)&&cible.gain>0)coupure=frequence*40/1000;
+        enPassage=cible.changement;
+        if(cible.gain<=0){
+            coupure=0;allumage=1;
+            klaxons.melanger(stereo,n,false);
+            claquements.melanger(stereo,n,cible.echappements,0);
+        }
         if(cible.gain<=0&&gain<1e-6f){
             impact=gain=vibreurG=vibreurD=crissement=roulement=0; rivaux={};
             std::fill_n(stereo,n*2,0.f);
@@ -175,9 +210,13 @@ struct Synthese {
             // produisent aussi une composante d'ordre 3 et le vilebrequin l'ordre 1.
             phase+=tour*regime/(60.f*frequence)*(1.f+.014f*air);
             if (phase>=tour) phase-=tour;
-            const float moteur=(.52f+.48f*charge)*(
+            if(coupure){
+                --coupure;
+                allumage=std::max(0.f,allumage-1.f/(frequence*.004f));
+            }else allumage=std::min(1.f,allumage+1.f/(frequence*.024f));
+            const float moteur=allumage*((.52f+.48f*charge)*(
                 .20f*std::sin(phase)+.29f*std::sin(3*phase+.16f)+
-                .31f*std::sin(6*phase+.3f*contact)+.105f*charge*std::sin(12*phase))+.12f*charge*contact;
+                .31f*std::sin(6*phase+.3f*contact)+.105f*charge*std::sin(12*phase))+.12f*charge*contact);
             phaseGomme+=(gomme+35.f*air)*tour/frequence;
             if (phaseGomme>tour) phaseGomme-=tour;
             const float pneus=crissement*(.16f*std::sin(phaseGomme)+.35f*contact);
@@ -196,7 +235,13 @@ struct Synthese {
             stereo[2*i]=moteur*cible.moteurs+cible.effets*(commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD));
             stereo[2*i+1]=moteur*cible.moteurs+cible.effets*(commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG));
         }
-        if(cible.gain>0)klaxons.melanger(stereo,n,true);
+        if(cible.gain>0){
+            klaxons.melanger(stereo,n,true);
+            // Le mixeur natif limite la somme des sources avec tanh. Remonter
+            // les transitoires avant cette limite, en conservant les rapports
+            // entre les timbres Web, le volume moteur et la distance.
+            claquements.melanger(stereo,n,cible.echappements,3.8f*cible.moteurs);
+        }
         for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j],cible.moteurs);
         for(unsigned i=0;i<n;++i){
             gain+=(cible.gain-gain)*.002f;
@@ -228,6 +273,7 @@ class Son {
         if (file) {AudioQueueStop(file,true); AudioQueueDispose(file,true); file=nullptr;}
     }
 public:
+    bool dedans=true;
     void ouvrir() {
         if (file) return;
         AudioStreamBasicDescription fmt{};
@@ -258,7 +304,7 @@ public:
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr) {
         audible=actif&&volume>0;
-        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol);
+        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans);
         c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);
         c.station=station;c.general=acoustique::borner(volume);
         if(station==acoustique::Radio::titre)c.moteurs*=.4f;

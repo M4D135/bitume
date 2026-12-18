@@ -67,6 +67,15 @@ const ajusterPrise=require('./Prise.cjs');
 B.poste.gants.creer=(...args)=>ajusterPrise(creerGants(...args));
 charger(['poste-pilotage','ferroview-geometrie']);
 const V = B.voiture, R = contexte.FRender;
+// La simulation et le modèle partagent les mêmes sorties, y compris
+// l’avance du groupe mécanique dans la robe courte.
+charger(['echappement']);
+const echappements = Buffer.alloc(4*16);
+assert.equal(B.echappement.SORTIES.length,4);
+B.echappement.SORTIES.forEach(({x,y,z,r},i)=>{
+  [x+B.echappement.RENTREE,y,z,r].forEach((v,j)=>flottant(echappements,i*16+j*4,v));
+});
+publier('echappements.bin',echappements);
 B.ferroviewGeometrie.enregistrerMonoplace(R);
 const [couleur,seconde,casque] = B.course.LIVREE_JOUEUR;
 const mod = V.modele({couleur,seconde,casque,combinaison:seconde,numero:1,pneus:'slicks'},{peintureSRVB:true});

@@ -111,7 +111,8 @@ struct Rendu {
     id<MTLCommandQueue> file;
     id<MTLLibrary> lib;
     Programme ciel,route,arbres,herbe,autoOpaque,verre,contact,pluie,hud;
-    Programme embruns,empreinte,visiere;
+    Programme embruns,empreinte,visiere,flammes,flammesSimples;
+    std::array<V4,4> embouchures{};
     Programme decorPrincipal,decorSimple,decorOmbres,animal,animalSimple;
     fs::path ressourcesDecor;
     Decor formes,decor;
@@ -310,6 +311,7 @@ struct Rendu {
         visiere=programme(@"visiere",@"menisque",n,1);
         empreinte=programme(@"empreinte",@"caoutchouc",n,1);
         embruns=programme(@"gerbe",@"embruns",n,1);
+        flammes=programme(@"echappement",@"combustion",n,1);
         hud=programme(@"tableau",@"pixel",n,2);
         animal=programme(@"environnement",@"animal",n);
         decorPrincipal=programme(@"environnement",@"paysage",n);
@@ -343,6 +345,10 @@ struct Rendu {
         cielMiroir=programme(@"fond",@"ciel",1);
         arbresMiroir=programme(@"arbre",@"feuilles",1);
         autoMiroir=programme(@"voiture",@"matiere",1);
+        flammesSimples=programme(@"echappement",@"combustion",1,1);
+        const auto sorties=flux<V4>(dossier/"echappements.bin");
+        verifier(sorties.size()==embouchures.size(),"Embouchures d’échappement absentes");
+        std::copy(sorties.begin(),sorties.end(),embouchures.begin());
         arbresOmbre=programme(@"arbre",@"masque",1,0,true);
         autoOmbre=programme(@"silhouette",nil,1,0,true);
         animalSimple=programme(@"environnement",@"animal",1);
@@ -739,6 +745,38 @@ struct Rendu {
             if(!occ){
                 [enc setRenderPipelineState:(miroir||retro)?cielMiroir:ciel];
                 [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+            }
+            // Une seule soumission pour toutes les impulsions visibles.
+            // Chaque caméra garde sa profondeur. Une voiture ne projette
+            // jamais ses propres flammes devant la vue du pilote.
+            if(!occ&&plan!=2){
+                struct Jet {V4 base,axe,haut,effet;};
+                std::array<Jet,12*4> jets;
+                static_assert(sizeof(jets)<=4096);
+                size_t n=0;
+                for(int i=plan==0?1:0;i<nombre;i++){
+                    const auto& p=course.pilotes[i];
+                    if(p.civil||(i&&p.arrive))continue;
+                    const auto& o=objets[i];
+                    const auto& ech=p.echappement;
+                    for(size_t k=0;k<ech.sorties.size();k++){
+                        const auto& f=ech.sorties[k];
+                        if(f.intensite<=.004f&&f.bouffee<=0)continue;
+                        const V4 m=embouchures[k];
+                        const V base=o.p.xyz+m.x*o.a.xyz+m.y*o.h.xyz+m.z*o.d.xyz;
+                        if(!visible(base,2.f,profil.portee()))continue;
+                        const V axe=simd_normalize(-o.a.xyz+f.lacet*o.d.xyz-f.tangage*o.h.xyz);
+                        const float graine=float((ech.numero*37u+uint64_t(i*71+k*193))%1021u)/1021.f;
+                        jets[n++]={vec(base,f.intensite),vec(axe,f.longueur),vec(o.h.xyz,f.largeur),
+                                   V4{f.teinte,f.bouffee,f.age,graine}};
+                    }
+                }
+                if(n){
+                    [enc setRenderPipelineState:principal?flammes:flammesSimples];
+                    [enc setCullMode:MTLCullModeNone];
+                    [enc setVertexBytes:jets.data() length:n*sizeof(Jet) atIndex:1];
+                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
+                }
             }
             if(principal){
                 if(plan!=2&&traces.nombre){
