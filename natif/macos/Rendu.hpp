@@ -1,6 +1,7 @@
 #pragma once
 #import <Metal/Metal.h>
-#include "Ramure.hpp"
+#include "Canopee.hpp"
+#include "Monde.hpp"
 #include "Definition.hpp"
 #include <atomic>
 #include <memory>
@@ -98,7 +99,6 @@ struct Rendu {
     Profondeur test,ecrire,ecrireOmbre,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
     Texture grainMateriau;
-    std::array<Texture,2> canopees{};
     std::array<id<MTLSamplerState>,5> filtres{},repetition{};
     int materiaux=2,vegetation=2,anisotropie=4;
     Modele voiture,cockpit,compacte,familiale;
@@ -120,26 +120,6 @@ struct Rendu {
     }
     Tampon sol,bosquet,gazon,pigmentsHerbe;
     std::vector<Lot> lots;
-    struct Lisiere {size_t lot,debut,nombre;bool sapins;};
-    std::vector<Lisiere> lisieres;
-    // En route continue, deux essences peuvent partager le même lot.
-    // Le sous-bois (2) suit l'arbre qui le précède. Conserver intégralement
-    // l'ordre des instances et les limites des lots de sol et de prairie.
-    static std::vector<Lisiere> lisieresRoute(const Monde& m){
-        std::vector<Lisiere> resultat;
-        bool sapins=false;
-        for(size_t i=0;i<m.lots.size();++i){
-            const auto& l=m.lots[i];
-            for(size_t j=l.arbres;j<l.arbres+l.feuilles;++j){
-                float essence=m.arbres[j].d.w;
-                if(essence!=2.f)sapins=essence==1.f;
-                if(j==l.arbres||resultat.back().sapins!=sapins)
-                    resultat.push_back({i,j,0,sapins});
-                ++resultat.back().nombre;
-            }
-        }
-        return resultat;
-    }
     V4 teinteSol,teinteArbre;
     V soleil;
     int largeur=0,hauteur=0;
@@ -250,20 +230,37 @@ struct Rendu {
         [b endEncoding];[commande commit];
         return t;
     }
+    Texture chargerBois(int cote){
+        auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+            width:cote height:cote mipmapped:YES];
+        d.textureType=MTLTextureType2DArray;d.arrayLength=essences.size();
+        d.usage=MTLTextureUsageShaderRead;d.storageMode=MTLStorageModePrivate;
+        auto atlas=[gpu newTextureWithDescriptor:d];
+        verifier(atlas!=nil,"Texture des essences indisponible");
+        // Le tampon partagé reçoit directement les pixels de la ramure.
+        // La file libère chaque transfert dès sa copie, avant le changement de vue.
+        for(size_t i=0;i<essences.size();++i){
+            @autoreleasepool {
+                auto pixels=[gpu newBufferWithLength:4*cote*cote options:MTLResourceStorageModeShared];
+                verifier(pixels!=nil,"Transfert de feuillage indisponible");
+                Botanique::dessiner(static_cast<uint32_t*>(pixels.contents),cote,i);
+                auto cmd=[file commandBuffer];auto b=[cmd blitCommandEncoder];
+                [b copyFromBuffer:pixels sourceOffset:0 sourceBytesPerRow:4*cote
+                     sourceBytesPerImage:0 sourceSize:MTLSizeMake(cote,cote,1)
+                     toTexture:atlas destinationSlice:i destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+                if(i+1==essences.size()){
+                    [b generateMipmapsForTexture:atlas];
+                    [b optimizeContentsForGPUAccess:atlas];
+                }
+                [b endEncoding];[cmd commit];
+            }
+        }
+        return atlas;
+    }
     void textures(){
-        // Réutiliser les deux essences lors des changements de fenêtre de la route.
-        // Les niveaux réduits de chaque atlas sont calculés une seule fois.
+        // Un seul tableau pour toutes les essences, y compris les routes mixtes.
         int cote=512<<vegetation;
-        auto preparer=[&](bool sapins){
-            auto& atlas=canopees[sapins];
-            if(!atlas||atlas.width!=NSUInteger(cote))atlas=motif(Ramure(sapins,cote).image,cote);
-        };
-        bool sapins=teinteArbre.w==2.f||teinteArbre.w==4.f;
-        preparer(sapins);
-        // Préparer les deux atlas dès le début de la route, avant d'atteindre
-        // la première montagne. Une seule essence suffit sur circuit.
-        if(!lisieres.empty())preparer(!sapins);
-        foret=canopees[sapins];
+        if(!foret||foret.width!=NSUInteger(cote))foret=chargerBois(cote);
         int taille=image.tailleSource(256<<materiaux,gpu.recommendedMaxWorkingSetSize,cote);
         if(!grainMateriau||grainMateriau.width!=NSUInteger(taille)){
             std::vector<uint32_t> fibres(taille*taille);
@@ -348,10 +345,15 @@ struct Rendu {
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
         limiteReflet.preparer(decor);
         Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
-        lisieres.clear();
-        if(c.id=="sans-fin"){
-            portiquesRoute(monde,c);
-            lisieres=lisieresRoute(monde);
+        if(c.id=="sans-fin")portiquesRoute(monde,c);
+        // Un lot par obstacle isolé. Le tronc et son trait de peinture
+        // restent à la position physique, même dans les secteurs sans forêt.
+        for(const auto& arbre:decor.allee){
+            float h=.5f*arbre.p.w;
+            V centre=arbre.p.xyz+V{0,h,0};
+            float rayon=std::hypot(h,.71f*arbre.p.w*arbre.d.y)+.02f;
+            monde.lots.push_back({centre,rayon,0,0,monde.arbres.size(),1,0,0,0,rayon});
+            monde.arbres.push_back(arbre);
         }
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         pigmentsHerbe=charger(monde.pigments);
@@ -612,7 +614,7 @@ struct Rendu {
             if((principal||retro)&&sol){
                 [enc setRenderPipelineState:retro?routeArriere:route];[enc setVertexBuffer:sol offset:0 atIndex:1];
                 [enc setFragmentTexture:reflet atIndex:2];
-                for(auto& l:lots)if(visible(l.centre,l.rayon,profil.portee()+25))
+                for(auto& l:lots)if(l.nb&&visible(l.centre,l.rayon,profil.portee()+25))
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
             }
             if((occ||miroir)&&sol){
@@ -636,8 +638,8 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                if(occ&&lisieres.empty()&&!ombresInitiales){
-                    // Les cimes en premier, sans changer l'ordre des atlas sur route.
+                if(occ&&!ombresInitiales){
+                    // Les cimes proches du soleil masquent les suivantes.
                     auto arbres=static_cast<const Plante*>(bosquet.contents);
                     ordrePlantes.clear();
                     for(const auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,140)){
@@ -656,9 +658,9 @@ struct Rendu {
                         auto n=std::min(taille,ordrePlantes.size()-debut);
                         for(size_t k=0;k<n;k++)rangee[k]=arbres[ordrePlantes[debut+k].second];
                         [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:n];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:n];
                     }
-                }else if(!occ&&lisieres.empty()){
+                }else if(!occ){
                     // Un lot proche peut masquer les suivants avant la lecture
                     // du feuillage. Refaire le tri pour chaque point de vue.
                     // En cas d’égalité, l’indice départage les lots.
@@ -672,23 +674,11 @@ struct Rendu {
                     std::sort(ordreArbres.begin(),ordreArbres.end());
                     for(auto& entree:ordreArbres){
                         const auto& l=lots[entree.second];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
                     }
-                }else if(lisieres.empty()){
-                    for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:l.feuilles baseInstance:l.arbres];
                 }else{
-                    // Même découpe dans le pare-brise, les glaces, le reflet et les ombres.
-                    Texture atlas=foret;
-                    for(const auto& g:lisieres){
-                        const auto& l=lots[g.lot];
-                        if(!visible(l.centre,l.rayonArbres,occ?140:profil.portee()))continue;
-                        if(atlas!=canopees[g.sapins]){
-                            atlas=canopees[g.sapins];
-                            [enc setFragmentTexture:atlas atIndex:3];
-                        }
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:12 instanceCount:g.nombre baseInstance:g.debut];
-                    }
+                    for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
                 }
             }
             if(!occ&&gazon&&profil.densite){

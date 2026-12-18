@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.8 sur macOS
+
+- La [forêt native](natif/macos/DECOR.md) remplace les anciennes couronnes en double et les 155 arbres d’obstacle de six circuits. Les 84 conifères et les 71 feuillus de bord gardent leurs pieds et la bande ivoire à 1,10 m. Le contrôle des neuf archives retrouve les 98 524 autres poses intactes. Les palmiers 3D des sites spécifiques restent en place. Les quatre dessins de la canopée sont générés par le code et partagés avec les îlots du menu. Les pneus mouillés accrochent la lumière sur leurs épaules.
+- En venant de 0.2.7, exécuter la [compilation complète](natif/macos/README.md) pour passer au format BTD2. Les tests de séance, les seize captures et les tests CPU passent. Aucune différence sur 1 092 comparaisons de prairie et 504 comparaisons des ombres et du reflet en 3 420 × 2 146. Ces contrôles ne couvrent pas toutes les trajectoires possibles.
+- Pour la cadence à l’écran, [Mesurer.command](natif/macos/Mesurer.command) détecte la surface AppKit complète, contrôle les dimensions Metal, suit les dates du compositeur et conserve un relevé par image. Sur ce M5, la surface mesure 3 420 × 2 214 pixels. Les 2 146 lignes des tests hors écran excluent la zone de la barre des menus. Garder la session ouverte pendant toute la mesure. La commande Échap interrompt le tour.
+
 ## 17 décembre 2026 · BITUME Metal 0.2.7 sur macOS
 
 - [Commandes et mesures](natif/macos/README.md). La simulation locale avance avant l’attente de la file Metal. Deux commandes restent autorisées en vol. Pour mesurer la présentation, lancer le tour avec `--ecran-natif --chronologie` et garder la session ouverte. Les 60 i/s constants sous la pluie à douze restent à vérifier à l’écran.

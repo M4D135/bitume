@@ -23,3 +23,4 @@ xcrun clang++ "${flags[@]}" natif/macos/tests/cadence.cpp -o "$BUILD/cadence"
 xcrun clang++ "${flags[@]}" natif/macos/tests/essence.cpp -o "$BUILD/essence"
 "$BUILD/essence"
 node natif/macos/tests/matieres.cjs
+node natif/macos/tests/allees.cjs "$ressources"

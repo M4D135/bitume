@@ -266,8 +266,8 @@ struct Monde {
             }
             Lot lot{centre,76,z0,sol.size()-z0,a0,arbres.size()-a0,p0,prairie.size()-p0,rayonHerbe+1.f};
             // Aux abords des stands et dans les pentes, une cime peut
-            // dépasser le rayon nominal. Dans arbre(), la couronne la plus
-            // large s’écarte de 0,691 en largeur et 0,115 en profondeur.
+            // dépasser le rayon nominal. Cette borne inclut le pivot décentré,
+            // la courbure de la ramure et le déport au vent.
             for(size_t k=a0;k<arbres.size();k++){
                 const auto& t=arbres[k];
                 float h=t.p.w*.5f;

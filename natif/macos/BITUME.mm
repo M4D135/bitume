@@ -30,6 +30,7 @@ struct Options {
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
     bool hzImpose=false,chronologie=false,ecranNatif=false;
+    bool largeurImposee=false,hauteurImposee=false;
     Page page=Accueil;
     bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
@@ -48,8 +49,8 @@ struct Options {
                 verifier(n=="1"||n=="2"||n=="3"||n=="5","Nombre de tours attendu 1, 2, 3 ou 5");
                 tours=std::stoi(n);
             }
-            else if(option=="--largeur")largeur=std::stoi(valeur());
-            else if(option=="--hauteur")hauteur=std::stoi(valeur());
+            else if(option=="--largeur"){largeur=std::stoi(valeur());largeurImposee=true;}
+            else if(option=="--hauteur"){hauteur=std::stoi(valeur());hauteurImposee=true;}
             else if(option=="--temps")instant=std::stof(valeur());
             else if(option=="--banc"||option=="--debit"){
                 verifier(!images,"Choisir un seul mode de mesure");
@@ -95,9 +96,20 @@ struct Options {
         verifier(int(joueurs>1)+int(participants==1)+int(coupe>=0)+int(route)<=1,"Modes incompatibles");
         if(!tours)tours=participants==1?1:3;
         verifier(presentation==0||(presentation>=2&&presentation<=20000&&!images&&capture.empty()&&!test&&!menu),"Présentation seule sur 2 à 20 000 images");
-        verifier(largeur>=480&&largeur<=8192&&hauteur>=320&&hauteur<=8192&&largeur*hauteur<=36000000,"Définition non prise en charge");
+        verifier(ecranNatif||definitionValide(largeur,hauteur),"Définition non prise en charge");
         verifier(images>=0&&images<=20000&&circuit>=0&&circuit<9&&instant>=0&&instant<2400,"Options hors domaine");
         verifier(capture.empty()||capture.extension()==".png","Capture PNG attendue");
+    }
+    static bool definitionValide(double w,double h){
+        return w>=480&&w<=8192&&h>=320&&h<=8192&&w*h<=36000000;
+    }
+    // En mode écran, chaque dimension fournie est une contrainte indépendante.
+    bool adopterEcran(NSSize pixels){
+        if(!definitionValide(pixels.width,pixels.height))return false;
+        int w=int(pixels.width),h=int(pixels.height);
+        if(w!=pixels.width||h!=pixels.height||(largeurImposee&&w!=largeur)||(hauteurImposee&&h!=hauteur))return false;
+        largeur=w;hauteur=h;
+        return true;
     }
 };
 #include "Seance.hpp"
@@ -214,6 +226,27 @@ void banc(Jeu& jeu,const Options& o){
 }
 using namespace bitume;
 
+// Le tour à l'échelle 1:1 occupe l'écran comme le jeu. Une fenêtre sans
+// bordure ne devient pas automatiquement la fenêtre clavier. Les entrées
+// du pilote ne doivent ni changer le tour ni traverser la fenêtre opaque.
+@interface FenetreMesure : NSWindow
+@end
+@implementation FenetreMesure
+-(BOOL)canBecomeKeyWindow{return YES;}
+-(void)sendEvent:(NSEvent*)e{
+    switch(e.type){
+        case NSEventTypeKeyDown:
+            if(e.keyCode==53)[NSApp terminate:nil];
+            return;
+        case NSEventTypeKeyUp:case NSEventTypeFlagsChanged:
+        case NSEventTypeMouseMoved:case NSEventTypeScrollWheel:
+        case NSEventTypeLeftMouseDown:case NSEventTypeLeftMouseUp:case NSEventTypeLeftMouseDragged:
+            return;
+        default:[super sendEvent:e];
+    }
+}
+@end
+
 @interface PisteView : MTKView
 @property(nonatomic,assign) Jeu* jeu;
 @end
@@ -267,21 +300,23 @@ using namespace bitume;
 @implementation LanceurMac
 -(void)applicationDidFinishLaunching:(NSNotification*)notification{
     limite=dispatch_semaphore_create(2);
-    auto r=NSScreen.mainScreen.visibleFrame;
+    NSScreen* ecran=options->ecranNatif?NSScreen.screens.firstObject:NSScreen.mainScreen;
+    auto r=ecran.visibleFrame;
     NSRect rect=NSMakeRect(0,0,std::min(1440.,r.size.width*.88),std::min(900.,r.size.height*.86));
     if(options->ecranNatif){
-        rect=NSScreen.mainScreen.frame;
+        rect=ecran.frame;
     }else if(options->presentation||test){
         auto largeur=std::min(r.size.width*.47,790.);
         rect=NSMakeRect(NSMaxX(r)-largeur-12,NSMinY(r)+12,largeur,largeur*options->hauteur/options->largeur);
     }
     NSWindowStyleMask style=options->ecranNatif?NSWindowStyleMaskBorderless:
         (NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable|NSWindowStyleMaskResizable);
-    fenetre=[[NSWindow alloc]initWithContentRect:rect styleMask:style backing:NSBackingStoreBuffered defer:NO];
+    Class typeFenetre=options->ecranNatif?[FenetreMesure class]:[NSWindow class];
+    fenetre=[[typeFenetre alloc]initWithContentRect:rect styleMask:style backing:NSBackingStoreBuffered defer:NO];
     fenetre.title=@"BITUME";fenetre.releasedWhenClosed=NO;fenetre.delegate=self;
     if(options->presentation||test){
         fenetre.collectionBehavior=NSWindowCollectionBehaviorMoveToActiveSpace|NSWindowCollectionBehaviorFullScreenAuxiliary|NSWindowCollectionBehaviorTransient;
-        fenetre.ignoresMouseEvents=YES;
+        fenetre.ignoresMouseEvents=!options->ecranNatif;
         fenetre.animationBehavior=NSWindowAnimationBehaviorNone;
     }else{
         fenetre.contentMinSize=NSMakeSize(780,495);
@@ -290,7 +325,7 @@ using namespace bitume;
     vue=[[PisteView alloc]initWithFrame:rect device:jeu->rendu.gpu];
     fenetre.acceptsMouseMovedEvents=YES;
     vue.jeu=jeu;vue.autoResizeDrawable=YES;vue.colorPixelFormat=format;
-    vue.preferredFramesPerSecond=std::min(long(options->hz),std::max(60L,NSScreen.mainScreen.maximumFramesPerSecond));
+    vue.preferredFramesPerSecond=std::min(long(options->hz),std::max(60L,ecran.maximumFramesPerSecond));
     vue.paused=YES;vue.delegate=self;fenetre.contentView=vue;
     [fenetre makeFirstResponder:vue];
     if(options->presentation){
@@ -312,11 +347,13 @@ using namespace bitume;
         }
         vue.autoResizeDrawable=NO;
         vue.drawableSize=NSMakeSize(options->largeur,options->hauteur);
-        printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
+        printf("{\"gpu\":\"%s\",\"circuit\":\"%s\",\"largeur\":%d,\"hauteur\":%d,\"msaa\":%d,\"profil\":%d,\"aa\":%d,\"reflets\":%d,\"pluie\":%.1f,\"vue\":%d,\"tours\":%d,\"participants\":%d,\"definition\":%d,\"frequence_demandee\":%ld,\"demandes\":%d}\n",
             jeu->rendu.gpu.name.UTF8String,jeu->piste().id.c_str(),options->largeur,options->hauteur,profil.aa==2?4:1,profil.qualite,profil.aa,profil.route,jeu->pluie,jeu->plan,jeu->course.tours,
-            vue.preferredFramesPerSecond,options->presentation);
+            jeu->course.participants,profil.definition,vue.preferredFramesPerSecond,options->presentation);
         fflush(stdout);
-        [fenetre orderFrontRegardless];
+        if(options->ecranNatif){
+            [fenetre makeKeyAndOrderFront:nil];[NSApp activate];
+        }else [fenetre orderFrontRegardless];
         auto delai=dispatch_time(DISPATCH_TIME_NOW,int64_t((6.+options->presentation*.10)*NSEC_PER_SEC));
         dispatch_after(delai,dispatch_get_main_queue(),^{
             self->pres->bilan(true);
@@ -420,8 +457,14 @@ using namespace bitume;
         const size_t indice=pres?pres->soumettre(cibleAffichage):0;
         if(pres){
             ++nombre;
+            NSSize pixels{};
+            if(indice==0||options->ecranNatif)pixels=[view convertRectToBacking:view.bounds].size;
+            if(options->ecranNatif&&(pixels.width!=options->largeur||pixels.height!=options->hauteur||
+                sortie.texture.width!=NSUInteger(options->largeur)||sortie.texture.height!=NSUInteger(options->hauteur))){
+                fprintf(stderr,"BITUME — la vue ou la surface Metal ne correspond plus à la définition de l’écran.\n");
+                std::exit(2);
+            }
             if(indice==0){
-                auto pixels=[view convertRectToBacking:view.bounds].size;
                 printf("{\"drawable_largeur\":%lu,\"drawable_hauteur\":%lu,\"vue_largeur\":%.0f,\"vue_hauteur\":%.0f,\"ecran_natif\":%s}\n",
                        sortie.texture.width,sortie.texture.height,pixels.width,pixels.height,options->ecranNatif?"true":"false");
             }
@@ -503,7 +546,18 @@ int main(int argc,char** argv){
                 }
             }
             auto app=[NSApplication sharedApplication];
-            [app setActivationPolicy:(o.test||o.presentation)?NSApplicationActivationPolicyAccessory:NSApplicationActivationPolicyRegular];
+            if(o.ecranNatif){
+                // Le premier écran AppKit correspond à CGMainDisplayID().
+                // Mesurer le cadre entier, y compris la bande de la barre des menus.
+                NSScreen* ecran=NSScreen.screens.firstObject;
+                if(!ecran){fprintf(stderr,"BITUME — écran principal indisponible.\n");return 2;}
+                auto pixels=[ecran convertRectToBacking:ecran.frame].size;
+                if(!o.adopterEcran(pixels)){
+                    fprintf(stderr,"Écran de %.0f × %.0f pixels. Définition incompatible avec les limites du jeu ou les dimensions demandées.\n",pixels.width,pixels.height);
+                    return 2;
+                }
+            }
+            [app setActivationPolicy:(o.test||(o.presentation&&!o.ecranNatif))?NSApplicationActivationPolicyAccessory:NSApplicationActivationPolicyRegular];
             auto menu=[NSMenu new];auto item=[NSMenuItem new];[menu addItem:item];
             auto sous=[NSMenu new];[sous addItemWithTitle:@"Quitter BITUME" action:@selector(terminate:) keyEquivalent:@"q"];
             item.submenu=sous;app.mainMenu=menu;

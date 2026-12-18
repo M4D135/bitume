@@ -289,128 +289,117 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     if(rugosite>0.f)c=filmEau(c,f.pos.xy,n,vue,e,rugosite,grain,zones,granulats,reflet,v);
     return half4(half3(voile(c,d,v)),alphaEau(rugosite>0.f,v));
 }
-vertex Trace arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],device const Plante* donnees [[buffer(1)]]){
+// Les quatre espèces partagent une texture. Chaque pied porte une seule
+// couronne courbe. Sa silhouette, son pivot et son vent sont identiques
+// pour le soleil, les deux glaces, le reflet de la chaussée et la caméra.
+struct Houppier {
+    float4 pos [[position]];
+    float3 p;
+    float2 droite [[flat]];
+    float2 uv;
+    uint espece [[flat]];
+    float2 graine [[flat]];
+    float2 marque [[flat]];
+};
+vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                      device const Plante* donnees [[buffer(1)]]){
     Plante t=donnees[inst];
-    float2 uv=coin[id%6];
-    // Deux couronnes décalées en profondeur, centrées sur le même pied.
-    // On recule le point de vue du feuillage pour réduire les croisements
-    // entre arbres voisins. Chaque pied reste fixe. La direction solaire
-    // ancre le masque des ombres dans le monde, indépendamment de la caméra.
-    float2 vue=v.oeil.w==1.f?v.soleil.xz:v.oeil.xz-t.p.xz-28.f*v.axe.xz;
-    float2 face=normalize(dot(vue,vue)<1.e-6f?float2(0,1):vue),droite=float2(face.y,-face.x);
-    float couche=float(id/6);
-    float epaisseur=t.p.w*t.d.y,phase=sin(t.d.x);
-    // Les buissons les plus proches du rail sont les plus bas. Empêcher
-    // leurs branches inclinées de couper la glissière au ras du sol.
-    if(t.d.w==2.f)epaisseur=min(epaisseur,t.p.w<2.4f?1.86f:t.p.w<6.71f?5.25f:16.f);
-    float largeur=mix(.88f+.09f*phase,.94f-.13f*phase,couche);
-    // Un mouvement commun à la couronne et à son ombre. Le pied reste fixe.
+    bool balise=t.d.w>=3.f;
+    float genre=balise?t.d.w-3.f:t.d.w;
+    uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
+    float nuance=balise?fract(t.d.x*.75487766f):t.d.z;
+    float2 uv=float2(float(id/2u)*.25f,float(id&1u));
+    bool inverse=nuance<.5f;
+    float pivot=espece==1u?.353f:espece==2u?.533f:espece==3u?.44f:.5f;
+    // Une colonne passe exactement par le pivot même sur un fût excentré.
+    // Sa position est indépendante du sens de projection de la couronne.
+    float pied=inverse?1.f-pivot:pivot;
+    float x=(uv.x-.5f)*2.f*(uv.x<.5f?pied:1.f-pied);
+    uv.x=pied+x;
+    float2 vue=v.oeil.w==1.f?v.soleil.xz:v.oeil.xz-t.p.xz;
+    float2 face=normalize(dot(vue,vue)<1.e-6f?float2(0,1):vue);
+    float2 droite=float2(face.y,-face.x);
+    float l=t.p.w*t.d.y;
+    if(!balise&&espece==1u)l*=.81f;
+    if(espece==3u)l=min(l,t.p.w<2.4f?1.86f:t.p.w<6.71f?5.25f:16.f);
     float vent=min(v.climat.y,4.f);
     float flexion=.004f*vent*sin(v.temps.z*(.81f+.26f*vent)+t.d.x+.068f*t.p.x);
-    float decalage=(uv.x-.5f)*largeur+uv.y*(phase*.083f+(couche-.5f)*.146f);
+    // Les extrémités de la couronne reculent au lieu de dupliquer le tronc.
     float3 p=t.p.xyz;
-    p.xz+=droite*decalage*epaisseur+face*epaisseur*uv.y*(couche-.5f)*.23f;
-    p.x+=uv.y*epaisseur*flexion;
-    p.y+=t.p.w*uv.y*(1.f-couche*(.113f+.205f*t.d.z));
-    if(couche>0.f)uv.x=1.f-uv.x;
-    // Le sous-bois pousse au ras du sol. Couvrir son pied avec la partie
-    // feuillue de la ramure, sans répéter le tronc des grands sujets.
-    if(t.d.w==2.f)uv.y=.39f+.61f*uv.y;
-    return {projet(p,v),p,float3(droite,couche),uv,t.d};
+    p.xz+=l*(droite*x-face*(x*x*.48f));
+    p.x+=l*uv.y*flexion;
+    p.y+=t.p.w*uv.y;
+    if(inverse)uv.x=1.f-uv.x;
+    return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(t.d.x,nuance),
+            balise?float2(t.p.w,t.d.z):float2(0)};
 }
-fragment void masque(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
-                     texture2d<float> foret [[texture(3)]],texture2d<float> bruit [[texture(0)]]){
-    float4 a=foret.sample(bord,f.uv);
-    if(a.a<.39f||((f.n.z>.5f||f.teinte.w==2.f)&&a.g<.19f))discard_fragment();
-    if(a.g>.19f){
-        // Les deux plans d'une couronne sont issus du même arbre. Un test
-        // d'alpha opaque pour chacun bouchait toute percée, surtout dans les
-        // trois étages de sous-bois. Laisser passer le soleil entre les amas
-        // de feuilles, jamais à travers le bois. Le masque reste lié au pied.
-        float2 uv=f.uv*.020f+float2(f.teinte.z,f.teinte.x*.17f);
-        float4 amas=bruit.sample(lin,uv,level(0));
-        float densite=.49f*amas.r+.32f*amas.g+.19f*a.r;
-        float seuil=(f.teinte.w==2.f?.696f:.593f)+f.n.z*.053f;
-        seuil-=.139f*smoothstep(.17f,.77f,v.soleil.y);
-        if(densite<seuil)discard_fragment();
+inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
+// La base des obstacles de l’allée reprend la largeur du tronc de collision.
+// La même couverture s’applique aux ombres et aux images réfléchies.
+inline half4 ramage(Houppier f,texture2d_array<half> foret,sampler filtre){
+    half4 a=foret.sample(filtre,uvBois(f.uv),f.espece);
+    if(f.marque.x>0.f){
+        float hauteur=f.uv.y*f.marque.x;
+        float pivot=f.espece==1u?.353f:f.espece==2u?.533f:.5f;
+        float bord=abs(f.uv.x-pivot)/f.marque.y;
+        float fondu=1.f-smoothstep(1.48f,3.2f,hauteur);
+        half bois=half(1.f-smoothstep(.47f,.52f,bord));
+        a=mix(a,half4(.29h,.22h,.16h,1.h)*bois,half(fondu));
     }
+    return a;
 }
-fragment half4 feuilles(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
-                       depth2d<float> ombres [[texture(1)]],texture2d<float> foret [[texture(3)]],sampler feuillage [[sampler(0)]],
-                       texture2d<float> bruit [[texture(0)]],texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
-    // Les couronnes obliques ou reflétées gardent un filtrage propre aux
-    // deux axes, sans changer les niveaux de détail des autres matériaux.
-    float4 a=foret.sample(feuillage,f.uv);
-    bool couverture=v.oeil.w==0.f&&v.soleil.w!=1.f;
-    if(a.a<(couverture?.15f:.39f)||(f.n.z>.5f&&a.g<.19f))discard_fragment();
+fragment void masque(Houppier f [[stage_in]],texture2d_array<half> foret [[texture(3)]]){
+    // L'alpha du détourage inclut les trouées entre les branches.
+    half couverture=ramage(f,foret,bord).a;
+    if(couverture<.48h)discard_fragment();
+}
+fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
+                       depth2d<float> ombres [[texture(1)]],texture2d_array<half> foret [[texture(3)]],
+                       sampler feuillage [[sampler(0)]],texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
+    half4 a=ramage(f,foret,feuillage);
+    bool msaa=v.oeil.w==0.f&&v.soleil.w!=1.f;
+    if(a.a<(msaa?.12h:.38h))discard_fragment();
+    // Le filtrage en alpha prémultiplié conserve les couleurs dans les trous.
+    float3 dessin=float3(a.rgb/max(a.a,.1h));
+    float feuille=smoothstep(.018f,.117f,dessin.g-.52f*dessin.r-.48f*dessin.b);
     float3 rayon=f.p-v.oeil.xyz;
-    float d=length(rayon),k=f.teinte.z;
-    // Garder les silhouettes et les découpes de l'atlas inchangées. Le profil de
-    // matière agit sur le pigment et le relief de l'écorce et de la feuille.
-    bool sapin=f.teinte.w==1.f;
-    uint strate=a.g<.19f?(sapin?7u:6u):(sapin?9u:8u);
+    float d=length(rayon),k=f.graine.y;
+    bool sapin=f.espece==2u,buisson=f.espece==3u;
+    uint strate=feuille<.28f?(sapin?7u:6u):(sapin?9u:8u);
     float4 grain=motif(fibres,filtre,f.uv*.214f+k,strate,d,f.pos.xy,v);
-    float3 feuilles=f.teinte.w==2.f?v.gazon.xyz*.58f:v.cimes.xyz;
-    bool caduc=f.teinte.w==0.f;
-    bool hiver=v.climat.z==3.f&&v.cimes.w!=3.f;
-    if(caduc&&v.climat.z==0.f){
-        float fleur=smoothstep(.69f,.91f,.58f*k+.24f*grain.r+.18f*a.r);
-        feuilles=mix(feuilles,float3(.91,.601,.651),fleur);
+    // La luminance de la ramure porte le relief des branches. Seule
+    // la feuille change de couleur avec les saisons, jamais le bois.
+    float lumi=dot(dessin,float3(.27f,.64f,.09f));
+    float3 teinte=buisson?v.gazon.xyz*.80f:v.cimes.xyz;
+    if(!sapin&&v.climat.z==2.f){
+        float roux=saturate(.035f+.87f*k*k+.35f*(dessin.r-dessin.g));
+        teinte=mix(teinte,float3(.322,.091,.012),roux*(buisson?.42f:1.f));
     }
-    if(caduc&&v.climat.z==2.f)feuilles=mix(feuilles,float3(.365,.119,.018),.13f+.84f*k*k);
-    if(hiver){
-        float givre=smoothstep(.38f,.76f,.63f*a.r+.17f*grain.y+.20f*f.uv.y);
-        feuilles=mix(float3(.071,.098,.091),float3(.794,.854,.912),givre);
+    if(!sapin&&v.climat.z==0.f)
+        teinte=mix(teinte,float3(.84,.59,.63),smoothstep(.72f,.95f,.6f*k+.4f*grain.r));
+    if(v.climat.z==3.f&&v.cimes.w!=3.f)
+        teinte=mix(float3(.060,.078,.073),float3(.78,.84,.91),smoothstep(.33f,.71f,.65f*lumi+.17f*grain.g+.20f*f.uv.y));
+    float3 base=mix(dessin*dessin*.60f,teinte*lumi*(.66f+4.4f*lumi),feuille);
+    if(f.marque.x>0.f){
+        float bande=1.f-smoothstep(.202f,.248f,abs(f.uv.y*f.marque.x-1.10f));
+        base=mix(base,float3(.84f,.78f,.62f),bande);
     }
-    float3 dir=rayon/max(d,.0001f);
-    float soleil=saturate(dot(dir,v.soleil.xyz));
-    float3 base=mix(float3(.061,.036,.017),feuilles,a.g);
-    float2 q=(f.uv-float2(.5,.60))*float2(2.4,2.1);
-    float bordure=saturate(dot(q,q));
-    // Les deux plans se croisent mais la lumière est celle d'une couronne
-    // arrondie. La position des amas sort du plan, le tronc reste sur l'axe.
-    float2 face=float2(-f.n.y,f.n.x);
-    float relief=(1.f-bordure)*(.36f+1.23f*grain.r+.73f*a.r);
-    float3 sonde=f.p+float3(face.x,.27f,face.y)*relief*a.g;
-    float ombre=eclat(sonde,v,ombres,.0012f);
-    float lat=dot(f.n.xy,v.soleil.xz)*(f.n.z>.5f?-q.x:q.x);
-    float degrade=smoothstep(.0f,.68f,f.uv.y);
-    float incidence=saturate(.49f+.44f*lat+.42f*q.y+.27f*(grain.y-.5f));
-    float eclairement=mix(ombre,.5f*incidence,.40f*a.g);
-    float3 lumiere=diffus(v)*(.27f+.51f*f.uv.y)+source(v)*eclairement*(.23f+.77f*incidence);
-    // Des amas à l'échelle de la branche modulent la transparence des
-    // limbes. Le décalage du domaine reste propre à chaque arbre.
-    float4 amas=bruit.sample(lin,f.uv*.020f+float2(k,f.teinte.x*.17f));
-    float canopee=.37f*amas.z+.25f*amas.r+.21f*a.r+.17f*grain.g;
-    float lumiereLocale=.42f+.66f*grain.g+.24f*lat+.16f*bordure;
-    lumiereLocale*=mix(.69f,1.71f,smoothstep(.29f,.75f,canopee));
-    float3 c=film(base*lumiere*(.14f+a.r*1.35f)*(.48f+.52f*degrade)*lumiereLocale);
-    if(f.teinte.w==2.f){
-        // Les buissons ne présentent ni les grandes branches nues ni la
-        // même couronne compacte que les sujets de vingt mètres.
-        float densite=.51f*amas.g+.30f*amas.b+.19f*a.r;
-        float bord=saturate((f.uv.y-.45f)*2.12f+carre(f.uv.x-.5f)*3.1f);
-        float masse=smoothstep(.228f,.589f,densite+.26f*(1.f-bord));
-        a.a*=masse*smoothstep(.03f,.23f,a.g);
-        if(a.a<(couverture?.15f:.39f))discard_fragment();
-        c*=.79f+.19f*masse+.18f*(1.f-bord);
-    }
-    // Diffusion en contre-jour dans les interstices. Le voile suit la
-    // direction du soleil et reste lié à la profondeur de chaque couronne.
-    float avant=puissance4(puissance4(soleil));
-    float lumiereDiffuse=avant*(.12f+.27f*puissance4(avant));
-    float feuille=saturate(a.g*1.8f)*(.28f+.72f*grain.g);
-    c+=v.climat.x*lumiereDiffuse*float3(1,.659,.32)*saturate(d*.052f)*(.18f+feuille);
+    float2 q=(f.uv-float2(.5f,buisson?.45f:.61f))*float2(2.f,1.92f);
+    float relief=saturate(1.f-dot(q,q))*lumi;
+    float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f);
+    float lat=dot(f.droite,v.soleil.xz)*q.x;
+    float incidence=saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
+    float soleil=saturate(dot(rayon,v.soleil.xyz)/max(d,.0001f));
+    float haut=.40f+.60f*f.uv.y;
+    float3 ciel=diffus(v)*haut;
+    float direct=mix(ombre,incidence*.46f,.28f*feuille)*(.28f+.72f*incidence);
+    float transmission=puissance4(puissance4(soleil))*feuille*(.18f+.53f*ombre);
+    float3 c=film(base*(.79f+.42f*grain.r)*(ciel+source(v)*(direct+.55f*transmission)));
     if(v.effets.z>.5f){
-        float eclaircie=.18f+.36f*ombre+.23f*feuille+.39f*canopee;
-        if(f.teinte.w==2.f)eclaircie*=(.19f+.51f*degrade)*(.54f+.54f*amas.r);
         float lobe=1.f/(1.f+127.f*(1.f-soleil));
-        float percee=carre(lobe)*(.45f+.55f*a.g);
-        float3 halo=avant*float3(.225f,.122f,.042f)+lobe*float3(.402f,.191f,.059f);
-        halo+=percee*float3(1.18f,.738f,.349f)*(1.26f-.48f*amas.b);
-        c+=v.climat.x*eclaircie*halo;
+        c+=v.climat.x*float3(1,.659,.32)*lobe*(.13f+.45f*lobe)*(.16f+ombre+.34f*transmission);
     }
-    return half4(half3(voile(c,d,v)),couverture?half(saturate(a.a*1.6f)):1.h);
+    return half4(half3(voile(c,d,v)),msaa?min(1.h,a.a*1.22h):1.h);
 }
 inline uint entier(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
 inline float alea(uint x){return float(entier(x)>>8u)/16777216.f;}
@@ -636,6 +625,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     bool roue=gomme&&abs(local.z)>.595f;
     // Le tore du pneu est 7,25. Le matériau 7 est celui du lettrage.
     bool bande=roue&&k==7.25f;
+    float retrait=0.f;
     bool planche=k==7.375f&&local.x>.38f;
     bool interne=abs(local.z)<.235f&&local.x<.66f&&local.x>-.76f&&local.y<.69f;
     bool laque=vernis&&k>16.9f&&k<17.3f;
@@ -646,6 +636,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float3 axe=f.repos-float3(avant?1.35f:-1.02f,avant?.345f:.369f,sign(f.repos.z)*(avant?.85f:.883f));
         float angle=atan2(axe.y,axe.x);
         float rayon=length(axe.xy);
+        retrait=(avant?.345f:.369f)-rayon;
         bande=bande&&rayon>(avant?.316f:.338f);
         // Le flanc retombe vers la jante. Y poursuivre le développé de la
         // gomme sans écraser chaque goutte sur une ligne à z constant.
@@ -762,6 +753,21 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float eclaircie=puissance5(saturate(.51f+.49f*l))*ouverture*smoothstep(-.13f,.58f,r.y);
         c+=jour*(bord*(roue?.19f:vernis?.084f:.40f)+eclaircie*(.28f+.72f*e)*(roue?.071f:vernis?.092f:.24f))*v.climat.x;
         if(bande&&o.p.w<.5f)c*=.85f+.23f*relief.w+.07f*grain.b;
+        if(roue&&k==7.25f&&w>0.f){
+            // Le congé entre bande et flanc descend de 74 mm sur les deux essieux.
+            // Le reflet suit le ciel et traverse la jonction des deux cartes UV.
+            float conge=smoothstep(.002f,.017f,retrait)*(1.f-smoothstep(.039f,.074f,retrait));
+            float trouee=1.f/(1.f+carre((r.y-.45f-.09f*(canopee.g-.5f))*5.2f));
+            float crete=puissance4(saturate(n.y))*(.022f+.033f*trouee);
+            float flanc=conge*smoothstep(.018f,.35f,n.y)*(.055f+.32f*trouee);
+            // Le grain reste solidaire de la roue. À grande vitesse le film
+            // d’eau laisse voir le reflet large et lisse les détails du grain.
+            float patine=1.f+proche*(.41f*(grain.w-.5f)+.51f*(relief.y-.5f))/(1.f+carre(v.axe.w*.064f));
+            float3 lumiere=jour*mix(float3(1.f,.72f,.55f),float3(1.f),midi);
+            c+=lumiere*(w*v.climat.x*patine*(crete+flanc)*(.59f+.41f*e)*(.61f+.49f*ouverture+.23f*detail.x));
+            // Sillon de moulage peu profond au bord de la bande polie.
+            c*=1.f-.45f*proche*w/(1.f+carre((retrait-.009f)*600.f));
+        }
     }
     if(interne&&cuir){
         // Tissu cousu des manchettes et cuir de la jante. Une lumière
@@ -831,6 +837,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         c=base*mix(float3(.109,.096,.092),float3(1.31,1.10f,.86f),smoothstep(.085f,.24f,base.r));
         c+=reflet*.11f;
     }
+    float perlage=proche;
     if(bande&&o.p.w>.5f){
         // Sculpture de gomme sur le même tore que le pneu. La rainure
         // suit la rotation de la roue et reste filtrée à distance.
@@ -852,7 +859,11 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         }
         float bord=exp2(-abs(profil-.065f)*70.f)+exp2(-abs(gorge-.006f)*900.f);
         float visible=(1.f-smoothstep(.13f,.29f,filtre))*(1.f-smoothstep(.127f,.151f,z));
-        c=c*(1.f-.88f*rainure*visible)+float3(.019f,.014f,.011f)*bord*visible;
+        // Seule la lèvre du pavé accroche le ciel. Dans les creux l'eau
+        // s'écoule sans perles ponctuelles par-dessus le fond sombre.
+        float3 levre=float3(.019f,.014f,.011f)+w*proche*(.17f*c+.009f*jour*haut);
+        c=c*(1.f-.88f*rainure*visible)+levre*bord*visible;
+        perlage*=1.f-rainure*visible;
     }
     if(w>0.f&&proche>0.f&&(vernis||roue||bulle)){
         // Eau fixée à la pièce. La taille apparente régit le poids de la
@@ -866,7 +877,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float m=dot(q,q);
         float2 pixel=fwidth(maille);
         float resolue=saturate(rayon/max(.001f,max(pixel.x,pixel.y)));
-        float intensite=proche*w*(roue?.74f:.96f)*smoothstep(.42f,.77f,eau.z)*
+        float intensite=perlage*w*(roue?.74f:.96f)*smoothstep(.42f,.77f,eau.z)*
                         (1.f-smoothstep(.63f,1.08f,m))*resolue;
         float2 lumiereLocale=float2(dot(v.soleil.xyz,tangent),dot(v.soleil.xyz,bitangent));
         float2 refletEau=q-(float2(.22f,.33f)+.22f*lumiereLocale);

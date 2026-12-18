@@ -96,14 +96,14 @@ struct Definition : TexturesImage {
         p.optimisations=choisir(optimisations,0,0,0,3);
         return p;
     }
-    // Une source de microrelief partagée, mips et deux atlas de canopée.
+    // Une source de microrelief partagée, mips et quatre silhouettes de canopée.
     // Les couches de surface sont des paramètres et non 47 copies du grain.
     int tailleSource(int base,uint64_t memoire,int canopee)const{
         int choisi=source?source:base;
         if(!source)for(int i=0;i<47;i++)choisi=std::max(choisi,surface(i).taille);
         uint64_t plafond=budget>0?uint64_t(budget)<<20:memoire/5;
         if(budget==-1||(qualite==4&&!budget))return choisi;
-        uint64_t atlas=2ull*canopee*canopee*16/3;
+        uint64_t atlas=4ull*canopee*canopee*16/3;
         while(choisi>64&&atlas+uint64_t(choisi)*choisi*16/3>plafond)choisi/=2;
         return choisi;
     }

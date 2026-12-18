@@ -8,7 +8,7 @@ La compilation complète de `compiler.zsh` appelle `node decor.cjs "$bundle/Reso
 - `formes.btd` contient les primitives indexées du registre FERRO et les maillages du public. La scène de chaque circuit référence ces formes par plages. Les neuf pistes partagent le même registre. Le rendu Metal conserve en mémoire ce registre et le décor du tracé actif.
 - L’automne sert de référence pour le terrain. L’export vérifie la correspondance des maillages du printemps, de l’été et de l’hiver avant de compresser leurs pigments dans une archive `.saisons` par circuit. Le changement de saison conserve les positions et les indices.
 - Les archives sont en Deflate brut. Les positions restent en simple précision. Chaque normale utilise trois composantes signées sur 10 bits et chaque pigment trois composantes sur 8 bits avec une échelle en racine carrée. La géométrie porte aussi un identifiant de matière au huitième près. `Decor.hpp` vérifie les tailles et les plages avant d’utiliser les données.
-- Sur la route sans fin, les feuillus et les conifères utilisent deux atlas distincts. Les groupes conservent l’ordre des instances, y compris aux changements de biome, dans les glaces et dans les ombres. La route sans fin garde son générateur local, ses propres barrières et des semis indexés par distance absolue. Le rendu d’un circuit sans archive spécifique utilise le générateur local. Le registre de formes commun reste nécessaire.
+- Sur la route sans fin, chaque arbre sélectionne sa couche du tableau commun à partir de son essence et de sa graine. Les glaces et les ombres suivent cette sélection, y compris aux changements de biome. La route sans fin garde son générateur local, ses propres barrières et des semis indexés par distance absolue. Le rendu d’un circuit sans archive spécifique utilise le générateur local. Le registre de formes commun reste nécessaire.
 
 ## Prairie et vérifications
 
@@ -18,7 +18,7 @@ Le test de `tests/prairie-native.cpp` fonctionne aussi en C++ seul sur les accot
 
 ## Limites du rendu
 
-Les matières, les reflets d’eau et la lumière ambiante ont un traitement Metal spécifique. La végétation native prend appui sur le relief FERRO. Les arbres utilisent des couronnes texturées. Les teintes du terrain sont exportées en automne, avec des variations en cours de jeu sur le feuillage et les brins. La couverture d’un tunnel agit sur la pluie et les projections depuis la position de la voiture suivie.
+Les matières, les reflets d’eau et la lumière ambiante ont un traitement Metal spécifique. La végétation native prend appui sur le relief FERRO. Les quatre essences de `Canopee.hpp` alimentent les couronnes texturées et les miniatures. Chaque dessin est produit en mémoire. Les teintes du terrain sont exportées en automne, avec des variations en cours de jeu sur le feuillage et les brins. La couverture d’un tunnel agit sur la pluie et les projections depuis la position de la voiture suivie.
 
 Les places et les tailles du public proviennent de `src/public.js`. `foule.cjs` prépare deux poses, assise et debout, pour les maillages intermédiaires et lointains du jeu. Les spectateurs proches ont un mouvement de tête. Les réactions collectives, accessoires météorologiques et détails du visage du niveau le plus fin restent à porter.
 
@@ -28,3 +28,8 @@ Les places et les tailles du public proviennent de `src/public.js`. `foule.cjs` 
 L’export de chaque circuit produit un compagnon `.faune` avec les poses, clefs d’articulation et trajectoires issues des générateurs Web. Les indices communs restent dans `formes.btd`. Le rendu sélectionne les groupes visibles, la saison et le niveau de détail à partir de leur taille projetée. Les gradins utilisent trois maillages. Le fragment des animaux est séparé du paysage opaque.
 
 Pour une image donnée, les douze voitures alimentent une seule réaction du groupe, réutilisée par les glaces et le reflet. La fuite au sol est limitée à trois mètres selon le terrain. Les oiseaux suivent des cycles et les insectes se concentrent près de la prairie. La présentation de la voiture reste sans déclencheur de fuite. Le test `tests/faune.mm` lit les neuf circuits, les quatre saisons, les poses, les cycles et les retours au repos sans sortie vidéo.
+
+
+## Arbres de bord de piste
+
+Depuis la 0.2.8, les archives portent la signature BTD2. Le dernier lot de type 8 contient les poses des arbres qui peuvent être heurtés. Il ne contient aucun triangle. L’exporteur regroupe le tronc, la bande et le feuillage par position exacte, contrôle le prisme associé et garde les collisions d’origine. Le jeu place le nouveau tronc au même pied et dessine la bande ivoire à 1,10 m. Le contrôle des anciens décors porte sur les six circuits équipés de ces obstacles. Les palmiers 3D de l’ovale, les oasis et les fougères restent des objets propres au paysage.

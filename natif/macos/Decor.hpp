@@ -10,7 +10,7 @@ namespace bitume {
 // de primitives de FERRO est partagé entre les neuf scènes.
 struct Tuile {
     float x,y,z,rayon;
-    uint32_t premier,nombre,origine,instances,type; // 1 talus, 2 eau, 3 panorama, 4 objet, 5..7 public
+    uint32_t premier,nombre,origine,instances,type; // 1 talus, 2 eau, 3 panorama, 4 objet, 5..7 public, 8 arbres de bord
 };
 struct PoseDecor {
     float x,y,z,sx,sy,sz,rx,ry,rz;
@@ -26,6 +26,7 @@ struct Decor {
     id<MTLBuffer> sommets,indices,poses,palettes;
     NSUInteger pasPalette=0;
     std::vector<Tuile> lots;
+    std::vector<Plante> allee;
     Faune faune;
     struct Tribune {size_t indice;uint32_t niveaux;};
     struct TribuneVisible {Tribune tribune;float distance;};
@@ -53,7 +54,8 @@ struct Decor {
             EnteteDecor h;
             std::memcpy(&h,brut.bytes,sizeof h);
             uint64_t grille=uint64_t(h.nx)*h.nz;
-            verifier(h.cle==0x42445431&&h.sommets&&h.indices&&h.indices%3==0&&grille<100000000&&
+            verifier(h.cle==0x42445432,"Décor ancien. Relancer compiler.zsh sans --sans-export.");
+            verifier(h.sommets&&h.indices&&h.indices%3==0&&grille<100000000&&
                     ((!h.nx&&!h.nz)||(h.nx>1&&h.nz>1&&h.pas>0)),"En-tête de décor invalide");
             size_t taille=sizeof h+20ul*h.sommets+4ul*h.indices+sizeof(Tuile)*h.tuiles+
                           sizeof(PoseDecor)*h.poses+sizeof(Abri)*h.abris+sizeof(float)*grille+16ul*h.bandes;
@@ -85,7 +87,7 @@ struct Decor {
             lire(lots,h.tuiles);
             for(auto& t:lots){
                 uint64_t fin=uint64_t(t.premier)+t.nombre;
-                verifier(t.type<=7&&t.nombre%3==0&&fin<=(t.type>=4?indicesCommuns:h.indices)&&
+                verifier(t.type<=8&&t.nombre%3==0&&fin<=(t.type>=4?indicesCommuns:h.indices)&&
                          (t.type<4||uint64_t(t.origine)+t.instances<=h.poses),"Plage de décor invalide");
             }
             // Une seule épreuve du champ par gradin. Les niveaux consécutifs
@@ -93,6 +95,11 @@ struct Decor {
             tribunes.clear();
             for(size_t i=0;i<lots.size();i++){
                 const auto& t=lots[i];
+                if(t.type==8){
+                    verifier(i+1==lots.size()&&t.premier==0&&t.nombre==0&&t.instances>0&&
+                             uint64_t(t.origine)+t.instances==h.poses,"Plage d’arbres de bord invalide");
+                    continue;
+                }
                 if(t.type<5)continue;
                 if(t.type==5)tribunes.push_back({i,1});
                 else {
@@ -104,6 +111,23 @@ struct Decor {
             }
             proches.reserve(tribunes.size());
             std::vector<PoseDecor> objets;lire(objets,h.poses);
+            // Le dernier lot décrit les obstacles de bords.js. Il ne contient
+            // ni primitive de mobilier ni doublon des collisions de PhysX.
+            allee.clear();
+            if(!lots.empty()&&lots.back().type==8){
+                auto t=lots.back();lots.pop_back();
+                for(const auto& l:lots)if(l.type>=4)
+                    verifier(uint64_t(l.origine)+l.instances<=t.origine,"Instances du mobilier et des arbres superposées");
+                for(size_t i=t.origine;i<objets.size();++i){
+                    const auto& o=objets[i];
+                    verifier(o.sx>0&&o.sy>0&&o.sz>0&&o.sz<o.sx&&(o.emission==0||o.emission==1),
+                             "Dimensions ou essence d’arbre de bord invalides");
+                    // d.w vaut 3 pour un feuillu balisé et 4 pour un conifère balisé.
+                    // Conserver le diamètre relatif du tronc dans d.z.
+                    allee.push_back({{o.x,o.y,o.z,o.sy},{o.ry,o.sx/o.sy,o.sz/o.sx,3.f+o.emission}});
+                }
+                objets.resize(t.origine);
+            }
             if(gpu&&!objets.empty()){
                 poses=[gpu newBufferWithLength:objets.size()*sizeof(InstanceDecor) options:MTLResourceStorageModeShared];
                 verifier(poses!=nil,"Allocation du mobilier impossible");

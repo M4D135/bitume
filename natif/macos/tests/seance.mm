@@ -3,6 +3,17 @@
 #define main DemarrerBitume
 #include "BITUME.mm"
 #undef main
+static void verifierEcran(){
+    char jeu[]="BITUME",mode[]="--presentation",n[]="2",ecran[]="--ecran-natif";
+    char largeur[]="--largeur",w[]="3420",hauteur[]="--hauteur",h[]="2146";
+    char* args[]={jeu,mode,n,ecran,largeur,w,hauteur,h};
+    Options fenetre(3,args),autoEcran(4,args),partiel(6,args),impose(8,args);
+    verifier(fenetre.largeur==3420&&fenetre.hauteur==2146,"Définition de la fenêtre témoin");
+    verifier(autoEcran.adopterEcran({3840,2160})&&autoEcran.largeur==3840&&autoEcran.hauteur==2160,"Écran externe");
+    verifier(!autoEcran.adopterEcran({8192,8192})&&!autoEcran.adopterEcran({0,0}),"Limites de la surface native");
+    verifier(partiel.adopterEcran({3420,2214})&&partiel.hauteur==2214&&!partiel.adopterEcran({3840,2160}),"Largeur imposée");
+    verifier(!impose.adopterEcran({3420,2214})&&impose.adopterEcran({3420,2146}),"Hauteur incompatible avec la surface");
+}
 static void verifierProfils(){
     Definition d;
     auto maximum=d.resoudre(0);
@@ -124,7 +135,7 @@ int main(int argc,char** argv){
   try{
     verifier(argc==2||argc==3,"Dossier de ressources et répertoire de captures facultatif");
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
-    verifierProfils();verifierPreferences();verifierInstruments();
+    verifierEcran();verifierProfils();verifierPreferences();verifierInstruments();
     Jeu j(o);
     verifier(j.prefs.champ==58,"Champ vertical initial");
     auto appuyer=[&](int code){j.touche(code,true);j.touche(code,false);};
@@ -262,7 +273,8 @@ int main(int argc,char** argv){
     verifier(details[3].valeur=="256 px"&&details[4].valeur=="512 px"&&details[5].valeur=="2×","Tailles des textures et filtrage");
     j.prefs.image=Definition{};j.prefs.image.filtre=1;
     image("effets");
-    verifier(j.rendu.grainMateriau.width==256&&j.rendu.foret.width==512,"Textures réellement allouées");
+    verifier(j.rendu.grainMateriau.width==256&&j.rendu.foret.width==512&&
+             j.rendu.foret.height==512&&j.rendu.foret.arrayLength==4,"Textures réellement allouées");
     verifier(j.rendu.ombre.width==1024&&j.rendu.reflet.width==756,"Cibles ajustables");
     cliquer(1183,881);appuyer(123);appuyer(125);appuyer(124);
     verifier(j.prefs.image.budget==8192&&j.prefs.image.source==64,"Budget et taille de la source");
@@ -304,7 +316,14 @@ int main(int argc,char** argv){
     appuyer(53);cliquer(1090,186);verifier(j.mode==Chrono&&j.joueurs==1,"Retour au chrono");
     appuyer(2);attendre(480);appuyer(9);image("chrono");
     appuyer(53);appuyer(53);cliquer(1320,195);appuyer(36);attendre(360);
-    verifier(j.sansFin&&j.route.distance>=0,"Route sans fin");image("route-lancee");
+    verifier(j.sansFin&&j.route.distance>=0,"Route sans fin");
+    Texture foretCircuit=j.rendu.foret;
+    j.rendu.ordreArbres.clear();j.rendu.ordrePlantes.clear();
+    image("route-lancee");
+    verifier(!j.rendu.ordreArbres.empty()&&!j.rendu.ordrePlantes.empty()&&
+             std::is_sorted(j.rendu.ordreArbres.begin(),j.rendu.ordreArbres.end())&&
+             std::is_sorted(j.rendu.ordrePlantes.begin(),j.rendu.ordrePlantes.end()),
+             "Tri des lots et des ombres de la route");
     verifier(!j.piste().stations.empty()&&j.route.coteStation&&j.route.distanceBox>0,
         "Station annoncée et présente sur la première fenêtre");
     // Examiner l’accueil et la sortie du service sans modifier la simulation.
@@ -325,31 +344,33 @@ int main(int argc,char** argv){
         j.course.pilotes[0]=pilote;
         j.physique.etats[0]=telemetrie;
     }
-    verifier(j.rendu.grainMateriau.width==1024&&j.rendu.canopees[0].width==2048&&
-             j.rendu.canopees[1].width==2048&&j.rendu.canopees[0]!=j.rendu.canopees[1],
-             "Grain et deux essences en détail maximal");
+    verifier(j.rendu.grainMateriau.width==1024&&j.rendu.foret==foretCircuit&&
+             foretCircuit.width==2048&&foretCircuit.height==2048&&foretCircuit.arrayLength==4,
+             "Quatre essences à pleine définition conservées du circuit à la route");
     {
         const Monde scene(j.piste());
+        verifier(!scene.arbres.empty()&&j.rendu.bosquet.length==scene.arbres.size()*sizeof(Plante),
+                 "Nombre d’arbres de la route");
+        const auto* plantes=static_cast<const Plante*>(j.rendu.bosquet.contents);
         size_t suivant=0;
-        bool pin=false;
-        for(auto& groupe:j.rendu.lisieres){
-            const auto& lot=scene.lots.at(groupe.lot);
-            verifier(groupe.nombre&&groupe.debut==suivant&&suivant>=lot.arbres&&
-                     suivant+groupe.nombre<=lot.arbres+lot.feuilles,"Plage de feuillage incomplète");
-            for(size_t i=0;i<groupe.nombre;i++){
-                float essence=scene.arbres.at(suivant++).d.w;
-                if(essence==0||essence==1)pin=essence==1;
-                verifier(pin==groupe.sapins,"Atlas et essence de la route incohérents");
+        for(const auto& lot:j.rendu.lots)if(lot.feuilles){
+            verifier(lot.arbres==suivant&&suivant+lot.feuilles<=scene.arbres.size(),"Plage de feuillage incomplète");
+            for(size_t i=0;i<lot.feuilles;++i,++suivant){
+                const auto& t=plantes[suivant];
+                const auto& attendu=scene.arbres[suivant];
+                verifier(simd_equal(t.p,attendu.p)&&simd_equal(t.d,attendu.d),
+                         "Position, phase ou essence modifiée lors du tri");
+                verifier(t.d.w==0.f||t.d.w==1.f||t.d.w==2.f,"Essence de la route inconnue");
             }
         }
-        verifier(suivant==scene.arbres.size()&&suivant>0,"Arbre perdu au changement d’essence");
+        verifier(suivant==scene.arbres.size(),"Arbre de la route perdu entre deux lots");
     }
     appuyer(53);appuyer(53);verifier(!j.sansFin,"Fin route");
     cliquer(803,180);verifier(j.page==Saisons,"Saisons");ligne(1);
     verifier(j.coupe.active()&&j.page==Conditions,"Création du championnat");cliquer(1346,93);
     attendre(240);appuyer(53);cliquer(200,j.physique.stands?734:598);
-    verifier(j.rendu.lisieres.empty(),"Atlas de route encore actif en championnat");
     verifier(j.coupe.index()==1&&j.phase==Phase::Arrivee,"Abandon classé");image("coupe");
+    verifier(!j.sansFin&&j.rendu.foret==foretCircuit,"Texture commune de retour en championnat");
     appuyer(36);verifier(j.numero==j.coupe.circuit()&&j.phase==Phase::Piste,"Manche suivante");
     appuyer(53);appuyer(53);cliquer(551,199);j.choisir(7);j.nbTours=1;j.commencer();
     double debut=CACurrentMediaTime();

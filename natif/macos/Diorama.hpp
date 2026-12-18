@@ -1,5 +1,6 @@
 #pragma once
 #include "Tableau.hpp"
+#include "Canopee.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -126,48 +127,57 @@ private:
         }
         auto image=CGBitmapContextCreateImage(ctx);CGContextRelease(ctx);return image;
     }
-    // Des branches étagées et des trouées entre les bouquets de feuilles.
-    // Les silhouettes et leur éclairage restent fixes d’une visite à l’autre.
-    std::array<CGImageRef,24> arbres{};
-    void ramure(){
-        if(arbres[0])return;
-        auto cs=CGColorSpaceCreateDeviceRGB();
-        terrain=talus(cs);
-        Hasard rand{10389};
-        for(int i=0;i<int(arbres.size());i++){
-            auto ctx=CGBitmapContextCreate(nullptr,128,128,8,128*4,cs,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
-            verifier(ctx,"Initialisation des arbres de la miniature impossible");
-            bool pin=i>=16;
-            float inclinaison=12*rand()-6,roux=pin?.08f:rand()*rand();
-            CGContextSetRGBStrokeColor(ctx,.15,.105,.067,1);
-            CGContextSetLineWidth(ctx,3.8);
-            CGContextMoveToPoint(ctx,64,0);CGContextAddLineToPoint(ctx,64+inclinaison,107);CGContextStrokePath(ctx);
-            // Branches basses plus longues chez le pin, charpente ouverte chez le feuillu.
-            for(int k=0;k<24;k++){
-                float h=(k+rand())/24,haut=23+h*78,axe=64+h*inclinaison;
-                float rayon=(pin?41*(1-h):34*sqrtf(4*h*(1-h)));
-                float dx=(k%2?1:-1)*rayon*(.23f+.77f*rand());
-                float x=axe+dx,y=haut+6*rand(),r=(pin?14-8*h:13+5*rand());
-                CGContextSetBlendMode(ctx,kCGBlendModeDestinationOver);
-                CGContextSetLineWidth(ctx,1.9f-h);
-                CGContextMoveToPoint(ctx,axe,haut+(pin?6:-14));
-                CGContextAddQuadCurveToPoint(ctx,axe+dx*.7f,haut-5,x,y);CGContextStrokePath(ctx);
-                CGContextSetBlendMode(ctx,kCGBlendModeNormal);
-                float e=.09f+.38f*h+.006f*dx+.15f*rand();
-                for(int n=0;n<36;n++){
-                    float a=rand()*6.283185f,d=sqrtf(rand()),u=cosf(a)*d,v=sinf(a)*d;
-                    float l=(n<8?.43f:n<18?.24f:.107f)*r*(.7f+.55f*rand());
-                    float t=std::max(0.f,e+.4f*u+.52f*v);
-                    float eclat=t*t*(.46f+.64f*rand());
-                    float vert=.071f+.084f*h+.066f*rand();
-                    CGContextSetRGBFillColor(ctx,.061f+roux*.13f+eclat*(.72f+roux*.47f),
-                        vert+eclat*(.604f-.078f*roux),.042f+vert*.14f+eclat*.19f,.99f);
-                    CGContextFillEllipseInRect(ctx,CGRectMake(x+u*r-l,y+v*r*(pin?.57f:.82f)-l*.76f,2*l,l*1.52f));
-                }
-            }
-            arbres[i]=CGBitmapContextCreateImage(ctx);CGContextRelease(ctx);
-        }
+    // Les mêmes dessins qu’en piste. Quatre variations par essence sont
+    // préparées une seule fois, avant le dessin du premier îlot.
+    static constexpr int coteBois(size_t espece){return espece==3?96:160;}
+    static constexpr size_t nuances=4;
+    std::array<CGImageRef,essences.size()*nuances> arbres{};
+    static CGImageRef lumiere(CGImageRef silhouette,size_t espece,size_t nuance){
+        const int n=coteBois(espece);
+        auto cs=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        auto ctx=CGBitmapContextCreate(nullptr,n,n,8,n*4,cs,uint32_t(kCGBitmapByteOrder32Little)|kCGImageAlphaPremultipliedFirst);
         CGColorSpaceRelease(cs);
+        if(!ctx)return nullptr;
+        if(nuance&1){CGContextTranslateCTM(ctx,n,0);CGContextScaleCTM(ctx,-1,1);}
+        CGContextDrawImage(ctx,CGRectMake(0,0,n,n),silhouette);
+        auto pixels=static_cast<uint32_t*>(CGBitmapContextGetData(ctx));
+        const float automne=(espece==2?.07f:.10f)+nuance*(espece==2?.035f:.17f);
+        // Travailler en couleur prémultipliée. L’or suit le feuillage, laisse
+        // le tronc intact et vient de droite même sur une silhouette retournée.
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+            int i=y*n+x;
+            uint32_t q=pixels[i],alpha=q>>24;
+            if(!alpha)continue;
+            float r=(q>>16)&255,v=(q>>8)&255,b=q&255;
+            float feuilles=std::clamp(2*v-r-b,0.f,v)*automne;
+            float jour=x+3<n?float(pixels[i+3]>>24):0.f;
+            float bord=std::max(0.f,float(alpha)-jour)*(.07f+.21f*x/n);
+            float gain=.77f+.31f*x/n+.045f*nuance;
+            auto canal=[&](float teinte){return uint32_t(std::clamp(teinte+.5f,0.f,float(alpha)));};
+            pixels[i]=alpha<<24|canal(gain*(r+1.12f*feuilles)+bord)<<16|
+                        canal(gain*(v-.23f*feuilles)+.69f*bord)<<8|canal(gain*(b-.12f*feuilles)+.24f*bord);
+        }
+        auto image=CGBitmapContextCreateImage(ctx);CGContextRelease(ctx);return image;
+    }
+    void ramure(){
+        if(!terrain){
+            auto cs=CGColorSpaceCreateDeviceRGB();
+            terrain=talus(cs);CGColorSpaceRelease(cs);
+            verifier(terrain,"Relief de la miniature indisponible");
+        }
+        for(size_t espece=0;espece<arbres.size()/nuances;espece++){
+            size_t debut=espece*nuances;
+            if(arbres[debut+nuances-1])continue;
+            auto silhouette=silhouetteBois(espece,coteBois(espece));
+            verifier(silhouette,"Image de végétation de la miniature indisponible");
+            for(size_t k=0;k<nuances;k++){
+                auto& image=arbres[debut+k];
+                if(!image)image=lumiere(silhouette,espece,k);
+                if(!image)break;
+            }
+            CGImageRelease(silhouette);
+            verifier(arbres[debut+nuances-1],"Préparation de la végétation de la miniature impossible");
+        }
     }
     static void ombre(CGContextRef ctx,float taille,float profondeur,float force){
         auto cs=CGColorSpaceCreateDeviceRGB();CGFloat rgba[]={.04,.018,.01,force};
@@ -197,9 +207,8 @@ private:
             CGContextRestoreGState(ctx);
         }
         CGContextSaveGState(ctx);CGContextAddPath(ctx,base);CGContextClip(ctx);
-        bool neige=c.biome=="baikal",sec=c.biome=="sierra";
+        bool neige=c.biome=="baikal"||c.biome=="hiver",sec=c.biome=="sierra";
         fondu(ctx,-110,175,40,-240,neige?0x998e82:sec?0x66371c:0x392d17,neige?0xf9dfc2:sec?0xe5a869:0xa18648);
-        Hasard rand{uint32_t(c.points.size())*371+237};
         CGContextSetInterpolationQuality(ctx,kCGInterpolationLow);
         CGContextDrawImage(ctx,CGRectMake(-512,-256,1024,512),terrain);
         trait(piste,41,0x201c15,.51f);trait(piste,36,0x9b815b);
@@ -248,24 +257,37 @@ private:
             return true;
         };
         bool alpin=neige||c.biome=="montagne"||c.biome=="fjord";
-        struct Arbre {float x,y,l,h;int genre;};
+        struct Arbre {float x,y,l,h;size_t genre;};
         std::vector<Arbre> bois;
-        for(int essai=0;essai<(neige?170:sec?370:1750);essai++){
+        const bool clairseme=c.biome=="cote"||c.biome=="ovale";
+        const int essais=sec||c.id=="marseille"?0:neige?170:clairseme?560:1750;
+        bois.reserve(essais/3);
+        // Une graine par emplacement. Le cadrage partiel des îlots latéraux
+        // n’influe pas sur les essences ni sur leur place à l’ouverture.
+        const uint32_t graine=uint32_t(c.points.size())*371+237;
+        for(int essai=0;essai<essais;essai++){
+            Hasard rand{graine+0x9e3779b9u*uint32_t(essai)};
             float px=rand()*990-495,py=rand()*428-214;
             if(!visible(px)||!asphalte[cellule(px,py)]||!CGPathContainsPoint(base,nullptr,{px,py},false))continue;
             if(fabsf(px-r[i].x)<45&&py>r[i].y-10)continue;
             float densite=.56f+.23f*sinf(px*.038f+py*.026f)+.22f*cosf(py*.052f-px*.013f);
             if(rand()>densite+.21f)continue;
-            bool pin=rand()<(alpin?.82f:.13f);
-            int genre=pin?16+int(rand()*8):int(rand()*16);
+            size_t espece=(alpin||rand()<.13f)?2:rand()<.50f?0:1;
+            size_t nuance=(c.biome=="asie"&&espece!=2)?2+size_t(rand()*2):size_t(rand()*nuances);
             float h=(23+rand()*36)*(.68f+.48f*densite)*(1+py*.00085f);
-            float l=h*(pin?.54f+rand()*.28f:.86f+rand()*.43f);
-            if(rand()<.18f||!libre(px,py,l,h)){
-                // La lisière au premier plan descend jusqu’aux buissons.
-                h=7+rand()*12;l=h*(1.1f+.58f*rand());
-                if(!libre(px,py,l,h))continue;
+            float l=h*(espece==2?.62f:espece==0?1.f:.665f)*(.91f+.18f*rand());
+            // Le pied du hêtre se trouve à 35 % de la silhouette. Recadrer aussi
+            // le test de dégagement pour garder le tracé entier en miroir.
+            float miroir=(nuance&1)?-1.f:1.f;
+            float centre=px+(espece==1?.147f:espece==2?-.033f:0.f)*miroir*l;
+            if(rand()<.18f||!libre(centre,py,l,h)){
+                // La lisière au premier plan descend jusqu’aux noisetiers.
+                espece=3;
+                h=7+rand()*12;l=h*(1.80f+.40f*rand());
+                centre=px+.06f*miroir*l;
+                if(!libre(centre,py,l,h))continue;
             }
-            bois.push_back({px,py,l,h,genre});
+            bois.push_back({centre,py,l,h,espece*nuances+nuance});
             p.couleur(0x19100b,.27f);
             CGContextFillEllipseInRect(ctx,CGRectMake(px-l*.24f,py-l*.054f,l*.4f,l*.135f));
         }
@@ -279,7 +301,7 @@ private:
         CGContextRestoreGState(ctx);
         CGContextRestoreGState(ctx);trait(base,1.25f,0xf6c991,.45f);
         std::sort(bois.begin(),bois.end(),[](auto a,auto b){return a.y<b.y;});
-        CGContextSetInterpolationQuality(ctx,kCGInterpolationLow);
+        CGContextSetInterpolationQuality(ctx,kCGInterpolationMedium);
         CGContextScaleCTM(ctx,1,-1);
         for(auto a:bois)
             CGContextDrawImage(ctx,CGRectMake(a.x-a.l*.5f,-a.y,a.l,a.h),arbres[a.genre]);

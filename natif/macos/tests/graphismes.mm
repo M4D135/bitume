@@ -4,6 +4,42 @@
 #include "BITUME.mm"
 #undef main
 
+// Contrôler les couches de la texture privée réellement lue par les passes.
+// Un niveau de 64 pixels suffit pour comparer les silhouettes et leurs vides.
+static void verifierForet(Rendu& r,NSUInteger cote){
+    Texture t=r.foret;
+    NSUInteger niveau=0;
+    for(NSUInteger n=cote;n>64;n/=2)++niveau;
+    verifier(t.textureType==MTLTextureType2DArray&&t.pixelFormat==MTLPixelFormatRGBA8Unorm&&
+             t.arrayLength==4&&t.width==cote&&t.height==cote&&t.mipmapLevelCount==niveau+7,
+             "Quatre détourages RGBA8 avec une pyramide complète");
+    constexpr NSUInteger pixels=64*64,octets=pixels*4;
+    auto tampon=[r.gpu newBufferWithLength:4*octets options:MTLResourceStorageModeShared];
+    verifier(tampon!=nil,"Lecture des détourages");
+    auto cmd=[r.file commandBuffer];
+    auto copie=[cmd blitCommandEncoder];
+    for(NSUInteger k=0;k<4;++k)
+        [copie copyFromTexture:t sourceSlice:k sourceLevel:niveau sourceOrigin:MTLOriginMake(0,0,0)
+             sourceSize:MTLSizeMake(64,64,1) toBuffer:tampon destinationOffset:k*octets
+             destinationBytesPerRow:64*4 destinationBytesPerImage:octets];
+    [copie endEncoding];[cmd commit];[cmd waitUntilCompleted];
+    verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+    const auto* rgba=static_cast<const uint8_t*>(tampon.contents);
+    for(NSUInteger k=0;k<4;++k){
+        auto alpha=[&](NSUInteger couche,NSUInteger i){return rgba[couche*octets+4*i+3];};
+        bool vide=false,plein=false;
+        for(NSUInteger i=0;i<pixels;++i){
+            vide|=alpha(k,i)<16;plein|=alpha(k,i)>128;
+        }
+        verifier(vide&&plein,"Détourage vide ou sans transparence");
+        for(NSUInteger autre=0;autre<k;++autre){
+            NSUInteger i=0;
+            while(i<pixels&&alpha(k,i)==alpha(autre,i))++i;
+            verifier(i<pixels,"Silhouettes d’arbres identiques");
+        }
+    }
+}
+
 int main(int argc,char** argv){
  @autoreleasepool{
  try{
@@ -65,6 +101,8 @@ int main(int argc,char** argv){
     verifier(r.largeur==1344&&r.hauteur==840&&r.echantillons==4&&r.echelle==1&&
         r.profil.penombre==3&&r.profil.route==2&&r.profil.densite==4&&r.profil.glaces==3,
         "Profil Max natif complet");
+    verifier(!r.ordreArbres.empty()&&std::is_sorted(r.ordreArbres.begin(),r.ordreArbres.end())&&
+             std::is_sorted(r.ordrePlantes.begin(),r.ordrePlantes.end()),"Tri des arbres et ombres du circuit");
     p.definition=1;p.aa=3;avancer();avancer();
     verifier(r.hauteur==720&&r.largeur==1152&&r.historique[0].couleur&&r.intermediaire,"Deux historiques temporels");
     p.aa=1;p.definition=4;p.penombre=0;p.route=0;p.glaces=0;p.densite=0;
@@ -90,9 +128,16 @@ int main(int argc,char** argv){
         verifier(t.storageMode==MTLStorageModePrivate&&t.mipmapLevelCount>1&&t.usage==MTLTextureUsageShaderRead,
                  "Atlas privés en lecture seule avec mipmaps");
     }
-    p.source=64;avancer();verifier(r.grainMateriau.width==64,"Source explicite");
+    for(int niveau:{0,1,2}){
+        j.prefs.vegetation=niveau;avancer();
+        verifierForet(r,512u<<niveau);
+    }
+    Texture foret=r.foret;
+    p.source=64;avancer();verifier(r.grainMateriau.width==64&&r.foret==foret,"Grain indépendant du feuillage");
     p.source=8192;p.budget=128;
-    verifier(p.tailleSource(1024,4ull<<30,2048)==4096,"Plafond de mémoire");
+    verifier(p.tailleSource(1024,4ull<<30,2048)==2048,"Budget de 128 Mio avec quatre couches de feuillage");
+    p.budget=256;
+    verifier(p.tailleSource(1024,4ull<<30,2048)==4096,"Budget de 256 Mio avec quatre couches de feuillage");
     p.budget=-1;
     verifier(p.tailleSource(1024,4ull<<30,2048)==8192,"Budget libre");
     p.source=0;

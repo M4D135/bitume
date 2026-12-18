@@ -68,7 +68,7 @@ class Archive {
   }
   ecrire(id,abris=[],sol=null){
     const enTete=Buffer.alloc(48);
-    [0x42445431,this.n,this.m,this.lots.length,this.poses.length,abris.length,
+    [0x42445432,this.n,this.m,this.lots.length,this.poses.length,abris.length,
      sol?.nx||0,sol?.nz||0].forEach((v,j)=>entier(enTete,j*4,v));
     [sol?.x0||0,sol?.z0||0,sol?.pas||0].forEach((v,j)=>reel(enTete,32+j*4,v));
     entier(enTete,44,this.bandes.length/4);
@@ -296,6 +296,43 @@ function faune(k,c,decor,R){
   fs.writeFileSync(path.join(destination,k.id+'.faune'),donnees);
   console.log(JSON.stringify({id:k.id,modeles:modeles.size,animaux:membres.length,octets:donnees.length}));
 }
+// Les obstacles de bords.js restent des prismes physiques. Retirer uniquement
+// leurs trois pièces visuelles, sans toucher aux lots communs à la faune et au sol.
+// Un même pied exact relie les pièces quel que soit leur ordre dans les lots.
+function allees(decor){
+  const pied=o=>o.p[0]+'/'+o.p[2],arbres=new Map(),retirer=new Set();
+  for(const o of decor.obstacles)if(o.genre==='tronc'){
+    const cle=pied(o);
+    assert(o.type==='prism'&&!arbres.has(cle),'Obstacle de bord ambigu '+cle);
+    arbres.set(cle,{obstacle:o});
+  }
+  for(const lot of decor.lots)for(const o of lot.objets){
+    const piece=o.collision==='tronc'?'tronc':o.shape==='foliage'?'couronne':
+      o.shape==='cylinder'&&o.s[1]===.45&&(o.mat===24||o.mat===16)?'bande':null;
+    if(!piece)continue;
+    const cle=pied(o),a=arbres.get(cle);
+    if(piece==='couronne'&&!a&&o.mat!==11)continue;
+    if(piece==='bande'&&(!a||Math.abs(o.p[1]-a.obstacle.p[1]+a.obstacle.s[1]/2-1.1)>1e-5))continue;
+    assert(a&&!a[piece],'Pièce d’arbre isolée ou en double '+piece+' '+cle);
+    a[piece]=o;retirer.add(o);
+  }
+  const poses=[];
+  for(const [cle,{obstacle,tronc,bande,couronne}] of arbres){
+    assert(tronc&&bande&&couronne,'Arbre de bord incomplet '+cle);
+    const hauteur=tronc.s[1]/.84,y=tronc.p[1]-tronc.s[1]/2;
+    assert(tronc.shape==='cylinder'&&tronc.mat===10&&couronne.mat===11&&
+      obstacle.p[1]===tronc.p[1]&&obstacle.s[1]===tronc.s[1]&&
+      Math.abs(couronne.p[1]-y-.8*hauteur)<1e-5&&Math.abs(couronne.s[1]-.4*hauteur)<1e-5&&
+      ['conifere','feuillu'].includes(tronc.essenceArbre)&&couronne.essenceArbre===tronc.essenceArbre,
+      'Géométrie ou essence de bord inattendue '+cle);
+    // Tuile 8 sans triangles. La pose contient le pied, la largeur du houppier,
+    // la hauteur totale et le diamètre du tronc. Le champ emissive code ici
+    // le conifère. Le shader redessine la bande ivoire à 1,10 m du pied.
+    poses.push({p:[tronc.p[0],y,tronc.p[2]],s:[couronne.s[0],hauteur,tronc.s[0]],
+      r:[0,couronne.r[1],0],mat:10,color:tronc.color,emissive:tronc.essenceArbre==='conifere'});
+  }
+  return {retirer,poses};
+}
 function exporter(k){
   const c=circuit(k),decor=paysage(c,'automne');
   const archive=new Archive();
@@ -325,8 +362,9 @@ function exporter(k){
     });
     archive.lots.push([...n.centre,n.rayon,...plage,0,1,genre]);
   }
-  const groupes=new Map();
+  const groupes=new Map(),bords=allees(decor);
   for(const l of decor.lots)for(const o of l.objets){
+    if(bords.retirer.has(o))continue;
     const g=enregistrer(o.shape,R);
     const cle=[o.shape,Math.floor(o.p[0]/84),Math.floor(o.p[2]/84)].join('/');
     if(!groupes.has(cle))groupes.set(cle,{g,liste:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
@@ -362,6 +400,13 @@ function exporter(k){
   }
   archive.spectateurs=foule(c,decor,archive);
   faune(k,c,decor,R);
+  if(bords.poses.length){
+    const poses=bords.poses;
+    const centre=[0,1,2].map(j=>poses.reduce((s,o)=>s+o.p[j],0)/poses.length);
+    const rayon=Math.max(...poses.map(o=>Math.hypot(...o.p.map((p,j)=>p-centre[j]))+Math.hypot(o.s[0]/2,o.s[1])));
+    archive.lots.push([...centre,rayon,0,0,archive.poses.length,poses.length,8]);
+    archive.poses.push(...poses);
+  }
   const sections=[...(c.couverts||(c.tunnel?[c.tunnel]:[]))];
   if(c.stands)sections.push({...c.stands,type:'stands'});
   archive.ecrire(k.id,sections,sol);
