@@ -67,12 +67,14 @@ const ajusterPrise=require('./Prise.cjs');
 B.poste.gants.creer=(...args)=>ajusterPrise(creerGants(...args));
 charger(['poste-pilotage','ferroview-geometrie']);
 const V = B.voiture, R = contexte.FRender;
-// La simulation et le modèle partagent les mêmes sorties, y compris
-// l’avance du groupe mécanique dans la robe courte.
+// Un seul repère pour les embouchures de la carrosserie et les jets Metal.
+const pots=require('./Echappements.cjs');
+V.ARRIERE_126CK={...V.ARRIERE_126CK,...pots.cotes};
 charger(['echappement']);
 const echappements = Buffer.alloc(4*16);
-assert.equal(B.echappement.SORTIES.length,4);
-B.echappement.SORTIES.forEach(({x,y,z,r},i)=>{
+const sorties=B.echappement.SORTIES;
+assert.equal(sorties.length,4);
+sorties.forEach(({x,y,z,r},i)=>{
   [x+B.echappement.RENTREE,y,z,r].forEach((v,j)=>flottant(echappements,i*16+j*4,v));
 });
 publier('echappements.bin',echappements);
@@ -84,6 +86,7 @@ const joueur = [], cockpit = [];
 V.poser(mod,pose,joueur,{detail:'complet',rouesDetail:0,contactSol:true});
 assert(B.postePilotage.pour(mod));
 V.cockpit(mod,pose,cockpit,{poste:true,volant:0,regime:0,rapport:1,passage:1});
+pots.monter(B,R,joueur,sorties);
 const poste = mod.objetsRendu.poste;
 const groupes = new Map(poste.pieces.map(p => [p.objet,p.g.nom]));
 const {vertices,indices,ranges} = R.shared.geometry(false);
@@ -293,7 +296,10 @@ function exporterVoiture(nom, pieces) {
       console.log(shape,ranges[shape].count/3,'triangles, opacité',p.alpha??1);
     }
   }
-  if (nom==='voiture') require('./tests/pilote.cjs')(buffer,plages);
+  if (nom==='voiture') {
+    require('./tests/pilote.cjs')(buffer,plages);
+    require('./tests/echappements.cjs')(buffer,plages,echappements,B.echappement.RENTREE);
+  }
   publier(nom+'.bin',buffer);
   console.log(nom,pieces.length,'instances,',n/3,'triangles,',JSON.stringify(totaux));
 }

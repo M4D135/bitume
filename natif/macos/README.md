@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.11
+# BITUME sur macOS 0.2.12
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,7 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour passer à la 0.2.11, exécuter une fois la commande complète ci-dessus. Elle exporte les quatre embouchures de la monoplace dans `echappements.bin` et ajoute [la logique d’échappement du jeu Web](../../src/echappement.js) au module `physique-p65.js`. Les deux fichiers doivent accompagner le nouvel exécutable.
+Pour passer à la 0.2.12, exécuter une fois la commande complète ci-dessus. Le [maillage des sorties hautes](Echappements.cjs) place les deux axes à 295 mm de part et d’autre du centre de la monoplace. Il relie les collecteurs aux brides sous le capot et modélise le conduit intérieur en retrait. Le [contrôle géométrique](tests/echappements.cjs) mesure le dégagement de la carrosserie et vérifie que les jets restent centrés dans les embouchures. La commande exporte les quatre embouchures de la monoplace dans `echappements.bin` et ajoute [la logique d’échappement du jeu Web](../../src/echappement.js) au module `physique-p65.js`. Les deux fichiers doivent accompagner le nouvel exécutable.
 
 Pour voir et entendre les détonations, démarrer un chrono, sélectionner la caméra de poursuite et accélérer à fond en boîte automatique. En cockpit, les flammes des voitures de devant restent visibles. Le pilote entend ses propres détonations à travers un filtre à 2,6 kHz. Le curseur **Moteurs** règle également les échappements.
 
@@ -163,7 +163,7 @@ Les caméras proches partagent la carte d’ombre quand le soleil est identique 
 
 ## Périmètre du portage
 
-Les géométries proviennent de `export.cjs`. Les fichiers de tracé contiennent des points au format `Point` précédés de leur nombre sur 32 bits. Les consignes de trajectoire et de vitesse sont deux flottants par point. Les modèles sont exportés sous forme de triangles `Sommet`. Au chargement, le moteur indexe les sommets strictement identiques sur les 48 octets de chaque enregistrement. Chaque monoplace extérieure du peloton et du menu conserve ses 139 107 triangles, avec une vue embarquée de 141 794 triangles pour le joueur. Les champs sont décrits dans [Types.hpp](Types.hpp). Seuls les fichiers sources et scripts doivent être versionnés.
+Les géométries proviennent de `export.cjs`. Les fichiers de tracé contiennent des points au format `Point` précédés de leur nombre sur 32 bits. Les consignes de trajectoire et de vitesse sont deux flottants par point. Les modèles sont exportés sous forme de triangles `Sommet`. Au chargement, le moteur indexe les sommets strictement identiques sur les 48 octets de chaque enregistrement. Chaque monoplace extérieure du peloton et du menu conserve ses 140 547 triangles, avec une vue embarquée de 141 794 triangles pour le joueur. Les champs sont décrits dans [Types.hpp](Types.hpp). Seuls les fichiers sources et scripts doivent être versionnés.
 
 
 Le client natif ne couvre pas encore toutes les options et tous les effets du jeu web. Les neuf circuits et la Route sans fin en solo utilisent PhysX p65. Les graphismes et le son ont leur propre implémentation. Les parties réseau utilisent le relais, sans canal direct WebRTC. La fidélité à la photographie reste à améliorer. Les mesures sur écran actif dépendent du Mac et de la scène.

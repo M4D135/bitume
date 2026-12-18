@@ -34,7 +34,7 @@ const avance = voiture.match(/const AVANCE_ROBE = ([.\d]+);/);
 assert(arriere && avance, 'Géométrie des échappements à vérifier');
 morceaux.push(`(function(B){
   const globalThis={BITUME:{conduite:B.conduite,carene:B.carene,
-    voiture:{ARRIERE_126CK:${arriere[1]},AVANCE_ROBE:${avance[1]}}}};
+    voiture:{ARRIERE_126CK:{...${arriere[1]},...${JSON.stringify(require('../Echappements.cjs').cotes)}},AVANCE_ROBE:${avance[1]}}}};
   ${lire('echappement')}
   B.echappement=globalThis.BITUME.echappement;
 })(globalThis.BITUME);`);

@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.12 sur macOS
+
+- Le capot de la monoplace de course recouvrait les deux sorties hautes. Le [nouveau raccord](natif/macos/Echappements.cjs) déporte chaque axe de 80 mm vers l’extérieur et relie le bloc aux tuyères par deux coudes et deux brides. Les lèvres en inox entourent un conduit sombre de 136 mm de profondeur.
+- Le [contrôle à l’export](natif/macos/tests/echappements.cjs) vérifie la séparation des triangles et le centrage des quatre jets. Le maillage de la monoplace et les sorties des flammes utilisent les mêmes cotes. La vue cockpit du poursuivant a été vérifiée sur le sec et sous la pluie.
+- Refaire la [construction complète](natif/macos/README.md) pour remplacer les ressources de la 0.2.11.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.11 sur macOS
 
 - Le [module du jeu Web](src/echappement.js) pilote à nouveau les détonations, les crépitements et les ratés du rupteur. [Le pont natif](natif/macos/physique/pots.js) associe au même pas de simulation les impulsions sonores et les quatre jets de chaque monoplace.
