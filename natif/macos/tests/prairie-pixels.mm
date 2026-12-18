@@ -46,9 +46,19 @@ int main(int argc,char**argv){
    jeu.commencer();auto& c=jeu.piste();
    if(!r.gazon){verifier(c.id=="baikal"||c.id=="sierra","Prairie manquante");continue;}
    const auto courant=r.lots;
-   auto integral=courant,vide=courant;
-   for(auto& l:integral)l.rayonHerbe=100000.f;
-   for(auto& l:vide)l.brins=0;
+   auto plein=courant.liste(),coupe=courant.liste();
+   for(auto& l:plein)l.rayonHerbe=100000.f;
+   for(auto& l:coupe)l.brins=0;
+   const LotsRendu integral(std::move(plein)),vide(std::move(coupe));
+   verifier(!courant.herbe.empty()&&vide.herbe.empty()&&integral.herbe.size()==courant.herbe.size(),
+            "Index de prairie incohérent après remplacement des lots");
+   size_t parcelle=0;
+   for(const auto& l:courant.liste())if(l.brins){
+    const auto& p=courant.herbe.at(parcelle++);
+    verifier(simd_equal(p.sphere,vec(l.centre,l.rayonHerbe))&&p.prairie==l.prairie&&p.brins==l.brins,
+             "Parcelle de prairie modifiée ou déplacée dans l’index");
+   }
+   verifier(parcelle==courant.herbe.size(),"Parcelle supplémentaire dans l’index");
    auto& p=jeu.course.pilotes[0];
    for(int cote:{-1,1}){
     for(int vue:vues){
@@ -70,14 +80,14 @@ int main(int argc,char**argv){
       jeu.course.temps=jeu.course.tempsTour=i/7.;
       auto cam=r.camera(orientation(c,p),jeu.course.temps,1,vue,p.vitesse);
       size_t utiles=0;Champ champ(cam);
-      for(auto& l:courant)if(l.brins&&simd_distance(l.centre,cam.oeil.xyz)<=145.f+l.rayonHerbe&&champ.contient(l.centre,l.rayonHerbe))++utiles;
-      verifier(utiles>0&&utiles<courant.size(),"Sélection sans effet");
+      for(auto& l:courant.liste())if(l.brins&&simd_distance(l.centre,cam.oeil.xyz)<=145.f+l.rayonHerbe&&champ.contient(l.centre,l.rayonHerbe))++utiles;
+      verifier(utiles>0&&utiles<courant.liste().size(),"Sélection sans effet");
       r.lots=courant;dessiner(a);
       r.lots=integral;dessiner(b);
       size_t diff=ecarts();
       r.lots=vide;dessiner(b);
       size_t temoin=ecarts();
-      printf("%s\t%d\t%d\t%d\t%.3f\t%.5f\t%d\t%d\t%zu\t%zu\t%zu\t%zu\n",c.id.c_str(),vue,cote,i,p.s,avance,w,h,courant.size(),utiles,diff,temoin);
+      printf("%s\t%d\t%d\t%d\t%.3f\t%.5f\t%d\t%d\t%zu\t%zu\t%zu\t%zu\n",c.id.c_str(),vue,cote,i,p.s,avance,w,h,courant.liste().size(),utiles,diff,temoin);
       diffs+=diff;sans+=temoin;signaux+=temoin>0;mesures++;
      }
      fflush(stdout);

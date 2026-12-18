@@ -48,7 +48,8 @@ struct Champ {
     }
 };
 static_assert(sizeof(Vue)==64*sizeof(V4));
-struct Objet {V4 p,a,d,h,pilote,livree;};
+struct Objet {V4 p,a,d,h,pilote,livree;std::array<float,4> debattement{};};
+static_assert(sizeof(Objet)==7*sizeof(V4));
 struct Modele {
     Tampon t,indices;
     NSUInteger n,opaques;
@@ -75,6 +76,34 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 #include "Rayons.hpp"
 #include "Reflet.hpp"
 namespace bitume {
+// L'ordre de Monde est celui du dessin. Un même lot peut alimenter
+// plusieurs passes. Les indices d'origine départagent aussi les arbres
+// à même profondeur. Aucun pointeur ne survit à un changement de fenêtre.
+class LotsRendu {
+    std::vector<Lot> source;
+public:
+    struct Parcelle {
+        V4 sphere;
+        size_t prairie,brins;
+    };
+    std::vector<size_t> sol,ouvrages,arbres;
+    std::vector<Parcelle> herbe;
+    LotsRendu()=default;
+    explicit LotsRendu(std::vector<Lot> donnees):source(std::move(donnees)){
+        // Les parcelles FERRO sont les plus nombreuses. Lire leur sphère
+        // et leurs instances de suite, sans parcourir le reste de chaque Lot.
+        herbe.reserve(source.size());
+        for(size_t i=0;i<source.size();++i){
+            const auto& l=source[i];
+            if(l.nb)sol.push_back(i);
+            if(l.solides&&l.solides!=SIZE_MAX)ouvrages.push_back(i);
+            if(l.feuilles)arbres.push_back(i);
+            if(l.brins)herbe.push_back({vec(l.centre,l.rayonHerbe),l.prairie,l.brins});
+        }
+    }
+    const Lot& operator[](size_t i)const{return source[i];}
+    const std::vector<Lot>& liste()const{return source;}
+};
 struct Rendu {
     Traces traces;
     bool masquerVoiture=false;
@@ -119,7 +148,7 @@ struct Rendu {
         detailRetro=retro;detailReflets=reflets;detailPluie=pluie;
     }
     Tampon sol,bosquet,gazon,pigmentsHerbe;
-    std::vector<Lot> lots;
+    LotsRendu lots;
     V4 teinteSol,teinteArbre;
     V soleil,matin;
     int largeur=0,hauteur=0;
@@ -357,7 +386,7 @@ struct Rendu {
         }
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         pigmentsHerbe=charger(monde.pigments);
-        lots=std::move(monde.lots);
+        lots=LotsRendu(std::move(monde.lots));
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
         if(c.biome=="ovale")teinteArbre.w=3.f;
         auto r=orientation(c,Pilote{});
@@ -460,7 +489,7 @@ struct Rendu {
             int identite=i==0?joueur:i==joueur?0:i;
             int couleur=identite==0?livree:identite==livree?0:identite;
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,0),vec(f.d,0),vec(f.h,0),
-                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0)};
+                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
             contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
@@ -617,8 +646,11 @@ struct Rendu {
             if((principal||retro)&&sol){
                 [enc setRenderPipelineState:retro?routeArriere:route];[enc setVertexBuffer:sol offset:0 atIndex:1];
                 [enc setFragmentTexture:reflet atIndex:2];
-                for(auto& l:lots)if(l.nb&&visible(l.centre,l.rayon,profil.portee()+25))
-                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+                for(auto i:lots.sol){
+                    const auto& l=lots[i];
+                    if(visible(l.centre,l.rayon,profil.portee()+25))
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+                }
             }
             if((occ||miroir)&&sol){
                 // Portiques, potences et ateliers. Aucun ruban de chaussée
@@ -626,9 +658,11 @@ struct Rendu {
                 [enc setRenderPipelineState:occ?ouvrageOmbre:routeArriere];
                 [enc setVertexBuffer:sol offset:0 atIndex:1];
                 if(miroir)[enc setFragmentTexture:bruit atIndex:2];
-                for(auto& l:lots)if(l.solides&&l.solides!=SIZE_MAX&&
-                    visible(l.centre,l.rayon,occ?140:profil.portee()+25))
-                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+                for(auto i:lots.ouvrages){
+                    const auto& l=lots[i];
+                    if(visible(l.centre,l.rayon,occ?140:profil.portee()+25))
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:l.debut vertexCount:l.nb];
+                }
             }
             if(decor.nombreIndices){
                 [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
@@ -645,7 +679,9 @@ struct Rendu {
                     // Les cimes proches du soleil masquent les suivantes.
                     auto arbres=static_cast<const Plante*>(bosquet.contents);
                     ordrePlantes.clear();
-                    for(const auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,140)){
+                    for(auto i:lots.arbres){
+                        const auto& l=lots[i];
+                        if(!visible(l.centre,l.rayonArbres,140))continue;
                         for(size_t j=l.arbres;j<l.arbres+l.feuilles;j++){
                             auto p=arbres[j].p;
                             float d=-simd_dot(v.soleil.xyz,p.xyz+V{0,p.w*.5f,0});
@@ -669,9 +705,9 @@ struct Rendu {
                     // En cas d’égalité, l’indice départage les lots.
                     V direction=v.axe.xyz;
                     ordreArbres.clear();
-                    for(size_t j=0;j<lots.size();j++){
-                        auto& l=lots[j];
-                        if(l.feuilles&&visible(l.centre,l.rayonArbres,profil.portee()))
+                    for(auto j:lots.arbres){
+                        const auto& l=lots[j];
+                        if(visible(l.centre,l.rayonArbres,profil.portee()))
                             ordreArbres.emplace_back(simd_dot(direction,l.centre),j);
                     }
                     std::sort(ordreArbres.begin(),ordreArbres.end());
@@ -680,8 +716,11 @@ struct Rendu {
                         [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
                     }
                 }else{
-                    for(auto& l:lots)if(l.feuilles&&visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
+                    for(auto i:lots.arbres){
+                        const auto& l=lots[i];
+                        if(visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
+                            [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
+                    }
                 }
             }
             if(!occ&&gazon&&profil.densite){
@@ -692,8 +731,8 @@ struct Rendu {
                 // Garder les mêmes limites de dessin quel que soit le champ.
                 // La fusion selon les voisins visibles modifiait l’arrondi de
                 // fragments MSAA à la jonction de deux lots sur Apple M5.
-                for(const auto& l:lots)if(l.brins&&simd_distance(l.centre,v.oeil.xyz)<=145.f+l.rayonHerbe
-                                            &&champ.contient(l.centre,l.rayonHerbe))
+                for(const auto& l:lots.herbe)if(simd_distance(l.sphere.xyz,v.oeil.xyz)<=145.f+l.sphere.w
+                                                  &&champ.contient(l.sphere.xyz,l.sphere.w))
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie];
             }
             [enc setDepthStencilState:test];
@@ -730,7 +769,7 @@ struct Rendu {
                     if(ecart>1.8f&&visible(f.p,4,470)){
                         Objet trace={vec(f.p,0),vec(f.a,0),vec(f.d,0),vec(f.h,0),
                             V4{fantome.rotation,fantome.braquage,fantome.volant,fantome.regime},
-                            V4{.17f,.74f,1.f,1.f+std::clamp((ecart-1.8f)/3.f,0.f,1.f)}};
+                            V4{.17f,.74f,1.f,1.f+std::clamp((ecart-1.8f)/3.f,0.f,1.f)},fantome.debattement};
                         [enc setRenderPipelineState:verre];[enc setCullMode:MTLCullModeBack];
                         [enc setVertexBuffer:voiture.t offset:0 atIndex:1];
                         [enc setVertexBytes:&trace length:sizeof(trace) atIndex:2];

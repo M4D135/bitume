@@ -353,7 +353,9 @@ int main(int argc,char** argv){
                  "Nombre d’arbres de la route");
         const auto* plantes=static_cast<const Plante*>(j.rendu.bosquet.contents);
         size_t suivant=0;
-        for(const auto& lot:j.rendu.lots)if(lot.feuilles){
+        for(auto indice:j.rendu.lots.arbres){
+            const auto& lot=j.rendu.lots[indice];
+            verifier(lot.feuilles>0,"Lot sans feuilles dans l’index des arbres");
             verifier(lot.arbres==suivant&&suivant+lot.feuilles<=scene.arbres.size(),"Plage de feuillage incomplète");
             for(size_t i=0;i<lot.feuilles;++i,++suivant){
                 const auto& t=plantes[suivant];

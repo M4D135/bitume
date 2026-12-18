@@ -1,4 +1,4 @@
-# BITUME sur macOS 0.2.9
+# BITUME sur macOS 0.2.10
 
 L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
 
@@ -12,7 +12,11 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour passer à la 0.2.9, exécuter une fois la commande complète ci-dessus. Elle régénère notamment le modèle extérieur de la monoplace, les matériaux du casque et les archives BTD2 du décor.
+Pour passer à la 0.2.10, exécuter une fois la commande complète ci-dessus. L’export reconstruit les gants et les deux maillages de la monoplace. [Prise.cjs](Prise.cjs) ajuste la courbe des doigts, les coutures et les jointures avant le regroupement des matériaux. L’ombre de contact est calculée à l’export, puisque les gants et la jante tournent ensemble. Le [contrôle de la prise](tests/prise.cjs) vérifie que les doigts contournent le boudin, les doigts voisins et les branches du volant.
+
+En course, les quatre débattements de PhysX en mètres s’appliquent après rotation de la roue. Les groupes 15 à 18 de l’export désignent les trains avant gauche, avant droit, arrière gauche et arrière droit. La partie fractionnaire vaut la moitié du poids du sommet. Les ancrages sur la caisse restent fixes, les moyeux suivent la roue et les ressorts se déforment le long de leur axe. Le fantôme de record ne stocke pas ces mesures et conserve une pose neutre.
+
+L’éclairage direct se fond progressivement dans la lumière du lointain avant les bords et les plans de profondeur de la carte d’ombres. Les [tests graphiques](tests/graphismes.mm) sondent le contraste sur trois axes et isolent les deux compressions avant dans une même vue cockpit.
 
 La position de conduite est définie en mètres dans le repère du véhicule. L’export descend le casque de 97 mm et l’avance de 10 mm. Son sommet atteint 938 mm sous un arceau de 1 061 mm. La visière s’étend entre 742 et 816 mm et son centre coïncide en hauteur avec la caméra au repos. Ces cotes appartiennent au modèle du jeu. L’accueil, les vues extérieures, les concurrents et leurs ombres utilisent le même maillage. Le cockpit conserve sa géométrie et son champ de vision.
 

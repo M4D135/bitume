@@ -11,7 +11,7 @@ inline route::Installation preparerDecorRoute(Rendu& rendu,Monde& monde){
     auto arbres=rendu.charger(monde.arbres);
     auto herbe=rendu.charger(monde.prairie);
     auto gazon=vec(monde.gazon,0),feuillage=vec(monde.feuillage,float(monde.climat));
-    return [&rendu,sol,arbres,herbe,gazon,feuillage,lots=std::move(monde.lots)]()mutable{
+    return [&rendu,sol,arbres,herbe,gazon,feuillage,lots=LotsRendu(std::move(monde.lots))]()mutable{
         rendu.sol=sol;rendu.bosquet=arbres;rendu.gazon=herbe;
         rendu.teinteSol=gazon;rendu.teinteArbre=feuillage;
         rendu.lots=std::move(lots);

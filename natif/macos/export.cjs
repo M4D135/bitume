@@ -61,8 +61,11 @@ const index = catalogue.map(exporterPiste);
 charger(['moteur/renderer','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite','course',
   'carene','world/ferro-human','pilote-anatomie','main','cockpit-matieres','poste/aileron-avant-a','poste/derive-avant-a',
   'poste/aileron-arriere-a','poste/roue','poste/train','pneus-lettrage','poste/coque','voiture',
-  'poste/cuve','poste/cadrans','poste/volant','poste/gants','poste/retroviseurs','poste/suspension','poste/pneus',
-  'poste-pilotage','ferroview-geometrie']);
+  'poste/cuve','poste/cadrans','poste/volant','poste/gants','poste/retroviseurs','poste/suspension','poste/pneus']);
+const creerGants=B.poste.gants.creer;
+const ajusterPrise=require('./Prise.cjs');
+B.poste.gants.creer=(...args)=>ajusterPrise(creerGants(...args));
+charger(['poste-pilotage','ferroview-geometrie']);
 const V = B.voiture, R = contexte.FRender;
 B.ferroviewGeometrie.enregistrerMonoplace(R);
 const [couleur,seconde,casque] = B.course.LIVREE_JOUEUR;
@@ -171,6 +174,42 @@ function posture(shape) {
   }
   return null;
 }
+// Groupes 15 à 18, dans l'ordre des quatre roues. La partie fractionnaire
+// vaut la moitié du débattement relatif, y compris dans la passe d'ombre.
+// Une pièce peut contenir les deux côtés ou même les quatre étriers.
+function liaison(shape) {
+  // voiture.js et poste/train.js : les tubes droits n'ont que deux bouts,
+  // reliés directement par leurs triangles. Les chapes et rotules côté
+  // caisse restent fixes, les bagues opposées suivent le porte-moyeu.
+  function bras(x,y,z) {
+    assert(z<.31 || z>.47, 'Nouvel ancrage à qualifier '+shape);
+    return z>.47 ? 1 : 0;
+  }
+  const arbre = z => (z-.225)/(.640-.225);
+  switch (shape) {
+    case 'bitume-robe-bras':
+    case 'bitume-robe-rotules':
+    case 'bitume-suspension-arriere': return bras;
+    case 'bitume-robe-fonds':
+    case 'bitume-etriers-freins': return () => 1;
+    case 'bitume-cardans-arriere': return (x,y,z) => arbre(z);
+    case 'bitume-freins-arriere': return (x,y,z) => {
+      // train.js range aussi les colliers de soufflet dans ce lot. Leurs
+      // deux rayons autour du demi-arbre les distinguent du porte-moyeu.
+      const r=Math.hypot(x-V.ROUES[2].x,y-.410);
+      if (Math.abs(r-.0155)<1e-6 || Math.abs(r-.019)<1e-6) return arbre(z);
+      return bras(x,y,z);
+    };
+    case 'bitume-amortisseurs-arriere':
+    case 'bitume-ressorts-arriere': {
+      // Axe commun ressortA → ressortB de voiture.js, dans la robe courte.
+      // Projeter les spires sur cet axe pour ne pas onduler avec leur rayon.
+      const dx=-.19, dy=V.ROUES[2].r-.135-.36, dz=.20;
+      return (x,y,z) => ((x+1.22-V.AVANCE_ROBE)*dx+(y-.36)*dy+(z-.30)*dz)/(dx*dx+dy*dy+dz*dz);
+    }
+    default: return null;
+  }
+}
 function exporterVoiture(nom, pieces) {
   const n = pieces.reduce((t,p)=>t + ranges[p.shape].count,0);
   assert(n && n % 3 === 0);
@@ -181,13 +220,13 @@ function exporterVoiture(nom, pieces) {
   pieces.sort((a,b)=>Number(a.alpha!=null)-Number(b.alpha!=null));
   for (const p of pieces) {
     const {offset,count} = ranges[p.shape], debut = offset/4, M = V.euler(...p.r);
-    const id = groupe(p);
+    const id = groupe(p), poids = liaison(p.shape);
     const ajuster = nom==='voiture' && posture(p.shape);
     plages.push({shape:p.shape,debut:i,fin:i+count*48});
     if (id===10 || (groupes.get(p)||'').startsWith('main-')) {
       for (let k=0;k<count;k+=3) pilote.push(i+k*48);
     }
-    totaux[id] = (totaux[id] || 0) + count/3;
+    let fixe=false, mobile=false;
     for (let k=debut;k<debut+count;k++) {
       const j = indices[k]*6;
       const pos = V.mul(M,[vertices[j]*p.s[0],vertices[j+1]*p.s[1],vertices[j+2]*p.s[2]]);
@@ -203,14 +242,31 @@ function exporterVoiture(nom, pieces) {
       }
       flottant(buffer,i+36,p.alpha??1);
       flottant(buffer,i+40,p.mat);
-      flottant(buffer,i+44,id);
+      let g=id;
+      if (poids) {
+        const [x,y,z]=pos;
+        const t=Math.max(0,Math.min(1,poids(x,y,Math.abs(z))));
+        fixe ||= t<1e-5;
+        mobile ||= t>1-1e-5;
+        g=(x>0?15:17)+Number(z>0)+.5*t;
+      }
+      flottant(buffer,i+44,g);
+      if ((k-debut)%3===0) {
+        const famille=Math.floor(g);
+        totaux[famille]=(totaux[famille] || 0)+1;
+      }
       i+=48;
+    }
+    if (poids) {
+      const solidaire=p.shape==='bitume-robe-fonds'||p.shape==='bitume-etriers-freins';
+      assert(mobile && (solidaire ? !fixe : fixe), 'Ancrages incomplets '+p.shape);
     }
   }
   assert.equal(i,buffer.length);
-  for (const id of nom==='cockpit' ? [1,2,5,6,10] : [1,2,3,4,8,9]) assert(totaux[id], nom+' sans groupe '+id);
+  for (const id of nom==='cockpit' ? [1,2,5,6,10,15,16] : [1,2,3,4,8,9,15,16,17,18]) assert(totaux[id], nom+' sans groupe '+id);
   if (nom==='cockpit') {
     patinerPilote(buffer,pilote);
+    ajusterPrise.ombrer(buffer,pilote);
     // Le premier sommet de chaque triangle est le pivot du miroir.
     // Les deux passes arrière y projettent chacune leur propre point de vue.
     const centres = [[.295,.5605,-.335],[.295,.557,.3377]];

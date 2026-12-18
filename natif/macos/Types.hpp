@@ -57,6 +57,9 @@ struct Pilote {
     bool arrive=false;
     int gomme=-1;
     int civil=0; // 0 monoplace, 1 compacte, 2 break
+    // Décalage des moyeux en mètres le long du haut de la coque.
+    // AVG, AVD, ARG, ARD. Neutre à zéro, positif en compression.
+    std::array<float,4> debattement{};
 };
 struct Course {
     std::array<Pilote,12> pilotes; // [0] joueur

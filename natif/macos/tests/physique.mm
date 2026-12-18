@@ -9,6 +9,12 @@ using Horloge=std::chrono::steady_clock;
 double ms(Horloge::time_point debut){
     return std::chrono::duration<double,std::milli>(Horloge::now()-debut).count();
 }
+void verifierSuspensions(const Pilote& p,const Telemetrie& e){
+    for(int k=0;k<4;k++){
+        const float h=p.debattement[k];
+        verifier(h==e.suspensions[k]&&h>=-.085f&&h<=.075f,"Débattement de roue différent de PhysX");
+    }
+}
 void tester(const fs::path& circuits,const fs::path& ressources){
     auto liste=catalogue(circuits);
     auto debut=Horloge::now();
@@ -23,7 +29,10 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         verifier(p.corps==12&&p.trianglesSol>1000&&c.participants==12,"Monde incomplet");
         verifier(c.tours==(piste.ouvert?1:3)&&p.pasEffectues==0,"Nouvelle séance incorrecte");
         std::array<double,12> initial{};
-        for(int i=0;i<12;i++)initial[i]=p.etats[i].progression;
+        for(int i=0;i<12;i++){
+            initial[i]=p.etats[i].progression;
+            verifier(c.pilotes[i].debattement==std::array<float,4>{},"Débattement conservé au départ");
+        }
         debut=Horloge::now();
         for(int i=0;i<720;++i)p.pas(c,{},1,true);
         const double duree=ms(debut);
@@ -31,6 +40,7 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         int appuis=0,rangs=0;
         for(int i=0;i<12;i++){
             const auto& v=c.pilotes[i];const auto& e=p.etats[i];
+            verifierSuspensions(v,e);
             verifier(std::isfinite(v.hauteur+v.lacet+v.roulis+v.tangage)&&v.s>=0&&v.s<=piste.longueur,"Pose");
             verifier(e.progression>initial[i]+20&&e.appuis>=2,"Voiture immobilisée ou sans appui");
             verifier(e.pneus==2&&e.usure>0&&e.usure<=1&&e.sante>=0&&e.sante<=1,"Télémétrie pluie");
@@ -71,8 +81,13 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         p.depart(c,*it,1,1,eau);
         const auto premier=p.sonPiste.numero;
         bool vibreur=false,impact=false,derive=false,patinage=false;
+        float ecartGaucheDroite=0,ecartAvantArriere=0;
         for(int i=1;i<=1450;i++){
             p.pas(c,{1,0,i>(eau?930:550)?(eau?-1.f:1.f):0.f},eau);
+            verifierSuspensions(c.pilotes[0],p.etats[0]);
+            const auto h=c.pilotes[0].debattement;
+            ecartGaucheDroite=std::max(ecartGaucheDroite,std::abs(h[0]-h[1]));
+            ecartAvantArriere=std::max(ecartAvantArriere,std::abs(h[0]-h[2]));
             const auto& a=p.sonPiste;
             if(i==120)verifier(a.gaz>.9f&&std::abs(a.roulement-eau)<.01f,"Gaz ou mouillage incorrect");
             vibreur|=a.vibreurG!=a.vibreurD;
@@ -82,6 +97,7 @@ void tester(const fs::path& circuits,const fs::path& ressources){
         }
         verifier(patinage&&derive,"Dérive ou patinage p65 absent");
         verifier(eau?vibreur:impact,"Appui de vibreur ou choc p65 absent");
+        verifier(ecartGaucheDroite>.001f&&ecartAvantArriere>.001f,"Suspensions solidaires ou immobiles");
     }
     std::puts("Télémétrie audio de la chaussée, des pneus et des chocs validée.");
 

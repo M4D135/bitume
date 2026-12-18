@@ -8,7 +8,7 @@ struct Vue {
     float4 matieres[47];
     float4 decalage;
 };
-struct Objet {float4 p,a,d,h,pilote,livree;};
+struct Objet {float4 p,a,d,h,pilote,livree,debattement;};
 struct Sol {float4 p,n,c;};
 struct Plante {float4 p,d;};
 struct Sommet {packed_float3 p,n;packed_float4 rgba;float mat,g;};
@@ -54,11 +54,18 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
     if(v.effets.x<.5f)return 1.f;
     float3 q=repereOmbre(p,v);
     float2 local=v.centre.w>1.f?q.xy*v.centre.w+float2(v.ombreX.w,v.ombreY.w):q.xy;
-    float part=1.f-smoothstep(.78f,1.f,max(abs(local.x),abs(local.y)));
-    if(part==0.f)return .58f;
+    // La carte est aussi bornée en profondeur (soleil rasant). Éteindre
+    // le contraste avant les trois bords, y compris dans les rétroviseurs.
+    float bord=max(abs(local.x),abs(local.y));
+    float part=(1.f-smoothstep(.52f,.97f,bord))*(1.f-smoothstep(.38f,.84f,abs(2.f*q.z-1.f)));
+    // Dans le lointain, ne garder qu’une fraction du soleil direct.
+    // Le ciel diffus reste intact. Le désert et la glace sont plus ouverts.
+    bool ouvert=v.cimes.w==1.f||v.cimes.w==2.f;
+    float fond=(ouvert?.32f:.12f)+.19f*smoothstep(.15f,.65f,v.soleil.y);
+    if(part==0.f)return fond;
     float2 uv=q.xy*float2(.5f,-.5f)+.5f;
     float z=q.z-biais;
-    if(v.effets.x<1.5f)return mix(.58f,ombres.sample_compare(comparaison,uv,z),part);
+    if(v.effets.x<1.5f)return mix(fond,ombres.sample_compare(comparaison,uv,z),part);
     // PCSS directionnel. La profondeur est orthographique sur 240 m. Le rayon
     // apparent du soleil vaut 0,00465 rad. Le repère inclut l'éventuel partage
     // de la carte. Les quatre profondeurs du voisinage ne coûtent qu'un gather.
@@ -74,7 +81,7 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
                  +ombres.sample_compare(comparaison,uv+float2(1,2)*pas,z)
                  +ombres.sample_compare(comparaison,uv+float2(2,-1)*pas,z)
                  +ombres.sample_compare(comparaison,uv+float2(-1,-2)*pas,z));
-    return mix(.58f,a,part);
+    return mix(fond,a,part);
 }
 inline float3 film(float3 c){
     c=max(c,0.f);
@@ -538,7 +545,14 @@ inline float3 monde(float3 p,constant Objet& o){return o.a.xyz*p.x+o.h.xyz*p.y+o
 // des gants et des manches. Pas de perte de précision liée au tour de piste.
 struct Carrosserie {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;float3 repos;};
 // Le facteur renvoyé est l'ombre du revers sur le tissu du poignet.
-inline float articuler(thread float3& p,thread float3& n,int g,constant Objet& o){
+inline float articuler(thread float3& p,thread float3& n,float groupe,constant Objet& o){
+    int g=int(groupe);
+    // Le même débattement pilote la roue et les points mobiles des bras.
+    // Les ancrages sur le châssis restent en place, même dans la silhouette.
+    if(g>=15&&g<=18){
+        p.y+=o.debattement[g-15]*(2.f*fract(groupe));
+        return 1.f;
+    }
     if(g>=1&&g<=6||g==10){
         float3 centre,axe;
         float angle;
@@ -578,6 +592,7 @@ inline float articuler(thread float3& p,thread float3& n,int g,constant Objet& o
                 p=tourner(p,float3(0,1,0),-o.pilote.y);n=tourner(n,float3(0,1,0),-o.pilote.y);
             }
             p+=centre;
+            if(g<=4)p.y+=o.debattement[g-1];
         }
     }
     return 1.f;
@@ -586,7 +601,7 @@ vertex float4 silhouette(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                          device const float4* points [[buffer(1)]],constant Objet& o [[buffer(2)]]){
     float4 q=points[id];
     float3 p=q.xyz,n=0;
-    articuler(p,n,int(q.w),o);
+    articuler(p,n,q.w,o);
     return projet(o.p.xyz+monde(p,o),v);
 }
 vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
@@ -594,10 +609,11 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     Sommet s=donnees[id];
     float3 p=s.p,n=s.n;
     int g=int(s.g);
-    float contact=articuler(p,n,g,o);
+    float contact=articuler(p,n,s.g,o);
     float3 pos=o.p.xyz+monde(p,o);
     float4 couleur=s.rgba;
-    if(g==8&&o.livree.w>0.f)couleur.rgb=o.livree.rgb;
+    bool amortisseur=(g==17||g==18)&&s.mat==17.f&&couleur.r>.25f&&couleur.g<.1f&&couleur.b<.1f;
+    if((g==8||amortisseur)&&o.livree.w>0.f)couleur.rgb=o.livree.rgb;
     if(g==11||g==12){
         float k=g==11?-1.f:1.f;
         float3 c=float3(.295f,g==11?.5605f:.557f,g==11?-.335f:.3377f);

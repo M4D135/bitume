@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 18 décembre 2026 · BITUME Metal 0.2.10 sur macOS
+
+- La [prise du volant](natif/macos/Prise.cjs) replie les doigts derrière la jante et marque les jointures. L’export calcule les ombres de contact entre les gants et le volant.
+- Les quatre offsets de suspension de PhysX entraînent les roues et les trains roulants dans les vues de course et leurs ombres. Le fantôme de record garde le débattement neutre de son ancien format.
+- Le soleil direct s’atténue au loin sur les trois axes de la carte d’ombres. Les lots de terrain, d’arbres, d’ouvrages et d’herbe sont indexés une fois au chargement du décor. Refaire l’[export complet](natif/macos/README.md) pour les nouveaux maillages.
+- Sur M5, 1 092 comparaisons de prairie et 504 d’ombres et de reflets sans écart en 3 420 × 2 146. Les tests de rendu hors écran ne certifient pas la cadence de présentation.
+
 ## 18 décembre 2026 · BITUME Metal 0.2.9 sur macOS
 
 - Le pilote descend de 97 mm dans le baquet. Le sommet du casque se trouve 123 mm sous l’arceau. Le centre de la visière rejoint la hauteur de la caméra en cockpit, inchangée. Le contrôle de [l’export](natif/macos/tests/pilote.cjs) vérifie la position des six pièces de la tête, le raccord de la nuque et les intersections avec la monoplace.

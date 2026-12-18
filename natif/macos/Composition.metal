@@ -29,7 +29,8 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
                          texture2d<half> scene,depth2d<float> fond,constant RaccordMetal& c){
     constant PerspectiveMetal& v=c.vue;
     if(z<1.6f||z>94.f||abs(normale.y)<.65f)return base;
-    float3 dir=reflect(normalize(q),normale);
+    float3 rayon=normalize(q);
+    float3 dir=reflect(rayon,normale);
     float avant=dot(dir,v.axe.xyz);
     if(avant<.12f)return base;
     float pas=.28f+.026f*z;
@@ -53,7 +54,7 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
     float2 bordure=min(point,1.f-point);
     confiance*=smoothstep(0.f,.08f,min(bordure.x,bordure.y))*(1.f-smoothstep(42.f,94.f,z));
     half4 incident=scene.sample(compositionLineaire,point);
-    float fresnel=1.f-saturate(abs(dot(normalize(q),normale)));
+    float fresnel=1.f-saturate(abs(dot(rayon,normale)));
     return mix(base,incident.rgb,half(confiance*c.effets.x*fresnel*.23f)*smoothstep(.24h,.9h,incident.a));
 }
 inline half4 composerPixel(EcranMetal f,constant RaccordMetal& c,

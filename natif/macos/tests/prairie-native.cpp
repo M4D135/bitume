@@ -234,7 +234,8 @@ int main(int argc,char** argv){
         contrat(src/"Rendu.hpp",{
             "auto r=repere(positionPiste(c,p.s),axe(positionPiste(c,p.s+.65f))-axe(positionPiste(c,p.s-.65f)));",
             "p+=-.61f*r.a+.779f*r.h;","a=simd_normalize(a-.02245f*h-.003044f*r.d);angle=std::tan(fov*.0087266463f);",
-            "l.brins&&simd_distance(l.centre,v.oeil.xyz)<=145.f+l.rayonHerbe",
+            "if(l.brins)herbe.push_back({vec(l.centre,l.rayonHerbe),l.prairie,l.brins});",
+            "for(const auto& l:lots.herbe)if(simd_distance(l.sphere.xyz,v.oeil.xyz)<=145.f+l.sphere.w",
             "vertexStart:0 vertexCount:3*234 instanceCount:l.brins baseInstance:l.prairie"});
         geometrie();
         const auto parcours=catalogue(argv[1]);

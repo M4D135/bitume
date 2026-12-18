@@ -306,6 +306,7 @@ void conduite(const fs::path& dossier){
                    std::abs(joueur.vitesse-initial.vitesse)<1&&std::abs(joueur.lacet-initial.lacet)<.03,
                    "discontinuité de pose ou vitesse au raccord");
             exiger(etat.appuis>0&&etat.usure>=usure&&etat.usure>0,"suspension ou usure perdue au raccord");
+            for(int i=0;i<4;i++)exiger(joueur.debattement[i]==etat.suspensions[i],"Débattement perdu au raccord");
             double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-debut).count();
             std::cout<<"Raccord p65 "<<r.origine()<<" m, "<<ms<<" ms, prêt "<<prete<<" à "<<r.score()<<" m"<<std::endl;
         }

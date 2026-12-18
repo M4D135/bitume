@@ -12,14 +12,26 @@ constexpr float pas=1.f/120;
 void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
     auto v=flux<Sommet>(dossier/(nom+".bin"));
     verifier(v.size()==3*attendu,"compte des triangles de "+nom);
-    size_t groupes[15]{}, vitres=0;
+    size_t groupes[19]{}, vitres=0;
+    size_t fixes[4]{}, mobiles[4]{}, liaisons[4]{}, souples[4]{};
     for (size_t i=0;i<v.size();i++) {
         const auto& p=v[i];
         verifier(std::isfinite(p.x+p.y+p.z+p.r+p.g+p.b+p.matiere),"sommet invalide");
         verifier(std::abs(p.nx*p.nx+p.ny*p.ny+p.nz*p.nz-1)<1e-5,"normale non unitaire");
-        verifier(p.a>0 && p.a<=1 && p.groupe>=0 && p.groupe<std::size(groupes) && p.groupe==std::floor(p.groupe),"attribut invalide");
-        verifier(p.groupe==v[i-i%3].groupe,"triangle de plusieurs groupes");
+        verifier(p.a>0 && p.a<=1 && p.groupe>=0 && p.groupe<std::size(groupes),"attribut invalide");
         const int id=int(p.groupe);
+        verifier(id==int(v[i-i%3].groupe),"triangle de plusieurs groupes");
+        const float poids=2*(p.groupe-id);
+        if (id<15) verifier(poids==0,"fraction hors suspension");
+        else {
+            const int roue=id-15;
+            verifier(poids<=1 && (roue<2?p.x>0:p.x<0) && (roue%2?p.z>0:p.z<0),"mauvaise roue de suspension");
+            if (poids==0) ++fixes[roue];
+            else if (poids==1) ++mobiles[roue];
+            else ++souples[roue];
+            if (roue<2) verifier(poids==(std::abs(p.z)<.31f?0.f:1.f),"ancrage avant inversé");
+            if (std::abs(p.groupe-v[i-i%3].groupe)==.5f) ++liaisons[roue];
+        }
         if (p.a<1) ++vitres;
         ++groupes[id];
         if (id==11 || id==12) {
@@ -29,6 +41,13 @@ void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
         }
     }
     verifier(groupes[1] && groupes[2] && groupes[8] && groupes[9],"roues avant ou livrée absentes");
+    for (int j=0;j<4;j++) {
+        const size_t triangles=j<2?(nom=="cockpit"?5568:5812):(nom=="cockpit"?0:4344);
+        verifier(groupes[15+j]==3*triangles,"train incomplet");
+        if (!triangles) continue;
+        verifier(fixes[j] && mobiles[j] && liaisons[j],"bras sans liaison caisse/roue");
+        if (j>=2) verifier(souples[j],"cardans ou ressorts rigides");
+    }
     if (nom=="cockpit") {
         verifier(!groupes[13] && !groupes[14],"casque dans la caméra du pilote");
         verifier(groupes[5] && groupes[6] && groupes[10],"poste incomplet");

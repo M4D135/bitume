@@ -4,6 +4,94 @@
 #include "BITUME.mm"
 #undef main
 
+// Sonder le vrai shader livré. Les deux canaux rendent le même point sur
+// une carte libre (1) et une carte occultée (0). Leur écart mesure le
+// contraste de l’ombre sans reproduire la formule du fondu côté CPU.
+static void verifierFonduOmbres(Rendu& r,const fs::path& dossier){
+    NSError* erreurMetal=nil;
+    NSString* source=[NSString stringWithContentsOfFile:@((dossier/"Piste.metal").c_str())
+                          encoding:NSUTF8StringEncoding error:&erreurMetal];
+    verifier(source!=nil,erreur(erreurMetal));
+    NSString* sonde=[NSString stringWithUTF8String:R"metal(
+fragment float2 sondeOmbres(float4 pos [[position]],constant Vue* vues [[buffer(0)]],
+                            depth2d<float> libre [[texture(0)]],depth2d<float> opaque [[texture(1)]]){
+    uint ligne=uint(pos.y);
+    constant Vue& v=vues[ligne/3u];
+    float3 axe=ligne%3u==0u?float3(1,0,0):ligne%3u==1u?float3(0,v.soleil.z,-v.soleil.y):v.soleil.xyz;
+    float3 p=axe*(floor(pos.x)-160.f);
+    return float2(eclat(p,v,libre),eclat(p,v,opaque));
+}
+)metal"];
+    auto lib=[r.gpu newLibraryWithSource:[source stringByAppendingString:sonde] options:nil error:&erreurMetal];
+    verifier(lib!=nil,erreur(erreurMetal));
+    auto desc=[MTLRenderPipelineDescriptor new];
+    desc.vertexFunction=[lib newFunctionWithName:@"fond"];
+    desc.fragmentFunction=[lib newFunctionWithName:@"sondeOmbres"];
+    desc.colorAttachments[0].pixelFormat=MTLPixelFormatRG32Float;
+    auto programme=[r.gpu newRenderPipelineStateWithDescriptor:desc error:&erreurMetal];
+    verifier(programme!=nil,erreur(erreurMetal));
+
+    struct Cas {float niveau,hauteur,biome,fond;bool partage;};
+    constexpr Cas cas[]={{0,0,0,1,false},{1,0,0,.12f,false},{2,0,0,.12f,true},
+                          {3,0,0,.12f,false},{3,.8f,0,.31f,true},{3,0,1,.32f,false},{3,0,2,.32f,false}};
+    std::vector<Vue> vues;
+    for(auto c:cas){
+        Vue v{};
+        v.effets.x=c.niveau;v.cimes.w=c.biome;
+        v.soleil={0,c.hauteur,sqrtf(1.f-c.hauteur*c.hauteur),0};
+        // Une autre voiture a centré sa carte 12 m à droite de la nôtre.
+        float demi=c.partage?85.f:68.f;
+        v.centre={c.partage?12.f:0.f,0,0,c.partage?1.25f:0.f};
+        v.ombreX={1.f/demi,0,0,v.centre.x/68.f};
+        v.ombreY={0,v.soleil.z/demi,-v.soleil.y/demi,0};
+        vues.push_back(v);
+    }
+    constexpr int largeur=320,lignes=3*int(std::size(cas)),pas=largeur*int(sizeof(simd_float2));
+    auto valeurs=[r.gpu newBufferWithLength:pas*lignes options:MTLResourceStorageModeShared];
+    verifier(valeurs!=nil,"Lecture du fondu des ombres");
+    auto cmd=[r.file commandBuffer];
+    auto carte=[&](double z){
+        Texture t=r.cible(profondeur,64,64,1);
+        auto d=[MTLRenderPassDescriptor renderPassDescriptor];
+        d.depthAttachment.texture=t;d.depthAttachment.clearDepth=z;
+        d.depthAttachment.loadAction=MTLLoadActionClear;d.depthAttachment.storeAction=MTLStoreActionStore;
+        [[cmd renderCommandEncoderWithDescriptor:d] endEncoding];
+        return t;
+    };
+    Texture libre=carte(1),opaque=carte(0),sortie=r.cible(MTLPixelFormatRG32Float,largeur,lignes,1);
+    auto passe=[MTLRenderPassDescriptor renderPassDescriptor];
+    passe.colorAttachments[0].texture=sortie;passe.colorAttachments[0].storeAction=MTLStoreActionStore;
+    auto enc=[cmd renderCommandEncoderWithDescriptor:passe];
+    [enc setRenderPipelineState:programme];
+    [enc setFragmentBuffer:r.charger(vues) offset:0 atIndex:0];
+    [enc setFragmentTexture:libre atIndex:0];[enc setFragmentTexture:opaque atIndex:1];
+    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [enc endEncoding];
+    auto copie=[cmd blitCommandEncoder];
+    [copie copyFromTexture:sortie sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0)
+             sourceSize:MTLSizeMake(largeur,lignes,1) toBuffer:valeurs destinationOffset:0
+             destinationBytesPerRow:pas destinationBytesPerImage:pas*lignes];
+    [copie endEncoding];[cmd commit];[cmd waitUntilCompleted];
+    verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+    auto pixels=static_cast<const simd_float2*>(valeurs.contents);
+    for(int y=0;y<lignes;y++)for(int sens:{-1,1}){
+        auto c=cas[y/3];
+        float contraste=c.niveau?1.f:0.f;
+        for(int d=0;d<160;d++){
+            auto p=pixels[y*largeur+160+sens*d];
+            float ecart=p.x-p.y;
+            bool ok=ecart>=-.0001f&&ecart<=contraste+.0001f&&contraste-ecart<.055f;
+            if(d<=32)ok&=fabsf(p.x-1)<.001f&&fabsf(p.y-(c.niveau?0.f:1.f))<.001f;
+            if(d>=(y%3==2?102:67)||!c.niveau)
+                ok&=fabsf(p.x-c.fond)<.001f&&fabsf(p.y-c.fond)<.001f;
+            if(!ok)verifier(false,"Fondu des ombres, cas "+std::to_string(y/3)+", axe "+
+                std::to_string(y%3)+", position "+std::to_string(sens*d)+" m, libre "+
+                std::to_string(p.x)+", occulté "+std::to_string(p.y));
+            contraste=ecart;
+        }
+    }
+}
+
 // Contrôler les couches de la texture privée réellement lue par les passes.
 // Un niveau de 64 pixels suffit pour comparer les silhouettes et leurs vides.
 static void verifierForet(Rendu& r,NSUInteger cote){
@@ -47,6 +135,7 @@ int main(int argc,char** argv){
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
     Jeu j(o);
     auto& r=j.rendu;
+    verifierFonduOmbres(r,o.ressources);
     {
         const Cadre depart={{0,0,0},{0,0,1},{0,1,0},{1,0,0}};
         const Cadre virage={{0,0,0},{-1,0,0},{0,1,0},{0,0,1}};
@@ -122,6 +211,46 @@ int main(int argc,char** argv){
     p.aa=1;p.definition=4;p.penombre=0;p.route=0;p.glaces=0;p.densite=0;
     avancer();
     verifier(r.echantillons==1&&!r.historique[0].couleur&&!r.glaces[0].gauche,"Sortie TAA et rétroviseurs simples");
+    {
+        // Même instant de course, sans ombres, reflet, TAA ni instruments.
+        // À 58° en 1344 × 840, le sommet du pneu avant passe de la ligne
+        // 448 à la ligne 402 en compression. Isoler la bande qu'il découvre
+        // ou recouvre, au-dessus des bras, pour tester aussi le sens du mouvement.
+        constexpr NSUInteger w=1344,h=48,octets=w*h*4;
+        auto pixels=[r.gpu newBufferWithLength:3*octets options:MTLResourceStorageModeShared];
+        verifier(pixels!=nil,"Lecture du débattement en cockpit");
+        const int plan=j.plan,champ=j.prefs.champ,info=j.prefs.info;
+        const float pluie=j.pluie;
+        auto& roues=j.course.pilotes[0].debattement;
+        const auto initial=roues;
+        j.plan=0;j.prefs.champ=58;j.prefs.info=0;j.pluie=0;
+        for(NSUInteger i=0;i<3;i++){
+            roues={};
+            if(i)roues[i-1]=.075f; // AVG seule, puis AVD seule
+            auto cmd=j.image(cible);
+            auto copie=[cmd blitCommandEncoder];
+            [copie copyFromTexture:cible sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,392,0)
+                sourceSize:MTLSizeMake(w,h,1) toBuffer:pixels destinationOffset:i*octets
+                destinationBytesPerRow:w*4 destinationBytesPerImage:octets];
+            [copie endEncoding];[cmd commit];[cmd waitUntilCompleted];
+            verifier(cmd.status==MTLCommandBufferStatusCompleted,erreur(cmd.error));
+        }
+        roues=initial;
+        j.plan=plan;j.prefs.champ=champ;j.prefs.info=info;j.pluie=pluie;
+        const auto* base=static_cast<const uint8_t*>(pixels.contents);
+        for(NSUInteger roue=0;roue<2;roue++){
+            const auto* image=base+(roue+1)*octets;
+            size_t ecarts[2]{};
+            for(NSUInteger y=0;y<h;y++)for(NSUInteger x=0;x<w;x++){
+                const auto k=4*(y*w+x);
+                for(NSUInteger c=0;c<3;c++)if(std::abs(int(base[k+c])-int(image[k+c]))>12){
+                    ++ecarts[x>=w/2];break;
+                }
+            }
+            verifier(ecarts[roue]>300&&ecarts[1-roue]<30,
+                     roue?"Compression avant droite absente ou couplée":"Compression avant gauche absente ou couplée");
+        }
+    }
     p.selectionnerProfil(4);p.glaces=1;p.aa=3;
     j.joueurs=2;j.plans[1]=0;j.commencer();avancer();
     auto premier=r.glaces[0].temps;

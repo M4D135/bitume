@@ -88,6 +88,9 @@ class Physique : public LiaisonSalon {
             e.sante=u[24];e.essence=u[25];e.reste=u[26];
             std::copy_n(u+27,4,e.usures.begin());
             std::copy_n(u+31,4,e.suspensions.begin());
+            // ph.offsets de PhysX est déjà relatif au centre de chaque
+            // roue au repos. Conserver ce pas dans la pose et la reprise.
+            p.debattement=e.suspensions;
             e.usure=*std::max_element(e.usures.begin(),e.usures.end());
             e.abandon=bool(u[35]);e.tourValide=bool(u[36]);e.progression=u[37];
             e.tempsFinal=u[38];e.meilleur=u[39];
