@@ -248,6 +248,15 @@ assert.match(programmes.get('profondeurMS'),/profondeur\.Load\(int2\(f\.position
   assert.match(programmes.get('environnement'),/\(t\.teinte>>25u\)==101u/);
   for(const m of [25.25,25.375])assert.equal(Math.round(m*8)>>1,101);
 }
+// Genre de surface, matière, lampe allumée : ces codes sont constants sur un
+// triangle, mais Direct3D les rend de l'interpolation à un arrondi près. Un
+// « == » envoyait un pixel de route sur sept dans la mauvaise matière.
+assert.doesNotMatch(source,/\bf\.(?:uv|teinte|repos)\.\w+\s*[!=]=|[!=]=\s*f\.(?:uv|teinte|repos)\./);
+assert.match(source,/bool est\(float code,float valeur\)\{return abs\(code-valeur\)<\.01f;\}/);
+assert.match(programmes.get('sol'),/float k=round\(f\.teinte\.x\);/);
+assert.match(programmes.get('matiere'),/if\(f\.teinte\.w>1\.5f\)/);
+assert.match(programmes.get('matiere'),/k=round\(abs\(f\.uv\.x\)\*16\.f\)\*\.0625f/);
+assert.match(programmes.get('paysage'),/terrain=est\(f\.uv\.x,0\.f\),chaussee=est\(f\.uv\.x,1\.f\),ouvrage=est\(f\.uv\.x,4\.f\);/);
 // Plusieurs retours autour d'une lecture de texture : FXC signale X4000.
 for(const nom of ['articuler','coucheSite','motifFile']){
   const bloc=source.slice(source.indexOf(' '+nom+'(')).split('\n}')[0];

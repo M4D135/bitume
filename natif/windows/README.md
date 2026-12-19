@@ -26,6 +26,8 @@ Une exportation macOS de la **même révision Web** peut être fournie avec `-Ex
 
 Le rendu emploie les sources de Piste.metal et Composition.metal traduites en HLSL à la construction. Les tables de décor, de faune, de saisons et de bâti sont compressées sans perte et décodées au chargement du circuit. [modeles.cjs](modeles.cjs) range les voitures sans perte. Chaque sommet n’y figure qu’une fois, ce qui ramène les quatre modèles de 40,8 à 2,5 Mo. L’empaquetage relit chaque modèle et refuse le moindre octet différent de l’export.
 
+Une surface dit au pixel ce qu’elle est, route, eau ou bâti, par un code écrit sur ses trois sommets. Metal le rend exact ; Direct3D ne le promet que pour un interpolant constant, et son rendu logiciel s’en écarte d’un arrondi. [Piste.metal](../macos/Piste.metal) compare donc ces codes à une tolérance près, par `est()` ou `round()`, et [shaders.cjs](tests/shaders.cjs) refuse l’égalité directe. Sans cela, un pixel de route sur sept prenait une autre matière.
+
 ## Voitures et distances
 
 Au chargement, le jeu calcule douze versions allégées de la monoplace à partir du modèle complet. L’écart de chaque version avec l’original est mesuré en millimètres. L’ombre de contact calculée à l’export y reste à moins d’un dixième près, avec une tolérance qui suit cet écart. Une passe ne prend une version allégée que si cet écart tient en moins d’un demi-pixel à la distance de la voiture, un pixel dans le reflet de la route mouillée. Les feux stop restent entiers et la bande de roulement ne se creuse jamais de plus de 2 mm, car l’éclairage lit leur relief au millimètre. Le cockpit du joueur garde toujours son modèle complet. `--complet` désactive l’allègement pour comparer.

@@ -70,6 +70,10 @@ inline float4 motifFile(texture2d<float> fibres,sampler filtre,float2 uv,float2 
 // Lectures utiles au grain fin. Ses traînées se voient jusqu'à 60 km/h ; plus
 // vite, la pose en fait la moyenne et quatre lectures donnent la même image.
 inline float lecturesGrain(constant Vue& v){return clamp(133.f/max(1.f,abs(v.axe.w)),4.f,8.f);}
+// Un code porté par les trois sommets peut revenir de l'interpolation à un
+// arrondi près : Direct3D ne promet pas 1 pour 1, 1 et 1. Le comparer par « == »
+// semait des points sombres sur la chaussée dans le rendu logiciel de Windows.
+inline bool est(float code,float valeur){return abs(code-valeur)<.01f;}
 inline float carre(float x){return x*x;}
 inline float puissance4(float x){return carre(carre(x));}
 inline float puissance5(float x){return puissance4(x)*x;}
@@ -383,7 +387,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float3 vue=delta/max(d,.01f),n=normalize(f.n);
     float w=v.temps.w*(1.f-f.teinte.z);
     float2 uv=f.uv;
-    float k=f.teinte.x;
+    float k=round(f.teinte.x);
     float2 q=k==0.f?uv*float2(f.teinte.y,1):f.p.xz;
     if(k==5.f)q+=f.p.y*float2(.84f,.53f);
     uint couche=k==0.f?43u:k==1.f?24u:k==2.f?(v.climat.z==3.f?5u:3u):k==3.f?17u:33u;
@@ -830,7 +834,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float bord=1.f-abs(dot(normalize(f.n),normalize(v.oeil.xyz-f.p)));
         return half4(half3(mix(float3(.21,.56,.73),float3(.77,.94,1),bord)),half((.10f+bord*.21f)*(o.livree.w-1.f)));
     }
-    if(f.teinte.w>1.f){
+    if(f.teinte.w>1.5f){
         // Émission du plastique bombé, jusque dans les reflets. Le boîtier
         // et les espaces entre cabochons gardent leur éclairage normal.
         float3 delta=v.oeil.xyz-f.p;
@@ -1564,7 +1568,7 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
 }
 inline half4 vivant(Trace f,constant Vue& v,float3 base,float3 soleil,float3 vue,float3 n,
                     float d,texture2d<float> fibres,sampler filtre){
-    uint couche=f.uv.x==8.f?36u:uint(round(f.teinte.w));
+    uint couche=est(f.uv.x,8.f)?36u:uint(round(f.teinte.w));
     if(couche){
         float grain=motif(fibres,filtre,f.p.xy*.51f+f.p.z*.31f,couche,d,f.pos.xy,v).y;
         base*=.876f+.248f*grain;
@@ -1619,17 +1623,17 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     // 622 m (Decor::afficher). Au bord de ces lots la couleur doit déjà
     // être celle du rayon correspondant du panorama. Ne jamais modifier
     // la géométrie, la chaussée, les objets, les rives ou les plans d’eau.
-    bool terrain=f.uv.x==0.f;
+    bool terrain=est(f.uv.x,0.f),chaussee=est(f.uv.x,1.f),ouvrage=est(f.uv.x,4.f);
     if(terrain&&d>=612.f)return panorama(f.pos.xy,v,bruit);
     float3 vue=delta/max(d,.01f),n=normalize(f.n);
     float3 base=f.teinte.rgb;
     // Façades, tribunes et ouvrages du décor : récepteur décalé selon la
     // normale. Terrain, eau et faune gardent le biais seul.
-    float e=eclat(f.p,v,ombres,.00076f,float2(0),f.uv.x==4.f?n:float3(0));
+    float e=eclat(f.p,v,ombres,.00076f,float2(0),ouvrage?n:float3(0));
     float3 soleil=source(v)*e;
     phares(base,soleil,d,vue,v);
-    if(f.uv.x>=5.f)return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
-    if(f.uv.x==2.f){
+    if(f.uv.x>4.5f)return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
+    if(est(f.uv.x,2.f)){
         // Eau libre et banquise du Baïkal. À vent nul, une pluie même
         // légère entretient les rides courtes, jamais la houle entière.
         bool gele=v.cimes.w==2.f&&v.climat.z==3.f;
@@ -1654,7 +1658,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float3 c=mix(base*(diffus(v)+soleil*.13f),ciel*mix(.039f,1.f,v.climat.x),fresnel)+reflet*soleil;
         return half4(half3(voile(film(c),d,v)),1);
     }
-    bool route=f.uv.x==1.f&&(abs(f.teinte.w-21.125f)<.12f||abs(f.teinte.w-14.25f)<.12f);
+    bool route=chaussee&&(abs(f.teinte.w-21.125f)<.12f||abs(f.teinte.w-14.25f)<.12f);
     float2 pose=v.axe.xz*(v.axe.w*.0083f);
     if(route){
         // Les nuances de gomme et les reprises du revêtement viennent
@@ -1685,7 +1689,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     // les objets gardent le premier.
     float2 cap=float2(-.84f,-.53f),travers=float2(-.53f,.84f);
     float face=dot(n.xz,cap),cote=dot(n.xz,travers);
-    float raide=f.uv.x==4.f?0.f:smoothstep(.22f,.36f,length(n.xz));
+    float raide=ouvrage?0.f:smoothstep(.22f,.36f,length(n.xz));
     float partage=raide*smoothstep(-.06f,.06f,abs(cote)-abs(face));
     float3 poids=float3(1.f-raide,raide-partage,partage);
     if(face>0.f)poids=float3(poids.x+poids.y,0,poids.z);
@@ -1708,13 +1712,13 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         }
         if(maquis>0.f)touffes+=part*semis(bruit,uv,dx,dy,pas.xz-pas.y*vers);
     }
-    float k=f.uv.x==4.f?.18f:.52f;
+    float k=ouvrage?.18f:.52f;
     base*=1.f+k*(grain.g+.84f*nappe.x-.92f);
     // Strates. Leur empreinte se mesure hors de la branche : au bord d'une
     // plaque de roche la dérivée y est indéfinie, et le raccord se pointillait.
     // Les lits ondulent et s'interrompent : réguliers, ils rayaient les pentes.
     float ligne=f.p.y*.71f+.085f*f.p.x+1.5f*nappe.g,flouLigne=fwidth(ligne);
-    bool terre=(f.uv.x<2.f||cite)&&(couche<=5u||couche>=44u);
+    bool terre=(f.uv.x<1.5f||cite)&&(couche<=5u||couche>=44u);
     if(roche||terre){
         float relie=roche?.32f:.177f;
         float3 pente=float3(grain.x+nappe.y-1.f,grain.z-.5f,grain.y+nappe.x-1.f);
@@ -1745,15 +1749,15 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     float3 lumiere=diffus(v)*(.68f+.32f*saturate(n.y))+soleil*saturate(dot(n,v.soleil.xyz));
     if(f.uv.y>2.5f)lumiere=float3(.34f,.286f,.207f)*(.9f+.25f*n.y);
     float3 c=base*lumiere;
-    if(f.uv.x==4.f&&(couche==17u||couche==22u||couche==23u||couche==31u)){
+    if(ouvrage&&(couche==17u||couche==22u||couche==23u||couche==31u)){
         float metal=pow(saturate(dot(reflect(-vue,n),v.soleil.xyz)),45.f);
         float face=saturate(dot(n,vue));
         float fresnel=(1.f-face)*(1.f-face);
         float patine=.82f+.36f*grain.r;
         c+=soleil*metal*(.38f+.21f*v.temps.w)*patine+diffus(v)*(.33f*smoothstep(.69f,.95f,n.y)+.16f*fresnel);
     }
-    if(f.uv.y==2.f||f.uv.y==4.f)c+=2.9f*base;
-    bool mouille=f.uv.x==1.f&&n.y>.72f&&v.temps.w*v.gazon.w>0.f&&
+    if(est(f.uv.y,2.f)||est(f.uv.y,4.f))c+=2.9f*base;
+    bool mouille=chaussee&&n.y>.72f&&v.temps.w*v.gazon.w>0.f&&
                  (couche==43u||couche==24u||couche==25u||couche==26u);
     float3 resultat=film(c);
     if(mouille)resultat=filmEau(resultat,f.pos.xy,n,vue,e,v.temps.w*v.gazon.w*.55f,grain,nappe,grain,reflet,v);
