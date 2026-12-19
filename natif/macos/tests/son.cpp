@@ -70,7 +70,7 @@ void passages(){
     const auto peloton=ecouter(course,0,true,1,1000);
     int sources=0;
     for(auto& q:peloton.rivaux)if(q.regime>0)sources++;
-    exiger(sources==3&&peloton.rivaux[0].regime&&peloton.rivaux[10].regime&&peloton.rivaux[9].regime,
+    exiger(sources==5&&peloton.rivaux[0].regime&&peloton.rivaux[10].regime&&peloton.rivaux[9].regime,
            "Priorité aux moteurs proches");
     std::printf("Dépassement gauche, régime perçu %.0f puis %.0f tr/min, écart G/D %.5f/%.5f\n",
                 approche.rivaux[0].regime,sortie.rivaux[0].regime,ecart(gauche,seul,0),ecart(gauche,seul,1));
@@ -279,7 +279,7 @@ void echappements(){
     auto& r=course.pilotes[4];
     r.s=998;r.d=-6;r.regime=9000;r.echappement=e;r.echappement.genre=1;
     auto gauche=cible();
-    exiger(!gauche.rivaux[3].regime&&gauche.echappements[4].pan<-.6f&&gauche.echappements[4].niveau>.15f,
+    exiger(gauche.echappements[4].pan<-.6f&&gauche.echappements[4].niveau>.15f,
            "Quatrième moteur ou raccord de boucle incorrect");
     comparer(gauche);
     exiger(ecart(b,t,0)>2*ecart(b,t,1)&&ecart(b,t,0)>.0001f,"Panoramique échappement gauche");

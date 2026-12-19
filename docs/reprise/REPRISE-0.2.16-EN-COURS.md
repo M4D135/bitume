@@ -22,27 +22,25 @@ Les quatre branches d’Antigravity y sont fusionnées (gerbes, manette, ombres,
 - **Accueil** : la surbrillance est dans la clé du cache (`Tableau.hpp`), plus de carte figée.
 - **Vibrations du Mac** : activées par défaut, comme le Web, une fois pour les préférences d’avant 0.2.16.
 
-## Reste à faire, dans l’ordre
+## Fait ensuite (19/12, suite)
 
-1. **Vérifier la compilation** du lot réuni : `zsh natif/macos/compiler.zsh ~/Library/Caches/BITUME/build` puis
-   `zsh natif/macos/tests/verifier.sh …`, `node natif/windows/tests/shaders.cjs`, et `croiser` pour Windows.
-   `physique-relais.cjs` échoue **exprès** tant que `construire.py` n’a pas remonté la révision de `src/`.
-2. **Compiler les shaders sur le PC** : `Piste.hlsl` a changé (ombres) → FXC, puis copier les CSO.
-3. **Mesurer sur le PC** : `--mesure 245 --chronologie --circuit 0 --moteur web --muet` dans un sous-dossier neuf,
-   et un essai manette réel (dépause, vibrations, LB/RB).
-4. **Son** (demandes de David du 19/12, non commencées) :
-   - « les bruits dans les vues de passage c’est pas ça, on a le bruit d’une seule bagnole » : en vue poste (vue 8)
-     et bord de piste (vue 7), l’écoute doit se faire depuis la caméra fixe, pas depuis la voiture filmée ; pan par
-     côté de la caméra, Doppler, distance ; plus de trois rivaux audibles et portée plus longue.
-   - « meme en general on entend peu les autres bagnoles » : remonter `niveau` des rivaux (Son.hpp:149) et le nombre
-     de sources proches (3 → 5, 60 m → 140 m).
-   - « les echo dans les sons selon endroit » : profil acoustique par circuit (tunnel, murs, tribunes, bâtiments,
-     forêt, poteaux) → deux échos courts + filtre + niveau de fond dans `Synthese::rendre`, comme l’écho du tunnel
-     du Web (`src/son.js:339`). Le Web a déjà l’écho du tunnel.
-5. **Gêne visuelle** (pluie sur l’écran, brume, neige, soleil bas) : mission écrite dans
-   `~/Documents/BITUME-Antigravity/gerbes/MISSION-GENE.md`, à faire dans `Piste.metal` et `Rendu.hpp`, 0,5 ms max.
-6. **Publication 0.2.16 + page 0.2.529** : `python3 construire.py`, tests, commit, branche, `main`, puis dépôt depuis
-   le Spark, `controle-site`, et consigner dans REPRISE/ETAT/MEGA-LISTE.
+- **Son** (natif Mac/Windows, `Son.hpp`) : en vue poste/télé, l'écoute se fait depuis la caméra fixe ; la voiture
+  filmée devient une source à distance/pan/Doppler ; rivaux plus présents (5 sources, portée 140 m, niveau relevé).
+  Écho court du lieu ajouté (couvert/tunnel franc, tribunes au poste) dans le mixeur.
+- **Gêne visuelle** : gouttes d'écran plus présentes et étirées par la vitesse, voile/traînées, reflet de soleil léger
+  dans la goutte (`Piste.metal` visière/menisque, traduit HLSL ok). Pas de nouvelle passe.
+- **Version** : Windows 0.2.16, web construit en 0.2.529 (`construire.py`). Shaders HLSL traduits (38).
+
+## Reste à faire
+
+1. **Mesurer sur le PC** (demander à David) : `--mesure 245 --chronologie --circuit 0 --moteur web --muet` dans un
+   sous-dossier neuf de `BitumeEssai-014`, comparer au 0.2.15 ; essai manette réel (dépause, vibrations, LB/RB).
+2. **Compiler les shaders sur le PC** (FXC, `Piste.hlsl` a changé : ombres + visière) puis copier les CSO.
+3. **Vérifier la gêne visuelle** à l'écran sur le PC/Mac (pluie forte, neige, soleil bas face, cas sec inchangé) et
+   ajuster le dosage si besoin ; confirmer le coût <= 0,5 ms.
+4. **Publication** : tests finaux, commit/push branche, CI verte, main, dépôt depuis le Spark, `controle-site`,
+   consigner dans REPRISE/ETAT/MEGA-LISTE.
+5. **Ménage** après mise en ligne : worktrees `agy-*` et caches `~/Library/Caches/BITUME/agy-*`.
 
 ## Ménage
 

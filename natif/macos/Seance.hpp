@@ -834,15 +834,23 @@ struct Jeu {
         // le reliquat signé. Pas de dérive cumulée à 59,94 Hz ou à 120 Hz.
         int n=0;
         while(accu+1e-5>=1./120){++n;accu-=1./120;}
+        auto echoLieu=[&](){
+            const float s=course.pilotes[0].s;
+            const bool couvert=rendu.decor.abords.couvert(s);
+            const bool stand=!couvert && rendu.decor.abords.stands(s);
+            return std::pair<float,float>(couvert?.55f:stand?.16f:0.f,couvert?.06f:.085f);
+        };
         if(physique.salon.course&&phase==Phase::Piste){
             n=pasCommuns(n,physique.pasSalon(),physique.pasEffectues>0);
             for(int i=0;i<n&&!course.fini;++i)pas(false);
+            auto [echo,delai]=echoLieu();
             son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);return;
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai);return;
         }
         for(;n>0;--n)pas(simulation);
+        auto [echo,delai]=echoLieu();
         son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai);
     }
     void appliquerHUD(std::vector<Carte>& cartes,int camera,float W,float H,float e,const Course& etat,int j){
         placerInstruments(cartes,prefs,camera,W,H,e);

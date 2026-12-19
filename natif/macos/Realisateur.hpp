@@ -618,6 +618,9 @@ public:
         return plan;
     }
     const Plan& courant()const{return plan;}
+    // Œil du poste fixe en cours (écoute du son depuis la caméra).
+    V oeilPoste()const{return poste.oeil;}
+    float sPoste()const{return poste.s;}
     double temps()const{return horloge;}
     // La voiture filmée occupe le premier rang de la course affichée.
     PosteCamera cadrer(const Course& c,float aspect)const{

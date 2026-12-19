@@ -1644,26 +1644,34 @@ vertex Perle visiere(uint id [[vertex_id]], constant Vue& v [[buffer(0)]]){
     float2 trajet=.13f*vent*depart+float2(.008f*v.climat.y,.078f*vent-.041f);
     float2 p=depart+trajet*vie*vie;
     float2 uv=2.f*coin[id%6]-1.f;
-    float rayon=(.0011f+.0069f*taille*taille)*smoothstep(0.f,.06f,vie);
-    float2 r=float2(v.temps.y/v.temps.x,1.f+.46f*vent*vie)*rayon;
+    float rayon=(.0013f+.0085f*taille*taille)*smoothstep(0.f,.06f,vie);
+    // La vitesse étire les gouttes : elles gênent, puis s'évacuent.
+    float2 r=float2(v.temps.y/v.temps.x,1.f+.85f*vent*vie)*rayon;
     float opacite=smoothstep(.0f,.10f,vie)*(1.f-smoothstep(.54f,1.f,vie));
-    // Les gouttes au centre sont plus discrètes pour préserver le point de fuite.
-    opacite*=.23f+.71f*smoothstep(.2f,.86f,length(p));
+    // Plus présent au centre qu'avant (David : « pas assez gênant »), sans
+    // masquer totalement le point de fuite.
+    opacite*=.38f+.62f*smoothstep(.08f,.72f,length(p));
+    // Quelques gouttes deviennent une traînée / voile d'eau.
+    bool traine=(graine%5u)==0u;
+    if(traine){r.y*=2.8f+2.2f*vent;opacite*=.55f;}
     float3 rayonVue=normalize(v.axe.xyz+p.x*v.droit.xyz/v.droit.w+p.y*v.haut.xyz/v.haut.w);
-    float lumiere=.29f+.71f*pow(saturate(dot(rayonVue,v.soleil.xyz)),8.f);
+    float faceSoleil=pow(saturate(dot(rayonVue,v.soleil.xyz)),10.f);
+    float lumiere=.22f+.78f*faceSoleil;
     return {float4(p+uv*r,0,1),uv,lumiere*v.climat.x,opacite*v.temps.w*v.gazon.w*v.pluieOptions.x};
 }
 fragment half4 menisque(Perle f [[stage_in]]){
-    // Une goutte contre l'œil renverse le paysage : la route en haut, le ciel
-    // en bas. Elle assombrit donc un ciel clair et éclaircit un pneu noir, sans
-    // jamais dépasser la clarté du ciel.
+    // Goutte contre l'œil : elle renverse le paysage (route en haut, ciel en
+    // bas), assombrit un ciel clair et éclaircit un pneu noir. Pas de tache
+    // blanche opaque (refusée), mais assez dense pour gêner un peu.
     float2 p=f.uv;
     float d=dot(p,p);
-    float contour=smoothstep(.25f,.90f,d);
+    float contour=smoothstep(.18f,.92f,d);
     float bas=smoothstep(-.30f,.75f,.22f*p.x-p.y);
     float3 ciel=float3(.10f,.12f,.15f)+float3(.52f,.50f,.46f)*saturate(1.5f*f.lumiere);
-    float3 c=mix(float3(.05f,.052f,.058f),ciel,bas);
-    float a=(.09f+.33f*contour+.07f*bas)*(1.f-smoothstep(.70f,1.f,d))*f.force;
+    float3 c=mix(float3(.045f,.048f,.052f),ciel,bas);
+    // Reflet du soleil dans la goutte (léger, seulement face au soleil).
+    c+=float3(.18f,.15f,.10f)*saturate((f.lumiere-.55f)*1.8f);
+    float a=(.14f+.42f*contour+.10f*bas)*(1.f-smoothstep(.62f,1.f,d))*f.force;
     return half4(half3(c),half(saturate(a)));
 }
 struct Glyph {float4 pos [[position]];float2 uv;};

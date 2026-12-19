@@ -128,9 +128,33 @@
         const auto& plan=realisateur.courant();
         if(plan.sujet!=voitureEcoutee){voitureEcoutee=plan.sujet;++son.oreille;}
         son.dedans=plan.vue==regie::Vue::Cockpit;
+        // David, 19/12/2026 : « les bruits dans les vues de passage c'est pas
+        // ça, on a le bruit d'une seule bagnole ». Depuis un poste fixe
+        // (télé, ras du sol), l'oreille est à la caméra et la voiture filmée
+        // devient une source à distance, pannée et atténuée comme les autres.
+        const bool pose=regie::posee(plan.vue);
+        float avant=0,cote=0;
+        const auto& etat=courseFilmee();
+        if(pose){
+            const auto& piste=pisteDemo();
+            const auto& v=etat.pilotes[0];
+            const V oeil=realisateur.oeilPoste();
+            const Point pv=positionPiste(piste,v.s);
+            const float ca=std::cos(v.lacet),sa=std::sin(v.lacet);
+            const float rx=oeil.x-pv.x,rz=oeil.z-pv.z;
+            avant=rx*ca+rz*sa;cote=-rx*sa+rz*ca;
+        }
+        // Écho du lieu : tunnel/couvert franc, ou légère réverbération des
+        // tribunes quand la caméra est posée près d'une zone de stands.
+        const auto& piste=pisteDemo();
+        const float sEcho=etat.pilotes[0].s;
+        const bool couvert=rendu.decor.abords.couvert(sEcho);
+        float echo=couvert?.55f:0.f,delai=.06f;
+        if(!couvert && pose && rendu.decor.abords.stands(realisateur.sPoste())){echo=.18f;delai=.085f;}
         // Les efforts aux roues ne sont connus que pour la voiture 0.
-        son.emettre(courseFilmee(),pluieDemo,!chargementDemo&&!defilement.fini,prefs.volume*.05f,
-                    pisteDemo().ouvert?0.f:pisteDemo().longueur,plan.sujet?nullptr:&physique.sonPiste);
+        son.emettre(etat,pluieDemo,!chargementDemo&&!defilement.fini,prefs.volume*.05f,
+                    piste.ouvert?0.f:piste.longueur,plan.sujet?nullptr:&physique.sonPiste,
+                    pose,avant,cote,echo,delai);
     }
     Carte cartouche(Cartouche& c,const std::string& cle,float W,float H,const std::function<Carte()>& peindre){
         auto entiere=cle+texte("|%.0f|%.0f",W,H);
