@@ -22,11 +22,13 @@ Depuis un Mac, `natif/windows/croiser.zsh --tests` produit le même dossier et l
 shaders.exe Piste.hlsl jeu\CSO
 ```
 
+À chaque modification poussée sur `main`, [qualification-natif-windows.yml](../../.github/workflows/qualification-natif-windows.yml) refait cette construction sur Windows Server 2025, compile les shaders, passe les essais et joue hors écran puis en fenêtre sur le rendu logiciel. Le dossier essayé se télécharge depuis l’exécution. C’est lui qui entre dans les ZIP publiés. La cadence, le son et les manettes se jugent sur un PC.
+
 Une exportation macOS de la **même révision Web** peut être fournie avec `-Export` ou `--export` suivi du chemin de son dossier Resources.
 
 Le rendu emploie les sources de Piste.metal et Composition.metal traduites en HLSL à la construction. Les tables de décor, de faune, de saisons et de bâti sont compressées sans perte et décodées au chargement du circuit. [modeles.cjs](modeles.cjs) range les voitures sans perte. Chaque sommet n’y figure qu’une fois, ce qui ramène les quatre modèles de 40,8 à 2,5 Mo. L’empaquetage relit chaque modèle et refuse le moindre octet différent de l’export.
 
-Une surface dit au pixel ce qu’elle est, route, eau ou bâti, par un code écrit sur ses trois sommets. Metal le rend exact ; Direct3D ne le promet que pour un interpolant constant, et son rendu logiciel s’en écarte d’un arrondi. [Piste.metal](../macos/Piste.metal) compare donc ces codes à une tolérance près, par `est()` ou `round()`, et [shaders.cjs](tests/shaders.cjs) refuse l’égalité directe. Sans cela, un pixel de route sur sept prenait une autre matière.
+Une surface dit au pixel ce qu’elle est, route, eau ou bâti, par un code écrit sur ses trois sommets. Les puces Apple et la puce Intel du PC d’essai rendent ce code exact. Direct3D ne le promet que pour un interpolant constant, et son rendu logiciel s’en écarte d’un arrondi. [Piste.metal](../macos/Piste.metal) compare donc ces codes à une tolérance près, par `est()` ou `round()`, et [shaders.cjs](tests/shaders.cjs) refuse l’égalité directe. Sans cela, jusqu’à un pixel de route sur sept prenait une autre matière.
 
 ## Voitures et distances
 

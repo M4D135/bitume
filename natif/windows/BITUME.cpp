@@ -146,6 +146,7 @@ struct Jeu {
     Course course{};
     Demo demo;
     bool quitter=false,replacer=false,plein=false,essai=false;
+    bool montre=false;          // Direct3D a présenté sa première image
     HWND fenetre=nullptr;
     LPARAM souris=-1;           // dernière place du pointeur
     int avalee=0;               // touche qui a quitté la démonstration
@@ -167,6 +168,7 @@ struct Jeu {
             // Autre écran ou autre définition : reprendre ses dimensions.
             case WM_DISPLAYCHANGE:if(menu.pleinEcran)jeu->plein=false;break;
             case WM_ERASEBKGND:return 1;
+            case WM_PAINT:if(!jeu->montre){jeu->annoncer();return 0;}break;
             case WM_KILLFOCUS:
                 if(!jeu->essai&&!menu.salon.course)menu.suspendre();
                 jeu->demo.geste(maintenant());
@@ -221,6 +223,32 @@ struct Jeu {
         SetWindowLongPtrW(fenetre,GWL_STYLE,(plein?WS_POPUP:WS_OVERLAPPEDWINDOW)|WS_VISIBLE);
         SetWindowPos(fenetre,HWND_TOP,r.left+x,r.top+y,w-2*x,h-2*y,SWP_FRAMECHANGED|SWP_SHOWWINDOW);
     }
+    // Les matières, les modèles et le moteur de simulation demandent quelques
+    // secondes, davantage au tout premier lancement : montrer le titre du jeu
+    // plutôt qu'un écran vide. GDI suffit, la carte graphique n'est pas prête.
+    void annoncer()noexcept{
+        PAINTSTRUCT zone;HDC dc=BeginPaint(fenetre,&zone);
+        RECT r{};GetClientRect(fenetre,&r);
+        bool fait=false;
+        try{
+            ui::ComPtr<ID2D1Factory> usine;ui::ComPtr<ID2D1DCRenderTarget> cible;
+            const auto d=D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_SOFTWARE,
+                D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_IGNORE),96,96);
+            verifierHR(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,usine.GetAddressOf()),"Titre");
+            verifierHR(usine->CreateDCRenderTarget(&d,&cible),"Titre");
+            verifierHR(cible->BindDC(dc,&r),"Titre");
+            ui::Typographie typo;
+            cible->BeginDraw();cible->Clear(ui::couleur(0x160e0a));
+            {
+                ui::Peintre p(cible.Get(),typo);
+                p.cadreMenu(ui::Cadre(r.right,r.bottom));ui::titre(p);
+                ui::attenteDemo(p,"Chargement du jeu",r.right,r.bottom);
+            }
+            fait=SUCCEEDED(cible->EndDraw());
+        }catch(...){}
+        if(!fait)FillRect(dc,&r,HBRUSH(GetStockObject(BLACK_BRUSH)));
+        EndPaint(fenetre,&zone);
+    }
     void ouvrir(){
         WNDCLASSW classe{};
         classe.hInstance=GetModuleHandleW(nullptr);classe.lpszClassName=L"BITUME-DX11";
@@ -231,6 +259,7 @@ struct Jeu {
         verifier(fenetre!=nullptr,"Création de la fenêtre");
         SetWindowLongPtrW(fenetre,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));
         dimensionner();SetForegroundWindow(fenetre);
+        UpdateWindow(fenetre);      // peindre le titre avant de charger
     }
     void pomper(){
         MSG msg;
@@ -275,6 +304,10 @@ struct Jeu {
         if(!essai)preferences(ui,data/"Preferences.ini",false);
         if(o.fenetre)ui.pleinEcran=false;
         const bool cadre=!o.capture.empty();
+        // Ouvert depuis l'archive, le programme arrive seul dans un dossier temporaire.
+        for(auto dossier:{L"CSO",L"Ressources"})
+            verifier(fs::is_directory(application()/dossier),"Le dossier du jeu est incomplet. Décompressez toute l’archive, "
+                     "puis ouvrez BITUME.exe dans le dossier BITUME.");
         if(!o.validation&&!cadre)ouvrir();
         const double fenetreOuverte=lancement();
         // Le moteur de simulation compile seize mégaoctets de JavaScript : le
@@ -783,7 +816,7 @@ struct Jeu {
                 }
             }
             double avantPresent=tracer?maintenant():0.;
-            r.presenter(attente);
+            r.presenter(attente);montre=true;
             double t=maintenant();trames++;
             if(!premiereImage){premiereImage=true;log<<"Première image "<<lancement()<<" s"<<std::endl;}
             if(t-compteur>=.5){fps=float(trames/(t-compteur));trames=0;compteur=t;}

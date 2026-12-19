@@ -65,11 +65,15 @@ inline void icone(Peintre& p,int i,Couleur c){
     }
     if(i==2){auto m=p.matrice;p.local(2,-13);roue(p,c);p.repere(m);}
 }
-inline void accueil(Peintre& p,const Navigation& n){
-    p.voile(0,318,.54f,0);p.voile(734,950,0,.47f);
+// Seul à l'écran pendant le chargement du jeu, puis à la même place sur l'accueil.
+inline void titre(Peintre& p){
     filetOr(p,true);
     p.label("BITUME",71,102,75,creme,true,402,false,true,1.44f);
     p.label("C O U R S E    P R O C É D U R A L E",94,135,15,0xc3a17e,true,254);
+}
+inline void accueil(Peintre& p,const Navigation& n){
+    p.voile(0,318,.54f,0);p.voile(734,950,0,.47f);
+    titre(p);
     auto archeBase=p.forme(Trace(344,268).courbe(416,178,673,156,873,152)
         .courbe(1085,149,1305,179,1390,220).arc(1410,230,1399,256).vers(1373,321)
         .courbe(1073,247,717,220,423,353));
