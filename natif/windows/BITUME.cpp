@@ -259,7 +259,9 @@ struct Jeu {
         verifier(fenetre!=nullptr,"Création de la fenêtre");
         SetWindowLongPtrW(fenetre,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(this));
         dimensionner();SetForegroundWindow(fenetre);
-        UpdateWindow(fenetre);      // peindre le titre avant de charger
+        // Peindre le titre avant de charger. Rendue visible par son style, la
+        // fenêtre se croit déjà peinte sur ses dimensions d'origine.
+        InvalidateRect(fenetre,nullptr,FALSE);UpdateWindow(fenetre);
     }
     void pomper(){
         MSG msg;
