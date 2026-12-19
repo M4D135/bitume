@@ -345,7 +345,9 @@ struct Rendu : Direct3D,Projection {
             spheresArbres.push_back(vec(arbre.p.xyz+V{0,h,0},rayon));
         }
         sol=charger(monde.sol);gazon=charger(monde.prairie);
-        pigments=charger(monde.pigments);lots=LotsRendu(monde.lots);
+        // Le shader lit des uint4, quatre par bande : même pas des deux côtés.
+        pigments=charger(reinterpret_cast<const simd_uint4*>(monde.pigments.data()),4*monde.pigments.size());
+        lots=LotsRendu(monde.lots);
         teinteSol=vec(monde.gazon,0);teinteArbre=vec(monde.feuillage,float(monde.climat));
         if(c.biome=="ovale")teinteArbre.w=3.f;
         auto r=orientation(c,Pilote{});

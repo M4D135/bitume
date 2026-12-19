@@ -161,6 +161,9 @@ struct Jeu {
         auto& menu=jeu->ui;
         switch(msg){
             case WM_CLOSE:jeu->quitter=true;return 0;
+            // Alt ou F10 seuls ouvriraient le menu de la fenêtre, qui figerait le
+            // jeu jusqu'à la touche suivante. Alt+F4 passe par SC_CLOSE.
+            case WM_SYSCOMMAND:if((wp&0xFFF0)==SC_KEYMENU)return 0;break;
             // Autre écran ou autre définition : reprendre ses dimensions.
             case WM_DISPLAYCHANGE:if(menu.pleinEcran)jeu->plein=false;break;
             case WM_ERASEBKGND:return 1;
@@ -657,8 +660,10 @@ struct Jeu {
                         touche(VK_RIGHT);break;
                     case 4:
                         verifier(ui.circuit==1,"Flèche de sélection");touche(VK_LEFT);touche('M');touche('D');touche(VK_F9);
-                        action+=10;break;
+                        action+=10;limite=action+110;break;
                     case 5:
+                        // Le rendu logiciel dessine peu d'images : laisser la voiture partir.
+                        if(actif&&course.pilotes[0].vitesse<=3&&maintenant()<limite){--etape;break;}
                         verifier(actif&&ui.pluie==1&&ui.circuit==0&&course.pilotes[0].vitesse>3,"Conduite sous la pluie");
                         r.capturer("Conduite.png");touche('V');break;
                     case 6:
