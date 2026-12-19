@@ -110,7 +110,11 @@ inline void accueil(Peintre& p,const Navigation& n){
     p.label("Entrée   Choisir",39,922,18,sable,false,144);
     p.label("Tab   Mode",204,922,18,sable,false,108);
     p.label("D   Départ rapide",328,922,18,sable,false,194);
-    p.label("F E R R O",1358,923,17,sable,false,133);
+    // David, 19/12/2026 : « le FERRO sur l’écran titre ça veut rien dire
+    // c’est m4d135 mon pseudo, avec pti logo qui est sur mon github ».
+    const auto version=n.installee.substr(0,n.installee.find(' '));
+    p.avatar(1288,917,11);
+    p.label(std::string(bitume::signature::pseudo)+(version.empty()?"":"   ·   "+version),1306,923,17,sable,false,200);
     if(const auto annonce=n.maj.annonce();!annonce.empty()){
         const auto z=Navigation::annonceMaj();
         p.cadre(z.x,z.y,z.l,z.h,12,0x100c09,.82f);

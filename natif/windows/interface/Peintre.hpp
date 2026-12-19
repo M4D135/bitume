@@ -7,6 +7,7 @@
 #include <dwrite.h>
 #include <wrl/client.h>
 #include "Navigation.hpp"
+#include "../../macos/Signature.hpp"
 #include <cstdint>
 #include <list>
 #include <map>
@@ -125,6 +126,24 @@ public:
     }
     void disque(float x,float y,float r,Couleur c,float a=1,float ry=0){
         cible->FillEllipse(D2D1::Ellipse({x,y},r,ry?ry:r),brosse(c,a));
+    }
+    // Avatar de David (Signature.hpp), de rayon r autour de (x, y).
+    void avatar(float x,float y,float r){
+        namespace s=bitume::signature;
+        const auto base=matrice,place=Matrice::Scale(r,r)*Matrice::Translation(x,y)*base;
+        repere(place);
+        disque(0,0,1,s::disque);
+        Forme g;verifierDessin(fabrique->CreatePathGeometry(&g));
+        ComPtr<ID2D1GeometrySink> puits;verifierDessin(g->Open(&puits));
+        s::masque([&](float a,float b){puits->BeginFigure({a,b},D2D1_FIGURE_BEGIN_FILLED);},
+                  [&](float a,float b,float c,float d,float e,float f){puits->AddBezier({{a,b},{c,d},{e,f}});});
+        puits->EndFigure(D2D1_FIGURE_END_CLOSED);verifierDessin(puits->Close());
+        aplat(g,0);
+        s::yeux([&](float u,float v,float a,float b,float angle){
+            repere(Matrice::Rotation(angle)*Matrice::Translation(u,v)*place);
+            disque(0,0,a,s::amandes,1,b);
+        });
+        repere(base);
     }
     ComPtr<ID2D1LinearGradientBrush> lineaire(Coord a,Coord b,Degrade tons){
         auto s=nuances(tons);ComPtr<ID2D1LinearGradientBrush> g;

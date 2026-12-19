@@ -88,6 +88,9 @@
   display: block; position: absolute; right: 36px; bottom: 28px; font: 13px/1 Arial, sans-serif;
   letter-spacing: 4px; text-shadow: 0 1px 4px #000;
 }
+#jeu[data-fv-layout="large"] .fv-signature-avatar {
+  display: inline-block; width: 16px; height: 16px; margin: -3px 9px 0 0; border-radius: 50%; vertical-align: middle;
+}
 #jeu[data-fv-layout="large"] .fv-aide-bas {
   display: block; position: absolute; margin: 0; left: 42px; top: 887px;
   white-space: pre; font: 22px/1.25 var(--fv-interface);
