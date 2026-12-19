@@ -134,15 +134,16 @@ assert.match(programmes.get('matiere'),/f\.abri/);
 assert.match(programmes.get('matiere'),/if\(versSoleil>-\.12f\)e=smoothstep\(-\.12f,\.03f,versSoleil\)\*eclat\(/);
 assert.equal(source.split('largeurOmbres(ombres)').length,2);
 assert.doesNotMatch(source,/get_width/);
-// Passage de rapport : la main droite marquée 5,5 lâche la jante, ses doigts
-// marqués 5,625 se déplient. Rien de tout cela dans les voitures extérieures.
+// Passage de rapport : la main droite marquée 5,5 lâche la jante, les doigts
+// marqués 5,625 se desserrent, l'index marqué 5,6875 garde sa forme. Rien de
+// tout cela dans les voitures extérieures.
 {
   const geste=source.split('inline float articuler(')[1].split('\n}')[0];
   assert.match(geste,/bool droite=o\.d\.w>0\.f&&\(\(g==5&&groupe>5\.25f\)\|\|\(g==10&&p\.z>0\.f\)\)/);
-  assert.match(geste,/float tour=angle\*\(1\.f-lacher\);/);
-  assert.match(geste,/float3\(-\.035f,-\.125f,\.055f\)\*lacher\+axe\*\(\.18f\*lacher\*\(1\.f-lacher\)\)/);
+  assert.match(geste,/float tenu=1\.f-lacher;[\s\S]*float tour=angle\*tenu;/);
+  assert.match(geste,/lacher\*\(float3\(-\.035f,-\.125f,\.022f\+\.10f\*tenu\*tenu\)\+axe\*\(\.15f\*lacher\*tenu\)\)/);
   assert.match(geste,/poignet=centre\+tourner\(repos-centre\+passage,axe,tour\);/);
-  assert.match(geste,/else if\(droite\)\{[\s\S]*bool doigt=frac\(groupe\)>\.5625f;[\s\S]*p=centre\+tourner\(p-centre\+passage,axe,tour\);n=tourner\(n,axe,tour\);/);
+  assert.match(geste,/else if\(droite\)\{[\s\S]*float marque=frac\(groupe\);\s+bool doigt=marque>\.5625f;[\s\S]*marque>\.65625f\?0\.f:[\s\S]*p=centre\+tourner\(p-centre\+passage,axe,tour\);n=tourner\(n,axe,tour\);/);
   const externe=source.split('inline void articulerExterne(')[1].split('\n}')[0];
   assert.doesNotMatch(externe,/o\.d\.w|passage|droite|lacher/);
 }

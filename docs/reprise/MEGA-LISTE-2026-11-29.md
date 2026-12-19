@@ -1,5 +1,21 @@
 # BITUME — grande liste des demandes de David
 
+## 19 décembre 2026 · macOS 0.2.15 et Windows 0.2.15 : mise à jour depuis le jeu, sons du PC, gouttes et geste
+
+Demandes de David du 19 décembre. Détail et limites dans [REPRISE.md](../../REPRISE.md).
+
+| Demande | État |
+|---|---|
+| « aussi maj ingame pour version macosx et windows et linux » | Faite sur macOS et Windows : touche U sur l’accueil, recherche au lancement réglable, retour seul à l’ancienne version en cas d’échec. Aucun jeu Linux n’existe ; le format de `versions.txt` le prévoit. Les joueurs de la 0.2.14 installent la 0.2.15 à la main une dernière fois |
+| « les bruitages sur la version pc n'ont rien à voir avec ceux de la version mac / ils sont insupportable trop aigus » | Faite : équilibre du Mac repris, réglage « Aigus », adoucissement seul sur les haut-parleurs d’un portable. Écoute sur le PC à faire par David |
+| « c pas terrible ces gouttes de pluie blanches » | Faite : gouttes transparentes, vues sur Mac et PC |
+| « chelou le mouvement des doigt en vue cockpit lors des changements de vitesse » | Faite : nouveau geste. Reste à voir à 120 i/s, en vue arceau et volant en butée |
+| 60 i/s constants affichés en Max pleine définition sous la pluie | Ouverte sur Windows : 59,96 i/s sur 245 s en 0.2.14, 14 images de plus de 25 ms quand la puce graphique ralentit |
+| Photoréalisme des modèles | Ouverte, après la preuve de cadence |
+| « effet d'eclaboussure brume eau qui gicle vers les pneus aussi pour le realisme sous la pluie » | Lot 0.2.16, macOS et Windows : gerbes d’eau du Web (`src/traces.js`) pour toutes les voitures, selon la vitesse et l’eau sur la piste |
+| « il faut aussi biensur le controle manette comme on a sur la version web avec vibrations etc » | Lot 0.2.16, macOS et Windows : menus entiers à la manette, commandes réglables, deux manettes, vibrations en course seulement. Aucune manette physique encore essayée en natif |
+| Jambes de l’arceau arrêtées net sur le capot | Lot 0.2.16, avec les modèles |
+
 ## 19 décembre 2026 · Web 0.2.528, macOS 0.2.14 et Windows 0.2.14 : démonstration, boîte, son, Marseille et poids
 
 Demandes de David du 18 et du 19 décembre. Détail et limites dans [REPRISE.md](../../REPRISE.md).

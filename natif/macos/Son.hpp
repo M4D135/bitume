@@ -63,6 +63,8 @@ struct Consigne {
     // et finesseGomme décrivent l'effort latéral, ces deux champs l'effort
     // longitudinal (roues motrices qui patinent ou roues bloquées).
     float longitudinal=0,frequenceLongitudinale=760;
+    // Réglage « Aigus » du joueur, de 0 (sourd) à 1 (tel que composé).
+    float aigus=1;
 };
 inline float borner(float x){return std::clamp(x,0.f,1.f);}
 // Rampe d'un niveau vers sa cible, posée dessus à moins de −160 dB : un
@@ -219,6 +221,36 @@ struct Biquad {
         const double w=2*std::numbers::pi*f/frequence,c1=std::cos(w),s1=std::sin(w);
         const double c2=std::cos(2*w),s2=std::sin(2*w);
         return std::hypot(b0+b1*c1+b2*c2,b1*s1+b2*s2)/std::hypot(1+a1*c1+a2*c2,a1*s1+a2*s2);
+    }
+};
+
+// Équilibre de la sortie, musique comprise, après tout le mélange. À 1 sur
+// des enceintes ou un casque, rien n'est filtré : les échantillons passent
+// tels quels. Les haut-parleurs d'un portable ne rendent presque rien sous
+// 250 Hz ; privé de son grave, le même mélange y paraît criard. La première
+// octave qu'ils savent rendre monte un peu et l'aigu recule.
+class Equilibre {
+    std::array<Biquad,2> aigu,medium;
+    float recul=0,appui=0; // gains en place, en décibels
+    unsigned reste=0;
+public:
+    static constexpr float attenuation=15,compensation=5,renfort=3;
+    void appliquer(float* stereo,unsigned n,float aigus,bool portable){
+        const float retrait=attenuation*(1-aigus)+(portable?compensation:0),gain=portable?renfort:0;
+        if(!recul&&!appui&&!retrait&&!gain)return;
+        for(unsigned i=0;i<n;++i){
+            // Réglage changé : les gains y vont par crans d'un cinquième de
+            // décibel toutes les 1,3 ms, sans claquement.
+            if(!reste--){
+                reste=63;
+                if(recul!=retrait||appui!=gain){
+                    recul+=std::clamp(retrait-recul,-.2f,.2f);appui+=std::clamp(gain-appui,-.2f,.2f);
+                    aigu[0].regler(Biquad::PlateauAigu,2000,.7,-recul);medium[0].regler(Biquad::Crete,380,.8,appui);
+                    aigu[1].copier(aigu[0]);medium[1].copier(medium[0]);
+                }
+            }
+            for(int k=0;k<2;++k)stereo[2*i+k]=medium[k].filtrer(aigu[k].filtrer(stereo[2*i+k]));
+        }
     }
 };
 
@@ -396,6 +428,9 @@ struct Synthese {
     Radio radio;
     const OndeMoteur& onde=OndeMoteur::banque();
     V12 v12;
+    Equilibre equilibre;
+    // Sortie sur les haut-parleurs d'un portable, dite par le fil audio.
+    bool portable=false;
     float regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
     float contact=0,interieur=1;
     float gomme=880,finesse=2.4f,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
@@ -581,6 +616,7 @@ struct Synthese {
             std::fill(stereo+2*audibles,stereo+2*n,0.f);
         }
         radio.melanger(stereo,n,cible.station,cible.general);
+        equilibre.appliquer(stereo,n,cible.aigus,portable);
     }
 };
 } // namespace acoustique
@@ -629,7 +665,7 @@ public:
         if (!erreur) {ouvert=true; erreur=AudioQueueStart(file,nullptr);}
         if (erreur) {fermer(); std::fprintf(stderr,"BITUME — sortie audio indisponible (%d)\n",int(erreur));}
     }
-    float moteurs=1,effets=1;
+    float moteurs=1,effets=1,aigus=1;
     // À changer quand la voiture écoutée change (coupes de la démonstration).
     unsigned oreille=0;
     // Appels sur le fil jeu, avant emettre. Les notes et le séquenceur
@@ -640,7 +676,7 @@ public:
                  float longueur=0,const acoustique::Contact* sol=nullptr) {
         audible=actif&&volume>0;
         auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans);
-        c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);
+        c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);c.aigus=acoustique::borner(aigus);
         c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;
         if(station==acoustique::Radio::titre)c.moteurs*=.4f;
         derniere=c;

@@ -387,6 +387,9 @@ struct CommandesMenu {
         if(menu.compose(page)){
             auto fiche=menu.lire(page,prefs,machine);
             ficheOptions(fiche);conseil=fiche.conseil;
+            const int n=int(fiche.notes.size());
+            if(n)panneau(433,1068,50+35*n);
+            for(int i=0;i<n;i++)label(fiche.notes[i],101-3*i,478+35*i,i?20:25,i?sable:creme,905,!i);
         }else if(page==Reglages){
             panneau(188,1096,255,focus<3);
             panneau(451,1068,365,focus>=3&&focus<=7);
@@ -409,14 +412,14 @@ struct CommandesMenu {
             nom(7,88,780,23);choix(7,381,748,565,prefs.ghost,{"Masqué","Visible"});
         }else if(page==SonPage){
             panneau(208,1070,527,true);
-            int volumes[]={prefs.volume,prefs.moteurs,prefs.effets};
-            for(int i=0;i<3;i++){
-                nom(i,117-i*6,302+92*i,26);
-                glissiere(i,408-i*6,292+92*i,441,volumes[i],20);
+            int niveaux[]={prefs.volume,prefs.moteurs,prefs.effets,prefs.aigus};
+            for(int i=0;i<4;i++){
+                nom(i,117-i*5,286+72*i,26);
+                glissiere(i,408-i*5,276+72*i,441,niveaux[i],20);
             }
-            nom(3,98,573,25);choix(3,388,540,545,prefs.musiqueTitre,{"Non","Oui"});
-            nom(4,92,647,25);choix(4,365,614,617,prefs.stationRadio,{"Éteinte","Nuit","Crête","Port"});
-            centre(lignes[4].valeur,673,694,21,565,sable);
+            nom(4,98,585,25);choix(4,388,552,545,prefs.musiqueTitre,{"Non","Oui"});
+            nom(5,92,655,25);choix(5,365,622,617,prefs.stationRadio,{"Éteinte","Nuit","Crête","Port"});
+            centre(lignes[5].valeur,673,702,21,565,sable);
         }else{
             panneau(183,1094,622,false);
             for(int i=0;i<fin;i++){

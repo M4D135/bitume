@@ -38,6 +38,7 @@ public:
         double debit=0;                 // trames par seconde, horloge du périphérique sous WASAPI
         unsigned tampon=0;              // capacité du tampon de la sortie, en trames
         unsigned avance=0;              // trames tenues devant la lecture : le retard du jeu
+        bool portable=false;            // haut-parleurs d'un portable : équilibre adouci
     };
 private:
     static constexpr unsigned images=acoustique::taille,hz=acoustique::frequence;
@@ -90,6 +91,7 @@ private:
     std::atomic<UINT32> frequenceMixeur{0},capaciteTampon{0},avanceTenue{0};
     std::atomic<uint64_t> trames{0},vides{0},perdus{0},ouverts{0};
     std::atomic<double> cadence{0};
+    std::atomic<bool> integres{false};
     static_assert(std::atomic<double>::is_always_lock_free);
     // Le choix de la station et les réglages appartiennent au fil du jeu.
     bool audible=false;
@@ -109,6 +111,28 @@ private:
         LARGE_INTEGER t,f;
         QueryPerformanceCounter(&t);QueryPerformanceFrequency(&f);
         return double(t.QuadPart)/double(f.QuadPart);
+    }
+    // Haut-parleurs intégrés d'un portable : une batterie, une sortie du type
+    // haut-parleurs, ni USB ni Bluetooth. Un casque, un écran ou des enceintes
+    // sur la prise casque s'annoncent autrement. Dans le doute, son neutre.
+    static bool petits(IMMDeviceEnumerator* liste){
+        using Microsoft::WRL::ComPtr;
+        constexpr GUID fiche={0xa45c254e,0xdf1c,0x4efd,{0x80,0x20,0x67,0xd1,0x46,0xa8,0x50,0xe0}};
+        constexpr GUID sortie={0x1da5d803,0xd492,0x4edd,{0x8c,0x23,0xe0,0xc0,0xff,0xee,0x7f,0x0e}};
+        constexpr PROPERTYKEY forme={sortie,0},enumerateur={fiche,24};
+        SYSTEM_POWER_STATUS courant{};
+        if(!GetSystemPowerStatus(&courant)||(courant.BatteryFlag&128))return false;
+        ComPtr<IMMDevice> dispositif;
+        ComPtr<IPropertyStore> proprietes;
+        if(!liste||FAILED(liste->GetDefaultAudioEndpoint(eRender,eConsole,dispositif.GetAddressOf()))||
+           FAILED(dispositif->OpenPropertyStore(STGM_READ,proprietes.GetAddressOf())))return false;
+        PROPVARIANT genre,bus;
+        PropVariantInit(&genre);PropVariantInit(&bus);
+        const bool oui=SUCCEEDED(proprietes->GetValue(forme,&genre))&&genre.vt==VT_UI4&&genre.ulVal==Speakers&&
+            SUCCEEDED(proprietes->GetValue(enumerateur,&bus))&&bus.vt==VT_LPWSTR&&bus.pwszVal&&
+            _wcsnicmp(bus.pwszVal,L"USB",3)&&_wcsnicmp(bus.pwszVal,L"BTH",3);
+        PropVariantClear(&genre);PropVariantClear(&bus);
+        return oui;
     }
     void demarrerFlux(const char* nom){
         cadence=0;
@@ -353,6 +377,8 @@ private:
             int brefs=0;
             while(WaitForSingleObject(fin,0)==WAIT_TIMEOUT){
                 frequenceMixeur=0;capaciteTampon=0;avanceTenue=0;
+                synthese.portable=petits(liste.Get());
+                integres=synthese.portable;
                 const Sortie voulu=demande.load();
                 Issue issue=Issue::Refus;
                 // Trois flux perdus à peine ouverts valent un refus : ne pas
@@ -405,13 +431,14 @@ public:
     Etat etat()const{
         return {transport.load(),classe.load(),frequenceMixeur.load(),trames.load(std::memory_order_relaxed),
                 vides.load(std::memory_order_relaxed),perdus.load(std::memory_order_relaxed),
-                ouverts.load(std::memory_order_relaxed),cadence.load(),capaciteTampon.load(),avanceTenue.load()};
+                ouverts.load(std::memory_order_relaxed),cadence.load(),capaciteTampon.load(),avanceTenue.load(),
+                integres.load()};
     }
     static constexpr const char* nomSortie(Sortie s){
         return s==Sortie::Brut?"brut":s==Sortie::WinMM?"winmm":"partage";
     }
     bool dedans=true;
-    float moteurs=1,effets=1;
+    float moteurs=1,effets=1,aigus=1;
     // À changer quand la voiture écoutée change (coupes de la démonstration).
     unsigned oreille=0;
     Son()=default;
@@ -447,7 +474,7 @@ public:
                  float longueur=0,const acoustique::Contact* sol=nullptr){
         audible=actif&&volume>0;
         auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans);
-        c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);
+        c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);c.aigus=acoustique::borner(aigus);
         c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;
         if(station==acoustique::Radio::titre)c.moteurs*=.4f;
         derniere=c;

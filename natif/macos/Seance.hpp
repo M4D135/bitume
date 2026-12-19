@@ -54,6 +54,12 @@ struct Jeu {
             auto args=NSProcessInfo.processInfo.arguments;
             plans=prefs.cameras;
             if(![args containsObject:@"--vue"]&&![args containsObject:@"--poursuite"])plan=plans[0];
+            const fs::path app=NSBundle.mainBundle.bundlePath.fileSystemRepresentation;
+            if(auto v=maj::versionDe(app)){
+                systemeMaj=std::make_shared<maj::SystemeMac>(app);
+                miseur=std::make_unique<maj::Miseur>("macos",*v,systemeMaj);
+                optionsMenu.installee=v->texte()+" ("+std::to_string(v->build)+")";
+            }
         }
         prefs.saison=o.saison;prefs.moment=o.moment;prefs.meteo=pluie>0;
         prefs.intensite=std::clamp(int(round(pluie*4)),0,4);
@@ -77,7 +83,7 @@ struct Jeu {
         // Retour, Conditions et Garage valident la sélection courante.
         if(page==Parcours&&p!=Parcours)chargerSelection();
         page=p;ligne=0;sale=true;confirmer=false;
-        optionsMenu.section=0;optionsMenu.confirmer=false;
+        optionsMenu.section=0;optionsMenu.confirmer=false;optionsMenu.enCourse=phase==Phase::Pause;
         if(p==Garage)rotation=0;
         if(p==Reglages&&phase==Phase::Pause)ligne=1;
     }
@@ -214,6 +220,7 @@ struct Jeu {
             {"Sensibilité de direction",texte("%d %%",p.sensibilite*10)},{"Fantôme du chrono",p.ghost?"Visible":"Masqué"},retour};
           case SonPage:return {{"Volume général",texte("%d %%",p.volume*5)},
               {"Moteurs",texte("%d %%",p.moteurs*5)},{"Effets",texte("%d %%",p.effets*5)},
+              {"Aigus",texte("%d %%",p.aigus*5)},
               {"Musique d’accueil",p.musiqueTitre?"Oui":"Non"},
               {"Radio en route",Son::stationRadio(p.stationRadio)},retour};
           case CommandesPage:return {{"Pilote 1","Flèches",true},{"Pilote 2","Z Q S D",true},{"Pilote 3","I J K L",true},
@@ -266,6 +273,18 @@ struct Jeu {
         else if(phase==Phase::Pause)ouvrir(Arret);
         else ouvrir(Accueil);
     }
+    std::shared_ptr<maj::SystemeMac> systemeMaj;
+    std::unique_ptr<maj::Miseur> miseur;
+    unsigned revisionMaj=0;
+    bool relancer=false;        // l'application doit laisser la place à la nouvelle
+    void ouvrirMaj(){ouvrir(Reglages);changerSection(3);}
+    // À chaque image des menus : reprendre l'avancement du fil de travail.
+    void suivreMaj(){
+        if(!miseur||revisionMaj==miseur->revision())return;
+        revisionMaj=miseur->revision();
+        optionsMenu.maj=miseur->suivi();
+        if(page==Accueil||page==Reglages)sale=true;
+    }
     Page parentCommandes=Reglages;
     void changerSection(int n){
         auto noms=OptionsMenu::rubriques(page);
@@ -295,6 +314,7 @@ struct Jeu {
                 if(ligne)plans[ligne]=p.cameras[ligne];
                 else plan=p.cameras[0];
             }
+            if(std::exchange(optionsMenu.demandeMaj,false)&&miseur)relancer|=miseur->agir(optionsMenu.enCourse);
             enregistrerOptions();
             return;
         }
@@ -339,8 +359,9 @@ struct Jeu {
             if(ligne==0)p.volume=std::clamp(p.volume+d,0,20);
             else if(ligne==1)p.moteurs=std::clamp(p.moteurs+d,0,20);
             else if(ligne==2)p.effets=std::clamp(p.effets+d,0,20);
-            else if(ligne==3)cycle(p.musiqueTitre,2);
-            else if(ligne==4)cycle(p.stationRadio,4);
+            else if(ligne==3)p.aigus=std::clamp(p.aigus+d,0,20);
+            else if(ligne==4)cycle(p.musiqueTitre,2);
+            else if(ligne==5)cycle(p.stationRadio,4);
             else retour();
             break;
           case EnLigne:
@@ -521,6 +542,7 @@ struct Jeu {
             if(code==5)ouvrir(Garage);
             if(code==38)multijoueur();
             if(code==43)ouvrir(Reglages);
+            if(code==32){ouvrirMaj();return;}
             if(mode!=Infini&&mode!=ChampionnatMode){
                 constexpr int chiffres[]={18,19,20,21,23,22,26,28,25};
                 for(int i=0;i<9;i++)if(code==chiffres[i]){choisir(i);return;}
@@ -585,6 +607,7 @@ struct Jeu {
     void clic(float x,float y,float largeur,float hauteur){
         relacher();
         if(largeur<=0||hauteur<=0)return;
+        if(surMaj(x,y,largeur,hauteur)){ouvrirMaj();return;}
         CadreMenu cadre(largeur,hauteur);
         x=cadre.x(x);y=cadre.y(y);
         if(phase==Phase::Piste||calculClassement)return;
@@ -691,7 +714,7 @@ struct Jeu {
         son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre&&!demonstration,
                     sonActif&&sansFin&&phase==Phase::Piste?prefs.stationRadio:0);
         son.dedans=plan==0;
-        son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;
+        son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;son.aigus=prefs.aigus*.05f;
         if(demonstration){emettreDemo();return;}
         if(calculClassement){
             calculClassement=!physique.finirClassement(course,20);

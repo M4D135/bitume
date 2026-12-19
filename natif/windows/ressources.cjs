@@ -34,10 +34,10 @@ for(const f of ['circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-
 // export antérieur laisserait la main sur la jante et la manche partir seule.
 {
  const c=fs.readFileSync(path.join(src,'cockpit.bin'));
- let main=0,doigts=0;
- for(let i=44;i+4<=c.length;i+=48){const g=c.readFloatLE(i);main+=g===5.5;doigts+=g===5.625;}
- if(c.length%48||!main||!doigts)
-  throw Error('cockpit.bin sans gant droit marqué (5,5 et 5,625) : relancer natif/macos/export.cjs');
+ let main=0,doigts=0,index=0;
+ for(let i=44;i+4<=c.length;i+=48){const g=c.readFloatLE(i);main+=g===5.5;doigts+=g===5.625;index+=g===5.6875;}
+ if(c.length%48||!main||!doigts||!index)
+  throw Error('cockpit.bin sans gant droit marqué (5,5, 5,625 et 5,6875) : relancer natif/macos/export.cjs');
 }
 // Les voitures sont rangées sommets uniques et indices (modeles.cjs). Le reste
 // garde les octets de l'export.

@@ -29,6 +29,12 @@ for essai in son radio timbre; do
     xcrun clang++ "${flags[@]}" natif/macos/tests/$essai.cpp -framework AudioToolbox -o "$BUILD/essai-$essai"
     "$BUILD/essai-$essai"
 done
+# Mise à jour depuis le jeu : serveur et jeu d'essai, tous deux sur ce Mac.
+xcrun clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror -I natif/macos natif/macos/tests/miseajour.cpp -o "$BUILD/essai-miseajour"
+"$BUILD/essai-miseajour"
+xcrun clang++ -std=c++20 -O1 -g -fobjc-arc -fsanitize=address,undefined -Wall -Wextra -Werror -Wno-unused-parameter -I natif/macos natif/macos/tests/miseajour-mac.mm \
+    -framework AppKit -framework Security -o "$BUILD/essai-miseajour-mac"
+"$BUILD/essai-miseajour-mac"
 node natif/macos/tests/prise.cjs
 node natif/macos/tests/matieres.cjs
 node natif/macos/tests/abri.cjs "$ressources"

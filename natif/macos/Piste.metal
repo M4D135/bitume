@@ -686,18 +686,23 @@ inline float articuler(thread float3& p,thread float3& n,float groupe,constant O
             centre=float3(.308,.513,0);
             axe=normalize(float3(-.9605,.2783,0));angle=-1.60f*o.pilote.z;
         }
-        // Passage de rapport, d'après poste-pilotage.js. La main droite
-        // (groupes 5,5 et 5,625) et sa manche lâchent la jante vers le
-        // levier, sous le cadre, puis la reprennent. o.d.w porte
-        // l'avancement, nul hors geste : l'image reste alors inchangée.
+        // Passage de rapport. La main droite (groupes 5,5 à 5,6875) et sa
+        // manche lâchent la jante vers le levier, sous le cadre, puis la
+        // reprennent. o.d.w porte l'avancement, nul hors geste : l'image
+        // reste alors inchangée.
         bool droite=o.d.w>0.f&&((g==5&&groupe>5.25f)||(g==10&&p.z>0.f));
-        float lacher=droite?smoothstep(.08f,.34f,o.d.w)*(1.f-smoothstep(.66f,.94f,o.d.w)):0.f;
+        float lacher=droite?smoothstep(.04f,.36f,o.d.w)*(1.f-smoothstep(.62f,.97f,o.d.w)):0.f;
+        float tenu=1.f-lacher;
         // Le décalage est exprimé dans le repère de la main, avant une
         // rotation du volant qui se résorbe en route. Vu de la jante, le
-        // trajet est donc le même à tout braquage, et la main passe
-        // devant le boudin, du côté du pilote.
-        float tour=angle*(1.f-lacher);
-        float3 passage=float3(-.035f,-.125f,.055f)*lacher+axe*(.18f*lacher*(1.f-lacher));
+        // trajet est donc le même à tout braquage. La main glisse d'abord
+        // vers le dehors, dans le sens des doigts, qui n'ont pas à se
+        // déplier ; elle recule ensuite et descend entre la jante et le
+        // flanc de la cuve, sans toucher ni l'une ni l'autre.
+        float tour=angle*tenu;
+        float3 passage=lacher*(float3(-.035f,-.125f,.022f+.10f*tenu*tenu)+axe*(.15f*lacher*tenu));
+        // Le poignet suit l'avant-bras qui plonge vers le levier.
+        float flexion=-.30f*lacher*lacher;
         if(g==10){
             // Pivots anatomiques de poste/gants.js, différents sur chaque main.
             float cote=sign(p.z);
@@ -711,38 +716,54 @@ inline float articuler(thread float3& p,thread float3& n,float groupe,constant O
             }
             // Le plan de la doublure tourne avec le gant, tandis que le coude
             // entraîne la manche. Fondu sur les deux derniers cm de toile.
-            float3 sortie=tourner(float3(-.812f,-.583f,.033f*cote),axe,tour);
+            float3 sortie=float3(-.812f,-.583f,.033f*cote);
+            if(droite)sortie=tourner(sortie,float3(0,0,1),flexion);
+            sortie=tourner(sortie,axe,tour);
             float3 q=p-poignet;
             // À fond de braquage, le plan frôle l'avant-bras. Limiter la
             // pénombre au voisinage du poignet, entre 4 et 7 cm du pivot.
             float dehors=smoothstep(.0016f,.0049f,dot(q,q));
             return mix(.36f+.64f*smoothstep(.001f,.021f,dot(q,sortie)),1.f,dehors);
         }else if(droite){
-            // Les doigts s'ouvrent avant le départ, se referment à demi sur
-            // le levier et à fond à la reprise. La courbure de leur
-            // enroulement autour du boudin diminue, longueur et épaisseur
-            // conservées. Angle mesuré depuis le côté du pilote, base des
-            // doigts à 0,43 rad comme dans Prise.cjs, ligne moyenne à 24 mm
-            // de l'axe du boudin. Le cuir du dos suit près des jointures.
-            float ouvert=smoothstep(0.f,.10f,o.d.w)*(1.f-smoothstep(.90f,1.f,o.d.w))
-                *(1.f-.45f*smoothstep(.22f,.36f,o.d.w)*(1.f-smoothstep(.62f,.76f,o.d.w)));
+            // La prise se desserre avant le départ et se resserre à la
+            // reprise. La courbure de l'enroulement des doigts autour du
+            // boudin diminue, longueur et épaisseur conservées. Angle mesuré
+            // depuis le côté du pilote, base des doigts à 0,43 rad comme dans
+            // Prise.cjs, ligne moyenne à 24 mm de l'axe du boudin. Le cuir du
+            // dos suit près des jointures. L'index (5,6875) garde sa forme :
+            // posé de biais sur la jante, il se lirait comme un bâton déplié.
+            float ouvert=smoothstep(0.f,.20f,o.d.w)*(1.f-smoothstep(.80f,1.f,o.d.w));
+            float3 poignet=float3(.16904799f,.46436655f,.13606098f);
             float3 q=p-centre;
             float a=dot(q,axe);
             float3 e=q-a*axe;
             float l=length(e);
             e/=l;
             float b=l-.126f,rho=length(float2(a,b));
-            bool doigt=fract(groupe)>.5625f;
+            float marque=fract(groupe);
+            bool doigt=marque>.5625f;
             float theta=atan2(b,a);
             if(doigt&&theta<0.f)theta+=6.2831853f;
             float arc=theta-.43f;
-            float k=.62f*ouvert*(doigt?1.f:1.f-smoothstep(.045f,.075f,rho));
+            float k=marque>.65625f?0.f:.30f*ouvert*(doigt?1.f:1.f-smoothstep(.045f,.075f,rho));
             if(arc>0.f&&k>0.f){
                 float rayon=.024f/(1.f-k),u=.43f+arc*(1.f-k);
                 float2 c=(.024f-rayon)*float2(cos(.43f),sin(.43f))+(rayon+rho-.024f)*float2(cos(u),sin(u));
                 p=centre+axe*c.x+e*(.126f+c.y);
                 n=tourner(n,cross(axe,e),-k*arc);
             }
+            if(!doigt){
+                // Le pouce se lève de la jante, autour de sa base.
+                q=p-centre;a=dot(q,axe);e=q-a*axe;l=length(e);e/=l;b=l-.126f;
+                float leve=.30f*ouvert*smoothstep(0.f,.030f,-b)*(1.f-smoothstep(.055f,.075f,a))
+                    *smoothstep(-.012f,.008f,dot(q,cross(axe,float3(0,0,1))));
+                if(leve>0.f){
+                    float c=cos(leve),s=sin(leve),x=a-.030f,y=b-.006f;
+                    p=centre+axe*(.030f+x*c-y*s)+e*(.132f+x*s+y*c);
+                    n=tourner(n,cross(axe,e),leve);
+                }
+            }
+            p=poignet+tourner(p-poignet,float3(0,0,1),flexion);n=tourner(n,float3(0,0,1),flexion);
             p=centre+tourner(p-centre+passage,axe,tour);n=tourner(n,axe,tour);
         }else{
             p=tourner(p-centre,axe,angle);n=tourner(n,axe,angle);
@@ -825,6 +846,71 @@ inline uint finitionFerro(float m){
 inline float2 adoucir(float2 p,float cote){
     float2 t=fract(p*cote-.5f);
     return p+t*(1.f-t)*(2.f*t-1.f)/cote;
+}
+// Eau posée sur la voiture. Une goutte est une lentille : elle montre la matière
+// qu'elle couvre, sombre du côté de la lumière et ravivée à l'opposé, où elle
+// la concentre. Elle ne renvoie du ciel que la part de Fresnel, deux centièmes
+// de face et presque tout au bord. Sur la gomme et le métal noirs, il ne reste
+// donc qu'un liseré et un point de soleil, jamais une tache claire.
+//   q       position dans la goutte, 1 au bord, sur les axes u et t du monde
+//   pixel   carré du pixel, en rayons : le point de soleil s'étale dessus et le
+//           liseré s'éteint quand la goutte n'a plus que deux ou trois pixels
+inline float3 goutteLentille(float3 pigment,float2 q,float pixel,float3 u,float3 t,float3 n,float3 vue,
+                             float3 nuee,float3 sol,float e,constant Vue& v){
+    float m=min(dot(q,q),1.f);
+    float3 g=normalize(n*sqrt(1.f-.88f*m)+.94f*(q.x*u+q.y*t));
+    float fresnel=.02f+.98f*puissance5(1.f-saturate(dot(g,vue)))*saturate(.62f*rsqrt(max(1.e-4f,pixel))-.55f);
+    float3 miroir=mix(sol,nuee,smoothstep(-.10f,.28f,reflect(-vue,g).y));
+    // Le soleil quand il passe, sinon la clarté du zénith.
+    float3 jet=mix(float3(0,1,0),v.soleil.xyz,.25f+.75f*e);
+    float2 pente=float2(dot(jet,u),dot(jet,t));
+    float2 foyer=q+.58f*pente;
+    float transmise=.54f+.92f*exp2(-3.6f*dot(foyer,foyer))-.26f*smoothstep(-.1f,.9f,dot(q,pente));
+    transmise*=1.f-.58f*smoothstep(.55f,1.f,m);
+    // Image du soleil dans la calotte. Son énergie ne dépend pas de la
+    // distance : plus fine que le pixel, elle pâlit au lieu de clignoter.
+    float3 h=vue+v.soleil.xyz;
+    h*=rsqrt(max(1.e-6f,dot(h,h))); // nul quand le soleil est juste en face
+    float2 ecart=q-float2(dot(h,u),dot(h,t))*1.064f;
+    float etendue=.006f+.30f*pixel;
+    float etincelle=dot(h,n)>0.f?exp2(-1.44f*dot(ecart,ecart)/etendue)*.006f/etendue:0.f;
+    return pigment*(transmise*(1.f-fresnel))+miroir*fresnel+source(v)*(etincelle*(.10f+.62f*e));
+}
+// Une couche de gouttes : une au plus par maille, tirée du bruit. Chacune tombe,
+// tient quelques secondes, s'allonge au vent de la course et file avant qu'une
+// autre ne la remplace ailleurs dans la maille. Les cotes sont en mètres sur la
+// surface : une goutte reste ronde quelle que soit la projection de sa pièce.
+//   p       position en mailles ; metres : passage d'une maille aux mètres,
+//           sur l'axe du vent (x vers l'avant) et sa perpendiculaire
+//   rend la position dans la goutte, son rayon en mètres et sa présence
+inline float4 perler(texture2d<float> bruit,float2 p,float4 metres,float2 bave,float rare,float2 rayons,
+                     float instant,float vent,float eau){
+    float2 cellule=floor(p);
+    float4 tirage=bruit.sample(lin,(cellule+.5f)/512.f,level(0));
+    float age=instant*(.14f+.20f*tirage.y)+9.f*tirage.x;
+    float tour=floor(age),vie=age-tour;
+    tirage=fract(tirage+tour*float4(.618f,.755f,.570f,.414f));
+    float rayon=mix(rayons.x,rayons.y,carre(tirage.w)*(.55f+.45f*tirage.z));
+    float traine=vent*(.2f+1.4f*tirage.y);
+    // Encombrement dans la maille, pour qu'aucun bord de maille ne la coupe.
+    float aire=max(1.e-9f,abs(metres.x*metres.w-metres.y*metres.z));
+    float2 place=rayon*float2(length(metres.yw),length(metres.xz))/aire;
+    float serre=min(1.f,.46f/max(.01f,max(place.x,place.y)));
+    rayon*=serre;place*=serre;
+    float2 centre=float2(mix(min(.92f-place.x,place.x*(1.f+traine+1.2f*vent)),.98f-place.x,tirage.x),
+                         mix(place.y,1.f-place.y,tirage.y));
+    float2 q=p-cellule-centre;
+    q=float2(dot(q,metres.xy),dot(q,metres.zw));
+    // En fin de vie, elle glisse et s'amincit.
+    float depart=smoothstep(.62f,1.f,vie);
+    q.x+=rayon*vent*1.2f*carre(depart);
+    float taille=rayon*smoothstep(0.f,.03f,vie)*(1.f-.35f*depart);
+    q=q/max(1.e-5f,taille)+bave;
+    q*=float2(1.f-.12f*tirage.z,1.f+.12f*tirage.z);
+    if(q.x<0.f)q.x/=1.f+traine;
+    // Les premières gouttes viennent une à une quand la pluie commence.
+    float presence=smoothstep(rare,rare+.08f,tirage.z*saturate(6.f*eau)*(.55f+.45f*eau))*(1.f-smoothstep(.84f,1.f,vie));
+    return float4(q,taille,presence);
 }
 fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
                        texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],
@@ -938,8 +1024,12 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     float2 milieu=r.xz*(.048f/(abs(r.y)+.38f))+f.p.xz*.00083f;
     float4 canopee,detail;
     if(vernis){
-        canopee=.5f+(bruit.sample(lin,adoucir(milieu,64.f),level(3.f))-.5f)*5.6f;
-        detail=.5f+(bruit.sample(lin,adoucir(milieu*3.1f,64.f),level(3.f))-.5f)*5.6f;
+        // Un embout ou un tube de quelques pixels renvoie tout le paysage : y
+        // prendre des taches plus larges, sinon la lisière devient un grain blanc.
+        float niveau=3.f+clamp(log2(max(1.e-4f,16.f*length(fwidth(r)))),0.f,2.f);
+        float contraste=5.6f*(1.f-.20f*(niveau-3.f));
+        canopee=.5f+(bruit.sample(lin,adoucir(milieu,64.f),level(niveau))-.5f)*contraste;
+        detail=.5f+(bruit.sample(lin,adoucir(milieu*3.1f,64.f),level(niveau))-.5f)*contraste;
     }else{
         canopee=bruit.sample(lin,milieu);
         detail=bruit.sample(lin,milieu*3.1f);
@@ -994,7 +1084,11 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float arc=1.f/(1.f+carre((pente-.735f)*8.f));
         float trouee=smoothstep(.52f,.70f,.52f*detail.g+.31f*canopee.g+.17f*detail.b);
         float bord=r.y-(.23f+.14f*dot(r.xz,v.soleil.xz)+.18f*(canopee.g-.5f));
-        float eclaircie=1.f/(1.f+carre(bord*(19.f+11.f*w)));
+        // Sur un tube fin, élargir ce trait d'autant que le reflet tourne dans
+        // un pixel, à énergie égale : sinon il se lit en pointillé.
+        float finesse=1.f/(19.f+11.f*w);
+        float etale=finesse+min(.30f,.32f*fwidth(bord));
+        float eclaircie=finesse*etale/(carre(etale)+carre(bord));
         float verriere=(.28f+2.9f*ouverture)*eclaircie+
                        (.13f+2.12f*ouverture)*puissance4(l)*smoothstep(-.07f,.37f,r.y);
         float retour=arc*(.26f+.74f*tranche)*saturate(n.y*1.7f);
@@ -1048,6 +1142,10 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         c*=(1.f-spec)*abri*(laque?.91f-.17f*w*proche:.97f);
         reflet*=.52f+.48f*abri;
     }
+    // Rivets et vis de la coque, autour du pilote. Le métal ne diffuse presque
+    // rien : sans cela, leurs têtes claires passent pour des gouttes.
+    if(k==1.375f&&f.repos.x>-.1f&&abs(abs(f.repos.z)-.24f)<.04f)c*=.30f;
+    float3 pigment=c;
     c+=reflet;
     if(roue||vernis||chrome){
         float contreJour=puissance4(saturate(dot(v.soleil.xyz,-vue)));
@@ -1205,9 +1303,10 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float bord=1.f-saturate(abs(dot(n,vue)));
         opacite*=.38f+.62f*puissance5(bord);
     }
-    if(w>0.f&&proche>0.f&&(vernis||roue||bulle)){
-        // Eau fixée à la pièce. La taille apparente régit le poids de la
-        // lentille pour ne pas transformer une goutte lointaine en point blanc.
+    // Un pneu lancé jette son eau : il garde son film, jamais de perles figées
+    // dans la sculpture. Elles ne tiennent que sur la roue presque arrêtée.
+    if(roue)perlage*=1.f-smoothstep(1.2f,5.f,abs(v.axe.w));
+    if(w>0.f&&perlage>0.f&&(vernis||roue||bulle)){
         float2 maille=uv*(roue?62.f:53.f);
         if(vernis){
             // Développer les deux retombées du capot de part et d'autre
@@ -1224,42 +1323,63 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
             float derive=abs(cap)<.62f?-.27f:-.9f*sign(cap);
             maille=float2(t.x+derive*t.y,.84f*t.z+.75f*rive*(.64f-t.y))*61.f;
         }
-        float2 cellule=floor(maille);
-        float4 eau=bruit.sample(lin,(cellule+.5f)/512.f,level(0));
-        float rayon=vernis?.10f+.235f*carre(eau.w):.063f+.21f*carre(eau.w);
-        float2 q=(fract(maille)-.5f-(eau.xy-.5f)*.439f)/rayon;
-        q.x*=1.f+.25f*(1.f-haut);
-        float m=dot(q,q);
-        float2 pixel=fwidth(maille);
-        float resolue=saturate(rayon/max(.001f,max(pixel.x,pixel.y)));
-        float intensite=perlage*w*(roue?.74f:.96f)*smoothstep(vernis?.30f:.42f,vernis?.62f:.77f,eau.z)*
-                        (1.f-smoothstep(.63f,1.08f,m))*resolue;
-        if(bulle)opacite=mix(opacite,f.teinte.w,intensite);
-        float2 lumiereLocale=float2(dot(v.soleil.xyz,tangent),dot(v.soleil.xyz,bitangent));
-        float2 refletEau=q-(float2(.22f,.33f)+.22f*lumiereLocale);
-        float2 caustique=q+(float2(.20f,.422f)+.14f*lumiereLocale);
-        if(vernis){
-            // En sous-bois la perle renvoie la voûte, au soleil sa source
-            // directe. Projeter le demi-vecteur dans les axes de la tôle.
-            float3 h=vue+mix(o.h.xyz,v.soleil.xyz,e);
-            h-=n*dot(n,h);
-            float2 decalage=float2(dot(h,o.a.xyz),dot(h,o.d.xyz))*.30f;
-            refletEau=q-decalage;
-            caustique=q+decalage*1.26f;
+        // L'eau fuit la marche et descend. Axes de cette fuite sur la pièce.
+        float vent=roue?0.f:smoothstep(8.f,62.f,abs(v.axe.w));
+        float3 fuite=o.a.xyz*(.2f+vent)+o.h.xyz*(.6f-.45f*vent);
+        // Une tôle d'équerre avec la fuite n'a pas de pente : l'eau y garde l'axe de la caisse.
+        float3 u=fuite-lisse*dot(fuite,lisse);
+        float marche=dot(u,u);
+        u=marche<1.e-6f?cross(lisse,o.d.xyz):u*rsqrt(marche);
+        float3 t=cross(lisse,u);
+        // Pas d'un pixel sur la pièce, en mètres puis en mailles. Son inverse
+        // rend aux gouttes leur vraie forme, sur la tôle comme sur les tubes.
+        // Il se mesure sur la pièce au repos : à un kilomètre de l'origine, la
+        // position du monde n'a plus la finesse d'un dixième de millimètre.
+        float3 dx=dfdx(f.repos),dy=dfdy(f.repos);
+        float2 mx=dfdx(maille),my=dfdy(maille);
+        float4 pas=float4(mx,my)/62.f,metres=float4(1,0,0,1)/62.f;
+        if(!roue){
+            // La gomme est déjà développée en mètres ; le reste suit la caisse.
+            float3 ur=float3(dot(u,o.a.xyz),dot(u,o.h.xyz),dot(u,o.d.xyz));
+            float3 tr=float3(dot(t,o.a.xyz),dot(t,o.h.xyz),dot(t,o.d.xyz));
+            pas=float4(dot(dx,ur),dot(dx,tr),dot(dy,ur),dot(dy,tr));
+            float aire=mx.x*my.y-mx.y*my.x;
+            aire=aire<0.f?min(aire,-1.e-7f):max(aire,1.e-7f);
+            metres=float4(my.y*pas.x-mx.y*pas.z,mx.x*pas.z-my.x*pas.x,
+                          my.y*pas.y-mx.y*pas.w,mx.x*pas.w-my.x*pas.y)/aire;
         }
-        float lentille=puissance8(saturate(1.f-dot(refletEau,refletEau)));
-        float bord=puissance5(saturate(1.f-dot(caustique,caustique)));
-        float lisere=smoothstep(.57f,.88f,m);
-        float3 lumiere=mix(float3(.16f,.21f,.31f),float3(1.35f,1.f,.72f),v.climat.x);
-        float eclair=lentille*(.46f+.93f*e);
-        // Sur la gomme, seules les perles tournées vers le ciel brillent.
-        if(roue)lumiere*=(.22f+.78f*carre(haut)*haut)*(.32f+.68f*smoothstep(.30f,.92f,eau.x));
-        if(vernis){
-            // Un point vif côté ciel, un ménisque sombre et une caustique
-            // qui conserve la teinte de la peinture sous la lentille.
-            eclair=carre(lentille)*(.48f+.72f*cielVisible+1.44f*e)+.21f*lentille;
-            c=mix(c,c*(.67f-.54f*lisere+.58f*bord)+lumiere*(eclair+.11f*bord),intensite);
-        }else c=mix(c,c*(.72f-.49f*lisere)+lumiere*(eclair+bord*.23f+.028f*(1.f-m)),intensite);
+        // Empreinte du pixel sur la pièce, en mètres carrés. Une goutte plus fine
+        // que lui, par la distance ou par le biais, s'efface : elle ne sèmerait
+        // que des points isolés et changeants.
+        float empreinte=max(dot(pas.xy,pas.xy),dot(pas.zw,pas.zw));
+        // Le contour suit un bruit large : aucune goutte n'est un disque.
+        float2 bave=(relief.xy-.5f)*.34f;
+        float4 goutte=float4(0);
+        if(empreinte<4.6e-5f)
+            goutte=perler(bruit,maille*float2(.8f,1.25f),metres*float4(1.25f,.8f,1.25f,.8f),bave,
+                          .24f,float2(.0012f,.0047f),v.temps.z,vent,w);
+        if(empreinte<6.e-6f&&(goutte.w<.02f||dot(goutte.xy,goutte.xy)>1.5f))
+            goutte=perler(bruit,maille*float2(2.5f,3.2f)+37.f,metres*float4(.4f,.3125f,.4f,.3125f),bave,
+                          .24f,float2(.0006f,.0017f),v.temps.z*1.7f,vent,w);
+        float contour=length(goutte.xy);
+        float2 sens=goutte.xy/max(.001f,contour);
+        float marge=(abs(dot(sens,pas.xy))+abs(dot(sens,pas.zw)))/max(1.e-5f,goutte.z);
+        float pixel=empreinte/max(1.e-9f,carre(goutte.z));
+        float intensite=goutte.w*perlage*(1.f-smoothstep(1.f-min(.6f,.6f*marge),1.f+.6f*marge,contour))*
+                        saturate(1.15f*rsqrt(max(1.e-4f,pixel))-.8f);
+        if(intensite>.002f){
+            float3 nuee=mix(jour,float3(.69f,.73f,.79f),.55f*w)*(.46f+.50f*canopee.w);
+            float3 sol=float3(.075f,.068f,.062f);
+            float3 lumiere=mix(float3(.13f,.21f,.38f),float3(1),v.climat.x)*(.22f+.78f*f.abri);
+            nuee*=lumiere;sol*=lumiere;
+            if(bulle){
+                // Sur le verre, la goutte renverse le paysage : route en haut, ciel en bas.
+                float3 devie=-vue-.75f*(goutte.x*u+goutte.y*t);
+                pigment=mix(sol,nuee,smoothstep(-.16f,.20f,devie.y*rsqrt(max(1.e-6f,dot(devie,devie)))));
+                opacite=mix(opacite,max(opacite,.72f),intensite);
+            }
+            c=mix(c,goutteLentille(pigment,goutte.xy,pixel,u,t,lisse,vue,nuee,sol,e,v),intensite);
+        }
     }
     c*=.53f+.47f*ombre;
     c*=mix(float3(.34,.48,.65),float3(1),v.climat.x);
@@ -1450,14 +1570,16 @@ vertex Perle visiere(uint id [[vertex_id]], constant Vue& v [[buffer(0)]]){
     return {float4(p+uv*r,0,1),uv,lumiere*v.climat.x,opacite*v.temps.w*v.gazon.w*v.pluieOptions.x};
 }
 fragment half4 menisque(Perle f [[stage_in]]){
+    // Une goutte contre l'œil renverse le paysage : la route en haut, le ciel
+    // en bas. Elle assombrit donc un ciel clair et éclaircit un pneu noir, sans
+    // jamais dépasser la clarté du ciel.
     float2 p=f.uv;
     float d=dot(p,p);
-    float bord=smoothstep(.37f,.89f,d);
-    float2 q=p-float2(.20f,.46f);
-    float spec=pow(saturate(1.f-dot(q,q)),10.f);
-    float reflet=.72f*spec+.21f*(1.f-smoothstep(.0f,.30f,abs(p.y+.55f)));
-    float a=(.135f+.41f*bord+.7f*spec)*(1.f-smoothstep(.73f,1.f,d))*f.force;
-    float3 c=mix(float3(.053f,.055f,.06f),float3(1.f,.92f,.77f),saturate(reflet*(.66f+1.24f*f.lumiere)));
+    float contour=smoothstep(.25f,.90f,d);
+    float bas=smoothstep(-.30f,.75f,.22f*p.x-p.y);
+    float3 ciel=float3(.10f,.12f,.15f)+float3(.52f,.50f,.46f)*saturate(1.5f*f.lumiere);
+    float3 c=mix(float3(.05f,.052f,.058f),ciel,bas);
+    float a=(.09f+.33f*contour+.07f*bas)*(1.f-smoothstep(.70f,1.f,d))*f.force;
     return half4(half3(c),half(saturate(a)));
 }
 struct Glyph {float4 pos [[position]];float2 uv;};

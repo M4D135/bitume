@@ -1,6 +1,7 @@
 #pragma once
 #include "../../macos/Types.hpp"
 #include "../../macos/Definition.hpp"
+#include "../../macos/MiseAJour.hpp"
 #include "../Record.hpp"
 #include "../SalonWin.hpp"
 #include "Traces.hpp"
@@ -24,7 +25,7 @@ inline int cranPluie(float x){
     return int(std::min_element(std::begin(pluies),std::end(pluies),[x](float a,float b){return std::abs(x-a)<std::abs(x-b);})-std::begin(pluies));
 }
 inline const char* saisons[]={"Coupe d’Europe","Tour du Monde","Grand Championnat intégral"};
-enum class Page { Accueil,Parcours,Conditions,Garage,Options,Partage,Coupe,Piste,Pause,Resultats,Salon };
+enum class Page { Accueil,Parcours,Conditions,Garage,Options,Partage,Coupe,Piste,Pause,Resultats,Salon,MiseAJour };
 enum class CommandeSalon { Aucune, Creer, Rejoindre, Pret, Fermer };
 inline constexpr std::string_view lettresSalon="ABCDEFGHJKLMNPQRSTUVWXYZ";
 struct Ligne {
@@ -99,7 +100,7 @@ struct Navigation {
     int gomme=-1,livree=0,realisme=1,aide=1,difficulte=1,mode=0,vent=0,station=0;
     bool pleinEcran=true,boiteAuto=true,instruments=true,afficherFps=false,vertical=false;
     bool vibrations=true,piloteAuto=false,multiActif=true,championnatActif=true,routeActive=true;
-    float volume=.8f,volumeMoteurs=1,volumeEffets=1,zoneMorte=.12f,intensitePluie=1;
+    float volume=.8f,volumeMoteurs=1,volumeEffets=1,aigus=1,zoneMorte=.12f,intensitePluie=1;
     std::array<int,4> plans{0,1,1,1},gommes{-1,-1,-1,-1};
     int pneusDemandes=-2,piloteStand=0,selectionStand=0,manche=0,coupe=0;
     bool attenteClassement=false;
@@ -111,6 +112,11 @@ struct Navigation {
     bool carte=true,classement=true;
     bool demo=true;           // l'accueil laissé seul lance la démonstration
     bool demonstration=false; // en cours : la voiture 0 n'est pas au joueur
+    maj::Suivi maj;
+    std::string installee;
+    bool chercherAuLancement=true,demandeMaj=false;
+    unsigned revisionMaj=0;
+    Page retourMaj=Page::Accueil;
     Page page=Page::Accueil;
     int ligne=0,tab=0,selection=0,choixPneus=0,feux=-1,nombreCircuits=9;
     bool enPause=false;
@@ -223,6 +229,7 @@ struct Navigation {
           case Page::Conditions:
             ouvrir(mode==3?Page::Accueil:mode==1?Page::Coupe:Page::Parcours);break;
           case Page::Options:ouvrir(enPause?Page::Pause:Page::Accueil,enPause?2:0);break;
+          case Page::MiseAJour:ouvrir(retourMaj,retourMaj==Page::Options?8:0);break;
           default:ouvrir(Page::Accueil);break;
         }
     }
@@ -239,6 +246,7 @@ struct Navigation {
     void parcours(int d){circuit=cycle(circuit+d,nombreCircuits);}
     void choixCircuit(){ouvrir(mode==1?Page::Coupe:mode==3?Page::Conditions:Page::Parcours);}
     void reglages(int k){tab=cycle(k,4);sectionImage=0;ouvrir(Page::Options);}
+    void ouvrirMaj(Page depuis=Page::Accueil){retourMaj=depuis;ouvrir(Page::MiseAJour);}
     void partage(){if(multiActif){discipline(0);joueurs=std::max(2,joueurs);ouvrir(Page::Partage);}}
     // Les lignes décrivent ensemble la valeur affichée, son action et la plage de
     // saisie. Flèches, clic et glissement empruntent ainsi le même réglage.
@@ -343,6 +351,7 @@ struct Navigation {
                     entier("Anticrénelage",aa,{"Sans","MSAA 4×"},1);
                     oui("Plein écran",pleinEcran);oui("Cadence affichée",afficherFps);
                     choix("Démo sur l’accueil",demo,{"Jamais","Après 5 s"},[this](int k){demo=k!=0;});
+                    action("Mise à jour","Ouvrir",[this]{ouvrirMaj(Page::Options);});
                 }else if(sectionImage==1){
                     entier("Distance d’affichage",horizon,{"Couloir","Étendu","Complet"});
                     entier("Détail du décor",detail,{"Léger","Moyen","Fin","Maximal"});
@@ -406,6 +415,7 @@ struct Navigation {
                 oui("Instruments",instruments);oui("Carte du circuit",carte);oui("Classement",classement);oui("Fantôme du chrono",fantome);pourcent("Secousses",secousses,40);
             }else if(tab==2){
                 pourcent("Volume général",volume);pourcent("Moteurs",volumeMoteurs);pourcent("Effets",volumeEffets);
+                pourcent("Aigus",aigus);
                 entier("Radio de la Route",station,{"Éteinte","Nuit","Crête","Port"});
             }else{
                 pourcent("Zone morte du stick",zoneMorte,40,1);oui("Vibrations",vibrations);pourcent("Force des vibrations",force);
@@ -423,10 +433,16 @@ struct Navigation {
             action("Options de séance","",[this]{reglages(1);});
             action("Recommencer","",[this]{lancer();});
             action("Retour à l’accueil","",[this]{retourAccueil();});break;
+          case Page::MiseAJour:
+            action(maj.titre(),maj.bouton(enPause),[this]{demandeMaj=true;});
+            oui("Rechercher au lancement",chercherAuLancement);
+            action("Retour",retourMaj==Page::Options?"Réglages":"Accueil",[this]{retour();});
+            break;
           default:break;
         }
         return v;
     }
+    static constexpr Zone annonceMaj(){return {1134,64,354,50,0};}
     // Les lignes spéciales de la météo ont leur propre disposition sur l’écran.
     static Zone zone(Page p,int i){
         if(p==Page::Conditions){
@@ -435,7 +451,7 @@ struct Navigation {
             return z[i];
         }
         if(p==Page::Pause)return {14,236+float(i)*124,494,99,i};
-        if(p==Page::Options)return {444-i*4.f,206+i*67.f,586,49,i};
+        if(p==Page::Options||p==Page::MiseAJour)return {444-i*4.f,206+i*67.f,586,49,i};
         return {452-i*4.f,184+i*73.f,470,55,i};
     }
     void appliquer(int i,int k){
@@ -478,8 +494,11 @@ struct Navigation {
             else if(mode==1&&finChampionnat)retourAccueil();
             else lancer(mode==1);
         }else if(page==Page::Pause&&ligne==1){demanderPneus();commencer();}
-        else if(page==Page::Options){
-            auto v=lignes();if(v[ligne].liste.empty()&&!v[ligne].curseur())appliquer(ligne,0);else modifier(1);
+        else if(page==Page::Options||page==Page::MiseAJour){
+            auto v=lignes();
+            if(ligne>=0&&ligne<int(v.size())){
+                if(v[ligne].liste.empty()&&!v[ligne].curseur())appliquer(ligne,0);else modifier(1);
+            }
         }
         else if(page==Page::Pause)appliquer(ligne,0);
     }
@@ -529,6 +548,7 @@ struct Navigation {
             if(key=='J')partage();
             if(key=='D')lancer();
             if(key=='M')pluie=pluie>0?0:intensitePluie;
+            if(page==Page::Accueil&&key=='U'){ouvrirMaj(Page::Accueil);return;}
             if(page==Page::Accueil&&d&&(key==38||key==40)){
                 do{selection=cycle(selection+d,3);}while(selection==1&&!multiActif);
             }else if(d)parcours(d);
@@ -554,6 +574,10 @@ struct Navigation {
             ligne=1;if(validerClic)changerPiloteStand(int((x-547)/106));return;
         }
         if(page==Page::Accueil){
+            if(!maj.annonce().empty()&&annonceMaj().contient(x,y)){
+                survole=7;if(validerClic)ouvrirMaj(Page::Accueil);
+                return;
+            }
             for(int i=0;i<4;i++)if(onglet(i).contient(x,y)){
                 if(disponible(i)){survole=i;if(validerClic)discipline(i);}
                 return;

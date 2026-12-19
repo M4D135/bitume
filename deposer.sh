@@ -33,7 +33,7 @@ commit=$(git -C "$depot" rev-parse HEAD)
 
 python3 "$depot/construire.py"
 [ "$(git -C "$depot" rev-parse HEAD)" = "$commit" ] && propre || { echo "La page construite diffère de celle du commit : committer dist/bitume.html et SIZE.json, puis relancer." >&2; exit 1; }
-git -C "$depot" ls-files --error-unmatch deploiement/index.html deploiement/publications.sha256 dist/bitume.html >/dev/null
+git -C "$depot" ls-files --error-unmatch deploiement/index.html deploiement/publications.sha256 deploiement/versions.txt dist/bitume.html >/dev/null
 
 paquet=$(mktemp -d)
 temp_distante=
@@ -62,16 +62,48 @@ if not noms:
 MANIFESTE
 
 cp "$depot/deploiement/index.html" "$paquet/index.html"
+cp "$depot/deploiement/versions.txt" "$paquet/versions.txt"
 cp "$depot/dist/bitume.html" "$paquet/bitume.html"
+python3 - "$paquet/versions.txt" "$paquet/NATIFS" "${BITUME_PUBLICATIONS:-}" <<'VERSIONS'
+import pathlib, re, sys
+publies = {}
+for ligne in pathlib.Path(sys.argv[2]).read_text("ascii").splitlines():
+    empreinte, nom = ligne.split("  ", 1)
+    publies[nom] = empreinte
+brut = pathlib.Path(sys.argv[1]).read_bytes()
+if b"\r" in brut or b"\0" in brut:
+    sys.exit("versions.txt contient des caractères interdits")
+lignes = brut.decode("utf-8").splitlines()
+if not lignes or lignes[0] != "BITUME versions 1":
+    sys.exit("versions.txt : en-tête invalide")
+dossier_pub = pathlib.Path(sys.argv[3]) if sys.argv[3] else None
+plateformes = set()
+for i, l in enumerate(lignes[1:], 2):
+    if not l or l.startswith("#") or l.startswith("- "):
+        continue
+    m = re.fullmatch(r"([a-z][a-z0-9-]*) ([0-9]+\.[0-9]+\.[0-9]+) ([1-9][0-9]*) ([A-Za-z0-9][A-Za-z0-9._-]*\.zip) ([1-9][0-9]*) ([0-9a-f]{64})", l)
+    if not m or m[1] in plateformes:
+        sys.exit(f"versions.txt, ligne {i} invalide ou dupliquée")
+    plateformes.add(m[1])
+    nom, octets, empreinte = m[4], int(m[5]), m[6]
+    if publies.get(nom) != empreinte:
+        sys.exit(f"versions.txt : {nom} absent de publications.sha256 ou empreinte différente")
+    if dossier_pub:
+        local = dossier_pub / nom
+        if local.is_file() and local.stat().st_size != octets:
+            sys.exit(f"versions.txt : taille locale de {nom} ({local.stat().st_size}) différente de {octets}")
+if not plateformes:
+    sys.exit("versions.txt ne cite aucune archive")
+VERSIONS
 for page in index.html bitume.html; do
   node "$depot/deploiement/precompresser.mjs" "$paquet/$page"
 done
-(cd "$paquet" && shasum -a 256 {index,bitume}.html{,.br,.gz} NATIFS > SHA256SUMS)
+(cd "$paquet" && shasum -a 256 {index,bitume}.html{,.br,.gz} versions.txt NATIFS > SHA256SUMS)
 [ "$(git -C "$depot" rev-parse HEAD)" = "$commit" ] && propre || { echo "Le dépôt a changé pendant la préparation." >&2; exit 1; }
 
 temp_distante=$(ssh -o BatchMode=yes "$hote" "mkdir -p '$racine/releases' && mktemp -d '$racine/releases/.tmp-$commit.XXXXXXXX'")
 [[ "$temp_distante" =~ $motif_temp ]]
-scp -q -o BatchMode=yes "$paquet"/{index,bitume}.html{,.br,.gz} "$paquet"/{NATIFS,SHA256SUMS} "$hote:$temp_distante/"
+scp -q -o BatchMode=yes "$paquet"/{index,bitume}.html{,.br,.gz} "$paquet"/{versions.txt,NATIFS,SHA256SUMS} "$hote:$temp_distante/"
 
 # Le cache est adressé par contenu. Un changement du seul accueil ne
 # transfère donc jamais les archives, même avec BITUME_PUBLICATIONS défini.
@@ -132,13 +164,19 @@ while read -r hash nom; do
 done < "$tmp/NATIFS"
 # Contrôler aussi les fichiers du cache réutilisés et les copies inter-volumes.
 (cd "$tmp/versions" && sha256sum -c --quiet ../NATIFS)
+# Contrôler sur le serveur la taille de chaque archive citée avant la bascule.
+while IFS=' ' read -r plat ver build nom octets hash reste || [ -n "${plat:-}" ]; do
+  case "$plat" in ''|'#'*|'-'|'BITUME') continue ;; esac
+  [ -z "${reste:-}" ] && [ -f "$tmp/versions/$nom" ] || { echo "Archive citée par versions.txt absente : $nom." >&2; exit 1; }
+  [ "$(stat -c %s "$tmp/versions/$nom")" = "$octets" ] || { echo "Taille serveur incorrecte pour $nom." >&2; exit 1; }
+done < "$tmp/versions.txt"
 if [ -d "$version" ]; then
   # Un autre dépôt du même commit ne doit pas retoucher une version en ligne.
-  for fichier in {index,bitume}.html{,.br,.gz}; do cmp "$tmp/$fichier" "$version/$fichier"; done
+  for fichier in {index,bitume}.html{,.br,.gz} versions.txt; do cmp "$tmp/$fichier" "$version/$fichier"; done
   (cd "$version/versions" && sha256sum -c --quiet "$tmp/NATIFS")
 else
   # Ne jamais appliquer chmod -R aux liens durs du cache.
-  chmod 644 "$tmp"/{index,bitume}.html{,.br,.gz}
+  chmod 644 "$tmp"/{index,bitume}.html{,.br,.gz} "$tmp/versions.txt"
   chmod 755 "$tmp"
 fi
 while read -r hash nom; do
@@ -209,6 +247,15 @@ for page in index.html bitume.html; do
   done
   echo "EN LIGNE  $cible  commit ${commit:0:7}"
 done
+
+attendue=$(shasum -a 256 "$paquet/versions.txt" | cut -d' ' -f1)
+for essai in $(seq 1 30); do
+  servie=$(curl -fsS --max-time 30 -H "Accept-Encoding: identity" "${url}versions.txt" 2>/dev/null | shasum -a 256 | cut -d' ' -f1 || true)
+  [ "$servie" = "$attendue" ] && break
+  sleep 2
+done
+[ "$servie" = "$attendue" ] || { echo "Réponse publique ${url}versions.txt différente du fichier déposé." >&2; exit 1; }
+echo "EN LIGNE  ${url}versions.txt  commit ${commit:0:7}"
 
 # Le SHA-256 est déjà contrôlé sur les octets livrés. Vérifier les URL
 # publiques sans télécharger à nouveau les deux jeux complets.

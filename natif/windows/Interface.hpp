@@ -86,15 +86,15 @@ private:
     ui::Ecarts ecarts;
     ui::ComPtr<ID2D1Bitmap> cache;
     ID2D1RenderTarget* derniereCible=nullptr; // Identité uniquement, aucune référence sur le swapchain.
-    using Cle=std::array<int,28>;
+    using Cle=std::array<int,29>;
     Cle dernierEtat{};
     Cle etat(int w,int h){
         Cle cle={w,h,int(page),circuit,joueurs,mode,ligne,tab,selection,choixPneus,championnatActif,multiActif,routeActive,
                 page==ui::Page::Parcours?-1:survole,manche,coupe};
-        cle[25]=selectionStand;cle[26]=saisonEnCours;cle[27]=sectionImage;
+        cle[25]=selectionStand;cle[26]=saisonEnCours;cle[27]=sectionImage;cle[28]=int(revisionMaj);
         if(page!=ui::Page::Accueil&&page!=ui::Page::Parcours){
             auto v=lignes();
-            for(size_t i=0;i<v.size()&&16+i<cle.size();i++)cle[16+i]=v[i].index;
+            for(size_t i=0;i<v.size()&&16+i<25;i++)cle[16+i]=v[i].index;
         }
         return cle;
     }
@@ -106,6 +106,7 @@ private:
             case ui::Page::Conditions:ui::conditions(p,*this);break;
             case ui::Page::Partage:case ui::Page::Garage:case ui::Page::Coupe:ui::preparation(p,*this,pistes);break;
             case ui::Page::Options:ui::reglages(p,*this);break;
+            case ui::Page::MiseAJour:ui::miseAJour(p,*this);break;
             case ui::Page::Pause:ui::pause(p,*this,atelier);break;
             default:break;
         }

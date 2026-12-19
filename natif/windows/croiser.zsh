@@ -67,7 +67,7 @@ fi
 
 compilation=(-std=c++20 -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -DUNICODE -D_UNICODE -DNOMINMAX
          -I. -I../macos "-I$dossier" "-I$sdk/build/native/include" -O2 -municode -static)
-bibliotheques=(-ld3d11 -ldxgi -ld2d1 -ldwrite -lwindowscodecs -lole32 -lwinmm -lxinput1_4 -lshell32 -lgdi32 -ldwmapi -luuid)
+bibliotheques=(-ld3d11 -ldxgi -ld2d1 -ldwrite -lwindowscodecs -lole32 -lwinmm -lxinput1_4 -lshell32 -lgdi32 -ldwmapi -luuid -lwinhttp)
 
 cd "$ici"
 node partage.cjs "$dossier"
@@ -104,21 +104,29 @@ if (( tests )); then
   node tests/physique-salon.cjs "$jeu/Ressources"
   node tests/physique-relais.cjs "$jeu/Ressources"
   # Mêmes programmes hors ligne sous macOS et Windows : ils tournent ici.
-  hote=(-std=c++20 -O2 -Wall -Wextra -Werror -I. -I../macos)
+  hote=(-std=c++20 -O2 -Wall -Wextra -Werror -I. -I../macos -I../macos/tests)
   xcrun clang++ $hote tests/maillage.cpp -o "$dossier/maillage"
   "$dossier/maillage" "$jeu/Ressources/voiture.modele" "$jeu/Ressources/compacte.modele" "$jeu/Ressources/break.modele"
   xcrun clang++ $hote tests/cadencement.cpp -o "$dossier/cadencement"
   "$dossier/cadencement"
   xcrun clang++ $hote tests/hauteur.cpp -framework AudioToolbox -o "$dossier/hauteur"
   "$dossier/hauteur"
+  for nom in archive remplacement; do
+    xcrun clang++ $hote tests/$nom.cpp -o "$dossier/$nom"
+    (cd "$dossier" && "./$nom")
+  done
+  xcrun clang++ $hote ../macos/tests/miseajour.cpp -o "$dossier/miseajour"
+  "$dossier/miseajour"
   # Essais à lancer sous Windows. Seuls physique et boucle ont un wmain.
   console=(${compilation:#-municode})
   "$cxx" $compilation tests/physique.cpp -o "$dossier/test-physique.exe" -lole32 -lshell32 -luuid
   "$cxx" $compilation tests/boucle.cpp -o "$dossier/test-boucle.exe" -lole32 -lwinmm -luuid
   "$cxx" $console tests/moteur.cpp -o "$dossier/test-moteur.exe" -lole32 -lshell32 -luuid -lwinmm
-  for nom in interface physique-chrono hauteur typographie maillage cadencement; do
+  for nom in interface physique-chrono hauteur typographie maillage cadencement archive remplacement; do
     "$cxx" $console tests/$nom.cpp -o "$dossier/test-$nom.exe" -ld2d1 -ldwrite -lole32 -lwinmm -luuid
   done
+  "$cxx" $console ../macos/tests/miseajour.cpp -o "$dossier/test-miseajour.exe" -lole32 -luuid
+  "$cxx" $console -I../macos/tests tests/miseajour-win.cpp -o "$dossier/test-miseajour-win.exe" -lwinhttp -lws2_32 -lole32
   for nom in son radio timbre rendu-son; do
     "$cxx" $console -include SonWin.hpp ../macos/tests/$nom.cpp -o "$dossier/test-$nom.exe" -lwinmm -lole32 -luuid
   done

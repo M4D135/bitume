@@ -10,7 +10,7 @@ for nom in championnat route physique physique-salon physique-relais tour realis
     if [[ "$nom" == "realisateur" ]];then
         frameworks=(-framework Metal)
     elif [[ "$nom" == "seance" || "$nom" == "graphismes" || "$nom" == "demo" ]];then
-        frameworks=(-framework Metal -framework MetalKit -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework GameController -framework CoreHaptics -framework AVFoundation -framework AudioToolbox -framework ImageIO)
+        frameworks=(-framework Metal -framework MetalKit -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework GameController -framework CoreHaptics -framework AVFoundation -framework AudioToolbox -framework ImageIO -framework Security)
     fi
     xcrun --sdk macosx clang++ "${flags[@]}" "tests/$nom.mm" "${frameworks[@]}" -o "$build/test-$nom"
     codesign --force --sign - --timestamp=none --entitlements physique/jit.plist "$build/test-$nom"

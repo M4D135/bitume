@@ -131,6 +131,33 @@ inline void reglages(Peintre& p,Navigation& n){
     }
     bas(p,"Tab   Onglet         ↑  ↓   Réglage         ←  →   Valeur");
 }
+inline void miseAJour(Peintre& p,Navigation& n){
+    signature(p,"MISE À JOUR");
+    auto v=n.lignes();
+    panneau(p,168,1098,68*float(v.size())+66);
+    for(int i=0;i<int(v.size());i++){
+        auto z=n.zone(n.page,i);float y=z.y+z.h*.5f;
+        if(i)p.trait(97-4*i,y-34,z.x+z.l,y-34,1,0xe8c5a5,.25f);
+        p.trait(103-4*i,y+19,117-4*i,y-19,2,ocre,n.ligne==i?1:.4f);
+        if(n.ligne==i)p.chevron(69-4*i,y,1,.69f);
+        p.label(v[i].nom,131-4*i,y+9,24,n.ligne==i?ocre:creme,true,286);
+        choix(p,z,v[i],i==n.ligne);
+    }
+    std::vector<std::string> notes;
+    if(!n.maj.notes.empty()){
+        notes.push_back("Nouveautés de la version "+n.maj.version.texte());
+        for(size_t i=0;i<n.maj.notes.size()&&i<8;++i)notes.push_back("•   "+n.maj.notes[i]);
+    }
+    notes.push_back("Version installée    "+n.installee);
+    const float yPanneau=448;
+    panneau(p,yPanneau,1068,48+32*float(notes.size()));
+    for(size_t i=0;i<notes.size();++i){
+        const bool entete=!n.maj.notes.empty()&&i==0;
+        p.label(notes[i],104-3*float(i),yPanneau+44+32*float(i),entete?24.f:20.f,entete?creme:sable,entete,900);
+    }
+    bas(p);
+    p.label(n.maj.conseil(),331,925,18,sable,false,1120);
+}
 inline void preparation(Peintre& p,Navigation& n,const std::vector<Circuit>& pistes){
     bool garage=n.page==Page::Garage,partage=n.page==Page::Partage;
     if(garage){

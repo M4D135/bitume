@@ -22,7 +22,7 @@ cat Piste.metal Composition.metal > "$bundle/Resources/Piste.metal"
 cp Info.plist "$bundle/"
 xcrun --sdk macosx clang++ -arch arm64 -std=c++20 -mmacosx-version-min=15.0 \
   -fobjc-arc -Wall -Wextra -Werror -O3 BITUME.mm -framework Metal -framework MetalKit \
-  -framework Foundation -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText \
+  -framework Foundation -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework Security \
   -framework GameController -framework CoreHaptics -framework AVFoundation -framework AudioToolbox -framework ImageIO -framework JavaScriptCore -o "$bundle/MacOS/BITUME"
 mkdir -p "$build/BITUME.iconset"
 xcrun --sdk macosx clang++ -arch arm64 -std=c++20 -mmacosx-version-min=15.0 \

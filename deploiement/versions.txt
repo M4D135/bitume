@@ -1,0 +1,9 @@
+BITUME versions 1
+macos 0.2.15 18 BITUME-macOS-Metal-0.2.15-18.zip 36128313 a7e66ab8fd1b97c3510ff2149b6cd5063279659277bcebcd1f85cfb9f07f1472
+windows 0.2.15 12 BITUME-Windows-x64-0.2.15-12.zip 34285343 239567fd063b1b7da8f5e529c5bab4e821da7d4393c1b1e5fc75aea70885ae71
+windows-autonome 0.2.15 12 BITUME-Windows-x64-0.2.15-12-autonome.zip 68740194 0f24e0ee9fde4c4469754c1bc826d10171b5bd985575e9e0e17d2710425d2f0f
+- Mise à jour depuis le jeu : touche U sur l’accueil
+- Windows : sons moins aigus, plus proches de la version Mac
+- Réglage « Aigus » dans l’onglet Son
+- Gouttes de pluie transparentes sur l’écran
+- Geste de la main plus naturel au changement de rapport

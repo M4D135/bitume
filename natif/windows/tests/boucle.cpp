@@ -478,6 +478,7 @@ int wmain(int argc,wchar_t** argv){
                     apres.mode,apres.priorite,apres.hzMixeur,hz,boucle.canaux);
         std::printf("Volume général %.3f. Flux ouverts %llu, perdus %llu.\n",volume,
                     static_cast<unsigned long long>(apres.ouvertures),static_cast<unsigned long long>(apres.pertes));
+        std::printf("Équilibre de sortie : %s.\n",apres.portable?"haut-parleurs de portable":"neutre");
         // Retard entre le jeu et la sortie : l'avance tenue dans le tampon.
         std::printf("Tampon de la sortie %u trames (%.1f ms), avance tenue %u trames (%.1f ms).\n",
                     apres.tampon,apres.tampon/48.,apres.avance,apres.avance/48.);

@@ -50,6 +50,10 @@ L’écran reste allumé pendant la course, même à la manette. Cette demande e
 
 L’accueil laissé seul cinq secondes lance une course à douze voitures, puis une autre. La Route sans fin fait exception : une seule voiture dans la circulation, pendant trois minutes au plus. La démonstration emploie le moteur de simulation du jeu avec sa propre course, sans toucher aux records, à la coupe ni à la sélection du joueur. [Realisateur.hpp](../macos/Realisateur.hpp), partagé avec macOS, choisit la voiture filmée et la caméra : duels, freinages, dépassements, drapeau, postes de bord de piste vérifiés contre le terrain et les arbres. [Demo.hpp](Demo.hpp) raccorde ce réalisateur à la boucle, au son et à l’habillage de Windows.
 
+## Mise à jour
+
+À partir de la 0.2.15, le jeu lit `https://bitume.estrasse.fr/versions.txt` au lancement si **Rechercher au lancement** est actif, puis télécharge le paquet choisi par le joueur. La confiance repose sur HTTPS et sur l’empreinte SHA-256 de `versions.txt` ; aucune donnée du joueur n’est envoyée. Le paquet autonome suit la ligne `windows-autonome`, l’autre la ligne `windows`. Le format est décrit dans [MiseAJour.hpp](../macos/MiseAJour.hpp), commun à macOS et Windows, qui gère aussi la liste, le choix et les états. [Archive.hpp](Archive.hpp) lit le ZIP. [Remplacement.hpp](Remplacement.hpp) échange les fichiers en tenant un journal, qui permet de tout remettre après une coupure. [MiseAJourWin.hpp](MiseAJourWin.hpp) télécharge et pose deux verrous dans `<jeu>\.maj`. La nouvelle version démarre avec `--maj-prete` et prévient l’ancienne à sa première image. Si elle s’arrête ou reste muette 90 s, l’ancienne remet ses fichiers et l’annonce. `BITUME_VERSIONS=<adresse>` désigne un autre site, pour les essais.
+
 ## Contrôler une distribution
 
 Exécuter depuis un répertoire de travail accessible en écriture. Les fichiers de contrôle y sont créés. Les options de test ne modifient pas les préférences du joueur.

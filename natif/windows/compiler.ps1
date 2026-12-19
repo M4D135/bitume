@@ -152,7 +152,7 @@ try {
 
     Invoke-ProgrammeBitume $Compilateur ($Options + @('-mwindows', 'BITUME.cpp', '-o', $Binaire,
         '-ld3d11', '-ldxgi', '-ld2d1', '-ldwrite', '-lwindowscodecs', '-lole32',
-        '-lwinmm', '-lxinput1_4', '-lshell32', '-lgdi32', '-ldwmapi', '-luuid'))
+        '-lwinmm', '-lxinput1_4', '-lshell32', '-lgdi32', '-ldwmapi', '-luuid', '-lwinhttp'))
     if ($Tests) {
         Invoke-ProgrammeBitume $Node @('tests/physique.cjs', $Ressources)
         Invoke-ProgrammeBitume $Node @('tests/physique-salon.cjs', $Ressources)
@@ -165,10 +165,12 @@ try {
         $Console = @($Options | Where-Object { $_ -ne '-municode' -and $_ -ne '-O2' }) + @('-O3')
         $Systeme = @('-ld2d1', '-ldwrite', '-lwinmm', '-lole32', '-luuid')
         foreach ($Nom in @('interface', 'physique-chrono', 'typographie', 'cadencement', 'hauteur',
-                           'maillage', 'son', 'radio', 'timbre')) {
+                           'maillage', 'archive', 'remplacement', 'miseajour', 'son', 'radio', 'timbre')) {
             $Essai = Join-Path $Dossier "test-$Nom.exe"
             if ($Nom -in @('son', 'radio', 'timbre')) {
                 $Cas = @('-include', 'SonWin.hpp', "../macos/tests/$Nom.cpp")
+            } elseif ($Nom -eq 'miseajour') {
+                $Cas = @('../macos/tests/miseajour.cpp')
             } else {
                 $Cas = @("tests/$Nom.cpp")
             }
@@ -179,6 +181,10 @@ try {
             Invoke-ProgrammeBitume $Compilateur ($Console + $Cas + @('-o', $Essai) + $Systeme)
             Invoke-ProgrammeBitume $Essai $Entrees
         }
+        $Essai = Join-Path $Dossier 'test-miseajour-win.exe'
+        Invoke-ProgrammeBitume $Compilateur ($Console + @('-I../macos/tests', 'tests/miseajour-win.cpp', '-o', $Essai,
+            '-lwinhttp', '-lws2_32', '-lole32'))
+        Invoke-ProgrammeBitume $Essai @()
         # A lancer a la main : test-boucle.exe ecoute la sortie sonore du PC,
         # test-moteur.exe compare les deux hotes de la simulation.
         Invoke-ProgrammeBitume $Compilateur ($Options + @('tests/boucle.cpp', '-o',

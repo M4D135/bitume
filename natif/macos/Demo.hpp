@@ -21,6 +21,8 @@
     // Un geste relance l'attente. Pendant la démonstration, il ramène à
     // l'accueil et ne commande rien d'autre.
     bool geste(double maintenant=heure()){
+        // Le jeu passe la main à sa nouvelle version, déjà posée à sa place.
+        if(optionsMenu.maj.etape==maj::Etape::Relance)return true;
         attenteDemo.geste(maintenant);
         if(!demonstration&&!chargementDemo)return false;
         quitterDemo();

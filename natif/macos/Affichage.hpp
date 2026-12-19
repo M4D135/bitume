@@ -124,6 +124,26 @@
         return compteurCadence=p.sortie(.5f*(w-p.w),15*e,w,h);
     }
 #include "Demo.hpp"
+    // Mise à jour à proposer ou en cours, en haut à droite de l'accueil.
+    Cartouche rappelMaj;
+    bool surMaj(float x,float y,float W,float H)const{
+        const float e=std::min(W/1512.f,H/950.f);
+        return phase==Phase::Choix&&page==Accueil&&!demonstration&&!reprise.active&&!optionsMenu.maj.annonce().empty()&&
+            x>=W-378*e&&x<=W-24*e&&y>=24*e&&y<=74*e;
+    }
+    void annoncerMaj(std::vector<Carte>& cartes,float W,float H,float e){
+        const auto annonce=optionsMenu.maj.annonce();
+        if(annonce.empty())return;
+        cartes.push_back(cartouche(rappelMaj,annonce,W,H,[&]{
+            Peintre p(rendu.gpu,e,354,50);
+            p.cadre(CGRectMake(0,0,354,50),12,0x100c09,.8f);
+            p.cadre(CGRectMake(0,10,4,30),2,ocre);
+            p.label(annonce,22,32,20,creme,true,false,262);
+            p.cadre(CGRectMake(305,11,32,28),6,ocre);
+            p.label("U",314,32,20,0x100c09,true);
+            return p.sortie(W-p.w-24*e,24*e,W,H);
+        }));
+    }
     void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
         int camera=j?plans[j]:plan;
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
@@ -193,7 +213,7 @@
                 appliquerHUD(cartes,camera,W,H,e,etat,j);
             }
         }
-        if(phase==Phase::Choix&&page==Accueil&&!demonstration)annoncerDemo(cartes,W,H,e);
+        if(phase==Phase::Choix&&page==Accueil&&!demonstration){annoncerMaj(cartes,W,H,e);annoncerDemo(cartes,W,H,e);}
         if((demonstration?!routeDemo():!sansFin&&phase==Phase::Piste)&&physique.feuxAllumes>=0){
             Peintre p(rendu.gpu,e,310,68);p.cadre(CGRectMake(0,0,310,68),14,fond,.9f);
             for(int i=0;i<5;i++){

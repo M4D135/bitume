@@ -1,6 +1,6 @@
-# BITUME sur macOS 0.2.14
+# BITUME sur macOS 0.2.15
 
-L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne sauf pour le salon de jeu en ligne, activé par le joueur.
+L’application exige un Mac Apple Silicon, macOS 15 ou ultérieur et Metal avec MSAA 4×. AppKit héberge la fenêtre, MetalKit rend chaque vue et AudioToolbox synthétise le son. Les courses reprennent les modules JavaScript de BITUME et le moteur PhysX p65 en WebAssembly via JavaScriptCore, sans navigateur. L’application fonctionne hors ligne, sauf pour le salon de jeu en ligne, activé par le joueur, et la recherche de mises à jour, qui peut être coupée.
 
 ## Construire et lancer
 
@@ -12,7 +12,7 @@ zsh natif/macos/compiler.zsh "$BUILD"
 open "$BUILD/BITUME.app"
 ```
 
-Pour passer à la 0.2.14, exécuter une fois la commande complète ci-dessus. Les quinze lentilles du feu stop font partie du nouveau `voiture.bin`. À chaque pas de 1/120 s, `physique-p65.js` transmet le freinage de chacune des douze monoplaces. La commande de frein doit dépasser 1 %. En marche arrière sans boîte en H, la pédale qui ralentit la voiture est celle des gaz.
+Pour passer à la 0.2.15, exécuter une fois la commande complète ci-dessus : `cockpit.bin` distingue désormais l’index des autres doigts de la main droite, pour le geste de la boîte. Depuis la 0.2.14, les quinze lentilles du feu stop font partie de `voiture.bin`. À chaque pas de 1/120 s, `physique-p65.js` transmet le freinage de chacune des douze monoplaces. La commande de frein doit dépasser 1 %. En marche arrière sans boîte en H, la pédale qui ralentit la voiture est celle des gaz.
 
 Pour revoir les branches et les ombres sous le même angle, lancer un chrono sec sur le premier circuit en automne. Les poses à 13 et 19 secondes montrent les arbres à droite de la piste. La lumière se diffuse dans le feuillage lorsque les rayons longent la couronne. Les ombres projetées sur la piste gardent leur contraste.
 
@@ -22,7 +22,7 @@ Pour voir et entendre les détonations, démarrer un chrono, sélectionner la ca
 
 [Les impulsions](physique/pots.js) suivent le pas de simulation de 120 Hz. Le passage de rapport et les ratés du rupteur coupent le V12 du joueur pendant 40 ms. Le [mélangeur](Claquements.hpp) prépare treize timbres au démarrage et diffuse jusqu’à six voix en stéréo, avec atténuation selon la distance. Si plusieurs événements de la même voiture se produisent entre deux lectures audio, seul le dernier est transmis. Metal regroupe les sorties actives en un dessin par vue. La longueur des jets suit la vitesse et le mouvement de la fumée est approximé.
 
-À chaque rapport, la main droite lâche la jante vers le levier, sous le cadre, puis la reprend. Le geste dure 0,36 s et suit la même trajectoire que sur le Web, à tout braquage. Il avance avec la simulation. Il se fige donc en pause et se rejoue à l’identique dans la relecture. Les groupes 5,5 et 5,625 de `cockpit.bin` séparent la main droite et ses doigts du reste du volant.
+À chaque rapport, la main droite lâche la jante vers le levier, sous le cadre, puis la reprend. Le geste dure 0,36 s. La main glisse vers le dehors de la jante, descend entre elle et le flanc de la cuve, et le poignet suit l’avant-bras. La prise se desserre et le pouce se lève ; l’index garde sa forme. Il avance avec la simulation. Il se fige donc en pause et se rejoue à l’identique dans la relecture. Les groupes 5,5, 5,625 et 5,6875 de `cockpit.bin` séparent la main droite, ses doigts et son index du reste du volant.
 
 Depuis la 0.2.10, l’export reconstruit les gants et les deux maillages de la monoplace. [Prise.cjs](Prise.cjs) ajuste la courbe des doigts, les coutures et les jointures avant le regroupement des matériaux. L’ombre de contact est calculée à l’export, puisque les gants et la jante tournent ensemble. Le [contrôle de la prise](tests/prise.cjs) vérifie que les doigts contournent le boudin, les doigts voisins et les branches du volant.
 
@@ -87,7 +87,7 @@ Dans **Réglages**, Tab change d’onglet. A et E ou Fn + ↑ et ↓ changent de
 - **Bâti de Marseille** : les emprises BD TOPO ont leur propre archive `marseille.bati` (murs à coordonnées de façade, toits à croupes, à deux pans ou plats à acrotère épais, saillies du premier rang, repères lointains, arbres), décrite dans [DECOR.md](DECOR.md). Trois anneaux : volumes jusqu’à 1 500 m en détail maximal, saillies jusqu’à 220 m dans la vue du pilote, repères jusqu’à l’horizon. Le fragment `facade` dessine le reste par calcul, filtré sur l’empreinte du pixel : baies et embrasures, volets, balcons, devantures et enseignes sans marque, modénature, tuiles, salissures, vitres éclairées la nuit. Aucune image importée.
 - **Finesse, textures et matières** ajustent les cibles de rendu, le filtrage de 1× à 16×, le budget et la résolution du grain entre 64 et 8 192 pixels. Max et les autres profils ont deux catalogues mémorisés. Les 47 entrées héritent de sept familles. Chacune peut fixer une période de motif et deux biais de mip selon la distance. La résolution par matière plafonne les niveaux utilisables dans une source commune. Le budget porte sur cette source et les atlas de feuillage, hors géométrie et cibles de rendu. Le mode libre reste soumis aux capacités de Metal et à la mémoire physique.
 - **Pilotage et instruments** séparent réalisme, boîte et aide au volant. Le champ du cockpit, mesuré en largeur, va de 45° à 105° avec 58° par défaut. Celui du jeu Web se mesure en hauteur. Les vues des quatre pilotes, les secousses, les gouttes, les annonces des virages et la position de la carte se règlent indépendamment. Le menu **Multijoueur** permet le partage côte à côte ou haut et bas à deux.
-- **Son et commandes** règlent le volume général, les moteurs, les effets, la musique d’accueil, la radio de la Route, la zone morte et les vibrations des manettes compatibles. La touche F8 parcourt les trois stations et le silence. La synthèse reprend les notes et les rythmes de `src/son.js`. Les timbres, le bruit et le limiteur sont propres à la version native. `--muet` désactive la sortie audio.
+- **Son et commandes** règlent le volume général, les moteurs, les effets, les aigus, la musique d’accueil, la radio de la Route, la zone morte et les vibrations des manettes compatibles. La touche F8 parcourt les trois stations et le silence. La synthèse reprend les notes et les rythmes de `src/son.js`. Les timbres, le bruit et le limiteur sont propres à la version native. `--muet` désactive la sortie audio.
 
 ### Démonstration de l’accueil
 
@@ -104,6 +104,12 @@ Sur la route mouillée, l’image réfléchie s’étale vers la caméra selon l
 Le TAA, en option, décale la projection sur huit images, reprojette le décor à partir de la profondeur et limite le mélange aux couleurs du voisinage. Les instruments sont composés après le traitement. Les glaces et l’historique temporel appartiennent à chaque pilote. Le mode Auto de cadence observe les présentations, peut passer de 120 à 60 puis 30 Hz et tente de remonter après vingt secondes régulières. La cadence fixe de 60 Hz reste la valeur initiale. Un objectif de cadence ne garantit pas la présentation de chaque image.
 
 Les commandes de mesure ignorent les préférences personnelles. `--profil 0..4` sélectionne le profil dans l’ordre du menu, `--definition 0..4` le profil, 720p, 1080p, 1440p ou la définition de la cible. `--aa 0..3` sélectionne le profil, sans anticrénelage, MSAA 4× ou TAA. `--reflets 0..2` choisit sans reflet, planaire ou hybride. `--optimisations 0..3` active les deux optimisations, les rayons seuls, le biais périphérique seul ou aucune. `--hz` accepte 30, 60 ou 120.
+
+## Mise à jour
+
+À partir de la 0.2.15, le jeu cherche une nouvelle version au lancement, si **Rechercher au lancement** est actif, et l’annonce sur l’accueil. La touche **U** sur l’accueil ou **Réglages › Mise à jour** ouvre la page : **Télécharger** prépare la nouvelle version pendant la partie, puis **Relancer le jeu** l’installe. Aucune donnée du joueur n’est envoyée.
+
+Le jeu lit `https://bitume.estrasse.fr/versions.txt`, puis le paquet choisi. La confiance repose sur HTTPS et sur l’empreinte SHA-256 de `versions.txt`. [MiseAJour.hpp](MiseAJour.hpp), commun à macOS et Windows, décrit le format et gère la liste, le choix, le téléchargement et les états. [MiseAJourMac.hpp](MiseAJourMac.hpp) vérifie la version et la signature de l’application reçue, puis l’échange d’un seul geste avec celle en place (`renamex_np`, `RENAME_SWAP`). La nouvelle version démarre avec `--maj-prete` et prévient l’ancienne à sa première image. Jusque-là, quitter l’ancienne attend sa réponse. Si la nouvelle s’arrête ou reste muette 90 s, l’ancienne se remet en place et l’annonce. `BITUME_VERSIONS=<adresse>` désigne un autre site, pour les essais ; `tests/miseajour.cpp` et `tests/miseajour-mac.mm` passent dans `verifier.sh`, et `tests/manifeste.cpp` relit un `versions.txt` avant publication.
 
 ## Vérifier
 

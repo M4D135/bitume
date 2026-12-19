@@ -2,7 +2,7 @@
 
 Sur l’accueil, choisissez **Solo**, sélectionnez une discipline avec **Tab**, puis validez avec **Entrée**. Pour partir sans passer par les menus, appuyez sur **D**. Si la voiture se conduit toute seule, **F9** redonne la main.
 
-BITUME demande Windows 10 ou 11 en 64 bits, DirectX 11 et le composant **WebView2** de Microsoft. Windows 11 le contient, et la plupart des PC sous Windows 10 l’ont déjà. La version autonome du jeu s’en passe. Pour mettre à jour, extrayez l’archive dans un dossier neuf. Vos réglages et vos records sont conservés.
+BITUME demande Windows 10 ou 11 en 64 bits, DirectX 11 et le composant **WebView2** de Microsoft. Windows 11 le contient, et la plupart des PC sous Windows 10 l’ont déjà. La version autonome du jeu s’en passe. Le jeu se met à jour depuis son menu ; vos réglages et vos records sont conservés.
 
 ## Naviguer
 
@@ -78,7 +78,13 @@ Pendant la course en ligne, la pause, le redémarrage, la météo locale et le p
 
 Dans **Réglages → Image**, changez de section sur la première ligne. **Écran** regroupe la définition, la cadence et l’anticrénelage. **Décor** règle notamment la distance d’affichage, la végétation et la faune. **Effets** regroupe les ombres, les reflets, la pluie et les rétroviseurs. **Textures** règle la source et les distances de transition. Dans **Matière**, sélectionnez une famille puis une surface pour personnaliser son grain et sa netteté. Choisissez **Hériter** pour reprendre les réglages de la famille.
 
-**F** ou **F11** bascule le plein écran. **F12** affiche ou masque le compteur de cadence. Les onglets **Son** et **Commandes** permettent d’ajuster les volumes, la sensibilité, la zone morte et les vibrations. Les préférences sont enregistrées dans `%LOCALAPPDATA%\BITUME\Preferences.ini`.
+**F** ou **F11** bascule le plein écran. **F12** affiche ou masque le compteur de cadence. Les onglets **Son** et **Commandes** permettent d’ajuster les volumes, la sensibilité, la zone morte et les vibrations. Dans **Son**, **Aigus** à 100 % laisse le son tel quel ; plus bas, les sons perçants s’adoucissent. Sur les haut-parleurs intégrés d’un portable, le jeu les adoucit déjà de lui-même. Les préférences sont enregistrées dans `%LOCALAPPDATA%\BITUME\Preferences.ini`.
+
+## Mettre à jour
+
+À partir de la 0.2.15, le jeu cherche une nouvelle version sur bitume.estrasse.fr à chaque lancement et l’annonce sur l’accueil. **U** sur l’accueil, ou **Réglages → Image → Écran → Mise à jour**, ouvre la page de mise à jour. **Télécharger** prépare la nouvelle version pendant que vous jouez, puis **Relancer le jeu** l’installe et la démarre. Le jeu vérifie l’empreinte du paquet avant de remplacer ses fichiers. Si la nouvelle version ne s’ouvre pas dans les 90 secondes, l’ancienne revient d’elle-même, sans aucun fichier changé. Aucune donnée vous concernant n’est envoyée. Pour ne plus chercher au lancement, mettez **Rechercher au lancement** sur **Non**.
+
+Depuis la 0.2.14 ou une version plus ancienne, extrayez une dernière fois l’archive de la 0.2.15 dans un dossier neuf.
 
 ## Données du circuit de Marseille
 

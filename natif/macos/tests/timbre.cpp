@@ -171,6 +171,45 @@ void filtres(){
     }
     std::puts("Cinq types de filtres Web et voix de rival conformes au graphe, Doppler compris.");
 }
+// Niveau d'une raie pure après la sortie, en décibels.
+double sortie(double hz,float aigus,bool portable){
+    Equilibre e;
+    Mix x(2*frequence);
+    for(unsigned i=0;i<frequence;++i)x[2*i]=x[2*i+1]=.1f*float(std::sin(2*pi*hz*i/frequence));
+    for(unsigned i=0;i<frequence;i+=taille)e.appliquer(x.data()+2*i,std::min(taille,frequence-i),aigus,portable);
+    double a=0,b=0;
+    for(unsigned i=frequence/2;i<frequence;++i){a+=x[2*i]*std::cos(2*pi*hz*i/frequence);b+=x[2*i]*std::sin(2*pi*hz*i/frequence);}
+    return 20*std::log10(std::hypot(a,b)*4/frequence/.1);
+}
+void equilibre(){
+    // Neutre : les échantillons passent sans la moindre retouche.
+    Equilibre e;
+    Mix x(2*4096);
+    for(size_t i=0;i<x.size();++i)x[i]=float(std::sin(.37*double(i)))*.8f;
+    const Mix avant=x;
+    e.appliquer(x.data(),4096,1,false);
+    exiger(x==avant,"Sortie retouchée sans réglage");
+    // Portable : grave inchangé, première octave rendue plus haut, aigu retenu.
+    exiger(proche(sortie(60,1,true),0,.2)&&proche(sortie(380,1,true),Equilibre::renfort,.4)&&
+           proche(sortie(10000,1,true),-Equilibre::compensation,.3),"Équilibre du portable");
+    // Curseur au minimum : l'aigu tombe, le corps du moteur reste.
+    exiger(proche(sortie(150,0,false),0,.3)&&proche(sortie(12000,0,false),-Equilibre::attenuation,.4)&&
+           sortie(4000,.5f,false)<sortie(4000,.8f,false)-2,"Réglage des aigus");
+    // Réglage changé en pleine lecture : aucun saut d'un échantillon au suivant.
+    Mix y(2*frequence);
+    for(unsigned i=0;i<frequence;++i)y[2*i]=y[2*i+1]=.5f*float(std::sin(2*pi*200*i/frequence));
+    for(unsigned i=0;i<frequence;i+=taille)
+        e.appliquer(y.data()+2*i,std::min(taille,frequence-i),(i/taille)%16<8?1.f:.3f,(i/taille)%24<8);
+    float saut=0;
+    for(unsigned i=1;i<frequence;++i)saut=std::max(saut,std::abs(y[2*i]-y[2*i-2]));
+    // La pente de la sinusoïde, 3 dB de renfort compris, ne dépasse pas 0,0185.
+    exiger(saut<.0195f,"Claquement au changement de réglage");
+    // Retour au neutre : de nouveau aucune retouche.
+    e.appliquer(y.data(),frequence,1,false);
+    x=avant;e.appliquer(x.data(),4096,1,false);
+    exiger(x==avant,"Retour au neutre incomplet");
+    std::puts("Équilibre de sortie : neutre exact, portable et curseur des aigus conformes, sans claquement.");
+}
 void moteur(){
     Course course;
     course.participants=1;
@@ -477,5 +516,5 @@ void blocs(){
 }
 }
 int main()try{
-    onde();filtres();moteur();bruits();charge();blocs();return 0;
+    onde();filtres();equilibre();moteur();bruits();charge();blocs();return 0;
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

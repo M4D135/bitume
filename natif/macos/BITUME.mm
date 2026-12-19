@@ -19,6 +19,7 @@
 #include "Presentation.hpp"
 #include "Cadence.hpp"
 #include "Realisateur.hpp"
+#include "MiseAJourMac.hpp"
 #include <chrono>
 #include <functional>
 #include <memory>
@@ -41,6 +42,7 @@ struct Options {
     Page page=Accueil;
     bool route=false,debit=false;
     bool menu=false,muet=false,test=false,interactif=true;
+    std::string signalMaj;  // --maj-prete, donné par la version précédente
     Options(int argc,char** argv){
         ressources=fs::canonical([NSBundle mainBundle].executablePath.UTF8String).parent_path().parent_path()/"Resources";
         for(int i=1;i<argc;i++){
@@ -94,6 +96,7 @@ struct Options {
             else if(option=="--garage"){menu=true;page=Garage;}
             else if(option=="--sec")pluie=0;
             else if(option=="--muet")muet=true;
+            else if(option=="--maj-prete")signalMaj=valeur();
             else if(option=="--test-fenetre"){muet=true;test=true;}
             else if(option.starts_with("-psn_"))continue;
             else throw std::invalid_argument("Option inconnue "+option);
@@ -356,6 +359,8 @@ using namespace bitume;
     bool repeindre,enPiste;
     id<NSObject> eveil;
     CadenceAuto regulation;
+    bool montree;               // première image achevée par la carte graphique
+    bool relance,quitte;        // la nouvelle version démarre ; le joueur a quitté entre-temps
 }
 @end
 @implementation LanceurMac
@@ -442,6 +447,36 @@ using namespace bitume;
         }];
     }
     if(!muet)jeu->son.ouvrir();
+    // Une fenêtre couverte ou un écran en veille ne demandent pas d'image.
+    if(!pres&&!test)dispatch_after(dispatch_time(DISPATCH_TIME_NOW,8*NSEC_PER_SEC),dispatch_get_main_queue(),^{[self premiereImage];});
+}
+// Le jeu marche : le dire à la version qui vient de l'installer, sinon chercher
+// une mise à jour si le joueur le veut bien.
+-(void)premiereImage{
+    if(std::exchange(montree,true)||!jeu->miseur)return;
+    if(!options->signalMaj.empty()){maj::signaler(options->signalMaj);jeu->miseur->annoncerInstallation();}
+    else if(jeu->prefs.recherche)jeu->miseur->chercher(true);
+}
+-(void)relancer{
+    relance=true;
+    jeu->geste();jeu->silence();jeu->son.taire();
+    jeu->prefs.stocker(true);[NSUserDefaults.standardUserDefaults synchronize];
+    jeu->systemeMaj->relancer(^(std::string cause){
+        self->relance=false;
+        if(cause.empty()||self->quitte){[NSApp terminate:nil];return;}
+        self->jeu->miseur->echouer(cause);[NSApp activate];
+    });
+}
+// Cette version garde l'ancienne application jusqu'à la première image de la
+// nouvelle : quitter attend sa réponse, pour pouvoir encore la remettre.
+-(NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)sender{
+    quitte=true;
+    return relance?NSTerminateCancel:NSTerminateNow;
+}
+-(void)applicationWillTerminate:(NSNotification*)notification{
+    // Arrête un téléchargement. Le dossier de travail s'efface avec son dernier
+    // utilisateur, qui peut être le fil du téléchargement.
+    jeu->miseur.reset();jeu->systemeMaj.reset();
 }
 -(void)rafraichir:(CADisplayLink*)lien{
     if(!pres&&!test){
@@ -494,6 +529,8 @@ using namespace bitume;
         if(!view.drawableSize.width||!view.drawableSize.height)return;
         if(!pres&&!test){
             jeu->actualiserSalon();
+            jeu->suivreMaj();
+            if(std::exchange(jeu->relancer,false))[self relancer];
             jeu->commandesManette(fenetre.isKeyWindow);
             jeu->animerAccueil(fenetre.isKeyWindow&&(fenetre.occlusionState&NSWindowOcclusionStateVisible),heure(),cibleAffichage);
             [self veiller];
@@ -580,7 +617,9 @@ using namespace bitume;
             }
         }
         auto cmd=jeu->image(sortie.texture);auto s=limite;
+        const bool premiere=!montree&&!pres&&!test;
         [cmd addCompletedHandler:^(id<MTLCommandBuffer> b){
+            if(premiere&&!b.error)dispatch_async(dispatch_get_main_queue(),^{[self premiereImage];});
             if(b.error)NSLog(@"Erreur de rendu %@",b.error);
             dispatch_semaphore_signal(s);
             if(mesurer){

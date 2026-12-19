@@ -111,5 +111,17 @@ inline void accueil(Peintre& p,const Navigation& n){
     p.label("Tab   Mode",204,922,18,sable,false,108);
     p.label("D   Départ rapide",328,922,18,sable,false,194);
     p.label("F E R R O",1358,923,17,sable,false,133);
+    if(const auto annonce=n.maj.annonce();!annonce.empty()){
+        const auto z=Navigation::annonceMaj();
+        p.cadre(z.x,z.y,z.l,z.h,12,0x100c09,.82f);
+        p.cadre(z.x,z.y+10,4,z.h-20,2,ocre);
+        if(n.survole==7){
+            D2D1_ROUNDED_RECT r={{z.x,z.y,z.x+z.l,z.y+z.h},12,12};
+            p.cible->DrawRoundedRectangle(r,p.brosse(ocre,.9f),1.8f);
+        }
+        p.label(annonce,z.x+22,z.y+32,20,creme,true,262);
+        p.cadre(z.x+305,z.y+11,32,28,6,ocre);
+        p.centre("U",z.x+321,z.y+32,20,24,0x100c09);
+    }
 }
 }

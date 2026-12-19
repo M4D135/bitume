@@ -17,11 +17,12 @@ inline int vueSuivante(int plan,int sens=1){
 struct Preferences {
     int niveau=1,rivaux=1,aide=-1,boite=0,sensibilite=10,champ=58,secousses=20,gouttes=100;
     int musiqueTitre=1,stationRadio=0,vertical=0;
-    int volume=16,moteurs=20,effets=20,vibrations=0,force=10,zone=12;
+    int volume=16,moteurs=20,effets=20,aigus=20,vibrations=0,force=10,zone=12;
     int saison=2,moment=1,meteo=1,intensite=4,vent=0,livree=0,ghost=1,info=1;
     int ombres=2,retro=2,reflets=2,pluvio=2;
     int materiaux=2,vegetation=2;
     int carte=1,coin=0,tailleCarte=1,instruments=1,annonces=0;
+    int recherche=1;    // mise à jour cherchée au lancement
     std::array<int,4> cameras={0,1,1,1},gommes={-1,-1,-1,-1};
     Definition image;
     // Un seul enregistrement par geste au lieu de centaines de notifications
@@ -50,6 +51,7 @@ struct Preferences {
         appliquer(@"partageVertical",vertical,0,1);
         appliquer(@"musiqueTitre",musiqueTitre,0,1);appliquer(@"stationRadio",stationRadio,0,3);
         appliquer(@"moteurs",moteurs,0,20);appliquer(@"effets",effets,0,20);
+        appliquer(@"aigus",aigus,0,20);
         appliquer(@"sensibilite",sensibilite,1,20);appliquer(@"champ",champ,45,105);
         appliquer(@"amplitude",secousses,0,20);appliquer(@"gouttes",gouttes,0,200);
         appliquer(@"livree",livree,0,11);appliquer(@"vibrations",vibrations,0,1);
@@ -57,7 +59,7 @@ struct Preferences {
         appliquer(@"fantome",ghost,0,1);appliquer(@"info",info,0,1);
         appliquer(@"carte",carte,0,1);appliquer(@"coin",coin,0,3);
         appliquer(@"tailleCarte",tailleCarte,0,2);appliquer(@"instruments",instruments,0,1);
-        appliquer(@"annonces",annonces,0,2);
+        appliquer(@"annonces",annonces,0,2);appliquer(@"recherche",recherche,0,1);
         appliquer(@"ombres",ombres,0,2);appliquer(@"retros",retro,0,2);
         appliquer(@"reflets",reflets,0,2);appliquer(@"pluvio",pluvio,0,2);
         appliquer(@"materiaux",materiaux,0,2);appliquer(@"vegetation",vegetation,0,2);

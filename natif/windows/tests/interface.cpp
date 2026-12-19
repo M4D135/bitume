@@ -101,19 +101,19 @@ static void reprise(){
     n.terminer();n.touche(13);assert(n.depart&&n.suite);
     n.touche('P');n.touche(27);assert(n.accueil());
     n.image.couches[43]={8192,145,3,7,1};
-    n.image.source=4096;n.demo=false;n.fantome=false;n.volume=.75f;n.vibrations=false;n.plan=6;
+    n.image.source=4096;n.demo=false;n.chercherAuLancement=false;n.fantome=false;n.volume=.75f;n.aigus=.4f;n.vibrations=false;n.plan=6;
     assert(!fichierReglages(n,fichier,false));
     assert(fichierReglages(n,fichier,true));n.livree=8;
     assert(fichierReglages(n,fichier,true));
     Navigation m;assert(fichierReglages(m,fichier,false));
-    assert(!m.demo&&m.fantome==false&&m.volume==.75f&&!m.vibrations&&m.plan==6&&m.plans[0]==6&&m.livree==8);
+    assert(!m.demo&&!m.chercherAuLancement&&m.fantome==false&&m.volume==.75f&&m.aigus==.4f&&!m.vibrations&&m.plan==6&&m.plans[0]==6&&m.livree==8);
     assert(m.image.surface(43).taille==8192&&m.image.surface(43).motif==145&&m.image.source==4096);
     m.touche(9);m.touche(13);m.touche(38);m.touche(13);
     assert(m.mode==1&&m.manche==1&&m.circuit==1&&m.tours==5&&m.coupe==1&&m.scores[0]==26&&m.depart&&!m.suite);
     m.finChampionnat=true;m.enregistrerManche();assert(!m.saisonEnCours);
-    std::ofstream(fichier,std::ios::trunc)<<"livree=-1\nsaison=12\ncadence=35\nplan.0=2\nimage.source=700\nforce=NaN\nzoneMorte=0.1abc\n";
+    std::ofstream(fichier,std::ios::trunc)<<"livree=-1\nsaison=12\ncadence=35\nplan.0=2\nimage.source=700\nforce=NaN\nzoneMorte=0.1abc\nrecherche=2\n";
     Navigation test;assert(fichierReglages(test,fichier,false));
-    assert(test.livree==0&&test.saison==2&&test.cadence==60&&test.plan==0&&test.image.source==0&&test.force==.5f&&test.zoneMorte==.12f);
+    assert(test.livree==0&&test.saison==2&&test.cadence==60&&test.plan==0&&test.image.source==0&&test.force==.5f&&test.zoneMorte==.12f&&test.chercherAuLancement);
     fs::remove(fichier);
 }
 static void projection(){
@@ -165,8 +165,47 @@ static void salonLocal(){
     n.touche('P');n.touche('R');n.touche('M');assert(!n.pause()&&!n.depart&&n.pluie==0);
     n.touche(27);assert(n.commandeSalon==CommandeSalon::Fermer&&n.accueil());
 }
+static void miseAJour(){
+    Navigation n;Cadre c(1920,1080);
+    auto clic=[&](float x,float y){n.clic(int(std::lround(x*c.sx+c.x)),int(std::lround(y*c.sy+c.y)),1920,1080);};
+    const auto zAnnonce=Navigation::annonceMaj();
+    // L'annonce ne recouvre ni le compteur d'images (1354..1488, 15..52) ni les onglets (y >= 145).
+    assert(zAnnonce.y>52&&zAnnonce.y+zAnnonce.h<145);
+    // Sans annonce, le clic en haut à droite reste sans effet.
+    clic(zAnnonce.x+zAnnonce.l*.5f,zAnnonce.y+zAnnonce.h*.5f);
+    assert(n.page==Page::Accueil);
+    // Touche U sur l'accueil -> page Mise à jour -> Échap ramène à l'accueil.
+    n.touche('U');assert(n.page==Page::MiseAJour&&n.lignes().size()==3);
+    assert(n.lignes()[0].nom=="Mise à jour"&&n.lignes()[1].nom=="Rechercher au lancement"&&n.lignes()[2].nom=="Retour");
+    n.touche(13);assert(n.demandeMaj);n.demandeMaj=false;
+    n.touche(40);n.touche(37);assert(!n.chercherAuLancement);
+    n.touche(13);assert(n.chercherAuLancement);
+    n.touche(40);n.touche(13);assert(n.page==Page::Accueil);
+    // Clic sur l'annonce de l'accueil.
+    n.maj.etape=maj::Etape::Disponible;n.maj.version={{0,2,15},12};n.maj.octets=42000000;
+    clic(zAnnonce.x+zAnnonce.l*.5f,zAnnonce.y+zAnnonce.h*.5f);
+    assert(n.page==Page::MiseAJour&&n.lignes()[0].nom=="Version 0.2.15");
+    auto z0=Navigation::zone(Page::MiseAJour,0);
+    clic(z0.x+z0.l*.5f,z0.y+z0.h*.5f);assert(n.demandeMaj);n.demandeMaj=false;
+    auto z1=Navigation::zone(Page::MiseAJour,1);
+    clic(z1.x+z1.l*.25f,z1.y+z1.h*.5f);assert(!n.chercherAuLancement);
+    clic(120,900);assert(n.page==Page::Accueil);
+    // Accès depuis Options › Image › Écran, y compris pendant une course en pause.
+    n.lancer();n.depart=false;n.suspendre();assert(n.enPause&&n.enCourse());
+    n.touche(40);n.touche(40);n.touche(13);assert(n.page==Page::Options&&n.enPause);
+    n.reglages(0);
+    auto vOpt=n.lignes();
+    assert(vOpt.size()==9&&vOpt[8].nom=="Mise à jour"&&vOpt[8].valeur=="Ouvrir");
+    const auto zOpt=Navigation::zone(Page::Options,8);assert(zOpt.y+zOpt.h<840);
+    n.maj.etape=maj::Etape::Prete;
+    clic(zOpt.x+zOpt.l*.5f,zOpt.y+zOpt.h*.5f);
+    assert(n.page==Page::MiseAJour&&n.enPause&&n.enCourse());
+    assert(n.lignes()[0].valeur==n.maj.bouton(true));
+    n.touche(27);assert(n.page==Page::Options&&n.enPause&&n.enCourse()&&n.ligne==8);
+    n.touche(27);assert(n.page==Page::Pause&&n.enPause&&n.enCourse());
+}
 int main(){
     menu(1280,720);menu(1920,1080);menu(3440,1440);menu(3420,2146);menu(1024,768);
-    graphismes();demonstration();reprise();projection();classement();salonLocal();
-    std::cout<<"Interface BITUME · navigation, partage, championnats, persistance, matières, projection, chronométrage et salon simulé OK\n";
+    graphismes();demonstration();reprise();projection();classement();salonLocal();miseAJour();
+    std::cout<<"Interface BITUME · navigation, partage, championnats, persistance, matières, projection, chronométrage, salon et mise à jour OK\n";
 }

@@ -247,10 +247,12 @@ int main(int argc,char** argv){
     verifier(!j.prefs.annonces&&j.prefs.coin==3,"Position de carte et annonces");
     if(argc==3)image("instruments");
     appuyer(48);verifier(j.page==SonPage,"Onglet son");
-    cliquer(408,293);verifier(j.prefs.volume==0,"Volume minimal");
-    cliquer(402,384);appuyer(124);cliquer(396,476);appuyer(124);appuyer(124);
+    cliquer(408,277);verifier(j.prefs.volume==0,"Volume minimal");
+    cliquer(403,349);appuyer(124);cliquer(398,421);appuyer(124);appuyer(124);
+    cliquer(393,493);appuyer(124);appuyer(124);appuyer(124);
     j.miseAJour();
     verifier(j.prefs.moteurs==1&&j.prefs.effets==2&&j.son.moteurs==.05f&&j.son.effets==.1f,"Volumes indépendants");
+    verifier(j.prefs.aigus==3&&std::abs(j.son.aigus-.15f)<1e-6f,"Réglage des aigus");
     appuyer(48);verifier(j.page==CommandesPage,"Onglet commandes");
     appuyer(14);cliquer(437,258);appuyer(125);appuyer(124);
     verifier(!j.prefs.zone&&j.prefs.vibrations,"Réglages de manette");

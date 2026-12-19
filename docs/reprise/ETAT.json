@@ -1545,5 +1545,38 @@
       "telechargements_verifies": true,
       "depart_chromium_webgpu": 12
     }
+  },
+  "distribution_0215": {
+    "date": "2026-12-19",
+    "web": "0.2.528",
+    "macos": "0.2.15 (18) arm64",
+    "windows": "0.2.15 (12) x64",
+    "windows_autonome": "0.2.15 (12) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "mise_a_jour": {
+      "source": "https://bitume.estrasse.fr/versions.txt",
+      "confiance": "HTTPS et empreinte SHA-256 ; aucune donnée du joueur envoyée",
+      "acces": "Touche U sur l’accueil ; Mac : Réglages › Mise à jour ; Windows : Réglages › Image › Écran › Mise à jour",
+      "essais_pc": "0.2.15 vers 0.2.16 depuis le menu en 3 s ; nouvelle version qui plante ou se bloque 90 s : ancienne remise, aucun fichier changé",
+      "essais_mac": "0.2.16 installée ; plantage ou blocage de 90 s : 0.2.15 remise, signature valide ; quitter pendant la relance : l’ancienne attend la réponse de la nouvelle et peut encore se remettre",
+      "linux": "Aucun jeu Linux ; le format de versions.txt le prévoit"
+    },
+    "poids_octets": {
+      "macos_zip": 36128313,
+      "macos_dossier": 87440904,
+      "windows_zip": 34285343,
+      "windows_dossier": 51238053,
+      "windows_autonome_zip": 68740194
+    },
+    "a_verifier": [
+      "Écoute du son par David sur son PC, qui a encore la 0.2.13",
+      "Cadence affichée en Max sous la pluie sur le PC, 245 s",
+      "Geste de la boîte à 120 i/s, en vue arceau, volant en butée",
+      "Manettes physiques",
+      "Cartes NVIDIA et AMD, jamais essayées"
+    ],
+    "production": null
   }
 }

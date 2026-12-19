@@ -1,5 +1,6 @@
 #pragma once
 #include "Menu.hpp"
+#include "MiseAJour.hpp"
 
 namespace bitume {
 // Les rangées partagent les mêmes valeurs, bornes et pas à l'affichage,
@@ -12,13 +13,18 @@ struct FicheOptions {
     Lignes lignes;
     std::vector<Champ> champs;
     std::string conseil;
+    std::vector<std::string> notes;   // texte sous les rangées, titre en premier
 };
 struct OptionsMenu {
     int section=0,famille=0,matiere=0;
     bool confirmer=false;
+    // Mise à jour : ce que la page montre, et le bouton pressé à transmettre.
+    maj::Suivi maj;
+    std::string installee;
+    bool enCourse=false,demandeMaj=false;
     static std::vector<std::string> rubriques(Page page){
         if(page==ImagePage)return {"Profil","Décor","Éclairage","Finesse","Textures","Matières"};
-        if(page==Reglages)return {"Pilotage","Caméras","Instruments"};
+        if(page==Reglages)return {"Pilotage","Caméras","Instruments","Mise à jour"};
         if(page==CommandesPage)return {"Clavier","Manettes"};
         return {};
     }
@@ -164,6 +170,13 @@ struct OptionsMenu {
                 choix(texte("Vue du pilote %d",i+1),k,noms);n=k+(k>=2);
             }
             f.conseil="En course, V change la vue du pilote 1. F2, F3 et F4 changent celle des autres pilotes.";
+        }else if(page==Reglages&&section==3){
+            if(action(maj.titre(),maj.bouton(enCourse)))demandeMaj=true;
+            choix("Rechercher au lancement",p.recherche,{"Non","Oui"});
+            f.conseil=maj.conseil();
+            if(!maj.notes.empty())f.notes.push_back("Nouveautés de la version "+maj.version.texte());
+            for(const auto& note:maj.notes)f.notes.push_back("•   "+note);
+            f.notes.push_back("Version installée    "+installee);
         }else if(page==Reglages){
             choix("Instruments de course",p.info,{"Masqués","Affichés"});
             choix("Tableau en cockpit",p.instruments,{"Planche seule","Compteurs en plus"});

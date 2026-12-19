@@ -14,10 +14,30 @@
 #include "Preferences.hpp"
 #include "Chrono.hpp"
 #include "Demo.hpp"
+#include "MiseAJourWin.hpp"
 namespace bitume {
 using Horloge=std::chrono::steady_clock;
 using ui::Page;
-static constexpr auto version="BITUME Windows x64 0.2.14 (11)";
+static constexpr auto version="BITUME Windows x64 0.2.15 (12)";
+static maj::Version versionInstallee(){
+    const std::string_view s=version;
+    const auto par=s.rfind('('),ferm=s.rfind(')');
+    const auto deb=par!=s.npos&&par>=2?s.rfind(' ',par-2):s.npos;
+    if(deb!=s.npos&&ferm!=s.npos&&par>deb+2&&ferm>par+1)
+        if(auto v=maj::lireVersion(s.substr(deb+1,par-deb-2),s.substr(par+1,ferm-par-1)))return *v;
+    return {};
+}
+static HANDLE lirePoignee(std::wstring_view s){
+    if(s.empty())return nullptr;
+    uintptr_t v=0;
+    for(wchar_t c:s){
+        if(c<L'0'||c>L'9')return nullptr;
+        const auto d=uintptr_t(c-L'0');
+        if(v>(~uintptr_t(0)-d)/10)return nullptr;
+        v=v*10+d;
+    }
+    return reinterpret_cast<HANDLE>(v);
+}
 static double maintenant(){return std::chrono::duration<double>(Horloge::now().time_since_epoch()).count();}
 // Secondes écoulées depuis la création du processus, chargement compris.
 static double lancement(){
@@ -93,6 +113,8 @@ struct Options {
     float abscisse=-1,decalage=0,lacet=0,vitesse=0,temps=0,eau=1;
     int serie=0,moment=-1,saison=-1;
     int mesure=0,piste=0,joueurs=1,plan=0,mode=0;
+    bool modeInstaller=false;
+    HANDLE installer=nullptr,majPrete=nullptr;
     bool test()const{return mesure||validation||parcours||boite||!capture.empty();}
     Options(){
         int argc=0;LPWSTR* argv=CommandLineToArgvW(GetCommandLineW(),&argc);
@@ -133,6 +155,8 @@ struct Options {
             if(arg==L"--joueurs")joueurs=nombre(1,4);
             if(arg==L"--mode")mode=nombre(0,3);
             if(arg==L"--vue")plan=nombre(0,7);
+            if(arg==L"--installer"){modeInstaller=true;if(i+1<argc)installer=lirePoignee(argv[++i]);}
+            if(arg==L"--maj-prete"&&i+1<argc)majPrete=lirePoignee(argv[++i]);
         }
         LocalFree(argv);
     }
@@ -301,9 +325,18 @@ struct Jeu {
             ui.vent=s.vent;ui.moment=s.moment;ui.piloteAuto=false;ui.lancer();
         }
     }
-    void jouer(const Options& o,const fs::path& data,std::ostream& log){
+    std::shared_ptr<maj::SystemeWindows> jouer(const Options& o,const fs::path& data,std::ostream& log,const std::string& erreurMaj){
         essai=o.test();
         if(!essai)preferences(ui,data/"Preferences.ini",false);
+        const auto versionCourante=versionInstallee();
+        ui.installee=versionCourante.texte()+" ("+std::to_string(versionCourante.build)+")";
+        std::shared_ptr<maj::SystemeWindows> systemeMaj;
+        std::unique_ptr<maj::Miseur> miseur;
+        if(!essai){
+            systemeMaj=std::make_shared<maj::SystemeWindows>(application());
+            miseur=std::make_unique<maj::Miseur>(systemeMaj->plateforme(),versionCourante,systemeMaj);
+            if(!erreurMaj.empty())miseur->echouer(erreurMaj);
+        }
         if(o.fenetre)ui.pleinEcran=false;
         const bool cadre=!o.capture.empty();
         // Ouvert depuis l'archive, le programme arrive seul dans un dossier temporaire.
@@ -349,7 +382,7 @@ struct Jeu {
             pomper();
             if(quitter)p65::abandon=true;
         }
-        if(quitter)return;
+        if(quitter)return nullptr;
         auto [simulation,simulationPrete]=pret.get();
         Simulation& sim=*simulation;
         if(!o.muet&&!cadre)son.ouvrir(o.sortieSon);
@@ -358,14 +391,16 @@ struct Jeu {
         auto journalSon=[&]{
             if(o.muet||cadre)return;
             const auto e=son.etat();
-            log<<"Son "<<e.mode<<", fil "<<e.priorite<<", mixeur "<<e.hzMixeur<<" Hz, débit "<<e.debit
+            log<<"Son "<<e.mode<<(e.portable?", haut-parleurs de portable":"")<<", fil "<<e.priorite<<", mixeur "<<e.hzMixeur<<" Hz, débit "<<e.debit
                <<" Hz, trames "<<e.trames<<", avance "<<e.avance<<" / "<<e.tampon<<", tampons vides "<<e.famines
                <<", flux perdus "<<e.pertes<<", ouvertures "<<e.ouvertures<<std::endl;
         };
         log<<"GPU "<<fs::path(r.materiel.Description).string()<<"  PhysX "<<sim.version
            <<"  moteur "<<p65::hoteActif<<std::endl;
         log<<"Lancement : fenêtre "<<fenetreOuverte<<" s, rendu "<<renduPret<<" s, simulation "<<simulationPrete<<" s"<<std::endl;
-        bool premiereImage=false;
+        bool premiereImage=false,rechercheLancement=false,lancerMaj=false;
+        double heurePremiere=0;
+        HANDLE signalMaj=o.majPrete;
         // Conserver le décor seul. Le texte, les contrôles et les miniatures
         // restent interactifs sans relancer les cinq vues du monde par clic.
         Surface fond;
@@ -438,6 +473,19 @@ struct Jeu {
         while(!quitter&&!ui.quitter){
             pomper();
             if(quitter||ui.quitter)break;
+            if(miseur){
+                if(premiereImage&&!rechercheLancement&&maintenant()-heurePremiere>=1.){
+                    rechercheLancement=true;
+                    if(ui.chercherAuLancement&&!o.majPrete&&erreurMaj.empty())miseur->chercher(true);
+                }
+                if(std::exchange(ui.demandeMaj,false)&&miseur->agir(ui.enPause)){
+                    lancerMaj=true;quitter=true;break;
+                }
+                if(ui.revisionMaj!=miseur->revision()){
+                    ui.revisionMaj=miseur->revision();
+                    ui.maj=miseur->suivi();
+                }
+            }
             if(fenetre&&ui.pleinEcran!=plein&&!IsIconic(fenetre))dimensionner();
             if(!essai||o.boite)entrees.lire(fenetre,ui,sim,&lecture,!demo.occupee());
             // L'accueil laissé seul lance la démonstration. Un geste, un autre
@@ -478,10 +526,19 @@ struct Jeu {
                     case 9:nom="Route";ui.mode=3;ui.lancer();break;
                     case 10:nom="Salon";ui.retourAccueil();ui.mode=0;ui.ouvrir(Page::Salon);break;
                     case 11:nom="Attente";ui.retourAccueil();demo.compte=3;break;
+                    case 12:
+                        nom="Annonce";demo.compte=0;
+                        ui.maj.etape=maj::Etape::Disponible;ui.maj.version={{0,9,0},99};ui.maj.octets=36214784;
+                        for(auto note:{"Première nouveauté de la version, sur une ligne","Deuxième nouveauté",
+                                       "Une nouveauté de quatre-vingt-dix caractères, la plus longue que la liste puisse contenir"})
+                            ui.maj.notes.push_back(note);
+                        ++ui.revisionMaj;break;
+                    case 13:nom="MiseAJour";ui.ouvrirMaj();break;
                     // Démonstration : vingt secondes d'un circuit, quinze de la Route,
                     // dont le chrono ne part qu'après neuf secondes de départ lancé.
-                    case 12:case 13:{
-                        const bool sansFin=etape==14;
+                    case 14:case 15:{
+                        const bool sansFin=etape==16;
+                        ui.maj={};ui.retourAccueil();
                         nom=sansFin?"DemoRoute":"Demo";ui.pluie=0;
                         demo.tournee.reste={sansFin?regie::routeSansFin:5};demo.lancer(scene,7);
                         for(int i=0;i<(sansFin?900:1200);++i)demo.derouler(scene,1/60.);
@@ -493,8 +550,8 @@ struct Jeu {
                     }
                     default:
                         if(demo.active){demo.quitter(scene);verifier(!demo.occupee()&&sim.graine==42,"Sortie de la démonstration");}
-                        if(etape>14+int(pistes.size()))return;
-                        ui.retourAccueil();ui.circuit=etape-15;ui.ouvrir(Page::Garage);
+                        if(etape>16+int(pistes.size()))return nullptr;
+                        ui.retourAccueil();ui.circuit=etape-17;ui.ouvrir(Page::Garage);
                         nom=pistes[ui.circuit].id.c_str();ui.pluie=0;
                         break;
                 }
@@ -595,7 +652,7 @@ struct Jeu {
                 dernier=maintenant();
                 if(selection>=0)log<<"Décor "<<piste.id<<" chargé en "<<int(1000*(dernier-debutDecor)+.5)<<" ms"<<std::endl;
             }
-            son.moteurs=ui.volumeMoteurs;son.effets=ui.volumeEffets;son.dedans=ui.plans[0]==0;
+            son.moteurs=ui.volumeMoteurs;son.effets=ui.volumeEffets;son.aigus=ui.aigus;son.dedans=ui.plans[0]==0;
             son.musique(ui.page==Page::Accueil&&!demo.active,actif&&route?ui.station:0);
             if(demo.active)demo.emettre(scene);
             else son.emettre(course,ui.pluie,actif,ui.volume,route||piste.ouvert?0:piste.longueur,&sim.sonPiste);
@@ -820,7 +877,14 @@ struct Jeu {
             double avantPresent=tracer?maintenant():0.;
             r.presenter(attente);montre=true;
             double t=maintenant();trames++;
-            if(!premiereImage){premiereImage=true;log<<"Première image "<<lancement()<<" s"<<std::endl;}
+            if(!premiereImage){
+                premiereImage=true;heurePremiere=t;
+                log<<"Première image "<<lancement()<<" s"<<std::endl;
+                if(signalMaj){
+                    SetEvent(signalMaj);CloseHandle(signalMaj);signalMaj=nullptr;
+                    if(miseur)miseur->annoncerInstallation();
+                }
+            }
             if(t-compteur>=.5){fps=float(trames/(t-compteur));trames=0;compteur=t;}
             if(o.mesure){
                 if(tracer){
@@ -891,15 +955,21 @@ struct Jeu {
         }
         if(!essai){journalSon();preferences(ui,data/"Preferences.ini",true);}
         ui.liberer();
+        return lancerMaj?systemeMaj:nullptr;
     }
 };
 }
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
     using namespace bitume;
+    Options options;
+    if(options.modeInstaller)return maj::installer(options.installer);
+    std::string erreurMaj;
+    if(!options.test()&&!options.majPrete&&!maj::reprendre(erreurMaj))return 0;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr,COINIT_MULTITHREADED);
-    Options options;int resultat=0;
+    int resultat=0;
     std::ofstream log;
+    std::shared_ptr<maj::SystemeWindows> installerMaj;
     try{
         fs::path data=options.test()||options.donnees?fs::current_path():utilisateur();
         log.open(data/(options.mesure?"Mesure.txt":options.validation?"Validation.txt":options.parcours?"Parcours.txt":
@@ -910,7 +980,10 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
         // Profil du moteur Web à côté des préférences, ou dans le dossier d'essai.
         p65::web::Service::instance().dossier(data/"WebView2");
 #endif
-        auto jeu=std::make_unique<Jeu>();jeu->jouer(options,data,log);
+        {
+            auto jeu=std::make_unique<Jeu>();
+            installerMaj=jeu->jouer(options,data,log,erreurMaj);
+        }
         log<<"Fin normale"<<std::endl;
     }catch(const std::exception& e){
         log<<"Erreur "<<e.what()<<std::endl;resultat=1;
@@ -921,6 +994,11 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
             MultiByteToWideChar(CP_UTF8,0,message.data(),int(std::min<size_t>(message.size(),1023)),texte,1023);
             MessageBoxW(nullptr,texte,L"BITUME",MB_ICONERROR);
         }
+    }
+    log.close();
+    if(installerMaj&&!installerMaj->installer()){
+        MessageBoxW(nullptr,L"Impossible de lancer l’installation de la mise à jour.\n"
+                    L"Téléchargez la nouvelle version sur bitume.estrasse.fr.",L"BITUME",MB_ICONERROR);
     }
     CoUninitialize();return resultat;
 }
