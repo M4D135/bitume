@@ -96,7 +96,15 @@ else
   rm -f "$jeu/Ressources/node.exe" "$jeu/Ressources/LICENSE-Node.txt"
 fi
 
-"$cxx" $compilation -mwindows BITUME.cpp -o "$jeu/BITUME.exe" $bibliotheques
+rcbin=""
+for c in "$llvm/bin/llvm-rc" "$llvm/bin/x86_64-w64-mingw32-windres" /opt/homebrew/opt/llvm/bin/llvm-rc; do
+  [[ -x "$c" ]] && rcbin="$c" && break
+done
+ressource=()
+if [[ -n "$rcbin" ]]; then
+  "$rcbin" --target=x86_64-w64-mingw32 -I "$ici" "$ici/BITUME.rc" -fo "$outils/BITUME.res" 2>/dev/null && ressource=("$outils/BITUME.res") || true
+fi
+"$cxx" $compilation -mwindows BITUME.cpp ${ressource[@]+"${ressource[@]}"} -o "$jeu/BITUME.exe" $bibliotheques
 
 if (( tests )); then
   # Essais du protocole et de la simulation, sur le Mac, avec les ressources du paquet.

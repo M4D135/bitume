@@ -150,7 +150,19 @@ try {
         }
     }
 
-    Invoke-ProgrammeBitume $Compilateur ($Options + @('-mwindows', 'BITUME.cpp', '-o', $Binaire,
+    $Ressource = @()
+    $Rc = Join-Path $Dossier 'BITUME.res'
+    $RcBin = Join-Path (Split-Path $Compilateur) 'llvm-rc.exe'
+    if (-not (Test-Path -LiteralPath $RcBin)) { $RcBin = Join-Path (Split-Path $Compilateur) 'windres.exe' }
+    if (Test-Path -LiteralPath $RcBin) {
+        if ($RcBin -like '*windres*') {
+            Invoke-ProgrammeBitume $RcBin @('-I','.', '-i','BITUME.rc', '-O','coff', '-o',$Rc)
+        } else {
+            Invoke-ProgrammeBitume $RcBin @('--target=x86_64-w64-mingw32', '-I','.', 'BITUME.rc', '-fo', $Rc)
+        }
+        if (Test-Path -LiteralPath $Rc) { $Ressource = @($Rc) }
+    }
+    Invoke-ProgrammeBitume $Compilateur ($Options + @('-mwindows', 'BITUME.cpp') + $Ressource + @('-o', $Binaire,
         '-ld3d11', '-ldxgi', '-ld2d1', '-ldwrite', '-lwindowscodecs', '-lole32',
         '-lwinmm', '-lxinput1_4', '-lshell32', '-lgdi32', '-ldwmapi', '-luuid', '-lwinhttp'))
     if ($Tests) {
