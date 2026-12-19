@@ -1475,49 +1475,118 @@ fragment half4 combustion(Panache f [[stage_in]],texture2d<float> bruit [[textur
     float opacite=alpha+reste;
     return half4(half3((couleur*alpha+braise*reste)/max(.00001f,opacite)),half(opacite));
 }
-// Deux faisceaux de gouttelettes et de brume, ancrés aux contacts des pneus arrière.
-vertex Trace gerbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
-                   constant Objet* voitures [[buffer(2)]]){
-    constant Objet& o=voitures[inst];
-    uint n=id/6u,k=n/2u;
-    bool brume=k<22u;
-    float cote=(n&1u)?1.f:-1.f;
+// Gerbes d’eau instanciées (Gerbes.hpp) : brume étirée, filets de gouttes et éclaboussures.
+struct GrainEau {float4 p,axe,forme,teinte;};
+struct Embrun {
+    float4 pos [[position]];
+    float2 uv;
+    float4 param [[flat]];
+    float4 couleur [[flat]];
+};
+vertex Embrun gerbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                    constant GrainEau* grains [[buffer(1)]]){
+    constant GrainEau& g=grains[inst];
     float2 uv=coin[id%6u]*2.f-1.f;
-    uint j=n*7u+uint(o.pilote.y)*1601u;
-    float a=alea(j+1),b=alea(j+2),c=alea(j+3),d=alea(j+4);
-    float vitesse=o.pilote.x;
-    float pression=smoothstep(3.f,34.f,vitesse)*v.temps.w*v.gazon.w;
-    float vie=brume?.181f:.075f+.085f*d;
-    // Décaler les naissances pour éviter les bouffées simultanées aux deux pneus.
-    float phase=brume?(float(k)+alea(j+5))/22.f+alea(uint(o.pilote.y)*2u+(n&1u)):alea(j+5);
-    float age=fract(v.temps.z/vie+phase),t=age*vie;
-    float recul=t*vitesse*(.46f+.32f*c);
-    float ecart=cote*(.883f+.085f*recul)+(a-.5f)*(.32f+recul*.34f);
-    float hauteur=.057f+t*(.85f+vitesse*.073f*b)-4.905f*t*t;
-    float3 p=o.p.xyz-o.a.xyz*(1.20f+recul)+o.d.xyz*ecart+o.h.xyz*hauteur;
-    float dist=distance(p,v.oeil.xyz);
-    float alpha=pression*smoothstep(.0f,.10f,age)*(1.f-smoothstep(.46f,1.f,age))*
-                smoothstep(1.7f,3.8f,dist)*(1.f-smoothstep(45.f,90.f,dist));
-    if(brume){
-        float rayon=(.105f+recul*.18f)*(.73f+.44f*d);
-        p+=rayon*(v.droit.xyz*uv.x+v.haut.xyz*(uv.y*.73f));
-        alpha*=.086f-.041f*age;
+    float3 rayon=g.p.xyz-v.oeil.xyz;
+    float dist=length(rayon);
+    float3 vue=rayon/max(dist,1.e-4f);
+    float3 u=g.axe.xyz;
+    float prof=dot(u,vue);
+    float3 dir=u-prof*vue;
+    float oblique=length(dir);
+    float genre=g.forme.x;
+    float alpha=g.teinte.x;
+    float3 eU,eV;
+    float demiL,demiH,etire=1.f;
+    if(genre<.5f){
+        // Brume étirée le long du sillage : bascule douce en vue axiale pour éviter l’aplatissement.
+        float3 cCam=cross(v.haut.xyz,vue);
+        float lc=dot(cCam,cCam);
+        float3 dCam=lc>1.e-6f?cCam*rsqrt(lc):v.droit.xyz;
+        float3 hCam=cross(vue,dCam);
+        float cr=cos(g.forme.w),sr=sin(g.forme.w);
+        float3 uCam=dCam*cr+hCam*sr;
+        float3 uDir=oblique>.02f?dir/oblique:uCam;
+        if(dot(uCam,uDir)<0.f)uCam=-uCam;
+        float poids=smoothstep(.05f,.35f,oblique);
+        float3 mU=mix(uCam,uDir,poids);
+        eU=mU*rsqrt(max(1.e-8f,dot(mU,mU)));
+        float3 cV=cross(vue,eU);
+        eV=cV*rsqrt(max(1.e-8f,dot(cV,cV)));
+        demiH=g.p.w*mix(.88f,.74f,poids);
+        demiL=mix(g.p.w*1.12f,max(g.p.w,g.axe.w*oblique+g.p.w*(1.f-oblique)),poids);
+        etire=clamp(demiL/max(.08f,demiH),1.f,4.f);
     }else{
-        float3 jet=-o.a.xyz*(vitesse*.48f)+o.h.xyz*(2.f+b*3.f-9.81f*t)+o.d.xyz*(a-.5f)*4.f;
-        float3 trace=jet*.0019f+v.haut.xyz*.0035f;
-        float3 transverse=cross(v.axe.xyz,trace);
-        float3 coteJet=transverse*rsqrt(max(1.e-9f,dot(transverse,transverse)));
-        p+=trace*uv.y+coteJet*uv.x*(.002f+.0017f*b+.00045f*min(12.f,dist));
-        alpha*=.58f*(1.f-smoothstep(12.f,36.f,dist));
+        eU=oblique>.01f?dir/oblique:v.haut.xyz;
+        float3 cV=cross(vue,eU);
+        eV=cV*rsqrt(max(1.e-8f,dot(cV,cV)));
+        // Couverture minimale d’un pixel pour éviter le scintillement des filets fins.
+        float pixel=dist/max(1.f,v.temps.y*.5f*v.haut.w);
+        float minH=pixel*(genre>1.5f?1.15f:.90f);
+        demiH=max(g.p.w,minH);
+        alpha*=min(1.f,g.p.w/max(1.e-5f,demiH));
+        demiL=max(demiH*1.5f,g.axe.w*max(.28f,oblique));
+        etire=clamp(demiL/max(.01f,demiH),1.f,6.f);
     }
-    float contre=puissance4(saturate(dot(v.soleil.xyz,v.axe.xyz)));
-    float brillant=.54f+.26f*b+.27f*contre;
-    float3 teinte=mix(float3(.264f,.318f,.476f),float3(1.f,.95f,.867f),v.climat.x);
-    return {projet(p,v),p,0,uv,float4(teinte*brillant,alpha)};
+    float3 p=g.p.xyz+eU*(uv.x*demiL)+eV*(uv.y*demiH);
+    // Eau diffusant le ciel et le contre-jour solaire : plus claire que l’enrobé mouillé,
+    // jamais grise ni blanche opaque.
+    float midi=smoothstep(.25f,.85f,v.climat.w);
+    float3 ciel=mix(float3(.54f,.49f,.46f),float3(.52f,.56f,.62f),midi);
+    ciel*=mix(float3(.14f,.19f,.31f),float3(1.f),v.climat.x);
+    float versSoleil=saturate(dot(vue,v.soleil.xyz));
+    float mie=.14f+.36f*puissance4(versSoleil)+.22f*versSoleil*sqrt(versSoleil);
+    float3 eclatSol=source(v)*mie*(.50f+.50f*(1.f-.40f*v.temps.w));
+    float partBrume=genre<.5f?1.f:0.f;
+    float3 lum=ciel*(mix(.92f,.72f,partBrume)+mix(.20f,.14f,partBrume)*g.teinte.y)+
+               eclatSol*mix(.72f,.40f,partBrume);
+    if(v.climat.x<.5f){
+        float cone=smoothstep(.65f,.96f,dot(vue,v.axe.xyz))*(1.f-smoothstep(10.f,42.f,dist));
+        lum+=float3(.55f,.52f,.44f)*cone*(1.f-v.climat.x);
+    }
+    if(g.teinte.w>.5f)lum*=float3(.96f,.99f,1.05f);
+    float3 teinte=voile(film(lum),dist,v);
+    return {projet(p,v),uv,float4(genre,g.forme.y,g.forme.z,alpha),float4(teinte,etire)};
 }
-fragment half4 embruns(Trace f [[stage_in]]){
-    float densite=saturate(1.f-dot(f.uv,f.uv));
-    return half4(half3(f.teinte.rgb),half(f.teinte.w*densite*densite));
+fragment half4 embruns(Embrun f [[stage_in]],texture2d<float> bruit [[texture(0)]]){
+    float2 q=f.uv;
+    float r2=dot(q,q);
+    float alpha=0.f;
+    float3 teinte=f.couleur.rgb;
+    if(f.param.x<.5f){
+        // Brume déchirée par deux octaves pivotées : aucun disque rond ni grille.
+        float env=saturate(1.f-r2);
+        float bord=env*sqrt(env);
+        float2 orig=float2(f.param.z*.73f,fract(f.param.z*7.19f));
+        float2 qr=float2(.8f*q.x-.6f*q.y,.6f*q.x+.8f*q.y);
+        float2 uv1=orig+(q*float2(1.5f+.40f*f.couleur.w,1.8f)+float2(-f.param.y*1.4f,f.param.y*.4f))/512.f;
+        float2 uv2=orig.yx+(qr*float2(3.8f+.95f*f.couleur.w,4.2f)+float2(-f.param.y*2.4f,-f.param.y*.8f))/512.f;
+        float n1=pli(bruit,uv1).r;
+        float n2=pli(bruit,uv2).g;
+        float filoche=smoothstep(.14f,.72f,.64f*n1+.36f*n2+.22f*env);
+        teinte*=.95f+.10f*n1;
+        alpha=f.param.w*bord*filoche;
+    }else if(f.param.x<1.5f){
+        // Filet de goutte effilé aux deux bouts.
+        float leLong=1.f-smoothstep(.10f,1.f,abs(q.x));
+        float travers=1.f-smoothstep(0.f,1.f,abs(q.y));
+        teinte*=.95f+.14f*travers;
+        alpha=f.param.w*leLong*travers*travers;
+    }else{
+        // Éclaboussure autour du pneu : éventail d’eau déchiré et fines perles.
+        float env=saturate(1.f-r2);
+        float2 orig=float2(f.param.z*.61f,fract(f.param.z*11.37f));
+        float2 qr=float2(.8f*q.x-.6f*q.y,.6f*q.x+.8f*q.y);
+        float2 uv1=orig+(q*float2(2.2f,2.6f)-float2(f.param.y*2.0f,0.f))/512.f;
+        float2 uv2=orig.yx+(qr*float2(7.5f,8.5f)-float2(f.param.y*3.8f,0.f))/512.f;
+        float3 n1=pli(bruit,uv1);
+        float4 n2=bruit.sample(lin,uv2,level(0.f));
+        float voileEau=smoothstep(.18f,.74f,.64f*n1.r+.36f*n2.b+.18f*env);
+        float perles=smoothstep(.60f,.84f,n2.a)*env;
+        teinte*=.94f+.14f*max(n1.r,perles);
+        alpha=f.param.w*(env*env*voileEau*.74f+perles*.64f);
+    }
+    return half4(half3(teinte),half(saturate(alpha)));
 }
 vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;

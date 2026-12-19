@@ -37,7 +37,7 @@
         if(demonstration&&routeDemo())route.arreter();
         demonstration=chargementDemo=false;
         physique.graine=42;physique.feux=false;
-        rendu.sujet=-1;rendu.traces={};rendu.couper();
+        rendu.sujet=-1;rendu.traces={};rendu.gerbes.effacer();rendu.couper();
         tourTV.reset();tourTV.suivre(0);
         ++son.oreille;voitureEcoutee=-1;
         chargerSelection();
@@ -66,7 +66,7 @@
         }
         demonstration=true;
         realisateur.commencer(pisteDemo(),rendu.decor.abords,physique.graine,tombeNeige(int(rendu.teinteArbre.w),prefs.saison));
-        rendu.traces={};tourTV.reset();tourTV.livree=prefs.livree;
+        rendu.traces={};rendu.gerbes.effacer();tourTV.reset();tourTV.livree=prefs.livree;
         instantDemo=resteDemo=0;
         avancerDemo(1);
     }
@@ -77,11 +77,13 @@
             if(routeDemo()){
                 const double origine=route.origine();
                 if(route.pas(defilement,{},pluieDemo,2))realisateur.glisser(float(route.origine()-origine));
+                rendu.gerbes.noter(pisteDemo(),rendu.decor.abords,defilement,pluieDemo,niveauPluie(),0,estNeige());
             }else{
                 physique.pas(defilement,{},pluieDemo,2);
                 for(int j=0;j<defilement.participants;++j)defilement.pilotes[j].gomme=physique.etats[j].pneus;
                 const auto& roues=physique.sonPiste;
                 rendu.traces.noter(piste,defilement,std::max({roues.derive,roues.patinage,roues.blocage}),pluieDemo);
+                rendu.gerbes.noter(piste,rendu.decor.abords,defilement,pluieDemo,niveauPluie(),realisateur.courant().sujet,estNeige());
                 tourTV.suivre(defilement,piste,physique.etats);
             }
             realisateur.tenir(regie::relever(defilement,physique.etats,physique.feuxAllumes,routeDemo(),pluieDemo),1);

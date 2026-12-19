@@ -72,6 +72,8 @@ struct Jeu {
         choisir(numero);ouvrir(o.page);
     }
     const Circuit& piste()const{return sansFin?route.piste():circuits[numero];}
+    int niveauPluie()const{return niveauGerbes(prefs.image.resoudre(rendu.profilMachine()));}
+    bool estNeige()const{return tombeNeige(int(rendu.teinteArbre.w),prefs.saison);}
     void chargerSelection(){
         if(page==Parcours)diorama.fermer();
         if(sansFin||numeroDecor==numero)return;
@@ -143,7 +145,7 @@ struct Jeu {
             physique.depart(course,piste(),participants,nbTours,pluie);
         }
         if(!sansFin)for(int j=0;j<course.participants;j++)course.pilotes[j].gomme=physique.etats[j].pneus;
-        rendu.traces={};
+        rendu.traces={};rendu.gerbes.effacer();
         tourTV.reset();tourTV.livree=prefs.livree;
         if(!sansFin&&participants==12&&joueurs==1)tourTV.suivre(course,piste(),physique.etats);
         if(enCoupe)coupe.demarrer(course,piste());
@@ -695,6 +697,7 @@ struct Jeu {
         double meilleur=course.meilleur;
         if(sansFin){
             route.pas(course,c[0],pluie,autoPilote);
+            rendu.gerbes.noter(piste(),rendu.decor.abords,course,pluie,niveauPluie(),0,estNeige());
             reserve.actualiser(route.origine()+course.pilotes[0].s,physique.etats[0].essence,
                                route.station,route.distanceBox,route.boxSuivant);
         }else{
@@ -703,6 +706,7 @@ struct Jeu {
             for(int j=0;j<course.participants;j++)course.pilotes[j].gomme=physique.etats[j].pneus;
             auto& roues=physique.sonPiste;
             rendu.traces.noter(piste(),course,std::max({roues.derive,roues.patinage,roues.blocage}),pluie);
+            rendu.gerbes.noter(piste(),rendu.decor.abords,course,pluie,niveauPluie(),0,estNeige());
             if(participants==12&&joueurs==1)tourTV.suivre(course,piste(),physique.etats);
             if(enCoupe)coupe.suivre(course);
             if(record.actif&&(piste().ouvert||physique.chronoParti))fantome.noter(course,course.fini||tour!=course.pilotes[0].tour,course.meilleur!=meilleur);

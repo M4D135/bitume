@@ -152,6 +152,16 @@
         const auto& decorVue=demonstration?pisteDemo():page==Parcours&&numeroDecor>=0?circuits[numeroDecor]:piste();
         Course etat=reprise.active?reprise.instant().course:course;
         float eau=reprise.active?reprise.instant().pluie:pluie;
+        if(reprise.active&&!j){
+            const float dt=float(etat.temps)-rendu.gerbes.temps();
+            if(std::abs(dt)>.15f){
+                rendu.gerbes.effacer();
+                for(int i=0;i<etat.participants;++i)
+                    rendu.gerbes.amorcerVoiture(decorVue,rendu.decor.abords,etat,i,eau,niveauPluie(),estNeige());
+            }else if(dt>=Gerbes::pas*.995f){
+                rendu.gerbes.noter(decorVue,rendu.decor.abords,etat,eau,niveauPluie(),0,estNeige());
+            }
+        }
         // Écran de 75 ou 144 Hz : la fraction de pas encore due à cette image.
         if(phase==Phase::Piste&&!reprise.active)prolonger(etat,piste().longueur,piste().ouvert,accu);
         auto& tableau=divise?compteurs[j]:hud;
