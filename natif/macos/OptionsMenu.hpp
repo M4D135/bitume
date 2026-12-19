@@ -186,6 +186,12 @@ struct OptionsMenu {
             choix("Position de la carte",p.coin,{"Bas gauche","Bas droite","Haut gauche","Haut droite"});
             choix("Taille de la carte",p.tailleCarte,{"Petite","Normale","Grande"});
             f.conseil="La voix française, si elle est disponible sur le Mac, guide le premier pilote.";
+        }else if(page==CommandesPage&&section==0){
+            f.notes={"↑ accélérer      ↓ ou Espace freiner      ← → braquer",
+                     "E ou A changer de rapport      Maj dérive      B replacer",
+                     "V caméra      H klaxon      P pause      M soleil ou pluie",
+                     "En solo, Z Q S D conduisent aussi."};
+            f.conseil="Les touches du clavier sont fixes. Les manettes se règlent dans les onglets suivants.";
         }else if(page==CommandesPage&&section==1){
             curseur("Zone morte du stick",p.zone,0,40,1,"%d %%");
             choix("Vibrations de conduite",p.vibrations,{"Non","Oui"});

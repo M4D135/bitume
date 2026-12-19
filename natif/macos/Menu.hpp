@@ -72,6 +72,12 @@ struct Preferences {
             int ancien=-1;appliquer(@"anisotropie",ancien,0,3);
             if(ancien>=0)image.filtre=image.autre.filtre=ancien+1;
         }
+        // Avant la 0.2.16, le Mac ne faisait pas vibrer les manettes et gardait
+        // « Non » par défaut. Le Web et Windows les font vibrer : s'aligner une fois.
+        if(!ecrire){
+            int profils=-1;appliquer(@"manette0.0",profils,0,200);
+            if(profils<0)vibrations=1;
+        }
         for(int i=0;i<4;i++){
             appliquer([NSString stringWithFormat:@"gomme%d",i],gommes[i],-1,3);
             appliquer([NSString stringWithFormat:@"vue%d",i],cameras[i],0,7);

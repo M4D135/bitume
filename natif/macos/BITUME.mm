@@ -316,11 +316,13 @@ using namespace bitume;
 -(BOOL)acceptsFirstResponder{return YES;}
 -(void)keyDown:(NSEvent*)e{
     if(e.isARepeat)return;
-    if(self.jeu->geste())return;
-    if(self.jeu->saisirSalon(e.charactersIgnoringModifiers,e.keyCode))return;
+    // David, 19/12/2026 : la cadence « même en démo je veux voir ». F9 ou ⌘I
+    // l'affiche sans quitter la démonstration.
     if(e.keyCode==101||((e.modifierFlags&NSEventModifierFlagCommand)&&e.keyCode==34)){
         auto& c=self.jeu->cadence;c.reinitialiser(!c.visible);return;
     }
+    if(self.jeu->geste())return;
+    if(self.jeu->saisirSalon(e.charactersIgnoringModifiers,e.keyCode))return;
     if(e.keyCode==109){
         self.jeu->prefs.image.cadence=self.preferredFramesPerSecond==60?2:3;
         self.jeu->cadence.reinitialiser(true);return;

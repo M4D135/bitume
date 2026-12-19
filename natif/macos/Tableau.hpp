@@ -499,7 +499,7 @@ struct Tableau {
     Toile compteTour,chronometre,trace;
     unsigned allocations()const{return compteTour.allocations+chronometre.allocations+trace.allocations;}
     std::array<int,10> chiffres{};
-    int choix=-1,camera=-1,participants=-1,tours=-1;
+    int choix=-1,camera=-1,participants=-1,tours=-1,accueil=-1;
     float W=0,H=0,meteo=-1;
     Phase phase=Phase::Piste;
     const std::vector<Carte>& peindre(id<MTLDevice> gpu,const std::vector<Circuit>& liste,const Course& course,
@@ -507,9 +507,10 @@ struct Tableau {
                                      const RecordChrono& record={},int mode=0,int joueurs=1,bool manuelle=false,double horloge=0,
                                      int selectionAccueil=0){
         if(etat!=Phase::Piste&&etat==phase&&W==largeur&&H==hauteur&&selection==choix&&meteo==pluie&&camera==plan&&
-           participants==course.participants&&tours==course.tours)return cartes;
+           participants==course.participants&&tours==course.tours&&
+           accueil==selectionAccueil*1024+mode*8+joueurs)return cartes;
         cartes.clear();
-        participants=course.participants;tours=course.tours;
+        participants=course.participants;tours=course.tours;accueil=selectionAccueil*1024+mode*8+joueurs;
         camera=plan;W=largeur;H=hauteur;phase=etat;choix=selection;meteo=pluie;
         const auto& piste=liste[choix];
         float e=std::min(W/1512.f,H/950.f);

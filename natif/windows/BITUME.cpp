@@ -175,10 +175,11 @@ struct Jeu {
     LPARAM souris=-1;           // dernière place du pointeur
     int avalee=0;               // touche qui a quitté la démonstration
     // Majuscule, verrouillages, touches Windows, volume et navigation ne
-    // commandent rien ici : la démonstration continue.
+    // commandent rien ici : la démonstration continue. F11 (plein écran) et
+    // F12 (cadence, David : « même en démo je veux voir ») agissent sans la quitter.
     static bool neutre(WPARAM k){
         return k==VK_SHIFT||k==VK_CONTROL||k==VK_MENU||k==VK_CAPITAL||k==VK_NUMLOCK||k==VK_SCROLL||
-               k==VK_LWIN||k==VK_RWIN||(k>=VK_BROWSER_BACK&&k<=VK_LAUNCH_APP2);
+               k==VK_LWIN||k==VK_RWIN||(k>=VK_BROWSER_BACK&&k<=VK_LAUNCH_APP2)||k==VK_F11||k==VK_F12;
     }
     static LRESULT CALLBACK messages(HWND f,UINT msg,WPARAM wp,LPARAM lp){
         auto jeu=reinterpret_cast<Jeu*>(GetWindowLongPtrW(f,GWLP_USERDATA));

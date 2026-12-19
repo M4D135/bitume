@@ -23,6 +23,7 @@ class Entrees {
         bool connectee=false,memeConnexion=false;
         ULONGLONG prochaineLecture=0,prochaineVibration=0,dernierTempsVib=0;
         WORD gainFort=0,gainFaible=0;
+        bool moteurAJour=true;      // faux si XInput a refusé le dernier ordre
 
         static manette::EtatBrut extraire(const XINPUT_GAMEPAD& g){
             manette::EtatBrut b{};
@@ -52,9 +53,11 @@ class Entrees {
             return b;
         }
         void moteur(int index,WORD fort,WORD faible){
-            if(fort==gainFort&&faible==gainFaible)return;
+            if(moteurAJour&&fort==gainFort&&faible==gainFaible)return;
+            // Une manette qui se débranche refuse l'ordre : le renvoyer au
+            // prochain relevé, sinon son arrêt ne partirait jamais.
             XINPUT_VIBRATION effet{fort,faible};
-            XInputSetState(index,&effet);
+            moteurAJour=XInputSetState(index,&effet)==ERROR_SUCCESS;
             gainFort=fort;gainFaible=faible;
         }
         void arreter(int index){
@@ -67,7 +70,7 @@ class Entrees {
             if(t<prochaineLecture)return;
             XINPUT_STATE etat{};
             if(XInputGetState(index,&etat)!=ERROR_SUCCESS){
-                if(gainFort||gainFaible)moteur(index,0,0);
+                if(gainFort||gainFaible||!moteurAJour)moteur(index,0,0);
                 // Une recherche de contrôleur absent est plus coûteuse
                 // qu'une lecture normale. Échelonner les nouvelles tentatives.
                 *this={};prochaineLecture=t+500+31*index;return;
