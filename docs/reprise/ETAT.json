@@ -1534,6 +1534,16 @@
       "Cartes NVIDIA et AMD, jamais essayées",
       "Partie depuis les interfaces des deux applications"
     ],
-    "windows_essais": "Compilation, 38 shaders FXC, essais, démonstration en fenêtre et captures sur Windows Server 2025 avec le rendu logiciel WARP : https://github.com/M4D135/bitume/actions/runs/50434125246. Le paquet publié contient les fichiers de cette construction. Aucun essai sur un PC avec carte graphique pour cette version."
+    "windows_essais": "Compilation, 38 shaders FXC, essais, démonstration en fenêtre et captures sur Windows Server 2025 avec le rendu logiciel WARP : https://github.com/M4D135/bitume/actions/runs/50434125246. Le paquet publié contient les fichiers de cette construction. Aucun essai sur un PC avec carte graphique pour cette version.",
+    "production": {
+      "commit": "ec03a1748ee17f1be4f7ab5b9b116cf463160bb3",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/50435884684",
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/50435884648",
+      "essai_des_zip_du_site": "https://github.com/M4D135/bitume/actions/runs/50437730119",
+      "accueil_sha256": "c817c77e56d8ba4b847148e3f4aedf67072cd92937f9243093222229fcafb9b0",
+      "web_sha256": "8cd8684f229283911278efa78cc35d32e97a2b277c97673d33a582691e49d670",
+      "telechargements_verifies": true,
+      "depart_chromium_webgpu": 12
+    }
   }
 }
