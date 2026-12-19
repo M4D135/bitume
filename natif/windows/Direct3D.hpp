@@ -3,6 +3,7 @@
 #include <wrl/client.h>
 #include <d3d11_1.h>
 #include <dxgi1_3.h>
+#include <dwmapi.h>
 #include <d2d1.h>
 #include <dwrite.h>
 #include <wincodec.h>
@@ -54,7 +55,9 @@ struct Direct3D {
         D3D_FEATURE_LEVEL niveau=D3D_FEATURE_LEVEL_11_0;
         verifierHR(D3D11CreateDevice(nullptr,logiciel?D3D_DRIVER_TYPE_WARP:D3D_DRIVER_TYPE_HARDWARE,nullptr,
             D3D11_CREATE_DEVICE_BGRA_SUPPORT,&niveau,1,D3D11_SDK_VERSION,&gpu,nullptr,&ctx),"Initialisation Direct3D 11");
-        ComPtr<IDXGIDevice1> dx;verifierHR(gpu.As(&dx),"DXGI");dx->SetMaximumFrameLatency(1);
+        ComPtr<IDXGIDevice1> dx;verifierHR(gpu.As(&dx),"DXGI");// En mode flip, laisser le GPU commencer la vue suivante pendant
+        // que la précédente attend la prochaine synchronisation verticale.
+        verifierHR(dx->SetMaximumFrameLatency(2),"File DXGI");
         ComPtr<IDXGIAdapter> carte;verifierHR(dx->GetAdapter(&carte),"Adaptateur");
         carte->GetDesc(&materiel);
         verifierHR(carte->GetParent(IID_PPV_ARGS(&fabrique)),"Fabrique DXGI");
@@ -65,9 +68,9 @@ struct Direct3D {
                           :gpu->CreatePixelShader(code.data(),code.size(),nullptr,&ps[nom]);
             verifierHR(hr,nom.c_str());
         };
-        for(auto n:{"piste","fond","arbre","herbe","voiture","silhouette","voitureExterne","silhouetteExterne","environnement","empreinte","contact",
+        for(auto n:{"piste","fond","arbre","herbe","masqueReflet","voiture","silhouette","voitureExterne","silhouetteExterne","environnement","batiment","empreinte","contact",
                     "echappement","gerbe","averse","visiere","ecranMetal","tableau"})creer(n,true);
-        for(auto n:{"sol","ciel","masque","feuilles","brin","matiere","paysage","animal","caoutchouc","tache",
+        for(auto n:{"sol","ciel","masque","feuilles","brin","matiere","paysage","facade","animal","caoutchouc","tache",
                     "combustion","embruns","goutte","menisque","vitrineMetal","compositionMetal","pixel","profondeurMS"})creer(n,false);
         for(int i=0;i<3;i++){
             D3D11_RASTERIZER_DESC d{};d.FillMode=D3D11_FILL_SOLID;d.CullMode=i?D3D11_CULL_BACK:D3D11_CULL_NONE;
@@ -106,7 +109,7 @@ struct Direct3D {
         ctx->OMSetRenderTargets(0,nullptr,nullptr);interface2D.Reset();affichage={};
         if(!chaine){
             DXGI_SWAP_CHAIN_DESC1 d{};d.Width=w;d.Height=h;d.Format=format;d.SampleDesc.Count=1;
-            d.BufferCount=2;d.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;d.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+            d.BufferCount=3;d.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;d.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
             verifierHR(fabrique->CreateSwapChainForHwnd(gpu.Get(),fenetre,&d,nullptr,nullptr,&chaine),"Fenêtre DXGI");
             fabrique->MakeWindowAssociation(fenetre,DXGI_MWA_NO_ALT_ENTER);
         }else verifierHR(chaine->ResizeBuffers(0,w,h,format,0),"Redimensionnement");
@@ -123,7 +126,44 @@ struct Direct3D {
         interface2D.Reset();
         verifierHR(usine->CreateDxgiSurfaceRenderTarget(surface.Get(),&options,&interface2D),"Interface Direct2D");
     }
+    // Durée d'un balayage de l'écran, d'après les dates que DXGI donne à ses
+    // balayages. Avant la première seconde, ou sans elles, le compositeur
+    // l'annonce ; à défaut, 60 Hz.
+    DXGI_FRAME_STATISTICS reperage{};
+    double periode=0;
+    int synchroVue=-1;
+    UINT demandes=0,demandesRepere=0;       // balayages demandés à Present
+    double balayage(){
+        LARGE_INTEGER f;QueryPerformanceFrequency(&f);
+        DXGI_FRAME_STATISTICS s{};
+        // Un échec annonce que les relevés précédents ne valent plus rien :
+        // autre écran, autre fréquence ou sortie de veille.
+        if(!chaine||FAILED(chaine->GetFrameStatistics(&s)))reperage={};
+        else if(s.SyncQPCTime.QuadPart){
+            UINT n=s.SyncRefreshCount-reperage.SyncRefreshCount;
+            const UINT m=demandes-demandesRepere;
+            if(!reperage.SyncQPCTime.QuadPart||n>6000){reperage=s;demandesRepere=demandes;}
+            else if(n>=60){
+                // Un écran à fréquence variable attend l'image au lieu de la
+                // répéter : compter les balayages demandés, sinon une image sur
+                // deux balayages paraîtrait en durer un seul, deux fois plus long.
+                if(m>n+n/4&&m<=4*n)n=m;
+                const double t=double(s.SyncQPCTime.QuadPart-reperage.SyncQPCTime.QuadPart)/double(f.QuadPart)/n;
+                if(t>.002&&t<.05)periode=t;
+                if(n>=120){reperage=s;demandesRepere=demandes;}     // suivre un changement d'écran
+            }
+        }
+        if(!(periode>0)){
+            DWM_TIMING_INFO d{};d.cbSize=sizeof(d);
+            if(SUCCEEDED(DwmGetCompositionTimingInfo(nullptr,&d))&&d.qpcRefreshPeriod)
+                periode=double(d.qpcRefreshPeriod)/double(f.QuadPart);
+            if(!(periode>.002&&periode<.05))periode=1./60;
+        }
+        return periode;
+    }
     void presenter(int synchro){
+        if(synchro!=synchroVue){synchroVue=synchro;reperage={};}
+        demandes+=UINT(std::max(0,synchro));
         auto hr=chaine->Present(synchro,0);
         if(hr==DXGI_STATUS_OCCLUDED)Sleep(45);
         else verifierHR(hr,"Présentation");
@@ -150,27 +190,37 @@ struct Direct3D {
     template<class T> void actualiser(TableauGPU& t,const T* p,UINT n){
         if(!n)return;
         if(n>t.n){
-            t={};t.n=std::max(n,128u);
-            D3D11_BUFFER_DESC d{};d.ByteWidth=UINT(sizeof(T)*t.n);d.Usage=D3D11_USAGE_DEFAULT;
+            // Amortir les nouveaux records de densité sans recréer les deux
+            // objets Direct3D pour chaque instance supplémentaire.
+            UINT capacite=std::max({n,128u,t.n+t.n/2});
+            t={};t.n=capacite;
+            D3D11_BUFFER_DESC d{};d.ByteWidth=UINT(sizeof(T)*t.n);d.Usage=D3D11_USAGE_DYNAMIC;
+            d.CPUAccessFlags=D3D11_CPU_ACCESS_WRITE;
             d.BindFlags=D3D11_BIND_SHADER_RESOURCE;d.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;d.StructureByteStride=sizeof(T);
             verifierHR(gpu->CreateBuffer(&d,nullptr,&t.tampon),"Instances");
             verifierHR(gpu->CreateShaderResourceView(t.tampon.Get(),nullptr,&t.vue),"Vue des instances");
         }
-        D3D11_BOX zone{0,0,0,UINT(n*sizeof(T)),1,1};
-        ctx->UpdateSubresource(t.tampon.Get(),0,&zone,p,0,0);
+        // Le même tampon sert à plusieurs vues d'une image encore en file.
+        // L'écriture avec abandon donne au pilote une zone neuve sans copie
+        // différée : les dessins déjà soumis gardent leurs instances.
+        D3D11_MAPPED_SUBRESOURCE zone{};
+        verifierHR(ctx->Map(t.tampon.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&zone),"Actualisation des instances");
+        std::memcpy(zone.pData,p,size_t(n)*sizeof(T));
+        ctx->Unmap(t.tampon.Get(),0);
     }
     void sommet(UINT slot,const TableauGPU& t){ctx->VSSetShaderResources(slot,1,t.vue.GetAddressOf());}
     void index(const TableauGPU& t){ctx->IASetIndexBuffer(t.tampon.Get(),DXGI_FORMAT_R32_UINT,0);}
-    Surface cible(UINT w,UINT h,UINT aa=1,bool z=false,DXGI_FORMAT ton=format){
+    Surface cible(UINT w,UINT h,UINT aa=1,bool z=false,DXGI_FORMAT ton=format,UINT niveaux=1){
         Surface s;s.w=w;s.h=h;s.aa=aa;
         D3D11_TEXTURE2D_DESC d{};d.Width=w;d.Height=h;d.SampleDesc.Count=aa;
-        d.ArraySize=1;d.MipLevels=1;d.Format=z?DXGI_FORMAT_R32_TYPELESS:ton;
+        d.ArraySize=1;d.MipLevels=niveaux;d.Format=z?DXGI_FORMAT_R32_TYPELESS:ton;
+        if(niveaux>1)d.MiscFlags=D3D11_RESOURCE_MISC_GENERATE_MIPS;
         d.BindFlags=(z?D3D11_BIND_DEPTH_STENCIL:D3D11_BIND_RENDER_TARGET)|D3D11_BIND_SHADER_RESOURCE;
         verifierHR(gpu->CreateTexture2D(&d,nullptr,&s.texture),"Texture de rendu");
         D3D11_SHADER_RESOURCE_VIEW_DESC vue{};
         vue.Format=z?DXGI_FORMAT_R32_FLOAT:d.Format;
         vue.ViewDimension=aa>1?D3D11_SRV_DIMENSION_TEXTURE2DMS:D3D11_SRV_DIMENSION_TEXTURE2D;
-        if(aa==1)vue.Texture2D.MipLevels=1;
+        if(aa==1)vue.Texture2D.MipLevels=niveaux;
         verifierHR(gpu->CreateShaderResourceView(s.texture.Get(),&vue,&s.vue),"Échantillonnage");
         if(z){
             D3D11_DEPTH_STENCIL_VIEW_DESC p{};p.Format=DXGI_FORMAT_D32_FLOAT;

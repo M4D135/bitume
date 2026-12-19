@@ -8,9 +8,11 @@
 #include <wrl/client.h>
 #include "Navigation.hpp"
 #include <cstdint>
+#include <list>
 #include <map>
 #include <stdexcept>
 #include <tuple>
+#include <utility>
 
 namespace bitume::ui {
 using Microsoft::WRL::ComPtr;
@@ -25,15 +27,30 @@ inline D2D1_GRADIENT_STOP ton(float t,Couleur c,float a=1){return {t,couleur(c,a
 using Degrade=std::initializer_list<D2D1_GRADIENT_STOP>;
 
 struct Typographie {
-    struct Inscription {ComPtr<IDWriteTextLayout> ligne;float largeur=0,base=0;};
+    using Cle=std::tuple<std::string,float,bool>;
+    struct Inscription {
+        ComPtr<IDWriteTextLayout> ligne;
+        float largeur=0,base=0;
+        std::list<Cle>::iterator place;
+    };
+    Typographie()=default;
+    Typographie(const Typographie&)=delete;
+    Typographie& operator=(const Typographie&)=delete;
     ComPtr<IDWriteFactory> usine;
     std::map<std::pair<float,bool>,ComPtr<IDWriteTextFormat>> polices;
-    std::map<std::tuple<std::string,float,bool>,Inscription> inscriptions;
+    std::list<Cle> ordre;
+    std::map<Cle,Inscription> inscriptions;
     const Inscription& preparer(const std::string& texte,float taille,bool gras){
         if(!usine)verifierDessin(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),
                        reinterpret_cast<IUnknown**>(usine.GetAddressOf())));
-        if(inscriptions.size()>=512)inscriptions.clear();
-        auto& e=inscriptions[{texte,taille,gras}];if(e.ligne)return e;
+        // Le chrono change à chaque image. Évincer uniquement la ligne la
+        // moins récente au lieu de libérer et reconstruire tout le tableau.
+        Cle cle{texte,taille,gras};
+        if(auto it=inscriptions.find(cle);it!=inscriptions.end()){
+            ordre.splice(ordre.begin(),ordre,it->second.place);
+            return it->second;
+        }
+        Inscription e;
         auto& style=polices[{taille,gras}];
         if(!style){
             verifierDessin(usine->CreateTextFormat(L"Segoe UI",nullptr,gras?DWRITE_FONT_WEIGHT_BOLD:DWRITE_FONT_WEIGHT_MEDIUM,
@@ -47,7 +64,13 @@ struct Typographie {
         DWRITE_TEXT_METRICS m{};verifierDessin(e.ligne->GetMetrics(&m));e.largeur=m.width;
         DWRITE_LINE_METRICS l{};UINT32 compte=0;
         verifierDessin(e.ligne->GetLineMetrics(&l,1,&compte));e.base=l.baseline;
-        return e;
+        if(ordre.size()>=512){
+            inscriptions.erase(ordre.back());
+            ordre.pop_back();
+        }
+        ordre.push_front(cle);
+        e.place=ordre.begin();
+        return inscriptions.emplace(std::move(cle),std::move(e)).first->second;
     }
 };
 class Peintre {

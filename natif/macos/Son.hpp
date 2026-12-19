@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <numbers>
 
 namespace bitume {
 namespace acoustique {
@@ -18,13 +19,28 @@ static_assert(frequence==Pavillons::hz);
 static_assert(frequence==TimbresEchappement::hz);
 static_assert(frequence==Radio::hz);
 constexpr float tour=6.28318530718f;
+// Niveaux des sources reprises du graphe Web, avant le limiteur tanh du
+// mixeur natif. Moteur et rivaux gardent les gains du Web, à moins de 2 dB
+// de la valeur efficace des anciennes voix natives. Gomme, pluie, eau
+// chassée et vent rendent la valeur efficace de l'ancienne source native à
+// leur point de mesure (tests/rendu-son.cpp : dérive pleine, pluie 1,
+// chaussée trempée et vent à 60 m/s). D'un effort à l'autre et d'une force
+// de pluie à l'autre, les niveaux relatifs sont ceux du Web. Rapportées aux
+// gains de son.js, la gomme est 8,7 dB au-dessus et la pluie 9,5 dB
+// au-dessous ; l'eau et le vent gardent leurs lois de vitesse natives.
+constexpr float niveauMoteur=1.f,niveauRival=1.f,niveauGomme=1.409f;
+constexpr float niveauPluie=.335f,niveauEau=.31f,niveauVent=.70f;
 struct Contact {
     float gaz=0,derive=0,patinage=0,blocage=0,roulement=0,vibreurG=0,vibreurD=0;
     float choc=0;
     uint64_t numero=0;
 };
 struct Passage {
+    // Régime entendu, Doppler compris : il fixe la hauteur de la voix.
     float regime=0,gauche=0,droite=0;
+    // Ouverture des gaz et régime réel du rival, pour son passe-bas (coupure
+    // de son.js). Sans régime réel, celui de la hauteur.
+    float gaz=.5f,tours=0;
 };
 struct Consigne {
     float regime, charge, vitesse, crissement, pluie, gain;
@@ -37,26 +53,51 @@ struct Consigne {
     std::array<Claquement,12> echappements{};
     bool changement=false;
     uint64_t rupteur=0;
+    // Change avec la voiture écoutée, aux coupes de la démonstration.
+    unsigned oreille=0;
+    // Facteur de qualité de la bande de gomme (reglerPneus de son.js) et
+    // écoute depuis le poste : admission et râpe dedans, échappement dehors.
+    float finesseGomme=2.4f;
+    bool dedans=true;
+    // reglerPneus tient deux bandes à la fois : crissement, frequenceGomme
+    // et finesseGomme décrivent l'effort latéral, ces deux champs l'effort
+    // longitudinal (roues motrices qui patinent ou roues bloquées).
+    float longitudinal=0,frequenceLongitudinale=760;
 };
 inline float borner(float x){return std::clamp(x,0.f,1.f);}
+// Rampe d'un niveau vers sa cible, posée dessus à moins de −160 dB : un
+// niveau qui s'éteint ne traîne pas de nombres dénormalisés dans les
+// produits de chaque échantillon.
+inline void glisser(float& x,float cible,float pas){
+    x+=(cible-x)*pas;
+    if(std::abs(cible-x)<1e-8f)x=cible;
+}
 inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume=1.f,
                          float longueur=0,const Contact* sol=nullptr,bool dedans=true) {
     const auto& p=course.pilotes[0];
     const float v=borner(std::abs(p.vitesse)/85);
     Consigne c{std::clamp(p.regime,3000.f,13000.f),0,v,0,borner(pluie),actif?.15f*borner(volume):0};
     c.changement=p.coupure>0;
+    c.dedans=dedans;
     if(p.echappement.genre==3)c.rupteur=p.echappement.numero;
     c.charge=p.coupure>0?0:borner(sol?sol->gaz:(p.regime-3400.f)/8500.f);
     c.frequenceGomme=880+530*v;
     c.roulement=v*c.pluie;
     if(sol){
+        // reglerPneus de son.js : gains du Web rapportés à celui de la dérive
+        // pleine (0,085 + 0,43). Frottement large à l'approche du pic et
+        // sifflement serré en travers sur la bande latérale ; râpe grave des
+        // roues motrices ou crissement aigu des roues bloquées sur l'autre.
+        constexpr float pleine=.085f+.43f;
         const float effort=sol->derive,appui=borner((std::abs(p.vitesse)-1)/8);
         const float limite=borner((effort-.65f)/.35f),derive=borner((effort-1)/.65f);
-        const float travers=appui*(.17f*limite+.83f*derive);
         const float blocage=appui*borner(sol->blocage),patinage=borner(sol->patinage);
-        c.crissement=std::max({travers,.82f*patinage,.78f*blocage});
-        c.frequenceGomme=c.crissement==travers?330+110*limite+1190*derive:
-            blocage>patinage?2700+500*blocage:650+200*patinage;
+        c.crissement=appui*(.085f*limite+.43f*derive)/pleine;
+        c.frequenceGomme=330+110*limite+1190*derive;
+        c.finesseGomme=1.4f+3.4f*derive;
+        c.longitudinal=std::max(.41f*patinage,.39f*blocage)/pleine;
+        if(c.longitudinal>0)
+            c.frequenceLongitudinale=std::lerp(650+200*patinage,2700+500*blocage,blocage/(blocage+patinage));
         c.vibreurG=appui*sol->vibreurG;c.vibreurD=appui*sol->vibreurD;
         c.roulement=v*borner(sol->roulement);
         c.choc=borner(sol->choc);c.numero=sol->numero;
@@ -104,8 +145,15 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
                             (r.vitesse*std::sin(r.lacet)-p.vitesse*sa)*q.cote)/rayon;
         const float doppler=343.f/(343.f+std::clamp(radial,-115.f,115.f));
         const float niveau=(r.coupure>0?.14f:.29f)*(1-q.distance/60)/(1+.095f*q.distance);
-        c.rivaux[q.rang-1]={std::clamp(r.regime,1400.f,13000.f)*doppler,
-                            niveau*std::sqrt(.5f-.5f*pan),niveau*std::sqrt(.5f+.5f*pan)};
+        // La course ne publie pas les gaz des rivaux. Le pilotage automatique
+        // (commandesIA de course.js) n'ouvre jamais les gaz en freinant et les
+        // tient ouverts en grand sous sa vitesse cible : fermés sous le feu
+        // stop et pendant le passage du rapport, ouverts sinon. Il ne reste
+        // d'écart qu'à vitesse tenue, où il les dose.
+        const float tours=std::clamp(r.regime,1400.f,13000.f);
+        c.rivaux[q.rang-1]={tours*doppler,
+                            niveau*std::sqrt(.5f-.5f*pan),niveau*std::sqrt(.5f+.5f*pan),
+                            r.coupure>0||r.feuStop?0.f:1.f,tours};
     }
     return c;
 }
@@ -131,23 +179,210 @@ public:
     }
 };
 
+// Nœud BiquadFilter de Web Audio : mêmes formules (spécification Web Audio,
+// d'après l'Audio EQ Cookbook), coefficients normalisés par a0. Le facteur
+// des passe-bas et passe-haut est une résonance en décibels, comme sur le
+// Web. Forme directe II transposée, stable quand les coefficients glissent.
+struct Biquad {
+    enum Genre { PasseBas, PasseHaut, PasseBande, Crete, PlateauAigu };
+    float b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
+    void regler(Genre genre,double f,double q,double gainDb=0){
+        const double w=2*std::numbers::pi*std::clamp(f,10.,.49*frequence)/frequence;
+        const double c=std::cos(w),s=std::sin(w),A=std::pow(10.,gainDb/40);
+        double B0=1,B1=0,B2=0,A0=1,A1=-2*c,A2=1;
+        if(genre==PasseBas||genre==PasseHaut){
+            const double alpha=s/(2*std::pow(10.,q/20)),k=genre==PasseBas?1-c:1+c;
+            B0=B2=k/2;B1=genre==PasseBas?k:-k;A0=1+alpha;A2=1-alpha;
+        }else if(genre==PasseBande){
+            const double alpha=s/(2*q);
+            B0=alpha;B2=-alpha;A0=1+alpha;A2=1-alpha;
+        }else if(genre==Crete){
+            const double alpha=s/(2*q);
+            B0=1+alpha*A;B1=-2*c;B2=1-alpha*A;A0=1+alpha/A;A2=1-alpha/A;
+        }else{
+            // Pente unitaire : le facteur de qualité n'intervient pas.
+            const double beta=std::numbers::sqrt2*s*std::sqrt(A);
+            B0=A*((A+1)+(A-1)*c+beta);B1=-2*A*((A-1)+(A+1)*c);B2=A*((A+1)+(A-1)*c-beta);
+            A0=(A+1)-(A-1)*c+beta;A1=2*((A-1)-(A+1)*c);A2=(A+1)-(A-1)*c-beta;
+        }
+        b0=float(B0/A0);b1=float(B1/A0);b2=float(B2/A0);a1=float(A1/A0);a2=float(A2/A0);
+    }
+    void copier(const Biquad& o){b0=o.b0;b1=o.b1;b2=o.b2;a1=o.a1;a2=o.a2;}
+    float filtrer(float x){
+        const float y=b0*x+z1;
+        z1=b1*x-a1*y+z2;
+        z2=b2*x-a2*y;
+        return y;
+    }
+    // Module de la réponse à la fréquence f, pour les contrôles hors ligne.
+    double reponse(double f)const{
+        const double w=2*std::numbers::pi*f/frequence,c1=std::cos(w),s1=std::sin(w);
+        const double c2=std::cos(2*w),s2=std::sin(2*w);
+        return std::hypot(b0+b1*c1+b2*c2,b1*s1+b2*s2)/std::hypot(1+a1*c1+a2*c2,a1*s1+a2*s2);
+    }
+};
+
+// ondeMoteur et courbeTanh de src/son.js. Un cycle du douze-cylindres dure
+// deux tours : 64 harmoniques de la fréquence de cycle, ordres d'allumage
+// (12, 24…), demi-ordres d'un banc à l'autre (6, 18…), ordres pairs du
+// vilebrequin et quelques impairs, phases tirées une fois, crête ramenée
+// à 1 comme le fait createPeriodicWave. La table est construite sur le fil
+// du jeu avant l'ouverture de la sortie. Seule la lecture est temps réel.
+struct OndeMoteur {
+    static constexpr unsigned points=4096,harmoniques=64,courbe=2048;
+    std::array<float,harmoniques+1> spectre{};
+    std::array<float,points+1> cycle{};
+    std::array<float,courbe> saturation{};
+    float efficace=0;
+    OndeMoteur(){
+        std::array<double,harmoniques+1> re{},im{};
+        uint32_t x=0x2545F491u;
+        for(unsigned k=1;k<=harmoniques;++k){
+            const double v=k%12==0?.6/std::pow(k/12.,.9):k%6==0?.8/std::pow(k/6.,.85):
+                k%4==0?.42/std::pow(k/4.,.6):k%2==0?.36/std::pow(k/2.,.5):.09/std::pow(double(k),.35);
+            spectre[k]=float(v*(1+.22*std::sin(k*2.3)));
+            x=(x^(x>>15))*0x2C1B3C6Du;
+            const double phase=x/4294967296.*2*std::numbers::pi;
+            re[k]=float(spectre[k]*std::cos(phase));im[k]=float(spectre[k]*std::sin(phase));
+        }
+        std::array<double,points> onde{};
+        double pic=0,energie=0;
+        for(unsigned i=0;i<points;++i){
+            const double t=2*std::numbers::pi*i/points;
+            for(unsigned k=1;k<=harmoniques;++k)onde[i]+=re[k]*std::cos(k*t)+im[k]*std::sin(k*t);
+            pic=std::max(pic,std::abs(onde[i]));
+        }
+        for(unsigned i=0;i<points;++i){
+            cycle[i]=float(onde[i]/pic);
+            energie+=double(cycle[i])*cycle[i];
+        }
+        cycle[points]=cycle[0];
+        efficace=float(std::sqrt(energie/points));
+        const double k=2.2,plafond=std::tanh(k);
+        for(unsigned i=0;i<courbe;++i)saturation[i]=float(std::tanh((i/(courbe-1.)*2-1)*k)/plafond);
+    }
+    static const OndeMoteur& banque(){static const OndeMoteur o;return o;}
+    // phase en cycles, de 0 inclus à 1 exclu.
+    float lire(double phase)const{
+        const float p=float(phase)*points;
+        const unsigned i=std::min(unsigned(p),points-1);
+        return cycle[i]+(cycle[i+1]-cycle[i])*(p-float(i));
+    }
+    // WaveShaper : entrée bornée à ±1, interpolation linéaire de la courbe.
+    float saturer(float x)const{
+        const float v=(courbe-1)*.5f*(x+1);
+        if(!(v>0))return saturation[0];
+        if(v>=courbe-1)return saturation[courbe-1];
+        const unsigned i=unsigned(v);
+        return saturation[i]+(saturation[i+1]-saturation[i])*(v-float(i));
+    }
+};
+// Période de recalcul des filtres asservis, comptée en échantillons depuis
+// le départ de chaque source : le rendu ne dépend pas de la taille des blocs.
+constexpr unsigned cadenceFiltres=32;
+
+// voixRival de son.js : la même onde de cycle, corps à 170 Hz, passe-bas
+// plus fermé que celui du joueur. Niveaux, panoramique et Doppler viennent
+// de la consigne.
 struct Voix {
-    float phase=0,regime=0,gauche=0,droite=0;
-    void melanger(float* stereo,unsigned n,const Passage& r,float volume=1){
-        if(r.regime<=0&&gauche+droite<1e-5f){regime=gauche=droite=0;return;}
-        if(!regime)regime=r.regime;
-        const float cible=r.regime>0?r.regime:regime;
+    static const Biquad& patron(){
+        static const Biquad b=[]{Biquad f;f.regler(Biquad::Crete,170,1.1,5);return f;}();
+        return b;
+    }
+    double phase=0;
+    float regime=0,tours=0,gauche=0,droite=0,gaz=.5f,coupe=0;
+    unsigned horloge=0;
+    Biquad corps=patron(),pb;
+    void melanger(float* stereo,unsigned n,const Passage& r,const OndeMoteur& onde,float volume=1){
+        const float reel=r.tours>0?r.tours:r.regime;
+        if(!regime&&r.regime>0){regime=r.regime;tours=reel;gaz=r.gaz;}
+        const float cible=r.regime>0?r.regime:regime,moteur=r.regime>0?reel:tours;
+        const float ouverture=r.regime>0?r.gaz:gaz;
         for(unsigned i=0;i<n;++i){
+            // Voix éteinte : l'état repart de zéro à l'échantillon où le
+            // niveau s'annule, quelle que soit la taille des blocs.
+            if(r.regime<=0&&gauche+droite<1e-5f){
+                regime=tours=gauche=droite=coupe=0;gaz=.5f;horloge=0;
+                corps.z1=corps.z2=pb.z1=pb.z2=0;
+                return;
+            }
             regime+=(cible-regime)*.002f;
-            gauche+=(r.gauche-gauche)*.0015f;
-            droite+=(r.droite-droite)*.0015f;
-            phase+=tour*regime/(20.f*frequence);
-            if(phase>=tour)phase-=tour;
-            // Une seule évaluation pour les ordres 3, 6 et 12.
-            const float a=std::cos(phase),b=2*a*a-1;
-            const float x=volume*(.31f*a+.54f*b+.15f*(2*b*b-1));
+            tours+=(moteur-tours)*.002f;
+            glisser(gaz,ouverture,.002f);
+            glisser(gauche,r.gauche,.0015f);
+            glisser(droite,r.droite,.0015f);
+            if(horloge++%cadenceFiltres==0){
+                // Le Doppler déplace la hauteur, pas la coupure du moteur.
+                const float f=.75f*std::clamp(700+2600*gaz+.22f*tours,600.f,6500.f);
+                if(f!=coupe){coupe=f;pb.regler(Biquad::PasseBas,f,.8);}
+            }
+            // Fondamentale du cycle moteur : régime/120, Doppler compris.
+            phase+=double(regime)/(120.*frequence);
+            if(phase>=1)phase-=1;
+            const float x=volume*niveauRival*pb.filtrer(corps.filtrer(.9f*onde.lire(phase)));
             stereo[i*2]+=x*gauche;stereo[i*2+1]+=x*droite;
         }
+    }
+};
+// moteur() de son.js : deux bancs désaccordés de 9 cents qui battent,
+// vibrato lent, sous-grave du vilebrequin, saturation qui suit les gaz
+// (suréchantillonnée deux fois comme le WaveShaper du Web), résonances
+// fixes d'échappement, de corps et d'admission, plateau adouci à 4 200 Hz,
+// passe-bas asservi aux gaz et au régime, râpe de bruit hachée à la
+// fréquence d'allumage.
+struct V12 {
+    // Demi-bande à quinze prises : repliement de la saturation sous
+    // −64 dB jusqu'à 12 kHz, avant le passe-bas du moteur.
+    static constexpr float prises[]={.3049208182f,-.0713346398f,.0197333782f,-.0033903477f};
+    double phaseA=0,phaseB=0,phaseSub=0,phaseHachoir=0;
+    float accordA=1,accordB=1,subAvant=0,coupe=0,poste=-1;
+    std::array<float,16> ligne{};
+    unsigned curseur=0;
+    Biquad grave,echappement,corps,admission,doux,pb,rape;
+    V12(){
+        grave.regler(Biquad::PasseHaut,32,.7);
+        corps.regler(Biquad::Crete,520,1.2,3);
+        doux.regler(Biquad::PlateauAigu,4200,.7,-4);
+        rape.regler(Biquad::PasseBande,2600,.9);
+    }
+    // instant en échantillons depuis le départ, interieur de 0 (dehors) à 1.
+    void regler(uint64_t instant,float regime,float gaz,float interieur){
+        const double t=double(instant)/frequence;
+        const double cents=5*std::sin(2*std::numbers::pi*5.7*t)+7*std::sin(2*std::numbers::pi*.83*t);
+        accordA=float(std::exp2(cents/1200));accordB=float(std::exp2((cents+9)/1200));
+        const float f=std::clamp(1300+3400*gaz+.3f*regime,900.f,8500.f)*(1-.08f*interieur);
+        if(f!=coupe){coupe=f;pb.regler(Biquad::PasseBas,f,.7);}
+        if(interieur!=poste){
+            poste=interieur;
+            echappement.regler(Biquad::Crete,210,.9,9-2.5*interieur);
+            admission.regler(Biquad::Crete,1400,2,1+2.5*interieur);
+        }
+    }
+    float produire(const OndeMoteur& onde,float regime,float gaz,float interieur,float bruit){
+        const float r=borner(regime/13000),cycle=regime/120;
+        const float attaque=(1+1.9f*gaz)*(.8f+.4f*r);
+        phaseSub+=double(2*cycle)/frequence;
+        if(phaseSub>=1)phaseSub-=1;
+        const float sub=(.07f+.26f*(1-r))*std::sin(tour*float(phaseSub));
+        const double pasA=double(cycle)*accordA/(2.*frequence),pasB=double(cycle)*accordB/(2.*frequence);
+        for(int demi=0;demi<2;++demi){
+            phaseA+=pasA;if(phaseA>=1)phaseA-=1;
+            phaseB+=pasB;if(phaseB>=1)phaseB-=1;
+            const float grondement=demi?sub:.5f*(sub+subAvant);
+            ligne[curseur++&15]=onde.saturer(attaque*(.55f*onde.lire(phaseA)+.45f*onde.lire(phaseB)+grondement));
+        }
+        subAvant=sub;
+        auto lu=[&](unsigned recul){return ligne[(curseur-1-recul)&15];};
+        float x=.5f*lu(7)+prises[0]*(lu(6)+lu(8))+prises[1]*(lu(4)+lu(10))+
+                prises[2]*(lu(2)+lu(12))+prises[3]*(lu(0)+lu(14));
+        x=doux.filtrer(admission.filtrer(corps.filtrer(echappement.filtrer(grave.filtrer(x)))));
+        // Porte ouverte et fermée à chaque allumage, douze par cycle.
+        phaseHachoir+=double(12*cycle)/frequence;
+        if(phaseHachoir>=1)phaseHachoir-=1;
+        const float porte=(.02f+.12f*gaz)*(.35f+.65f*r)*(.8f+.45f*interieur)+(phaseHachoir<.5?.5f:-.5f);
+        x=pb.filtrer(x+porte*rape.filtrer(bruit));
+        // Le gain de sortie est réduit car la saturation remonte le niveau.
+        return (.5f+.4f*gaz)*.34f*x;
     }
 };
 struct Synthese {
@@ -156,20 +391,85 @@ struct Synthese {
     unsigned coupure=0;
     bool enPassage=false;
     uint64_t dernierRate=0;
+    unsigned oreille=0;
     float allumage=1;
     Radio radio;
-    float phase=0, regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
-    float air=0, souffle=0, eauG=0, eauD=0, contact=0, phaseGomme=0;
-    float gomme=880,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
+    const OndeMoteur& onde=OndeMoteur::banque();
+    V12 v12;
+    float regime=4000, charge=0, vitesse=0, crissement=0, pluie=0, gain=0;
+    float contact=0,interieur=1;
+    float gomme=880,finesse=2.4f,roulement=0,vibreurG=0,vibreurD=0,phaseBord=0;
+    float longitudinal=0,gommeLongue=760;
     float impact=0,phaseChoc=0;
-    uint64_t numero=0;
+    uint64_t numero=0,horloge=0;
     std::array<Voix,11> rivaux{};
     uint32_t graine=495217u;
+    // Bruits filtrés : pneus en deux bandes, pluie à trois bandes, eau
+    // chassée par les pneus, air au casque. Une paire de filtres par oreille.
+    Biquad bandeGomme,bandeLongue;
+    std::array<Biquad,2> pluieAigue,pluieMedium,pluieGrave,eau,airHaut,airBas,airGrave;
+    float reglageGomme=0,reglageFinesse=0,reglageLongue=0,reglageEau=0,reglageAir=0,reglagePluie=-1;
+    float crepitement=0,averse=0,grondement=0;
+    Synthese(){
+        for(int k=0;k<2;++k){
+            // Pas de passe-haut sur le crépitement : c'est la signature des souffles.
+            pluieAigue[k].regler(Biquad::PasseBande,4600,.35);
+            pluieMedium[k].regler(Biquad::PasseBande,1300,.45);
+            pluieGrave[k].regler(Biquad::PasseBas,420,.7);
+            airHaut[k].regler(Biquad::PasseHaut,110,.7);
+            airGrave[k].regler(Biquad::PasseBas,420,.7);
+        }
+    }
     float bruit() {
         graine^=graine<<13; graine^=graine>>17; graine^=graine<<5;
         return float(graine>>8)*(1.f/8388608.f)-1.f;
     }
+    // Filtres asservis aux grandeurs lissées, recalculés seulement quand
+    // elles ont bougé.
+    void regler(){
+        v12.regler(horloge,regime,charge,interieur);
+        // Passe-bande de crête unitaire, comme bruitPneus : le niveau suit la
+        // largeur de la bande, plus fort quand elle monte ou s'élargit.
+        if(gomme!=reglageGomme||finesse!=reglageFinesse){
+            reglageGomme=gomme;reglageFinesse=finesse;
+            bandeGomme.regler(Biquad::PasseBande,std::clamp(gomme,120.f,6000.f),std::clamp(finesse,.5f,8.f));
+        }
+        if(gommeLongue!=reglageLongue){
+            reglageLongue=gommeLongue;
+            bandeLongue.regler(Biquad::PasseBande,std::clamp(gommeLongue,120.f,6000.f),4);
+        }
+        // reglerRoulementMouille : la bande monte avec la vitesse, plus
+        // sourde depuis le poste.
+        const float allure=borner((85*vitesse-.5f)/58);
+        const float f=(1300+2900*allure)*(1-interieur)+(850+1800*allure)*interieur;
+        if(f!=reglageEau){
+            reglageEau=f;
+            eau[0].regler(Biquad::PasseBande,f,.62);eau[1].copier(eau[0]);
+        }
+        // reglerVent hors aspiration : le souffle s'ouvre avec la vitesse.
+        const float air=2500+2000*borner((85*vitesse-8)/80);
+        if(air!=reglageAir){
+            reglageAir=air;
+            airBas[0].regler(Biquad::PasseBas,air,.7);airBas[1].copier(airBas[0]);
+        }
+        // pluie() de son.js sans furie : crépitement, souffle et grondement
+        // dosés par la force, départ continu depuis le silence.
+        if(pluie!=reglagePluie){
+            reglagePluie=pluie;
+            const float maitre=niveauPluie*(.1f*std::min(1.f,pluie/.03f)+.3f*std::pow(pluie,.8f));
+            crepitement=maitre*(.32f+.22f*pluie);
+            averse=maitre*(.1f+.3f*pluie*pluie);
+            grondement=maitre*(.04f+.3f*pluie*pluie);
+        }
+    }
     void rendre(float* stereo,unsigned n,const Consigne& cible) {
+        // Autre voiture écoutée : ses compteurs deviennent la référence. Ni
+        // choc, ni raté, ni détonation d'avant la coupe ne se rejoue.
+        if(oreille!=cible.oreille){
+            oreille=cible.oreille;
+            numero=cible.numero;dernierRate=std::max(dernierRate,cible.rupteur);
+            claquements.suivre(cible.echappements);
+        }
         if(cible.numero&&numero!=cible.numero){
             numero=cible.numero;
             if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
@@ -181,48 +481,60 @@ struct Synthese {
         if(rupteur)dernierRate=cible.rupteur;
         if(((cible.changement&&!enPassage)||rupteur)&&cible.gain>0)coupure=frequence*40/1000;
         enPassage=cible.changement;
+        // Trames encore audibles. La rampe du gain fixe l'instant du silence :
+        // les phases, les filtres et le hasard s'arrêtent à cet échantillon,
+        // quelle que soit la taille des blocs demandés par la sortie.
+        unsigned audibles=n;
         if(cible.gain<=0){
             coupure=0;allumage=1;
             klaxons.melanger(stereo,n,false);
             claquements.melanger(stereo,n,cible.echappements,0);
+            float g=gain;
+            for(audibles=0;audibles<n;++audibles){
+                g+=(cible.gain-g)*.002f;
+                if(g<1e-6f)break;
+            }
         }
-        if(cible.gain<=0&&gain<1e-6f){
-            impact=gain=vibreurG=vibreurD=crissement=roulement=0; rivaux={};
-            std::fill_n(stereo,n*2,0.f);
-            radio.melanger(stereo,n,cible.station,cible.general);
-            return;
-        }
-        for (unsigned i=0;i<n;++i) {
+        const float poste=cible.dedans?1.f:0.f;
+        for (unsigned i=0;i<audibles;++i) {
             // Les paramètres de course arrivent par image. Ramper les changements pour
             // éviter un clic à la coupure de boîte, à la reprise et pendant la pause.
             regime+=(cible.regime-regime)*.0014f;
-            charge+=(cible.charge-charge)*.002f;
-            vitesse+=(cible.vitesse-vitesse)*.0008f;
-            crissement+=(cible.crissement-crissement)*.001f;
-            gomme+=(cible.frequenceGomme-gomme)*.001f;
-            pluie+=(cible.pluie-pluie)*.0005f;
-            roulement+=(cible.roulement-roulement)*.001f;
-            vibreurG+=(cible.vibreurG-vibreurG)*.002f;
-            vibreurD+=(cible.vibreurD-vibreurD)*.002f;
+            glisser(charge,cible.charge,.002f);
+            glisser(vitesse,cible.vitesse,.0008f);
+            glisser(crissement,cible.crissement,.001f);
+            glisser(longitudinal,cible.longitudinal,.001f);
+            // Une bande qui s'éteint garde son centre, comme sur le Web : elle
+            // ne redescend pas vers le grave pendant son fondu.
+            if(cible.crissement>0){
+                gomme+=(cible.frequenceGomme-gomme)*.001f;
+                finesse+=(cible.finesseGomme-finesse)*.001f;
+            }
+            if(cible.longitudinal>0)gommeLongue+=(cible.frequenceLongitudinale-gommeLongue)*.001f;
+            glisser(pluie,cible.pluie,.0005f);
+            glisser(roulement,cible.roulement,.001f);
+            glisser(vibreurG,cible.vibreurG,.002f);
+            glisser(vibreurD,cible.vibreurD,.002f);
+            glisser(interieur,poste,.0002f);
+            if(horloge++%cadenceFiltres==0)regler();
+            // Douze tirages par échantillon, quel que soit l'état : deux
+            // instances qui reçoivent des consignes différentes gardent le
+            // même hasard, et les sources ne se répondent pas entre elles.
+            // Les trois bandes de la pluie ont chacune le leur, comme les
+            // trois lectures décalées du Web : elles s'ajoutent en puissance.
             const float g=bruit(), d=bruit();
-            air+=.025f*(g-air); souffle+=.012f*(d-souffle);
-            eauG+=.32f*(g-eauG); eauD+=.32f*(d-eauD);
+            const float eauG=bruit(),eauD=bruit(),airG=bruit(),airD=bruit();
+            const float grain=bruit(),combustion=bruit();
+            const float averseG=bruit(),averseD=bruit(),fondG=bruit(),fondD=bruit();
             contact+=.19f*(.5f*(g+d)-contact);
-            // V12 quatre temps, six allumages par tour. Les deux bancs de six
-            // produisent aussi une composante d'ordre 3 et le vilebrequin l'ordre 1.
-            phase+=tour*regime/(60.f*frequence)*(1.f+.014f*air);
-            if (phase>=tour) phase-=tour;
             if(coupure){
                 --coupure;
                 allumage=std::max(0.f,allumage-1.f/(frequence*.004f));
             }else allumage=std::min(1.f,allumage+1.f/(frequence*.024f));
-            const float moteur=allumage*((.52f+.48f*charge)*(
-                .20f*std::sin(phase)+.29f*std::sin(3*phase+.16f)+
-                .31f*std::sin(6*phase+.3f*contact)+.105f*charge*std::sin(12*phase))+.12f*charge*contact);
-            phaseGomme+=(gomme+35.f*air)*tour/frequence;
-            if (phaseGomme>tour) phaseGomme-=tour;
-            const float pneus=crissement*(.16f*std::sin(phaseGomme)+.35f*contact);
-            const float vent=.74f*vitesse*vitesse, eau=.072f*pluie+.082f*roulement;
+            const float moteur=allumage*niveauMoteur*v12.produire(onde,regime,charge,interieur,combustion);
+            // Gomme : le même bruit dans les deux bandes, sans note.
+            const float pneus=niveauGomme*(crissement*bandeGomme.filtrer(grain)+
+                                           longitudinal*bandeLongue.filtrer(grain));
             float commun=pneus;
             if(impact>1e-5f){
                 // Attaque brève de la carrosserie, puis résonance assourdie.
@@ -234,8 +546,21 @@ struct Synthese {
             phaseBord+=vitesse*85/(2.4f*frequence);
             if(phaseBord>=1)phaseBord-=1;
             const float bord=(1-4*std::abs(phaseBord-.5f))*(.16f+.28f*contact);
-            stereo[2*i]=moteur*cible.moteurs+cible.effets*(commun+vent*air+eau*(g-eauG)+.16f*roulement*eauG+bord*(vibreurG+.25f*vibreurD));
-            stereo[2*i+1]=moteur*cible.moteurs+cible.effets*(commun+vent*souffle+eau*(d-eauD)+.16f*roulement*eauD+bord*(vibreurD+.25f*vibreurG));
+            const float vent=niveauVent*vitesse*vitesse;
+            const float chassee=niveauEau*roulement*(1-.22f*interieur);
+            const float hautG=airHaut[0].filtrer(airG),hautD=airHaut[1].filtrer(airD);
+            const float gauche=commun+
+                vent*(.20f*airBas[0].filtrer(hautG)+.04f*airGrave[0].filtrer(hautG))+
+                crepitement*pluieAigue[0].filtrer(g)+averse*pluieMedium[0].filtrer(averseG)+
+                grondement*pluieGrave[0].filtrer(fondG)+chassee*eau[0].filtrer(eauG)+
+                bord*(vibreurG+.25f*vibreurD);
+            const float droite=commun+
+                vent*(.20f*airBas[1].filtrer(hautD)+.04f*airGrave[1].filtrer(hautD))+
+                crepitement*pluieAigue[1].filtrer(d)+averse*pluieMedium[1].filtrer(averseD)+
+                grondement*pluieGrave[1].filtrer(fondD)+chassee*eau[1].filtrer(eauD)+
+                bord*(vibreurD+.25f*vibreurG);
+            stereo[2*i]=moteur*cible.moteurs+cible.effets*gauche;
+            stereo[2*i+1]=moteur*cible.moteurs+cible.effets*droite;
         }
         if(cible.gain>0){
             klaxons.melanger(stereo,n,true);
@@ -244,12 +569,16 @@ struct Synthese {
             // entre les timbres Web, le volume moteur et la distance.
             claquements.melanger(stereo,n,cible.echappements,3.8f*cible.moteurs);
         }
-        for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,n,cible.rivaux[j],cible.moteurs);
-        for(unsigned i=0;i<n;++i){
+        for(unsigned j=0;j<rivaux.size();++j)rivaux[j].melanger(stereo,audibles,cible.rivaux[j],onde,cible.moteurs);
+        for(unsigned i=0;i<audibles;++i){
             gain+=(cible.gain-gain)*.002f;
-            if(gain<1e-6f&&cible.gain==0){gain=0;std::fill(stereo+2*i,stereo+2*n,0.f);break;}
             stereo[2*i]=gain*std::tanh(stereo[2*i]);
             stereo[2*i+1]=gain*std::tanh(stereo[2*i+1]);
+        }
+        if(audibles<n){
+            // Silence : rien ne rejoue à la reprise, ni choc ni voix de rival.
+            impact=gain=vibreurG=vibreurD=crissement=longitudinal=roulement=0; rivaux={};
+            std::fill(stereo+2*audibles,stereo+2*n,0.f);
         }
         radio.melanger(stereo,n,cible.station,cible.general);
     }
@@ -261,6 +590,7 @@ class Son {
     AudioQueueRef file=nullptr;
     acoustique::Synthese synthese;
     acoustique::Transmission consignes;
+    acoustique::Consigne derniere{};
     std::atomic<bool> ouvert{false};
     bool audible=false;
     int station=0;
@@ -300,6 +630,8 @@ public:
         if (erreur) {fermer(); std::fprintf(stderr,"BITUME — sortie audio indisponible (%d)\n",int(erreur));}
     }
     float moteurs=1,effets=1;
+    // À changer quand la voiture écoutée change (coupes de la démonstration).
+    unsigned oreille=0;
     // Appels sur le fil jeu, avant emettre. Les notes et le séquenceur
     // ne sont manipulés que par le consommateur AudioQueue.
     void musique(bool titre,int canal=0){station=acoustique::Radio::selection(titre,canal);}
@@ -309,8 +641,18 @@ public:
         audible=actif&&volume>0;
         auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans);
         c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);
-        c.station=station;c.general=acoustique::borner(volume);
+        c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;
         if(station==acoustique::Radio::titre)c.moteurs*=.4f;
+        derniere=c;
+        consignes.publier(c);
+    }
+    // Silence demandé par le jeu : moteurs, effets et musique descendent par
+    // leurs rampes, les compteurs d'événements sont conservés pour qu'aucun
+    // coup ancien ne rejoue à la reprise. Même appel que sous Windows.
+    void taire(){
+        audible=false;
+        auto c=derniere;
+        c.gain=0;c.general=0;c.changement=false;
         consignes.publier(c);
     }
     bool klaxon(int timbre,float niveau=1.f,float pan=0.f){

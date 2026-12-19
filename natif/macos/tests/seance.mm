@@ -137,7 +137,7 @@ int main(int argc,char** argv){
     Options o(1,argv);o.ressources=argv[1];o.interactif=false;
     verifierEcran();verifierProfils();verifierPreferences();verifierInstruments();
     Jeu j(o);
-    verifier(j.prefs.champ==58,"Champ vertical initial");
+    verifier(j.prefs.champ==58,"Champ du cockpit initial");
     auto appuyer=[&](int code){j.touche(code,true);j.touche(code,false);};
     auto cliquer=[&](int x,int y){j.clic(x,y,1512,950);};
     auto ligne=[&](int i){cliquer(654,debutListe+i*pasListe+33);};

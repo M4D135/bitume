@@ -1,35 +1,178 @@
-// Membres de Jeu. La démonstration a son propre monde physique. Elle ne
-// touche ni aux chronos, ni à la coupe, ni au salon, ni aux touches de jeu.
-    std::unique_ptr<Physique> demonstration;
+// Membres de Jeu. Démonstration de l'accueil : après cinq secondes sans geste,
+// l'ordinateur court une épreuve entière, puis une autre, sur les neuf
+// circuits et la Route sans fin. Realisateur.hpp choisit la voiture et la
+// caméra. Elle emprunte le moteur physique, libre dans les menus, avec sa
+// propre Course : ni les chronos, ni la coupe, ni la sélection n'en savent rien.
+    bool demonstration=false;   // la scène de la démonstration est à l'image
+    bool chargementDemo=false;  // annoncé sur cette image, fait avant la suivante
+    regie::Attente attenteDemo;
+    regie::Tournee tournee{{arc4random()}};
+    regie::Realisateur realisateur;
     Course defilement{};
-    double gesteAccueil=0,instantDemo=0,resteDemo=0;
+    int circuitDemo=0,compteDemo=0,voitureEcoutee=-1;
+    unsigned coupeVue=0;
+    float pluieDemo=0;
+    double instantDemo=0,resteDemo=0;
+    struct Cartouche {std::string cle;Carte carte{};};
+    Cartouche bandeauDemo,messageDemo,compteAccueil;
+
+    bool routeDemo()const{return circuitDemo==regie::routeSansFin;}
+    const Circuit& pisteDemo()const{return routeDemo()?route.piste():circuits[circuitDemo];}
+    // Un geste relance l'attente. Pendant la démonstration, il ramène à
+    // l'accueil et ne commande rien d'autre.
     bool geste(double maintenant=heure()){
-        gesteAccueil=maintenant;
-        if(!demonstration)return false;
-        demonstration.reset();rendu.historique={};rendu.glaces={};
-        sale=true;
+        attenteDemo.geste(maintenant);
+        if(compteDemo){compteDemo=0;sale=true;}
+        if(!demonstration&&!chargementDemo)return false;
+        quitterDemo();
         return true;
     }
-    void animerAccueil(bool visible,double maintenant=heure()){
+    // Déplacer la souris montre une présence sans interrompre la course.
+    void effleurer(double maintenant=heure()){
+        if(!demonstration&&!chargementDemo)geste(maintenant);
+    }
+    void quitterDemo(){
+        son.taire();
+        if(demonstration&&routeDemo())route.arreter();
+        demonstration=chargementDemo=false;
+        physique.graine=42;physique.feux=false;
+        rendu.sujet=-1;rendu.traces={};rendu.couper();
+        tourTV.reset();tourTV.suivre(0);
+        ++son.oreille;voitureEcoutee=-1;
+        chargerSelection();
+        sale=true;
+    }
+    void lancerDemo(){
+        son.taire();silence();
+        if(demonstration&&routeDemo())route.arreter();
+        chargementDemo=false;
+        circuitDemo=tournee.suivante();
+        defilement={};
+        pluieDemo=prefs.meteo==2?prefs.eau(0):pluie;
+        physique.saison=prefs.saison;physique.vent=prefs.vent;
+        physique.niveau=1;physique.aide=-1;physique.manuelle=false;
+        physique.joueurs=1;physique.difficulte=regie::difficulte;physique.feux=true;
+        physique.pneusDepart={-1,-1,-1,-1};physique.graine=arc4random();
+        physique.haut={};physique.bas={};physique.derive={};physique.analogique={};
+        if(routeDemo()){
+            route.charger(ressources);
+            route.preparer=[this](Monde& monde){return preparerDecorRoute(rendu,monde);};
+            route.demarrer(defilement,physique.graine,pluieDemo);
+            rendu.chargerCircuit(route.piste());numeroDecor=-1;
+        }else{
+            if(numeroDecor!=circuitDemo){rendu.chargerCircuit(circuits[circuitDemo]);numeroDecor=circuitDemo;}
+            physique.depart(defilement,circuits[circuitDemo],12,regie::tours,pluieDemo);
+        }
+        demonstration=true;
+        realisateur.commencer(pisteDemo(),rendu.decor.abords,physique.graine);
+        rendu.traces={};tourTV.reset();
+        instantDemo=resteDemo=0;
+        avancerDemo(1);
+    }
+    void avancerDemo(int pas){
+        const auto& piste=pisteDemo();
+        for(;pas>0&&!defilement.fini;--pas){
+            if(prefs.meteo==2)pluieDemo=prefs.eau(defilement.temps);
+            if(routeDemo()){
+                const double origine=route.origine();
+                if(route.pas(defilement,{},pluieDemo,2))realisateur.glisser(float(route.origine()-origine));
+            }else{
+                physique.pas(defilement,{},pluieDemo,2);
+                for(int j=0;j<defilement.participants;++j)defilement.pilotes[j].gomme=physique.etats[j].pneus;
+                const auto& roues=physique.sonPiste;
+                rendu.traces.noter(piste,defilement,std::max({roues.derive,roues.patinage,roues.blocage}),pluieDemo);
+                tourTV.suivre(defilement,piste,physique.etats);
+            }
+            realisateur.tenir(regie::relever(defilement,physique.etats,physique.feuxAllumes,routeDemo(),pluieDemo),1);
+        }
+    }
+    // À chaque image de l'accueil. Les attentes se comptent à l'horloge des
+    // gestes, la course suit l'instant d'affichage promis par l'écran.
+    void animerAccueil(bool visible,double maintenant=heure(),double cible=0){
         if(!visible||!prefs.image.demo||phase!=Phase::Choix||page!=Accueil||
-           physique.salon.ouvert||sansFin||reprise.active||calculClassement||!gesteAccueil){
+           physique.salon.ouvert||sansFin||reprise.active||calculClassement||!attenteDemo.armee){
             geste(maintenant);return;
         }
-        if(maintenant-gesteAccueil<5)return;
-        if(!demonstration||defilement.fini){
-            chargerSelection();
-            demonstration=std::make_unique<Physique>(ressources);
-            demonstration->saison=prefs.saison;demonstration->vent=prefs.vent;
-            demonstration->difficulte=2;
-            demonstration->depart(defilement,piste(),12,1,pluie);
-            instantDemo=maintenant;resteDemo=0;
+        if(chargementDemo)lancerDemo();
+        else if(!demonstration){
+            if(attenteDemo.echue(maintenant)){compteDemo=0;chargementDemo=sale=true;return;}
+            const int n=attenteDemo.secondes(maintenant);
+            if(n!=compteDemo){compteDemo=n;sale=true;}
+            return;
         }
-        resteDemo+=std::clamp(maintenant-instantDemo,0.,.2);
-        instantDemo=maintenant;
-        while(resteDemo>=1./120&&!defilement.fini){
-            demonstration->pas(defilement,{},pluie,true);resteDemo-=1./120;
-        }
-        for(int i=0;i<defilement.participants;++i)
-            defilement.pilotes[i].gomme=demonstration->etats[i].pneus;
+        const double t=cible>0&&std::isfinite(cible)?cible:maintenant;
+        if(instantDemo>0)resteDemo+=std::clamp(t-instantDemo,0.,.2);
+        instantDemo=t;
+        int n=0;
+        while(resteDemo+1e-5>=1./120){++n;resteDemo-=1./120;}
+        avancerDemo(n);
+        chargementDemo=realisateur.terminee(defilement);
         sale=true;
+    }
+    // Les caméras embarquées, le cockpit et le son suivent la première place :
+    // la voiture filmée l'occupe. Une voiture arrivée roule encore et se voit.
+    Course courseFilmee(double du=0){
+        Course etat=defilement;
+        if(!routeDemo())for(int i=0;i<etat.participants;++i)etat.pilotes[i].arrive=physique.etats[i].abandon;
+        prolonger(etat,pisteDemo().longueur,pisteDemo().ouvert,du);
+        const int sujet=realisateur.courant().sujet;
+        std::swap(etat.pilotes[0],etat.pilotes[sujet]);
+        etat.position=physique.etats[sujet].position;
+        return etat;
+    }
+    void emettreDemo(){
+        const auto& plan=realisateur.courant();
+        if(plan.sujet!=voitureEcoutee){voitureEcoutee=plan.sujet;++son.oreille;}
+        son.dedans=plan.vue==regie::Vue::Cockpit;
+        // Les efforts aux roues ne sont connus que pour la voiture 0.
+        son.emettre(courseFilmee(),pluieDemo,!chargementDemo&&!defilement.fini,prefs.volume*.05f,
+                    pisteDemo().ouvert?0.f:pisteDemo().longueur,plan.sujet?nullptr:&physique.sonPiste);
+    }
+    Carte cartouche(Cartouche& c,const std::string& cle,float W,float H,const std::function<Carte()>& peindre){
+        auto entiere=cle+texte("|%.0f|%.0f",W,H);
+        if(!c.carte.image||c.cle!=entiere){c.carte=peindre();c.cle=std::move(entiere);}
+        return c.carte;
+    }
+    // « Démo dans 3 s » sous l'accueil, puis l'annonce du chargement.
+    void annoncerDemo(std::vector<Carte>& cartes,float W,float H,float e){
+        if(!compteDemo&&!chargementDemo)return;
+        const auto ligne=chargementDemo?std::string("Chargement de la démo"):texte("Démo dans %d s",compteDemo);
+        cartes.push_back(cartouche(compteAccueil,ligne,W,H,[&]{
+            Peintre p(rendu.gpu,e,232,38);
+            p.cadre(CGRectMake(0,0,232,38),11,0x100c09,.76f);
+            p.cadre(CGRectMake(0,8,4,22),2,ocre);
+            p.label(ligne,20,25,16,creme,true,false,200);
+            return p.sortie(.5f*(W-p.w),H-p.h-24*e,W,H);
+        }));
+    }
+    void habillerDemo(std::vector<Carte>& cartes,float W,float H,float e){
+        const std::string lieu=routeDemo()?"Route sans fin":circuits[circuitDemo].nom;
+        const auto plan=lieu+"   ·   "+(chargementDemo?"Circuit suivant":realisateur.legende());
+        if(!routeDemo()){
+            tourTV.suivre(realisateur.courant().sujet,true);
+            cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
+        }
+        cartes.push_back(cartouche(bandeauDemo,plan,W,H,[&]{
+            Peintre p(rendu.gpu,e,760,64);
+            p.cadre(CGRectMake(0,0,760,64),14,0x100c09,.8f);
+            p.cadre(CGRectMake(12,13,92,38),6,ocre);
+            p.label("DÉMO",26,40,22,0x100c09,true,false,66);
+            p.label(plan,122,29,18,creme,true,false,622);
+            p.label("Appuyez sur une touche pour revenir à l’accueil",122,51,14,creme,false,true,622);
+            return p.sortie(.5f*(W-p.w),H-p.h-24*e,W,H);
+        }));
+        const auto annonce=realisateur.annonce();
+        if(!annonce.titre[0])return;
+        std::string detail;
+        if(annonce.pilote>=0)detail=std::string(regie::pilotes[annonce.pilote])+"   ·   "+
+            tempsPrecis(physique.etats[annonce.pilote].tempsFinal);
+        cartes.push_back(cartouche(messageDemo,annonce.titre+detail,W,H,[&]{
+            const int h=detail.empty()?62:94;
+            Peintre p(rendu.gpu,e,460,h);
+            p.cadre(CGRectMake(0,0,460,h),14,fond,.86f);
+            p.cadre(CGRectMake(0,0,7,h),3,ocre);
+            p.label(annonce.titre,28,42,30,ocre,true,false,404);
+            if(!detail.empty())p.label(detail,28,76,19,creme,false,false,404);
+            return p.sortie(.5f*(W-p.w),150*e,W,H);
+        }));
     }

@@ -124,7 +124,7 @@ public:
         lire(co);
         return ok;
     }
-    bool pas(Course& co,Commandes cmd,float pluie,bool autoPilote=false){
+    bool pas(Course& co,Commandes cmd,float pluie,int autoPilote=0){
         if(co.fini)return false;
         if(!suivante&&attente.wait_for(std::chrono::seconds(0))==std::future_status::ready)monter();
         co.participants=1;

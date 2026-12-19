@@ -97,6 +97,9 @@ int main(int argc,char **argv){
             verifier(h.pilotes[0].vitesse>10&&g.pilotes[0].vitesse>5&&g.pilotes[1].vitesse<.1f,"Commandes locales absentes");
             verifier(std::abs(g.pilotes[2].vitesse-h.pilotes[0].vitesse)<1&&
                      std::abs(h.pilotes[2].vitesse-g.pilotes[0].vitesse)<1,"Voitures distantes absentes");
+            // Une machine en avance sur l'horloge commune le lit, pour l'attendre.
+            for(int j=0;j<6;j++)b.pas(g,{},1,false);
+            verifier(b.pasSalon()<=-3&&b.pasSalon()>=-24,"Avance sur l'horloge commune ignorée");
             b.fermerSalon();
             const auto arret=b.pasEffectues;
             b.pas(g,{},1,true);

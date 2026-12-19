@@ -78,12 +78,15 @@ class Physique : public LiaisonSalon {
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
         course.position=int(t[3]);course.fini=bool(t[4]);pasEffectues=uint64_t(t[5]);
+        if(!course.temps)attenteDepart=double(pasEffectues)/120.;
         feuxAllumes=int(t[6]);chronoParti=bool(t[7]);ventX=t[12];ventZ=t[15];pluiePiste=t[47];
         for (int i=0;i<course.participants;i++) {
             const double *u=t+debut+i*taille;
             Pilote& p=course.pilotes[i];Telemetrie& e=etats[i];
             p.s=u[0];p.vitesse=u[1];p.volant=u[2];p.regime=u[3];p.braquage=u[4];
-            p.rapport=int(u[5]);p.coupure=std::max(0.,u[6]);p.tour=int(u[7]);
+            // À l'arrivée la simulation s'arrête : la main reprend le volant.
+            suivreBoite(p,int(u[5]),tourner);if(course.fini)p.passage=1;
+            p.coupure=std::max(0.,u[6]);p.tour=int(u[7]);
             p.arrive=bool(u[8]);p.vertical=u[9];
             p.feuStop=(int(masque)&(1<<i))!=0;
             pose(*piste,p,u+10);
@@ -121,6 +124,9 @@ public:
     int feuxAllumes=-1;
     uint32_t graine=42;
     uint64_t pasEffectues=0;
+    // Le chrono attend le feu vert. La pluie, le vent et la faune, non : ces
+    // secondes s'ajoutent au temps de course pour dater l'image.
+    double attenteDepart=0;
     int trianglesSol=0,corps=0;
     std::string version;
     VoieStands voie;
@@ -198,7 +204,9 @@ public:
                   float(t[45]),float(t[46])};
         }
     }
-    void pas(Course& course,Commandes c,float pluie,bool autoPilote=false,
+    // autoPilote : 1 confie les voitures des joueurs à l'ordinateur, 2 ajoute
+    // qu'aucune n'arrête la course (démonstration de l'accueil).
+    void pas(Course& course,Commandes c,float pluie,int autoPilote=0,
              Commandes c2={},Commandes c3={},Commandes c4={}) {
         if (course.fini) return;
         if (!piste || course.participants!=corps) throw std::logic_error("Course p65 non initialisée");

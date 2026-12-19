@@ -4,6 +4,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
+const {abriter}=require('../Abri.cjs');
 assert(process.argv.length===3,'node route/civils.cjs DOSSIER_RESSOURCES');
 const dossier=path.resolve(process.argv[2]);
 fs.mkdirSync(dossier,{recursive:true});
@@ -27,6 +28,7 @@ for(const type of ['compacte','break']){
     }
     const b=Buffer.alloc(tampon.length*4);
     tampon.forEach((v,i)=>{assert(Number.isFinite(v));b.writeFloatLE(v,4*i);});
+    abriter(b,{recoit:()=>true,portee:.7});
     fs.writeFileSync(path.join(dossier,type+'.bin'),b);
     console.log(type,tampon.length/36,'triangles');
 }

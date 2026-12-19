@@ -9,6 +9,11 @@ namespace bitume {
 // la voiture immédiatement précédente, comme dans src/chronometrage.js.
 struct TourTV {
     int livree=0;
+    // Voiture surlignée : celle du joueur, ou la voiture filmée de la
+    // démonstration, où la première n'est pas « VOUS ».
+    int suivie=0;
+    bool demo=false;
+    void suivre(int voiture,bool demonstration=false){suivie=voiture;demo=demonstration;}
     struct Passage { int boucle=-1; double heure=0; };
     struct Concurrent {
         double progression=0,heureArrivee=-1,changement=-4;
@@ -24,7 +29,7 @@ struct TourTV {
     struct Affiche {
         std::string titre;
         std::array<Ligne,6> lignes{};
-        int n=0,couleur=0;
+        int n=0,couleur=0,suivie=0;
         bool operator==(const Affiche&)const=default;
     };
     void reset(){
@@ -70,11 +75,11 @@ struct TourTV {
     }
     Affiche classement()const{
         Affiche a;
-        a.couleur=std::clamp(livree,0,11);
+        a.couleur=std::clamp(livree,0,11);a.suivie=suivie;
         a.titre=ouvert?"CLASSEMENT":voitures[ordre[0]].heureArrivee>=0?"ARRIVÉE":
             temps<=0?"DÉPART":tours>1&&tour>=tours?"DERNIER TOUR":texte("TOUR %d/%d",tour,tours);
         for(int r=0;r<nb;++r){
-            if(r>2&&std::abs(r+1-voitures[0].rang)>1)continue;
+            if(r>2&&std::abs(r+1-voitures[suivie].rang)>1)continue;
             int id=ordre[r];
             const auto& v=voitures[id];
             a.lignes[a.n++]={r+1,id,v.pneu,temps-v.changement<3?v.sens:0,ecart(r)};
@@ -84,7 +89,7 @@ struct TourTV {
     Carte dessiner(id<MTLDevice> gpu,float W,float H){
         int tic=int(std::floor(temps*6.+1e-7));
         bool reprise=image.image&&W==largeur&&H==hauteur;
-        if(reprise&&periode==tic&&livree==affiche.couleur)return image;
+        if(reprise&&periode==tic&&livree==affiche.couleur&&suivie==affiche.suivie)return image;
         periode=tic;
         auto a=classement();
         if(reprise&&affiche==a)return image;
@@ -103,15 +108,15 @@ struct TourTV {
         for(int i=0;i<affiche.n;i++){
             const auto& ligne=affiche.lignes[i];
             float y=26+i*h+(i>=3?saut:0);
-            bool vous=ligne.id==0;
+            bool vous=ligne.id==affiche.suivie;
             uint32_t encre=vous?0x101521:0xfcf7ed;
             uint32_t appui=vous?0x292f38:0xe9e5e0;
             p.cadre(CGRectMake(0,y,l,h-.5f),0,vous?0xfaf8f1:0x0b101b,vous?.985f:.9f);
             if(i==0)p.cadre(CGRectMake(0,y,23,h-.5f),0,0xee311d);
             p.label(texte("%d",ligne.rang),ligne.rang<10?7:3,y+16,14,i?encre:0xffffff);
-            int k=vous?affiche.couleur:ligne.id==affiche.couleur?0:ligne.id;
+            int k=!ligne.id?affiche.couleur:ligne.id==affiche.couleur?0:ligne.id;
             p.cadre(CGRectMake(26,y+3,4,16),.6f,couleurs[k]);
-            p.label(codes()[ligne.id],34,y+16,14,encre,false,false,40);
+            p.label(demo&&!ligne.id?"AUB":codes()[ligne.id],34,y+16,14,encre,false,false,40);
             if(ligne.fleche){
                 float signe=ligne.fleche;
                 p.couleur(signe>0?0x25bd72:0xf4442c);

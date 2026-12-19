@@ -13,11 +13,14 @@ struct BandeHerbe {simd_float3 a,b,c,d;};
 // Quatre saisons, chacune avec les quatre pigments FERRO du quadrilatère ABCD.
 using PigmentsHerbe=std::array<simd_uint4,4>;
 static_assert(sizeof(PigmentsHerbe)==64);
+// Pied et hauteur, puis angle, largeur relative, graine et essence.
+struct Plante { simd_float4 p,d; };
 struct Abords {
     std::vector<BandeHerbe> bandes;
     std::vector<PigmentsHerbe> pigments;
     std::vector<Abri> abris;
     std::vector<float> altitudes;
+    std::vector<Plante> arbres; // ceux du décor affiché, pour les postes de caméra
     int nx=0,nz=0;
     float x0=0,z0=0,pas=0;
     bool stands(float s,float marge=0)const{

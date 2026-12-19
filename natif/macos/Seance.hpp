@@ -209,7 +209,7 @@ struct Jeu {
           }
           case Reglages:return {{"Niveaux de réalisme",niveau[p.niveau]},{"Boîte",p.boite?"Manuelle":"Automatique"},
             {"Aide au volant",p.aide<0?"Profil":p.aide==2?"Forte":p.aide==1?"Légère":"Aucune"},
-            {"Champ vertical cockpit",texte("%d°",p.champ)},{"Secousses",texte("%d %%",p.secousses*5)},
+            {"Champ du cockpit",texte("%d°",p.champ)},{"Secousses",texte("%d %%",p.secousses*5)},
             {"Gouttes sur la visière",texte("%d %%",p.gouttes)},
             {"Sensibilité de direction",texte("%d %%",p.sensibilite*10)},{"Fantôme du chrono",p.ghost?"Visible":"Masqué"},retour};
           case SonPage:return {{"Volume général",texte("%d %%",p.volume*5)},
@@ -686,22 +686,17 @@ struct Jeu {
         if(course.fini)terminer();
     }
     void miseAJour(bool simulation=false,double cible=0){
-        son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre,
+        son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre&&!demonstration,
                     sonActif&&sansFin&&phase==Phase::Piste?prefs.stationRadio:0);
         son.dedans=plan==0;
         son.moteurs=prefs.moteurs*.05f;son.effets=prefs.effets*.05f;
+        if(demonstration){emettreDemo();return;}
         if(calculClassement){
             calculClassement=!physique.finirClassement(course,20);
             if(!calculClassement){validerCoupe(false);sale=true;}
         }
-        if(physique.salon.course&&phase==Phase::Piste){
-            int n=physique.pasSalon();
-            for(int i=0;i<n&&!course.fini;i++)pas(false);
-            son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);return;
-        }
         // Les dates du CADisplayLink et CACurrentMediaTime partagent
-        // la même horloge. Les salons conservent leur horloge indépendante.
+        // la même horloge. Les salons se recalent sur la leur.
         double t=cible>0&&std::isfinite(cible)?cible:CACurrentMediaTime();
         if(dernier>0){
             t=std::max(t,dernier);
@@ -712,7 +707,15 @@ struct Jeu {
         dernier=t;
         // Absorber les quelques µs d’arrondi du balayage en gardant
         // le reliquat signé. Pas de dérive cumulée à 59,94 Hz ou à 120 Hz.
-        while(accu+1e-5>=1./120){pas(simulation);accu-=1./120;}
+        int n=0;
+        while(accu+1e-5>=1./120){++n;accu-=1./120;}
+        if(physique.salon.course&&phase==Phase::Piste){
+            n=pasCommuns(n,physique.pasSalon(),physique.pasEffectues>0);
+            for(int i=0;i<n&&!course.fini;++i)pas(false);
+            son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);return;
+        }
+        for(;n>0;--n)pas(simulation);
         son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
                      sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste);
     }

@@ -21,8 +21,11 @@ const depart=(i,participants,joueurs=1,pluie=0,feux=0,gommes=[-1,-1,-1,-1])=>{
 const pas=(n,...entrees)=>cmd(2,n,0,1,0,1,-1,0,...entrees);
 const ia=(n,pluie=0)=>cmd(2,n,pluie,1,1,0,-1);
 const ovale=circuits.findIndex(([nom])=>nom==='ovale-des-forges');
+// Un paquet complet porte son propre moteur : c'est lui que BITUME.exe lance.
+const duPaquet=path.join(cwd,'physique.cjs');
+const pont=fs.existsSync(duPaquet)?duPaquet:path.join(__dirname,'..','physique.cjs');
 function lancer(input,mode=[],echec=false){
-  const rep=spawnSync(process.execPath,[path.join(__dirname,'..','physique.cjs'),...mode],{
+  const rep=spawnSync(process.execPath,[pont,...mode],{
     cwd,input:Buffer.concat(input),maxBuffer:96*1024*1024
   });
   assert.ifError(rep.error);

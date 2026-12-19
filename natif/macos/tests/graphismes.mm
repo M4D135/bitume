@@ -213,11 +213,15 @@ int main(int argc,char** argv){
     verifier(r.profondeurLue&&r.scene&&r.vitrine&&r.echantillons==4,"Contre-jour MSAA");
     p.selectionnerProfil(4);p.aa=3;dessiner();
     verifier(r.historique[0].couleur&&r.historique[0].plan==2,"Accueil humide et temporel");
-    p.selectionnerProfil(4);p.demo=1;
+    p.selectionnerProfil(4);p.demo=1;j.tournee.reste={0};
     j.geste(10);j.animerAccueil(true,14.999);
     verifier(!j.demonstration,"Démonstration prématurée");
-    j.animerAccueil(true,15.01);j.animerAccueil(true,15.1);
-    verifier(j.demonstration&&j.defilement.temps>0&&j.defilement.participants==12,"Course automatique");
+    // Annoncée sur une image, chargée avant la suivante. Le chrono attend le vert.
+    j.animerAccueil(true,15.01);
+    verifier(j.chargementDemo&&!j.demonstration,"Démonstration non annoncée");
+    j.animerAccueil(true,15.1);
+    verifier(j.demonstration&&j.circuitDemo==0&&j.defilement.participants==12&&j.realisateur.temps()>0&&
+             j.physique.feuxAllumes>=0,"Course automatique");
     dessiner();
     verifier(j.geste(16)&&!j.demonstration&&j.phase==Phase::Choix&&j.course.temps==0,"Retour de démonstration");
     j.animerAccueil(false,44);verifier(!j.demonstration,"Démo masquée");

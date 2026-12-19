@@ -208,7 +208,7 @@ struct Decor {
             if(l.type!=type){
                 if(type==99||(type>=4)!=(l.type>=4))[enc setVertexBuffer:g.sommets offset:0 atIndex:1];
                 type=l.type;
-                uint32_t programme=type|((variante&&type<=1)?256u:0u);
+                uint32_t programme=type|((variante&&(type<=1||type==3))?256u:0u);
                 [enc setVertexBytes:&programme length:sizeof(programme) atIndex:3];
             }
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:l.nombre indexType:MTLIndexTypeUInt32

@@ -1,0 +1,29 @@
+BITUME, sources des données géographiques
+
+Promenade de la Corniche, à Marseille
+
+Tracé de la route, emprises des immeubles et des monuments
+de la rive nord du Vieux-Port
+  © les contributeurs d'OpenStreetMap, licence ODbL 1.0
+  https://www.openstreetmap.org/copyright
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Tuiles OpenFreeMap, schéma OpenMapTiles.
+  Les emprises dérivées figurent dans le fichier marseille.bati
+  de ce dossier et restent sous la même licence.
+
+Emprises, hauteurs et usages des autres bâtiments, palais du Pharo
+et forts Ganteaume et d'Entrecasteaux
+  BD TOPO®, © IGN, Licence Ouverte 2.0, extrait du 12 décembre 2026.
+
+Hauteurs des immeubles de la rive nord du Vieux-Port
+  OpenStreetMap quand la base les donne, sous la licence ci-dessus.
+  Sinon BD TOPO®, © IGN, Licence Ouverte 2.0, extrait du 15 novembre
+  2026 au plus tard. Les autres sont estimées d'après les voisines.
+
+Relief, trait de côte et archipel du Frioul
+  RGE ALTI® 1 m et BD TOPO®, © IGN, Licence Ouverte 2.0,
+  données du 13 décembre 2026.
+  https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+
+Ces données ont été converties, simplifiées et complétées pour le jeu.
+Les autres circuits sont entièrement générés par le code.

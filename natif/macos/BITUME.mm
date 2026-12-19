@@ -18,7 +18,9 @@
 #include "Manette.hpp"
 #include "Presentation.hpp"
 #include "Cadence.hpp"
+#include "Realisateur.hpp"
 #include <chrono>
+#include <functional>
 #include <memory>
 
 namespace bitume {
@@ -27,6 +29,11 @@ struct Options {
     fs::path ressources,capture;
     int largeur=3420,hauteur=2146,images=0,presentation=0,circuit=0,plan=0,participants=12,tours=0;
     float pluie=1,instant=0;
+    // Cadrage de capture : abscisse (m), décalage à droite (m), cap relatif
+    // à la piste (degrés, positif à droite), vitesse imposée (km/h) et
+    // nombre d'images successives à 1/60 s.
+    float abscisse=-1,decalage=0,vitesse=0,lacet=0;
+    int serie=0;
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
     bool hzImpose=false,chronologie=false,ecranNatif=false;
@@ -52,6 +59,11 @@ struct Options {
             else if(option=="--largeur"){largeur=std::stoi(valeur());largeurImposee=true;}
             else if(option=="--hauteur"){hauteur=std::stoi(valeur());hauteurImposee=true;}
             else if(option=="--temps")instant=std::stof(valeur());
+            else if(option=="--abscisse")abscisse=std::stof(valeur());
+            else if(option=="--decalage")decalage=std::stof(valeur());
+            else if(option=="--vitesse")vitesse=std::stof(valeur());
+            else if(option=="--lacet")lacet=std::stof(valeur());
+            else if(option=="--serie")serie=std::stoi(valeur());
             else if(option=="--banc"||option=="--debit"){
                 verifier(!images,"Choisir un seul mode de mesure");
                 debit=option=="--debit";images=std::stoi(valeur());
@@ -99,6 +111,11 @@ struct Options {
         verifier(ecranNatif||definitionValide(largeur,hauteur),"Définition non prise en charge");
         verifier(images>=0&&images<=20000&&circuit>=0&&circuit<9&&instant>=0&&instant<2400,"Options hors domaine");
         verifier(capture.empty()||capture.extension()==".png","Capture PNG attendue");
+        verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie)||
+                 (!debit&&(!capture.empty()||(images>0&&!serie))&&!menu&&!route&&joueurs==1),
+                 "--abscisse, --decalage, --lacet et --vitesse accompagnent --capture ou --banc en course, --serie la seule capture");
+        verifier(abscisse<100000&&std::abs(decalage)<=400&&std::abs(lacet)<=180&&vitesse>=0&&vitesse<=400&&serie>=0&&serie<=240,
+                 "Cadrage de capture hors domaine");
     }
     static bool definitionValide(double w,double h){
         return w>=480&&w<=8192&&h>=320&&h<=8192&&w*h<=36000000;
@@ -162,8 +179,43 @@ void banc(Jeu& jeu,const Options& o){
             return (cmd.GPUEndTime-cmd.GPUStartTime)*1000;
         }
     };
+    // Cadrage imposé : seule la voiture du joueur est déplacée, sans pas de
+    // physique. Les rivaux, la météo et l'horloge restent ceux de --temps.
+    auto cadrer=[&](int k){
+        if(k)jeu.course.temps+=1./60;
+        if(o.abscisse<0&&!o.vitesse&&!o.decalage&&!o.lacet)return;
+        auto& p=jeu.course.pilotes[0];
+        const float v=o.vitesse/3.6f,longueur=jeu.piste().longueur;
+        // L'abscisse se pose à l'image 0 seulement : les suivantes avancent de
+        // v/60. Reposée à chaque image, elle figeait la série dès la deuxième.
+        if(o.abscisse>=0&&!k){p.s=o.abscisse;p.lacet=0;p.hauteur=0;p.tangage=0;p.roulis=0;p.debattement={};}
+        if(o.lacet)p.lacet=o.lacet*.017453293f;
+        p.s+=k?v/60.f:0.f;
+        if(jeu.piste().ouvert)p.s=std::clamp(p.s,0.f,longueur-1.f);
+        else p.s=std::fmod(p.s+longueur,longueur);
+        p.d+=k?0.f:o.decalage-(o.abscisse>=0?p.d:0.f);
+        p.vitesse=v;p.rotation+=k?v/60.f/.33f:0.f;
+    };
+    cadrer(0);
     une();
-    if(!o.capture.empty())capturer(jeu,cible,o.capture);
+    if(jeu.rendu.batiIndices){
+        // Charge du bâti dans l'image rendue : vue principale, ombres, reflet,
+        // deux rétroviseurs. Sur la sortie d'erreur : la sortie standard garde
+        // ses deux lignes attendues par tests/rendu.cjs.
+        const auto& b=jeu.rendu.chargeBati;
+        std::fprintf(stderr,"{\"bati_triangles\":{\"vue\":%u,\"ombres\":%u,\"reflet\":%u,\"retros\":[%u,%u]},\"bati_lots\":{\"vue\":%u,\"ombres\":%u,\"reflet\":%u,\"retros\":[%u,%u]}}\n",
+            b.triangles[0],b.triangles[1],b.triangles[2],b.triangles[3],b.triangles[4],b.lots[0],b.lots[1],b.lots[2],b.lots[3],b.lots[4]);
+    }
+    if(!o.capture.empty()&&!o.serie)capturer(jeu,cible,o.capture);
+    if(o.serie){
+        // Images successives à 1/60 s, numérotées à partir de zéro.
+        for(int k=0;k<o.serie;++k){
+            if(k){cadrer(k);une();}
+            char numero[16];std::snprintf(numero,sizeof numero,"-%02d.png",k);
+            auto nom=o.capture;nom.replace_extension();nom+=numero;
+            capturer(jeu,cible,nom);
+        }
+    }
     if(!o.images)return;
     for(int i=0;i<10;i++)une();
     std::vector<double> gpu,tot;
@@ -208,8 +260,13 @@ void banc(Jeu& jeu,const Options& o){
         return;
     }
     auto depart=heure();
+    // Avec un cadrage imposé, le banc mesure ce point de vue (ou son
+    // glissement à --vitesse) sans pas de physique : même scène à chaque essai.
+    const bool cadre=o.abscisse>=0||o.vitesse||o.decalage||o.lacet;
     for(int i=0;i<o.images;i++){
-        auto t=heure();jeu.pas(true);jeu.pas(true);
+        auto t=heure();
+        if(cadre)cadrer(i+1);
+        else{jeu.pas(true);jeu.pas(true);}
         gpu.push_back(une());tot.push_back((heure()-t)*1000);
         if(jeu.course.fini)break;
     }
@@ -273,7 +330,7 @@ using namespace bitume;
     self.jeu->clic(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
 -(void)scrollWheel:(NSEvent*)e{(void)e;self.jeu->geste();}
--(void)mouseMoved:(NSEvent*)e{(void)e;self.jeu->geste();}
+-(void)mouseMoved:(NSEvent*)e{(void)e;self.jeu->effleurer();}
 -(void)mouseDragged:(NSEvent*)e{
     NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
     self.jeu->glisser(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
@@ -285,7 +342,7 @@ using namespace bitume;
 @interface LanceurMac : NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate>{
 @public Jeu* jeu;
     bool test,muet;
-    int nombre;
+    int nombre,filmees;         // images de --test-fenetre, démonstration à part
     CADisplayLink* affichage;
     CFTimeInterval cibleAffichage;
     const Options* options;
@@ -294,6 +351,7 @@ using namespace bitume;
     PisteView* vue;
     dispatch_semaphore_t limite;
     bool repeindre,enPiste;
+    id<NSObject> eveil;
     CadenceAuto regulation;
 }
 @end
@@ -386,7 +444,7 @@ using namespace bitume;
     if(!pres&&!test){
         auto n=jeu->prefs.image.cadence;
         NSInteger ecran=std::max(30L,vue.window.screen.maximumFramesPerSecond);
-        regulation.regler(n==0&&jeu->phase==Phase::Piste?int(ecran):0);
+        regulation.regler(n==0&&(jeu->demonstration||jeu->phase==Phase::Piste)?int(ecran):0);
         NSInteger cible=n==0?(regulation.cible?:ecran):n==1?ecran:n==4?30:n==2?120:60;
         auto nouveau=std::min(ecran,cible);
         if(nouveau!=vue.preferredFramesPerSecond)vue.preferredFramesPerSecond=nouveau;
@@ -399,12 +457,28 @@ using namespace bitume;
     [vue draw];
     cibleAffichage=0;
 }
+// macOS ne compte pas la manette comme une activité : sans cette demande,
+// l'écran s'éteint en pleine course. La rendre dès que la course s'arrête ou
+// que la fenêtre n'est plus visible. Réduite ou masquée, la vue n'est plus
+// rappelée : les notifications de fenêtre doivent donc passer ici aussi.
+-(void)veiller{
+    const bool course=!pres&&!test&&jeu->phase==Phase::Piste&&!jeu->reprise.active&&!NSApp.hidden&&
+        !fenetre.miniaturized&&(fenetre.occlusionState&NSWindowOcclusionStateVisible);
+    if(course==(eveil!=nil))return;
+    if(course)eveil=[NSProcessInfo.processInfo beginActivityWithOptions:NSActivityIdleDisplaySleepDisabled|NSActivityUserInitiated reason:@"Course en cours"];
+    else{[NSProcessInfo.processInfo endActivity:eveil];eveil=nil;}
+}
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
--(void)windowDidResignKey:(NSNotification*)notification{jeu->sonActif=false;if(!pres)jeu->pause();}
--(void)windowWillClose:(NSNotification*)notification{[affichage invalidate];affichage=nil;vue.paused=YES;jeu->pause();}
+-(void)applicationDidHide:(NSNotification*)notification{[self veiller];}
+-(void)windowDidMiniaturize:(NSNotification*)notification{[self veiller];}
+-(void)windowDidResignKey:(NSNotification*)notification{jeu->sonActif=false;if(!pres)jeu->pause();[self veiller];}
+-(void)windowWillClose:(NSNotification*)notification{
+    [affichage invalidate];affichage=nil;vue.paused=YES;jeu->pause();
+    if(eveil){[NSProcessInfo.processInfo endActivity:eveil];eveil=nil;}
+}
 -(void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)taille{repeindre=true;}
 -(void)windowDidBecomeKey:(NSNotification*)notification{jeu->sonActif=true;repeindre=true;}
--(void)windowDidChangeOcclusionState:(NSNotification*)notification{repeindre=true;}
+-(void)windowDidChangeOcclusionState:(NSNotification*)notification{repeindre=true;[self veiller];}
 -(void)drawInMTKView:(MTKView*)view{
     @autoreleasepool{
         // Une fenêtre non composée ne peut pas présenter de drawable.
@@ -413,7 +487,8 @@ using namespace bitume;
         if(!pres&&!test){
             jeu->actualiserSalon();
             jeu->commandesManette(fenetre.isKeyWindow);
-            jeu->animerAccueil(fenetre.isKeyWindow&&(fenetre.occlusionState&NSWindowOcclusionStateVisible));
+            jeu->animerAccueil(fenetre.isKeyWindow&&(fenetre.occlusionState&NSWindowOcclusionStateVisible),heure(),cibleAffichage);
+            [self veiller];
             // Les rubans et la caméra de choix sont fixes. Laisser le
             // compositeur conserver leur dernière image entre deux entrées.
             const auto& hud=jeu->hud;
@@ -422,6 +497,7 @@ using namespace bitume;
                jeu->course.participants==hud.participants&&jeu->course.tours==hud.tours&&
                view.drawableSize.width==hud.W&&view.drawableSize.height==hud.H)return;
         }
+        if(test&&filmees<12)jeu->animerAccueil(true);
         // La physique sur CPU peut avancer pendant les deux commandes GPU
         // précédentes. Les toiles, les textures et l’encodage restent protégés.
         const double debut=CACurrentMediaTime();
@@ -480,7 +556,7 @@ using namespace bitume;
             }];
         }
         if(!pres&&!test){
-            bool roule=jeu->phase==Phase::Piste&&!jeu->reprise.active;
+            bool roule=(jeu->demonstration||jeu->phase==Phase::Piste)&&!jeu->reprise.active;
             auto& c=jeu->cadence;
             if(roule!=enPiste){c.reinitialiser(c.visible);enPiste=roule;}
             if(roule&&(c.visible||regulation.cible)){
@@ -509,7 +585,20 @@ using namespace bitume;
         [cmd presentDrawable:sortie];
         if(mesurer)pres->noterCPU(indice,debut,avantFile,avantDrawable,apresDrawable,CACurrentMediaTime());
         [cmd commit];
-        if(test){
+        if(test&&filmees<12){
+            // La démonstration d'abord : attente échue, annonce, course, puis une
+            // vraie touche, qui ramène à l'accueil sans rien y commander.
+            ++filmees;
+            if(filmees==1)jeu->attenteDemo.geste(heure()-regie::attente);
+            if(filmees==2)verifier(jeu->chargementDemo&&!jeu->demonstration,"Démonstration non annoncée");
+            if(filmees==12){
+                verifier(jeu->demonstration&&jeu->realisateur.temps()>0,"Démonstration absente");
+                [view keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:heure()
+                    windowNumber:fenetre.windowNumber context:nil characters:@"\r" charactersIgnoringModifiers:@"\r" isARepeat:NO keyCode:36]];
+                verifier(!jeu->demonstration&&jeu->phase==Phase::Choix&&jeu->page==Accueil,"Retour de la démonstration");
+                printf("{\"demonstration\":%d,\"plan\":\"%s\"}\n",jeu->circuitDemo,jeu->realisateur.legende().c_str());
+            }
+        }else if(test){
             ++nombre;
             if(nombre==1){
                 jeu->clic(1090,182,1512,950);jeu->touche(45,true);jeu->touche(45,false);

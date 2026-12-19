@@ -2,6 +2,8 @@
 
 Sur l’accueil, choisissez **Solo**, sélectionnez une discipline avec **Tab**, puis validez avec **Entrée**. Pour partir sans passer par les menus, appuyez sur **D**. Si la voiture se conduit toute seule, **F9** redonne la main.
 
+BITUME demande Windows 10 ou 11 en 64 bits, DirectX 11 et le composant **WebView2** de Microsoft. Windows 11 le contient, et la plupart des PC sous Windows 10 l’ont déjà. La version autonome du jeu s’en passe. Pour mettre à jour, extrayez l’archive dans un dossier neuf. Vos réglages et vos records sont conservés.
+
 ## Naviguer
 
 | Action | Clavier | Manette XInput |
@@ -14,6 +16,8 @@ Sur l’accueil, choisissez **Solo**, sélectionnez une discipline avec **Tab**,
 | Changer d’onglet dans les réglages | A ou E, Tab | LB ou RB |
 
 La souris permet de cliquer sur les choix et de faire glisser les curseurs. Sur l’accueil, **J** ouvre le multijoueur, **C** les conditions et **G** le garage. Les chiffres **1** à **9** choisissent un circuit à l’accueil ou dans le sélecteur. **Échap** quitte le jeu depuis l’accueil.
+
+Après cinq secondes sans y toucher, l’accueil lance une course de démonstration, filmée comme à la télévision. Les neuf circuits et la Route sans fin se succèdent dans un ordre tiré au hasard. Une touche, un clic ou la manette ramène à l’accueil. Pour s’en passer, mettez **Réglages → Image → Écran → Démo sur l’accueil** sur **Jamais**.
 
 ## Conduire
 
@@ -75,3 +79,7 @@ Pendant la course en ligne, la pause, le redémarrage, la météo locale et le p
 Dans **Réglages → Image**, changez de section sur la première ligne. **Écran** regroupe la définition, la cadence et l’anticrénelage. **Décor** règle notamment la distance d’affichage, la végétation et la faune. **Effets** regroupe les ombres, les reflets, la pluie et les rétroviseurs. **Textures** règle la source et les distances de transition. Dans **Matière**, sélectionnez une famille puis une surface pour personnaliser son grain et sa netteté. Choisissez **Hériter** pour reprendre les réglages de la famille.
 
 **F** ou **F11** bascule le plein écran. **F12** affiche ou masque le compteur de cadence. Les onglets **Son** et **Commandes** permettent d’ajuster les volumes, la sensibilité, la zone morte et les vibrations. Les préférences sont enregistrées dans `%LOCALAPPDATA%\BITUME\Preferences.ini`.
+
+## Données du circuit de Marseille
+
+Le tracé et des emprises viennent d’OpenStreetMap, © les contributeurs d’OpenStreetMap, licence ODbL. Le relief et le reste du bâti viennent de la BD TOPO® et du RGE ALTI®, © IGN, Licence Ouverte 2.0. Le détail figure dans `Ressources\SOURCES.txt`.

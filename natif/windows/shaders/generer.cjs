@@ -59,6 +59,7 @@ function lire(texture,[s,uv,mode,minimum]) {
   if(texture==='foret')return 'foret.Sample('+filtre+',float3('+uv+','+mode+'))';
   if(!mode)return texture+'.Sample('+filtre+','+uv+')';
   if(/^level\(/.test(mode))return texture+'.SampleLevel('+filtre+','+uv+','+mode.slice(6,-1)+')';
+  if(/^gradient2d\(/.test(mode))return texture+'.SampleGrad('+filtre+','+uv+','+mode.slice(11,-1)+')';
   assert.match(mode,/^bias\(.+\)$/);assert.match(minimum,/^min_lod_clamp\(.+\)$/);
   return 'motifFiltre('+texture+','+filtre+','+uv+','+mode.slice(5,-1)+','+minimum.slice(14,-1)+')';
 }

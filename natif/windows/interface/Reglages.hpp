@@ -15,7 +15,7 @@ namespace bitume::ui {
 template<class Champ> void parcourirReglages(Navigation& n,Champ champ){
     champ("qualite",n.profil,0,4);champ("anticrenelage",n.aa,1,2);
     champ("definition",n.definition,1,4);champ("cadence",n.cadence,30,120);
-    champ("pleinEcran",n.pleinEcran,0,1);champ("compteur",n.afficherFps,0,1);
+    champ("pleinEcran",n.pleinEcran,0,1);champ("compteur",n.afficherFps,0,1);champ("demo",n.demo,0,1);
     champ("route",n.reflets,0,2);champ("ombres",n.ombres,0,3);champ("glaces",n.glaces,0,3);
     champ("densite",n.densite,0,4);champ("horizon",n.horizon,0,2);champ("detail",n.detail,0,3);
     champ("faune",n.faune,0,4);champ("public",n.public3d,0,1);champ("matieres",n.matieres,0,1);

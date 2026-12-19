@@ -19,6 +19,31 @@ inline double echeanceFile(double debut,double cible,long hz){
     if(hz<1||!std::isfinite(cible)||cible<=debut)return debut;
     return std::min(cible,debut+.75/hz);
 }
+// Course en ligne : l'horloge commune dit combien de pas de 1/120 s sont dus,
+// l'écran combien tiennent dans une image. Obéir à la seule horloge donnait,
+// plus d'une fois par seconde à 60 Hz, une image d'un pas puis une de trois.
+// Suivre l'écran et se recaler d'un pas par image. Au-delà de quatre pas
+// d'écart, et avant le premier pas de la course, l'horloge commune décide.
+// `dus` négatif : la machine est en avance, l'image attend au lieu d'avancer.
+inline int pasCommuns(int ecran,int dus,bool partie){
+    const int ecart=dus-ecran;
+    if(std::abs(ecart)>4||(dus<=0&&!partie))return std::max(0,dus);
+    return std::abs(ecart)>1?std::max(0,ecran+(ecart>0?1:-1)):ecran;
+}
+// À 75, 90, 100, 144 ou 165 Hz, une image ne dure pas un nombre entier de pas :
+// elle en reçoit un, puis deux. Avancer la seule pose affichée des `du`
+// secondes encore dues rend l'avance régulière. La simulation n'en sait rien.
+template<class Course> void prolonger(Course& course,float longueur,bool ouvert,double du){
+    if(!(du>1e-6)||course.fini||!(longueur>0))return;
+    const float t=float(du);
+    course.temps+=du;course.tempsTour+=du;
+    for(int i=0;i<course.participants;++i){
+        auto& p=course.pilotes[size_t(i)];
+        if(p.arrive)continue;
+        p.s+=p.vitesse*t*std::cos(p.lacet);p.rotation+=p.vitesse*t/.345f;
+        p.s=ouvert?std::min(p.s,longueur-1):std::fmod(p.s+longueur,longueur);
+    }
+}
 // En Auto, le contrôleur suit uniquement les images présentées. Une chute
 // isolée n'engage aucun changement. Aucun effet ni pixel ne dépend de ce choix.
 struct CadenceAuto {

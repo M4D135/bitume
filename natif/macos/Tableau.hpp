@@ -473,13 +473,13 @@ struct Tableau {
     FondCircuit fondCircuit;
     Toile compteTour,chronometre,trace;
     unsigned allocations()const{return compteTour.allocations+chronometre.allocations+trace.allocations;}
-    std::array<int,9> chiffres{};
+    std::array<int,10> chiffres{};
     int choix=-1,camera=-1,participants=-1,tours=-1;
     float W=0,H=0,meteo=-1;
     Phase phase=Phase::Piste;
     const std::vector<Carte>& peindre(id<MTLDevice> gpu,const std::vector<Circuit>& liste,const Course& course,
                                      int selection,float pluie,Phase etat,float largeur,float hauteur,int plan=0,
-                                     const RecordChrono& record={},int mode=0,int joueurs=1){
+                                     const RecordChrono& record={},int mode=0,int joueurs=1,bool manuelle=false,double horloge=0){
         if(etat!=Phase::Piste&&etat==phase&&W==largeur&&H==hauteur&&selection==choix&&meteo==pluie&&camera==plan&&
            participants==course.participants&&tours==course.tours)return cartes;
         cartes.clear();
@@ -493,8 +493,13 @@ struct Tableau {
             cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(phase==Phase::Piste){
             auto& pilote=course.pilotes[0];
-            const std::array<int,9> etatMoteur={int(W),int(H),participants,course.position,pilote.tour,
-                course.tours,pilote.rapport,int(pilote.vitesse*3.6f+.5f),int(std::ceil(pilote.regime/500))};
+            // Voyant de passage du jeu Web : la barre clignote au régime de
+            // changement, 12 100 tr/min en boîte manuelle, 12 600 en automatique.
+            // L'horloge est celle de la simulation, qui tourne aussi sous les feux.
+            const bool passer=pilote.rapport>0&&pilote.rapport<6&&pilote.regime>(manuelle?12100.f:12600.f);
+            const bool eteint=passer&&std::fmod(horloge,.12)>=.06;
+            const std::array<int,10> etatMoteur={int(W),int(H),participants,course.position,pilote.tour,
+                course.tours,pilote.rapport,int(std::abs(pilote.vitesse)*3.6f+.5f),int(std::ceil(pilote.regime/500)),int(eteint)};
             if(!vitesse.image||chiffres!=etatMoteur){
             Peintre p(gpu,e,392,102,&compteTour);
             p.cadre(CGRectMake(0,0,392,102),14,0x0c1219,.81);
@@ -503,9 +508,13 @@ struct Tableau {
             p.label("KM/H",324,32,12);
             p.label(participants==1?std::string("Solo"):texte("%d/%d",course.position,participants),14,73,34,creme,true);
             p.label(texte("%d/%d",std::min(pilote.tour,course.tours),course.tours),130,73,34,creme,true);
-            p.label(texte("%d",pilote.rapport),242,73,34,ocre,true);
-            p.label(texte("%03d",int(pilote.vitesse*3.6f+.5f)),302,73,34,creme,true);
-            for(int i=0;i<26;i++)p.cadre(CGRectMake(15+i*14,87,11,5),2,i<pilote.regime/500?(i<20?ocre:0xf9492c):0x55565b);
+            // Même affichage que le jeu Web : R en marche arrière, N au point mort.
+            p.label(pilote.rapport<0?std::string("R"):pilote.rapport?texte("%d",pilote.rapport):std::string("N"),242,73,34,ocre,true);
+            p.label(texte("%03d",int(std::abs(pilote.vitesse)*3.6f+.5f)),302,73,34,creme,true);
+            for(int i=0;i<26;i++){
+                const bool allume=i<pilote.regime/500;
+                p.cadre(CGRectMake(15+i*14,87,11,5),2,allume?(i<20?ocre:0xf9492c):0x55565b,allume&&eteint?.35f:1.f);
+            }
             chiffres=etatMoteur;vitesse=p.sortie(24*e,22*e,W,H);
             }
             cartes.push_back(vitesse);

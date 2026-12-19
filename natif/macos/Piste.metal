@@ -15,6 +15,9 @@ struct Sommet {packed_float3 p,n;packed_float4 rgba;float mat,g;};
 struct Trace {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;};
 constant float2 coin[6]={{0,0},{1,0},{1,1},{0,0},{1,1},{0,1}};
 constexpr sampler lin(address::repeat,filter::linear,mip_filter::linear);
+// Le même, sous son nom HLSL, pour les fonctions qui reçoivent leur filtre :
+// generer.cjs ne traduit « lin » que dans un appel .sample.
+constexpr sampler sRepet(address::repeat,filter::linear,mip_filter::linear);
 constexpr sampler bord(address::clamp_to_edge,filter::linear,mip_filter::linear);
 constexpr sampler comparaison(address::clamp_to_edge,filter::linear,compare_func::less_equal);
 constexpr sampler profondeurBrute(address::clamp_to_edge,filter::nearest);
@@ -22,16 +25,48 @@ constexpr sampler profondeurBrute(address::clamp_to_edge,filter::nearest);
 // Indices utilisateur de src/textures.js, avant la permutation interne des couches WebGPU.
 // La taille du motif modifie sa période en mètres. Les deux biais et le plafond du
 // niveau de détail laissent le matériel choisir l'ellipse du filtrage anisotrope.
-inline float4 motif(texture2d<float> fibres,sampler filtre,float2 uv,uint couche,float d,float2 pixel,constant Vue& v){
-    if(v.effets.w<.5f)return float4(.5f);
-    float4 reglage=v.matieres[couche];
+inline float finesse(float4 reglage,float d,float2 pixel,constant Vue& v){
     float lod=mix(reglage.y,reglage.z,smoothstep(v.distances.x,v.distances.y,d));
     if(v.pluieOptions.w>.5f&&v.oeil.w==0.f){
         float2 excentricite=2.f*pixel/v.temps.xy-1.f;
         lod+=.67f*smoothstep(.22f,1.31f,dot(excentricite,excentricite));
     }
-    return fibres.sample(filtre,uv/max(.25f,reglage.x),bias(lod),min_lod_clamp(reglage.w));
+    return lod;
 }
+inline float4 motif(texture2d<float> fibres,sampler filtre,float2 uv,uint couche,float d,float2 pixel,constant Vue& v){
+    if(v.effets.w<.5f)return float4(.5f);
+    float4 reglage=v.matieres[couche];
+    return fibres.sample(filtre,uv/max(.25f,reglage.x),bias(finesse(reglage,d,pixel,v)),min_lod_clamp(reglage.w));
+}
+// Pendant la pose, la route file sous la voiture. Allonger l'ellipse du filtre
+// anisotrope dans le sens du déplacement donne le filé du bitume, sans passe
+// supplémentaire, et le grain ne change plus au hasard d'une image à l'autre.
+// « lectures » borne cet allongement : le carré du filtre s'élargit au-delà.
+// L'appelant de motifPente fournit les dérivées de « uv », prises hors de toute
+// branche : il peut alors choisir sa projection selon la pente.
+inline float4 motifPente(texture2d<float> fibres,sampler filtre,float2 uv,float2 uvX,float2 uvY,float2 pose,float lectures,uint couche,float d,float2 pixel,constant Vue& v){
+    if(v.effets.w<.5f)return float4(.5f);
+    float4 reglage=v.matieres[couche];
+    float echelle=1.f/max(.25f,reglage.x);
+    float ouverture=echelle*exp2(finesse(reglage,d,pixel,v));
+    float2 dx=uvX*ouverture,dy=uvY*ouverture;
+    pose*=echelle;
+    float ax=dot(dx,pose),ay=dot(dy,pose);
+    if(abs(ax)>abs(ay))dx+=ax<0.f?-pose:pose;
+    else dy+=ay<0.f?-pose:pose;
+    float fin=max(exp2(reglage.w)/v.distances.w,length(pose)/lectures);
+    dx*=max(1.f,fin/max(1e-6f,length(dx)));dy*=max(1.f,fin/max(1e-6f,length(dy)));
+    return fibres.sample(filtre,uv*echelle,gradient2d(dx,dy));
+}
+// À l'arrêt, dans les glaces et dans le reflet, la pose ne dépasse pas le pixel :
+// les dérivées du matériel suffisent et coûtent moins.
+inline float4 motifFile(texture2d<float> fibres,sampler filtre,float2 uv,float2 pose,float lectures,uint couche,float d,float2 pixel,constant Vue& v){
+    if(abs(v.axe.w)<1.f||v.oeil.w!=0.f)return motif(fibres,filtre,uv,couche,d,pixel,v);
+    return motifPente(fibres,filtre,uv,dfdx(uv),dfdy(uv),pose,lectures,couche,d,pixel,v);
+}
+// Lectures utiles au grain fin. Ses traînées se voient jusqu'à 60 km/h ; plus
+// vite, la pose en fait la moyenne et quatre lectures donnent la même image.
+inline float lecturesGrain(constant Vue& v){return clamp(133.f/max(1.f,abs(v.axe.w)),4.f,8.f);}
 inline float carre(float x){return x*x;}
 inline float puissance4(float x){return carre(carre(x));}
 inline float puissance5(float x){return puissance4(x)*x;}
@@ -59,9 +94,26 @@ inline float2 diffusionRamure(float2 droite,float lumi,float hauteur,constant Vu
     float ciel=clamp(.05f+.30f*lumi+.27f*hauteur,.12f,.62f);
     return float2(ciel,.95f*smoothstep(.78f,.96f,tangence));
 }
+// Les quatre texels autour de uv et leurs poids bilinéaires. La lecture est
+// calée au centre du groupe : son arrondi ne dépend plus du pixel.
+inline float4 quatreTexels(float2 uv,float pixel,depth2d<float> ombres,thread float4& poids){
+    float2 q=uv/pixel-.5f,t=fract(q);
+    poids=float4((1.f-t.x)*t.y,t.x*t.y,t.x*(1.f-t.y),(1.f-t.x)*(1.f-t.y));
+    return ombres.gather(profondeurBrute,(floor(q)+1.f)*pixel);
+}
+// tole : pièce de voiture, dont les faces planes passent tout près du soleil.
 inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f,
-                   float2 diffusion=float2(0)){
+                   float2 diffusion=float2(0),float3 normale=float3(0),bool tole=false){
     if(v.effets.x<.5f)return 1.f;
+    // Une face que le soleil rase change de profondeur plus vite, d'un texel
+    // à l'autre, que le biais constant : elle s'ombrait elle-même, en dents de
+    // scie sur les murs et en raies sur les pontons. Les quatre lectures du
+    // filtre portent à 2,9 texels. Décaler le récepteur le long de sa normale
+    // de ce que le biais ne couvre pas, sans dépasser 10 cm.
+    float pixel=1.f/float(ombres.get_width());
+    float incidence=dot(normale,v.soleil.xyz);
+    p+=normale*clamp(5.8f*pixel/length(v.ombreX.xyz)*sqrt(saturate(1.f-incidence*incidence))-
+                    240.f*biais*incidence,0.f,.10f);
     float3 q=repereOmbre(p,v);
     float2 local=v.centre.w>1.f?q.xy*v.centre.w+float2(v.ombreX.w,v.ombreY.w):q.xy;
     // La carte est aussi bornée en profondeur (soleil rasant). Éteindre
@@ -80,13 +132,36 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
     // PCSS directionnel. La profondeur est orthographique sur 240 m. Le rayon
     // apparent du soleil vaut 0,00465 rad. Le repère inclut l'éventuel partage
     // de la carte. Les quatre profondeurs du voisinage ne coûtent qu'un gather.
-    float pixel=1.f/float(ombres.get_width()),pas=.40f*pixel;
+    float pas=.40f*pixel;
     if(v.effets.x>2.5f){
-        float4 espace=max(z-ombres.gather(profondeurBrute,uv),0.f);
-        float4 obstacles=smoothstep(.00017f,.0015f,espace);
-        float distanceMetres=240.f*dot(espace,obstacles)/max(1.f,dot(obstacles,float4(1.f)));
+        // Pondérer les quatre texels comme un filtrage bilinéaire : la largeur
+        // de la pénombre varie sans saut d'un texel à l'autre. Sans obstacle
+        // dans ce carré, garder une pénombre moyenne. Une trouée du feuillage
+        // ne dessine plus de rectangle net au milieu d'une ombre douce.
+        float4 poids=0.f;
+        float4 espace=max(z-quatreTexels(uv,pixel,ombres,poids),0.f);
+        float4 obstacles=smoothstep(.00017f,.0015f,espace)*poids;
+        float couverture=dot(obstacles,float4(1.f));
+        float distanceMetres=240.f*dot(espace,obstacles)/max(.001f,couverture);
         float rayon=distanceMetres*.00465f*.5f*length(v.ombreX.xyz);
-        pas+=min(1.05f*pixel,.45f*rayon);
+        pas+=mix(.55f*pixel,min(1.05f*pixel,.45f*rayon),couverture);
+    }
+    if(tole&&incidence>0.f&&incidence<.34f){
+        // Sur une tôle que le soleil frôle, un texel couvre jusqu'à trois
+        // décimètres : des comparaisons franches y découpent des dents. Les
+        // fondre sur la profondeur que le texel recouvre, en partant de rien
+        // à 20 degrés.
+        float metres=2.f*pixel/length(v.ombreX.xyz);
+        float fondu=min(.30f,metres*(sqrt(1.f-incidence*incidence)/incidence-2.766f));
+        float raideur=240.f/max(.002f,fondu);
+        float4 p0=0.f,p1=0.f,p2=0.f,p3=0.f;
+        float4 d0=quatreTexels(uv+float2(-2,1)*pas,pixel,ombres,p0);
+        float4 d1=quatreTexels(uv+float2(1,2)*pas,pixel,ombres,p1);
+        float4 d2=quatreTexels(uv+float2(2,-1)*pas,pixel,ombres,p2);
+        float4 d3=quatreTexels(uv+float2(-1,-2)*pas,pixel,ombres,p3);
+        float s=.25f*(dot(p0,saturate((d0-z)*raideur+1.f))+dot(p1,saturate((d1-z)*raideur+1.f))
+                     +dot(p2,saturate((d2-z)*raideur+1.f))+dot(p3,saturate((d3-z)*raideur+1.f)));
+        return mix(fond,mix(s,diffusion.x,diffusion.y),part);
     }
     float a=.25f*(ombres.sample_compare(comparaison,uv+float2(-2,1)*pas,z)
                  +ombres.sample_compare(comparaison,uv+float2(1,2)*pas,z)
@@ -232,21 +307,38 @@ vertex Trace piste(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],device co
 // surface. La rugosité s'efface dans les flaques et la réflexion se resserre.
 inline float3 filmEau(float3 c,float2 pixel,float3 n,float3 vue,float e,float mouille,
                        float4 grain,float4 zones,float4 granulats,texture2d<float> reflet,constant Vue& v){
-    float flaque=smoothstep(.24f,.75f,.64f*zones.y+.25f*granulats.z+.11f*grain.z);
+    // Au loin, la perspective tasse les nappes en lignes. Elles s'y fondent.
+    float proche=smoothstep(.015f,.15f,vue.y);
+    zones=mix(float4(.5f),zones,proche);
+    float flaque=smoothstep(.41f,.66f,.74f*zones.y+.17f*granulats.z+.09f*grain.z);
     float2 pente=(grain.xy-.5f)*(.011f-.007f*flaque)+(zones.xy-.5f)*.010f+
                  (granulats.zw-.5f)*(.013f-.007f*flaque);
-    float2 dv=pente*float2(.86f,1.35f);
     float3 micro=normalize(n+float3(pente.x,0,pente.y)*5.f);
     float incidence=saturate(dot(micro,vue));
     float fresnel=.073f+.81f*puissance5(1.f-incidence);
     float rugosite=mouille*(.39f+.61f*smoothstep(.21f,.76f,zones.r));
     float3 miroir=mix(float3(.49f,.389f,.345f),float3(.56f,.59f,.635f),smoothstep(.26f,.88f,v.climat.w));
     miroir*=(.45f+.55f*e)*mix(.15f,1.f,v.climat.x);
-    if(v.effets.y>=.5f&&v.oeil.w==0.f)miroir=reflet.sample(bord,pixel/v.temps.xy+dv).rgb;
+    if(v.effets.y>=.5f&&v.oeil.w==0.f){
+        // Les granulats, trop fins pour être vus un à un, étalent l'image vers
+        // l'observateur, jamais au-delà de l'horizon. Dans une flaque, l'eau
+        // les couvre et le reflet redevient net.
+        float2 lieu=pixel/v.temps.xy+((zones.xy-.5f)*.011f+(granulats.zw-.5f)*.006f)*float2(.80f,1.25f);
+        float bas=mix(.056f,.005f,flaque),haut=min(bas,.5f*v.haut.w*max(0.f,vue.y)+.003f);
+        float pas=(haut+bas)/8.f,niveau=log2(max(1.f,.80f*pas*v.temps.y));
+        float y=.5f*pas-haut,somme=0;
+        miroir=float3(0);
+        for(int i=0;i<8;++i,y+=pas){
+            float p=1.f-.74f*carre(y/bas);
+            float3 x=reflet.sample(bord,lieu+float2(0,y),level(niveau)).rgb;
+            miroir+=p*x*x;somme+=p;
+        }
+        miroir=sqrt(miroir/somme);
+    }
     // Le liant mouillé s'assombrit. La pellicule reflète la lumière incidente,
     // pas la valeur gamma de l'image réfléchie directement sur la chaussée.
     c*=1.f+mouille*(.48f*grain.y-.301f-.071f*flaque);
-    c=sqrt(mix(c*c,miroir*miroir,rugosite*fresnel*(.35f+.55f*flaque)));
+    c=sqrt(mix(c*c,miroir*miroir,saturate(rugosite*fresnel*(.46f+.62f*flaque)*(.72f+.56f*mix(grain.z,.5f,flaque)))));
     float3 r=reflect(-vue,micro);
     float soleil=saturate(dot(r,v.soleil.xyz));
     float refletLarge=puissance8(soleil);
@@ -292,7 +384,9 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float2 q=k==0.f?uv*float2(f.teinte.y,1):f.p.xz;
     if(k==5.f)q+=f.p.y*float2(.84f,.53f);
     uint couche=k==0.f?43u:k==1.f?24u:k==2.f?(v.climat.z==3.f?5u:3u):k==3.f?17u:33u;
-    float4 grain=motif(fibres,filtre,q*.26f,couche,d,f.pos.xy,v);
+    // Une pose de 1/120 s. L'abscisse du tracé suit la route.
+    float2 pose=(k==0.f?float2(0,1):v.axe.xz)*(v.axe.w*.0083f);
+    float4 grain=motifFile(fibres,filtre,q*.26f,pose*.26f,lecturesGrain(v),couche,d,f.pos.xy,v);
     float4 zones=bruit.sample(lin,q*.0026f);
     float4 granulats=zones;
     float3 base;
@@ -302,7 +396,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     if(k==0.f){
         float bordure=(1.f-abs(uv.x))*f.teinte.y;
         float gomme=1.f-.26f*exp2(-carre((abs(q.x)-1.12f)*1.6f));
-        granulats=motif(fibres,filtre,q*.032f,4u,d,f.pos.xy,v);
+        granulats=motifFile(fibres,filtre,q*.032f,pose*.032f,16.f,4u,d,f.pos.xy,v);
         float4 filets=bruit.sample(lin,q*float2(.082f,.00092f));
         float a=(.050f+.033f*zones.y+.012f*granulats.g+.014f*filets.r)*gomme;
         base=a*float3(1,.977,.965)*(.37f+.81f*grain.x+.42f*granulats.x);
@@ -345,7 +439,11 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     float3 naturel=base*(diffus(v)+soleil);
     if(k==0.f&&v.temps.w<1.f)naturel=enrobeSec(naturel,n,vue,e,grain,granulats,v);
     float3 c=film(mix(naturel,base*galerie,f.teinte.z));
-    if(rugosite>0.f)c=filmEau(c,f.pos.xy,n,vue,e,rugosite,grain,zones,granulats,reflet,v);
+    if(rugosite>0.f){
+        // L'eau s'étire dans le sens de la route, entre les traces des roues.
+        float4 nappes=k==0.f?bruit.sample(lin,q*float2(.0043f,.00072f)):zones;
+        c=filmEau(c,f.pos.xy,n,vue,e,rugosite,grain,nappes,granulats,reflet,v);
+    }
     return half4(half3(voile(c,d,v)),alphaEau(rugosite>0.f,v));
 }
 // Les quatre espèces partagent une texture. Chaque pied porte une seule
@@ -389,7 +487,9 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     p.x+=l*uv.y*flexion;
     p.y+=t.p.w*uv.y;
     if(inverse)uv.x=1.f-uv.x;
-    return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(t.d.x,nuance),
+    // Conifère (1) ou pin (.5, Marseille) : vert en toute saison.
+    float persistant=genre>0.f&&genre<1.5f?1.f:0.f;
+    return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(persistant,nuance),
             balise?float2(t.p.w,t.d.z):float2(0)};
 }
 inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
@@ -427,18 +527,18 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float feuille=smoothstep(.018f,.117f,dessin.g-.52f*dessin.r-.48f*dessin.b);
     float3 rayon=f.p-v.oeil.xyz;
     float d=length(rayon),k=f.graine.y;
-    bool sapin=f.espece==2u,buisson=f.espece==3u;
+    bool sapin=f.espece==2u,buisson=f.espece==3u,persistant=f.graine.x>.5f;
     uint strate=feuille<.28f?(sapin?7u:6u):(sapin?9u:8u);
     float4 grain=motif(fibres,filtre,f.uv*.214f+k,strate,d,f.pos.xy,v);
     // La luminance de la ramure porte le relief des branches. Seule
     // la feuille change de couleur avec les saisons, jamais le bois.
     float lumi=dot(dessin,float3(.27f,.64f,.09f));
     float3 teinte=buisson?v.gazon.xyz*.80f:v.cimes.xyz;
-    if(!sapin&&v.climat.z==2.f){
+    if(!persistant&&v.climat.z==2.f){
         float roux=saturate(.035f+.87f*k*k+.35f*(dessin.r-dessin.g));
         teinte=mix(teinte,float3(.322,.091,.012),roux*(buisson?.42f:1.f));
     }
-    if(!sapin&&v.climat.z==0.f)
+    if(!persistant&&v.climat.z==0.f)
         teinte=mix(teinte,float3(.84,.59,.63),smoothstep(.72f,.95f,.6f*k+.4f*grain.r));
     if(v.climat.z==3.f&&v.cimes.w!=3.f)
         teinte=mix(float3(.060,.078,.073),float3(.78,.84,.91),smoothstep(.33f,.71f,.65f*lumi+.17f*grain.g+.20f*f.uv.y));
@@ -555,7 +655,7 @@ inline float3x3 avantBras(float3 poignet,float cote){
 inline float3 monde(float3 p,constant Objet& o){return o.a.xyz*p.x+o.h.xyz*p.y+o.d.xyz*p.z;}
 // Coordonnées matière dans la pose de repos, avant rotation du volant,
 // des gants et des manches. Pas de perte de précision liée au tour de piste.
-struct Carrosserie {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;float3 repos;};
+struct Carrosserie {float4 pos [[position]];float3 p;float3 n;float2 uv;float4 teinte;float3 repos;float abri;};
 // Le facteur renvoyé est l'ombre du revers sur le tissu du poignet.
 inline float articuler(thread float3& p,thread float3& n,float groupe,constant Objet& o){
     int g=int(groupe);
@@ -579,25 +679,64 @@ inline float articuler(thread float3& p,thread float3& n,float groupe,constant O
             centre=float3(.308,.513,0);
             axe=normalize(float3(-.9605,.2783,0));angle=-1.60f*o.pilote.z;
         }
+        // Passage de rapport, d'après poste-pilotage.js. La main droite
+        // (groupes 5,5 et 5,625) et sa manche lâchent la jante vers le
+        // levier, sous le cadre, puis la reprennent. o.d.w porte
+        // l'avancement, nul hors geste : l'image reste alors inchangée.
+        bool droite=o.d.w>0.f&&((g==5&&groupe>5.25f)||(g==10&&p.z>0.f));
+        float lacher=droite?smoothstep(.08f,.34f,o.d.w)*(1.f-smoothstep(.66f,.94f,o.d.w)):0.f;
+        // Le décalage est exprimé dans le repère de la main, avant une
+        // rotation du volant qui se résorbe en route. Vu de la jante, le
+        // trajet est donc le même à tout braquage, et la main passe
+        // devant le boudin, du côté du pilote.
+        float tour=angle*(1.f-lacher);
+        float3 passage=float3(-.035f,-.125f,.055f)*lacher+axe*(.18f*lacher*(1.f-lacher));
         if(g==10){
             // Pivots anatomiques de poste/gants.js, différents sur chaque main.
             float cote=sign(p.z);
             float3 repos=cote<0?float3(.16909001f,.46249518f,-.14489043f)
                                 :float3(.16904799f,.46436655f,.13606098f);
             float3 poignet=repos;
-            if(angle!=0.f){
-                poignet=centre+tourner(repos-centre,axe,angle);
+            if(tour!=0.f||droite){
+                poignet=centre+tourner(repos-centre+passage,axe,tour);
                 float3x3 m=avantBras(poignet,cote)*transpose(avantBras(repos,cote));
                 p=poignet+m*(p-repos);n=m*n;
             }
             // Le plan de la doublure tourne avec le gant, tandis que le coude
             // entraîne la manche. Fondu sur les deux derniers cm de toile.
-            float3 sortie=tourner(float3(-.812f,-.583f,.033f*cote),axe,angle);
+            float3 sortie=tourner(float3(-.812f,-.583f,.033f*cote),axe,tour);
             float3 q=p-poignet;
             // À fond de braquage, le plan frôle l'avant-bras. Limiter la
             // pénombre au voisinage du poignet, entre 4 et 7 cm du pivot.
             float dehors=smoothstep(.0016f,.0049f,dot(q,q));
             return mix(.36f+.64f*smoothstep(.001f,.021f,dot(q,sortie)),1.f,dehors);
+        }else if(droite){
+            // Les doigts s'ouvrent avant le départ, se referment à demi sur
+            // le levier et à fond à la reprise. La courbure de leur
+            // enroulement autour du boudin diminue, longueur et épaisseur
+            // conservées. Angle mesuré depuis le côté du pilote, base des
+            // doigts à 0,43 rad comme dans Prise.cjs, ligne moyenne à 24 mm
+            // de l'axe du boudin. Le cuir du dos suit près des jointures.
+            float ouvert=smoothstep(0.f,.10f,o.d.w)*(1.f-smoothstep(.90f,1.f,o.d.w))
+                *(1.f-.45f*smoothstep(.22f,.36f,o.d.w)*(1.f-smoothstep(.62f,.76f,o.d.w)));
+            float3 q=p-centre;
+            float a=dot(q,axe);
+            float3 e=q-a*axe;
+            float l=length(e);
+            e/=l;
+            float b=l-.126f,rho=length(float2(a,b));
+            bool doigt=fract(groupe)>.5625f;
+            float theta=atan2(b,a);
+            if(doigt&&theta<0.f)theta+=6.2831853f;
+            float arc=theta-.43f;
+            float k=.62f*ouvert*(doigt?1.f:1.f-smoothstep(.045f,.075f,rho));
+            if(arc>0.f&&k>0.f){
+                float rayon=.024f/(1.f-k),u=.43f+arc*(1.f-k);
+                float2 c=(.024f-rayon)*float2(cos(.43f),sin(.43f))+(rayon+rho-.024f)*float2(cos(u),sin(u));
+                p=centre+axe*c.x+e*(.126f+c.y);
+                n=tourner(n,cross(axe,e),-k*arc);
+            }
+            p=centre+tourner(p-centre+passage,axe,tour);n=tourner(n,axe,tour);
         }else{
             p=tourner(p-centre,axe,angle);n=tourner(n,axe,angle);
             if(g<=2){
@@ -608,6 +747,11 @@ inline float articuler(thread float3& p,thread float3& n,float groupe,constant O
         }
     }
     return 1.f;
+}
+// Part du reflet que cache la voiture du joueur (MasqueReflet.hpp). Seule la
+// profondeur s'écrit, au plan proche.
+vertex float4 masqueReflet(uint id [[vertex_id]],device const float4* points [[buffer(1)]]){
+    return points[id];
 }
 vertex float4 silhouette(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                          device const float4* points [[buffer(1)]],constant Objet& o [[buffer(2)]]){
@@ -624,6 +768,10 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     float contact=articuler(p,n,s.g,o);
     float3 pos=o.p.xyz+monde(p,o);
     float4 couleur=s.rgba;
+    // Au-dessus de 1, l'opacité porte la part de ciel cachée par les pièces
+    // voisines, calculée à l'export par Abri.cjs.
+    float abri=2.f-clamp(couleur.w,1.f,2.f);
+    couleur.w=min(couleur.w,1.f);
     // Le canal w distingue les lentilles allumées des surfaces opaques
     // et des deux glaces. Teinte et émission de STOP_ALLUME dans voiture.js.
     if(g==7&&o.a.w>.5f)couleur=float4(1,.014,.006,2.4);
@@ -635,19 +783,22 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
         float3 h=float3(-k*sin(.179f),0,cos(.179f));
         float3 haut=float3(cos(.179f)*sin(.12f),cos(.12f),k*sin(.179f)*sin(.12f));
         float2 uv=.5f+float2(dot(p-c,h)/.093f,-dot(p-c,haut)/.056f);
-        return {projet(pos,v),pos,monde(n,o),uv,float4(0,0,0,-k-2.f),s.p};
+        return {projet(pos,v),pos,monde(n,o),uv,float4(0,0,0,-k-2.f),s.p,1.f};
     }
     // Le volant et les mains partagent le groupe 5 et la matière 28,25.
     // Les trois patines de la jante restent sous 0,15 de rouge linéaire.
     bool doublure=g==5&&s.mat==29.125f;
     bool gant=g==5&&s.mat==28.25f&&couleur.r>.19f;
+    // Les trois aiguilles orange sont à l'abri sous les verres. Leurs
+    // pivots restent dans la planche, y compris les deux groupes fixes.
+    if(s.mat==16.f&&abs(s.p.x-.596f)<.016f&&abs(s.p.y-.515f)<.052f)s.mat=18.1875f;
     if(g==10)couleur.rgb*=contact;
     if(doublure)couleur.rgb*=float3(2.15f,2.50f,3.04f);
     // Le signe distingue la tenue sans ajouter d'interpolant par pixel.
     // Deux variantes locales de la laque 16, à mi-chemin entre les
     // recettes FERRO au huitième. La bande conserve la livrée du pilote.
     float mat=g==13?16.0625f:g==14?16.1875f:(gant||doublure||g==10)?-s.mat:s.mat;
-    return {projet(pos,v),pos,monde(n,o),float2(mat,p.y),couleur,s.p};
+    return {projet(pos,v),pos,monde(n,o),float2(mat,p.y),couleur,s.p,abri};
 }
 // Recettes de FRender.materialLibrary, une ligne par entier et une colonne
 // par huitième. La valeur est la clé persistante de textures.js. Zéro indique
@@ -663,6 +814,10 @@ inline uint finitionFerro(float m){
     // Les seizièmes du cockpit (cadrans, moyeu) ont leur propre traitement.
     uint i=uint(clamp(m*8.f,0.f,239.f));
     return float(i)==m*8.f?uint(recettesFerro[i>>3u][i&7u]):0u;
+}
+inline float2 adoucir(float2 p,float cote){
+    float2 t=fract(p*cote-.5f);
+    return p+t*(1.f-t)*(2.f*t-1.f)/cote;
 }
 fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],constant Objet& o [[buffer(2)]],
                        texture2d<float> bruit [[texture(0)]],depth2d<float> ombres [[texture(1)]],
@@ -695,7 +850,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float vignette=1.f-.26f*smoothstep(.76f,1.f,max(q.x,q.y));
         return half4(half3((image*float3(.966,.935,.901)+.014f)*vignette),1);
     }
-    float3 n=normalize(f.n);
+    float3 n=normalize(f.n),lisse=n;
     float3 delta=v.oeil.xyz-f.p;float d=length(delta);
     float3 vue=delta/max(d,.01f);
     // Restaurer les identifiants discrets après interpolation perspective.
@@ -761,9 +916,12 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         base*=float3(.84f,.82f,.81f)*(.77f+.26f*grain.z+.20f*relief.y);
         if(roue&&k==7.25f)base*=.84f-.29f*w;
     }
-    float micro=cuir?.155f:gomme?(.084f-.043f*w):chrome?.013f:vernis?.012f:.005f;
+    float micro=cuir?.155f:gomme?(.084f-.043f*w):chrome?.013f:vernis?.0035f:.005f;
     n=normalize(n+(bosselage.x*tangent+bosselage.y*bitangent)*micro);
-    float e=eclat(f.p,v,ombres,.00035f);
+    // Une tôle dos au soleil n'en reçoit rien, pas même un éclat : aucune
+    // lecture d'ombre. Fondu de part et d'autre de la tangente.
+    float versSoleil=dot(lisse,v.soleil.xyz),e=0.f;
+    if(versSoleil>-.12f)e=smoothstep(-.12f,.03f,versSoleil)*eclat(f.p,v,ombres,.00035f,float2(0),lisse,true);
     float incidence=saturate(dot(n,v.soleil.xyz));
     float face=saturate(dot(n,vue)),fresnel=puissance5(1.f-face);
     float3 r=reflect(-vue,n);
@@ -771,14 +929,20 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     // Deux échelles du même bruit font varier la hauteur du couvert en
     // coordonnées monde. Les éclaircies suivent donc la courbure du capot.
     float2 milieu=r.xz*(.048f/(abs(r.y)+.38f))+f.p.xz*.00083f;
-    float4 canopee=bruit.sample(lin,milieu);
-    float4 detail=bruit.sample(lin,milieu*3.1f);
+    float4 canopee,detail;
+    if(vernis){
+        canopee=.5f+(bruit.sample(lin,adoucir(milieu,64.f),level(3.f))-.5f)*5.6f;
+        detail=.5f+(bruit.sample(lin,adoucir(milieu*3.1f,64.f),level(3.f))-.5f)*5.6f;
+    }else{
+        canopee=bruit.sample(lin,milieu);
+        detail=bruit.sample(lin,milieu*3.1f);
+    }
     float l=saturate(dot(r,v.soleil.xyz));
     float haut=saturate(n.y*.5f+.5f),tranche=carre(1.f-face);
     float midi=smoothstep(.26f,.89f,v.climat.w);
     float3 jour=mix(float3(1,.795,.61),float3(.846,.922,1),midi);
     float cime=.16f+.48f*canopee.r+.18f*(detail.z-.5f);
-    float trou=smoothstep(-.075f,.098f,r.y-cime);
+    float trou=vernis?smoothstep(-.045f,.050f,r.y-cime):smoothstep(-.075f,.098f,r.y-cime);
     float ouverture=smoothstep(.49f,.815f,.66f*canopee.g+.34f*detail.b);
     float cielVisible=saturate(trou+.77f*ouverture*smoothstep(-.02f,.36f,r.y));
     float3 ciel=mix(float3(.025,.017,.013),float3(.094,.066,.047),smoothstep(-.27f,.10f,r.y));
@@ -821,16 +985,30 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         // latérale, même quand le centre du reflet passe sous l'horizon.
         float pente=abs(dot(n,o.d.xyz));
         float arc=1.f/(1.f+carre((pente-.735f)*8.f));
-        float trouee=smoothstep(.52f,.78f,.52f*detail.g+.31f*canopee.g+.17f*detail.b);
+        float trouee=smoothstep(.52f,.70f,.52f*detail.g+.31f*canopee.g+.17f*detail.b);
         float bord=r.y-(.23f+.14f*dot(r.xz,v.soleil.xz)+.18f*(canopee.g-.5f));
         float eclaircie=1.f/(1.f+carre(bord*(19.f+11.f*w)));
         float verriere=(.28f+2.9f*ouverture)*eclaircie+
                        (.13f+2.12f*ouverture)*puissance4(l)*smoothstep(-.07f,.37f,r.y);
         float retour=arc*(.26f+.74f*tranche)*saturate(n.y*1.7f);
         float flanc=retour*(.35f+1.4f*ouverture+4.8f*trouee);
-        ciel+=jour*(verriere+proche*(.83f+1.21f*w)*(flanc+cielVisible*trouee));
+        // Le ciel couvert de nuages, la lisière aux couleurs du circuit et la
+        // chaussée : trois tons francs, séparés par un bord net mais lisse.
+        float3 clarte=mix(jour,float3(.69f,.73f,.79f),.55f*w);
+        float3 bas=mix(mix(float3(.046f,.039f,.034f),.16f*clarte,.5f*w),(v.cimes.xyz*.8f+.008f)*jour*(.30f+.70f*canopee.b),
+                       smoothstep(-.06f,.03f,r.y));
+        ciel=mix(bas,clarte*(.24f+.50f*canopee.w)*(1.f-.36f*w),cielVisible);
+        ciel+=jour*(.62f*verriere+proche*(.83f+1.21f*w)*(flanc+.66f*cielVisible*trouee));
         brillant=.041f+.007f*w;
         rasant=.81f;
+    }else if(k==7.125f){
+        // Carbone tissé des ailerons, du fond plat et du diffuseur. Son vernis
+        // mince renvoie le ciel au-dessus, la chaussée éclairée au-dessous ; la
+        // trame, plus fine que le pixel dès le premier mètre, étale ce reflet.
+        float3 chaussee=jour*(.15f+.11f*v.climat.w)*(1.f-.45f*w);
+        ciel=mix(chaussee,jour*(.42f+.34f*detail.r),smoothstep(-.30f,.42f,r.y+.22f*(canopee.g-.5f)));
+        brillant=.050f+.012f*w;
+        rasant=.72f;
     }else if(roue){
         float epaule=1.f/(1.f+carre((r.y-.29f)*(6.f+6.f*w)));
         ciel=mix(ciel,jour*(.032f+.18f*haut),.68f-.36f*w);
@@ -839,6 +1017,8 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         rasant=.19f+.27f*w;
     }
     ciel*=mix(float3(.13,.21,.38),float3(1),v.climat.x);
+    // Une pièce abritée renvoie ses voisines, plus sombres que le ciel.
+    ciel*=.22f+.78f*f.abri;
     float spec=saturate(brillant+rasant*fresnel);
     // Les trouées éclairent encore le vernis et le métal quand un arbre
     // masque le disque solaire. Garder l'ombre directe sur le point chaud.
@@ -849,7 +1029,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
     // faible sous les pontons. Les chants de métal restent lisibles à l'ombre.
     float3 rebond=float3(.078,.056,.042)*(.31f+.69f*face);
     rebond+=float3(.093,.088,.083)*haut*haut*(1.f-.68f*e);
-    float3 c=base*(diffus(v)*(.53f+.41f*n.y)*float3(1.15,.85,.66f)+rebond+source(v)*incidence*e);
+    float3 c=base*((diffus(v)*(.53f+.41f*n.y)*float3(1.15,.85,.66f)+rebond)*f.abri+source(v)*incidence*e);
     if(vernis){
         float lateral=smoothstep(.31f,.52f,abs(local.z))*(1.f-smoothstep(.34f,.59f,local.y));
         float puits=smoothstep(.11f,.88f,abs(local.x-.165f));
@@ -858,7 +1038,7 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         // réflexion spéculaire sera additionnée après cette atténuation.
         // Lumière indirecte sous la mentonnière et le long de la nuque.
         if(k==16.1875f)abri*=.53f+.47f*smoothstep(.636f,.763f,f.repos.y);
-        c*=(1.f-spec)*abri*(laque?.91f-.106f*w*proche:.97f);
+        c*=(1.f-spec)*abri*(laque?.91f-.17f*w*proche:.97f);
         reflet*=.52f+.48f*abri;
     }
     c+=reflet;
@@ -916,6 +1096,10 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
                 // Éclat chaud sur le sommet des phalanges, atténué dans
                 // les creux du cuir et sous la jante.
                 satin+=.25f*puissance4(crete)+.36f*puissance8(l)*e;
+            }else{
+                // Le sommet de la jante en cuir usé prend un filet de
+                // lumière rasante. Le même ciel se reflète dans la laque.
+                satin+=.55f*carre(bord)*(.48f+.52f*ouverture);
             }
             // Le contact assombrit les doigts refermés sur la jante.
             // Le cuir de la jante elle-même reste libre de réfléchir le ciel.
@@ -943,7 +1127,9 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float centre=1.f-smoothstep(.028f,.033f,rayon);
         float contraste=mix(.77f+.24f*unit.y,.52f+.96f*lobe*lobe,centre);
         float reflets=puissance8(lobe)*(.25f+.75f*centre)*(.16f+.84f*haut);
-        c=(c*contraste+jour*.175f*reflets*v.climat.x)*(.87f+.26f*stries);
+        // Les stries radiales restent fines sur le métal satiné, plus
+        // chaud et moins réfléchissant que les chanfreins polis.
+        c=(c*float3(.81f,.72f,.66f)*contraste+jour*.142f*reflets*v.climat.x)*(.94f+.12f*stries);
     }
     // Occlusion de la cuve sous le tableau de bord. Le plancher et les
     // flancs ne reçoivent pas la réflexion du ciel à travers la carrosserie.
@@ -953,9 +1139,25 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float paroi=smoothstep(.167f,.249f,abs(local.z));
         c*=mix(1.f,.24f+.76f*smoothstep(.421f,.641f,local.y),paroi);
     }
-    if(k==18.0625f||planche){
-        float teinte=planche?.031f:.038f;
-        c=base*teinte*(.58f+.44f*face+.27f*grain.z)+.004f*reflet;
+    if(planche){
+        c=base*.031f*(.58f+.44f*face+.27f*grain.z)+.004f*reflet;
+    }else if(k==18.0625f){
+        // Centres et rayons de poste/cadrans.js, fond en retrait de 3,2 mm.
+        // La glace bombée reflète le ciel au-dessus de l'émail. La lunette
+        // masque le bord du fond, surtout sur le haut de chaque cadran.
+        float3 cadran=f.repos.z<-.052f?float3(-.080165f,.513542f,44.393f):
+                      f.repos.z>.058f?float3(.083143f,.515003f,47.050f):
+                                       float3(.003649f,.515309f,19.704f);
+        float2 q=(f.repos.zy-cadran.xy)*float2(1.f,1.023f)*cadran.z;
+        float r2=dot(q,q);
+        float abri=1.f-smoothstep(.56f,1.f,r2)*(.44f+.19f*q.y);
+        float vitre=r.y+.26f*q.y+.045f*q.x-.064f*r2;
+        float lueur=carre(saturate(1.f-carre((vitre-.37f)*7.2f)));
+        c=base*((.066f-.02f*q.y)*(.80f+.24f*grain.z)*abri)+.004f*reflet;
+        c+=jour*v.climat.x*lueur*(.009f+.012f*cielVisible)*(.90f-.42f*r2);
+    }else if(k==18.1875f){
+        // L'aiguille peinte reste lisible dans l'ombre du volant.
+        c=base*float3(.31f,.42f,.50f)*(.68f+.32f*face)+.004f*reflet;
     }else if(k==18.f||k==18.25f){
         // Fonds et chiffres émaillés derrière la lunette.
         c=base*mix(float3(.109,.096,.092),float3(1.31,1.10f,.86f),smoothstep(.085f,.24f,base.r));
@@ -1006,17 +1208,24 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
             // l'une des deux joues. Le raccord reste continu au milieu.
             float3 t=f.repos;
             float rive=clamp(4.f*t.z,-1.f,1.f);
-            maille=float2(t.x-.27f*t.y,.84f*t.z+.75f*rive*(.64f-t.y))*61.f;
+            // Les faces tournées vers le pilote descendent de l'autre côté.
+            // Le grain ne décide pas du côté : sur le dessus plat des pontons,
+            // il le changerait d'un pixel à l'autre.
+            if(dot(lisse,o.d.xyz)*sign(t.z)<-.05f)rive=-rive;
+            // Autour des tubes, la hauteur prend le relais de la longueur.
+            float cap=dot(lisse,o.a.xyz);
+            float derive=abs(cap)<.62f?-.27f:-.9f*sign(cap);
+            maille=float2(t.x+derive*t.y,.84f*t.z+.75f*rive*(.64f-t.y))*61.f;
         }
         float2 cellule=floor(maille);
         float4 eau=bruit.sample(lin,(cellule+.5f)/512.f,level(0));
-        float rayon=vernis?.087f+.181f*carre(eau.w):.063f+.21f*carre(eau.w);
+        float rayon=vernis?.10f+.235f*carre(eau.w):.063f+.21f*carre(eau.w);
         float2 q=(fract(maille)-.5f-(eau.xy-.5f)*.439f)/rayon;
         q.x*=1.f+.25f*(1.f-haut);
         float m=dot(q,q);
         float2 pixel=fwidth(maille);
         float resolue=saturate(rayon/max(.001f,max(pixel.x,pixel.y)));
-        float intensite=perlage*w*(roue?.74f:.96f)*smoothstep(.42f,.77f,eau.z)*
+        float intensite=perlage*w*(roue?.74f:.96f)*smoothstep(vernis?.30f:.42f,vernis?.62f:.77f,eau.z)*
                         (1.f-smoothstep(.63f,1.08f,m))*resolue;
         if(bulle)opacite=mix(opacite,f.teinte.w,intensite);
         float2 lumiereLocale=float2(dot(v.soleil.xyz,tangent),dot(v.soleil.xyz,bitangent));
@@ -1036,6 +1245,8 @@ fragment half4 matiere(Carrosserie f [[stage_in]],constant Vue& v [[buffer(0)]],
         float lisere=smoothstep(.57f,.88f,m);
         float3 lumiere=mix(float3(.16f,.21f,.31f),float3(1.35f,1.f,.72f),v.climat.x);
         float eclair=lentille*(.46f+.93f*e);
+        // Sur la gomme, seules les perles tournées vers le ciel brillent.
+        if(roue)lumiere*=(.22f+.78f*carre(haut)*haut)*(.32f+.68f*smoothstep(.30f,.92f,eau.x));
         if(vernis){
             // Un point vif côté ciel, un ménisque sombre et une caustique
             // qui conserve la teinte de la peinture sous la lentille.
@@ -1256,7 +1467,7 @@ struct TerrainSommet {packed_float3 p;uint normale,teinte;};
 struct PieceSite {float4 p,a,b,c,teinte;};
 inline uint coucheSite(float mat,float3 base,float pente){
     float m=round(mat*8.f)*.125f;
-    if((m>=25.f&&m<=25.25f)||m==8.f){
+    if((m>=25.f&&m<=25.375f)||m==8.f){
         // Poids de terrain de FERRO (renderer.js, groundLibrary). Garder la
         // couche dominante pour une seule lecture de microrelief par pixel.
         float sombre=min(base.r,min(base.g,base.b));
@@ -1289,7 +1500,11 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
                            constant uint& programme [[buffer(3)]],device const uint* palette [[buffer(4)]]){
     TerrainSommet t=sommets[id];
     uint type=programme&255u;
-    uint u=t.normale,x=(programme&256u)?palette[id]:t.teinte;
+    // Palette de la saison, quand l'hôte l'a liée : terrain et accotements. À
+    // Marseille tout le sol a la portée du panorama (type 3) ; sa matière
+    // (25,25 ou 25,375, solVille de decor.cjs) le distingue des nappes lointaines.
+    bool saisonnier=(programme&256u)!=0u&&(type!=3u||(t.teinte>>25u)==101u);
+    uint u=t.normale,x=saisonnier?palette[id]:t.teinte;
     float3 n=float3(int3(u<<22u,u<<12u,u<<2u)>>22)/511.f;
     float3 col=float3(uint3(x,x>>8u,x>>16u)&255u)/255.f;
     float4 teinte=float4(col*col,float(x>>24u)*.125f);
@@ -1383,6 +1598,15 @@ fragment half4 animal(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d
     phares(base,soleil,d,vue,v);
     return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
 }
+// Garrigue de Marseille (decor.cjs, solVille) : densité des touffes au point et
+// trente centimètres vers le soleil, d'où leur côté éclairé et leur ombre portée,
+// puis deux tirages de teinte. Dérivées de l'appelant, prises hors des branches.
+inline float4 semis(texture2d<float> bruit,float2 uv,float2 dx,float2 dy,float2 versSoleil){
+    float4 a=bruit.sample(sRepet,uv*.0017f,gradient2d(dx*.0017f,dy*.0017f));
+    float4 b=bruit.sample(sRepet,uv.yx*.0071f,gradient2d(dx.yx*.0071f,dy.yx*.0071f));
+    float4 c=bruit.sample(sRepet,(uv+versSoleil)*.0017f,gradient2d(dx*.0017f,dy*.0017f));
+    return float4(.62f*float2(a.r,c.r)+.38f*b.g,a.b,b.b);
+}
 fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d<float> reflet [[texture(2)]],
                        texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
@@ -1396,7 +1620,9 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     if(terrain&&d>=612.f)return panorama(f.pos.xy,v,bruit);
     float3 vue=delta/max(d,.01f),n=normalize(f.n);
     float3 base=f.teinte.rgb;
-    float e=eclat(f.p,v,ombres,.00076f);
+    // Façades, tribunes et ouvrages du décor : récepteur décalé selon la
+    // normale. Terrain, eau et faune gardent le biais seul.
+    float e=eclat(f.p,v,ombres,.00076f,float2(0),f.uv.x==4.f?n:float3(0));
     float3 soleil=source(v)*e;
     phares(base,soleil,d,vue,v);
     if(f.uv.x>=5.f)return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
@@ -1410,22 +1636,31 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float2 pente=(houle-.5f)*(.025f+.123f*vent)+(onde-.5f)*(.017f+.04f*vent+.068f*v.temps.w);
         if(gele){base=mix(float3(.092,.20,.235),float3(.74,.867,.91),smoothstep(.31f,.68f,houle.x));pente*=.14f;}
         n=normalize(float3(pente.x,1,pente.y));
-        float angle=saturate(dot(n,vue)),fresnel=.055f+.89f*pow(1.f-angle,5.f);
+        // Même azur et même brume que le panorama, à toute heure. Sur une eau
+        // ridée, un regard rasant rencontre surtout le flanc des vagues : il
+        // renvoie le ciel une dizaine de degrés au-dessus de l'horizon, et le
+        // miroir n'y est jamais entier. La glace garde le sien.
+        float angle=saturate(dot(n,vue)),fresnel=.055f+(gele?.89f:.61f)*pow(1.f-angle,5.f);
         float3 r=reflect(-vue,n);
-        float3 ciel=mix(float3(.8,.675,.53),float3(.174,.3,.44),saturate(r.y*2));
+        float midi=smoothstep(.25f,.82f,v.climat.w);
+        float3 azur=mix(float3(.105,.235,.48),float3(.049,.188,.456),midi);
+        float3 brume=mix(float3(.95,.62,.381),float3(.574,.735,.909),midi);
+        float3 ciel=mix(brume,azur,smoothstep(-.084f,.51f,r.y+(gele?0.f:.17f)));
         ciel=mix(ciel,float3(.285,.318,.377),.67f*v.temps.w);
         float reflet=pow(saturate(dot(r,v.soleil.xyz)),340.f);
         float3 c=mix(base*(diffus(v)+soleil*.13f),ciel*mix(.039f,1.f,v.climat.x),fresnel)+reflet*soleil;
         return half4(half3(voile(film(c),d,v)),1);
     }
-    float2 uv=f.p.xz+f.p.y*float2(.84f,.53f);
     bool route=f.uv.x==1.f&&(abs(f.teinte.w-21.125f)<.12f||abs(f.teinte.w-14.25f)<.12f);
+    float2 pose=v.axe.xz*(v.axe.w*.0083f);
     if(route){
         // Les nuances de gomme et les reprises du revêtement viennent
         // du ruban de FERRO, sur la chaussée et sur la voie des stands.
-        float4 grain=motif(fibres,filtre,f.p.xz*.26f,43u,d,f.pos.xy,v);
-        float4 zones=bruit.sample(lin,f.p.xz*.0026f);
-        float4 granulats=motif(fibres,filtre,f.p.xz*.032f,4u,d,f.pos.xy,v);
+        float4 grain=motifFile(fibres,filtre,f.p.xz*.26f,pose*.26f,lecturesGrain(v),43u,d,f.pos.xy,v);
+        // Des nappes de plusieurs mètres : à 250 km/h, elles glissent au lieu
+        // de changer à chaque image.
+        float4 zones=bruit.sample(lin,f.p.xz*.0007f);
+        float4 granulats=motifFile(fibres,filtre,f.p.xz*.032f,pose*.032f,16.f,4u,d,f.pos.xy,v);
         float dehors=v.gazon.w;
         float3 galerie=float3(.43,.334,.227)*(.79f+.21f*cos((f.p.x+f.p.z)*.36f));
         base*=.27f+.88f*grain.r+.54f*granulats.b;
@@ -1436,12 +1671,47 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         return half4(half3(voile(c,d,v)),alphaEau(v.temps.w>0.f&&dehors>0.f,v));
     }
     uint couche=coucheSite(f.teinte.w,f.teinte.rgb,n.y);
-    float4 grain=motif(fibres,filtre,uv*.142f,couche,d,f.pos.xy,v);
-    float4 nappe=bruit.sample(lin,uv*.0021f);
+    bool roche=couche==2u||couche==14u;
+    // Le sol de Marseille (25,25 à 25,375) a la portée du panorama : decor.cjs.
+    bool cite=abs(f.teinte.w-25.3125f)<.12f;
+    float maquis=cite?saturate((f.teinte.w-25.25f)*8.f):0.f;
+    // Le motif se lit à plat, glissé vers « cap » à mesure que le sol descend. Un
+    // versant qui regarde ailleurs l'étirait en longues traînées : chaque pente
+    // prend donc celui des quatre caps qui lui fait face, et l'étirement reste
+    // sous 1,4. Deux caps se fondent près de leur limite ; le sol peu incliné et
+    // les objets gardent le premier.
+    float2 cap=float2(-.84f,-.53f),travers=float2(-.53f,.84f);
+    float face=dot(n.xz,cap),cote=dot(n.xz,travers);
+    float raide=f.uv.x==4.f?0.f:smoothstep(.22f,.36f,length(n.xz));
+    float partage=raide*smoothstep(-.06f,.06f,abs(cote)-abs(face));
+    float3 poids=float3(1.f-raide,raide-partage,partage);
+    if(face>0.f)poids=float3(poids.x+poids.y,0,poids.z);
+    float3 px=dfdx(f.p),py=dfdy(f.p),pas=.3f*(v.soleil.xyz-n*dot(n,v.soleil.xyz));
+    float empreinte=max(length(px),length(py));
+    // Le premier cap couvre presque tout le sol : il garde les dérivées du
+    // matériel. Les deux autres se lisent dans les seules pentes qui les montrent.
+    float lectures=lecturesGrain(v);
+    float2 aplat=f.p.xz-f.p.y*cap;
+    float4 grain=poids.x*motifFile(fibres,filtre,aplat*.142f,pose*.142f,lectures,couche,d,f.pos.xy,v);
+    float4 nappe=poids.x*bruit.sample(lin,aplat*.0021f),touffes=float4(0);
+    for(int i=0;i<3;++i){
+        float part=i==0?poids.x:i==1?poids.y:poids.z;
+        if(part<=0.f)continue;
+        float2 vers=i==0?cap:i==1?-cap:cote<0.f?-travers:travers;
+        float2 uv=f.p.xz-f.p.y*vers,dx=px.xz-px.y*vers,dy=py.xz-py.y*vers;
+        if(i>0){
+            grain+=part*motifPente(fibres,filtre,uv*.142f,dx*.142f,dy*.142f,pose*.142f,lectures,couche,d,f.pos.xy,v);
+            nappe+=part*bruit.sample(lin,uv*.0021f,gradient2d(dx*.0021f,dy*.0021f));
+        }
+        if(maquis>0.f)touffes+=part*semis(bruit,uv,dx,dy,pas.xz-pas.y*vers);
+    }
     float k=f.uv.x==4.f?.18f:.52f;
     base*=1.f+k*(grain.g+.84f*nappe.x-.92f);
-    bool roche=couche==2u||couche==14u;
-    bool terre=f.uv.x<2.f&&(couche<=5u||couche>=44u);
+    // Strates. Leur empreinte se mesure hors de la branche : au bord d'une
+    // plaque de roche la dérivée y est indéfinie, et le raccord se pointillait.
+    // Les lits ondulent et s'interrompent : réguliers, ils rayaient les pentes.
+    float ligne=f.p.y*.71f+.085f*f.p.x+1.5f*nappe.g,flouLigne=fwidth(ligne);
+    bool terre=(f.uv.x<2.f||cite)&&(couche<=5u||couche>=44u);
     if(roche||terre){
         float relie=roche?.32f:.177f;
         float3 pente=float3(grain.x+nappe.y-1.f,grain.z-.5f,grain.y+nappe.x-1.f);
@@ -1450,10 +1720,24 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float blancheur=smoothstep(.48f,.78f,base.b);
         base*=1.f-.35f*humide*(1.f-blancheur);
         if(roche){
-            float ligne=f.p.y*.71f+.085f*f.p.x+.26f*nappe.g;
             float veine=abs(fract(ligne)-.5f);
-            base*=1.f-.32f*(1.f-smoothstep(.003f,.075f+fwidth(ligne),veine));
+            base*=1.f-.16f*smoothstep(.30f,.62f,nappe.b)*(1.f-smoothstep(.003f,.075f+flouLigne,veine));
         }
+    }
+    // Touffes rondes de kermès et de lentisque, herbe sèche autour. Le seuil
+    // s'élargit avec l'empreinte du pixel : au loin, où le bruit se fond en sa
+    // moyenne, la pente garde la même part de vert sans scintiller.
+    if(maquis>0.f){
+        float ecart=.34f*(grain.g-.5f),seuil=mix(.80f,.53f,maquis);
+        float flou=mix(.022f,.28f,saturate(.6f*empreinte));
+        float touffe=smoothstep(seuil-flou,seuil+flou,touffes.x+ecart);
+        float portee=smoothstep(seuil-flou,seuil+flou,touffes.y+ecart)*(1.f-touffe);
+        float eclaire=saturate(.5f+5.f*(touffes.x-touffes.y));
+        base=mix(base,float3(.230,.200,.122),.45f*maquis*smoothstep(.46f,.66f,touffes.z));
+        base*=1.f-.46f*portee;
+        float3 feuille=mix(float3(.058,.072,.032),float3(.098,.098,.060),touffes.w);
+        base=mix(base,feuille*(.35f+1.15f*eclaire)*(.50f+1.0f*grain.g),touffe);
+        n=normalize(n+.8f*touffe*float3(grain.x-.5f,.10f,touffes.w-.5f));
     }
     float3 lumiere=diffus(v)*(.68f+.32f*saturate(n.y))+soleil*saturate(dot(n,v.soleil.xyz));
     if(f.uv.y>2.5f)lumiere=float3(.34f,.286f,.207f)*(.9f+.25f*n.y);
@@ -1476,6 +1760,862 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         return half4(half3(mix(voile(resultat,d,v),lointain,fondu)),1);
     }
     return half4(half3(voile(resultat,d,v)),alphaEau(mouille,v));
+}
+
+// Bâti de Marseille (bati.cjs, Bati.hpp) : triangles en coordonnées monde,
+// une fiche par immeuble. « programme » porte la portée de l'anneau en mètres.
+struct BatiSommet {packed_float3 p;uint normale,facade,mot;};
+struct Immeuble {uint mur,toit,menuiserie,accent;float sol,egout,rdc,etage,travee,recul;uint style,graine;};
+struct Mur {
+    float4 pos [[position]];
+    float3 p;
+    float3 n;
+    // Abscisse le long du mur et hauteur de façade (m) ; hauteur au-dessus du
+    // pied de l'immeuble ou, sur un mur, distance du garde-corps qui le
+    // précède ; fondu de portée (1 de près, 0 à la coupe).
+    float4 uv;
+    float4 teinte [[flat]];
+    // Longueur du mur ou du rampant au 1/8 m (10 bits) ; drapeaux du mur
+    // (rue, aveugle, égout, puis trois bits de vis-à-vis) ou genre de saillie
+    // (6 bits) ; partie (2 bits) : 0 mur, 1 tuiles, 2 toit plat, 3 saillie ;
+    // couche de matière (6 bits), la même pour toute la face.
+    uint mot [[flat]];
+    uint immeuble [[flat]];
+    // Fiche de l'immeuble : rez-de-chaussée, étage, travée et égout (m) ;
+    // style, graine, pigments des volets et des stores.
+    float4 gabarit [[flat]];
+    uint4 fiche [[flat]];
+};
+inline float4 pigmentBati(uint x){
+    float3 c=float3(uint3(x,x>>8u,x>>16u)&255u)/255.f;
+    return float4(c*c,float(x>>24u)*.125f);
+}
+// Motifs de façade intégrés sur l'empreinte du pixel (« flou », en mètres de
+// façade) : nets de près, ramenés à leur moyenne exacte au loin. Rien ne
+// scintille, et une fenêtre lointaine reste un rectangle de la bonne valeur.
+inline float bande(float t,float a,float b,float flou){
+    return saturate((min(t+.5f*flou,b)-max(t-.5f*flou,a))/flou);
+}
+inline float cumulBaies(float t,float pas,float large,float utile){
+    t=clamp(t,0.f,utile);
+    float k=floor(t/pas);
+    return k*large+clamp(t-k*pas-.5f*(pas-large),0.f,large);
+}
+// Créneaux de largeur « large » centrés dans chaque travée de [0, utile].
+inline float baies(float t,float pas,float large,float utile,float flou){
+    return saturate((cumulBaies(t+.5f*flou,pas,large,utile)-cumulBaies(t-.5f*flou,pas,large,utile))/flou);
+}
+// Traits de demi-largeur « demi » répétés tous les « pas ».
+inline float raies(float t,float pas,float demi,float flou){
+    float ecart=t-pas*floor(t/pas+.5f);
+    return mix(bande(ecart,-demi,demi,min(flou,pas)),2.f*demi/pas,smoothstep(.5f,1.f,flou/pas));
+}
+// Lames de persienne : le dessus de chaque lame prend le jour, le vide qui
+// la sépare de la suivante reste dans l'ombre. Moyenne .88.
+inline float lamelles(float t,float pas,float flou){
+    float s=fract(t/pas);
+    float profil=(.50f+.62f*smoothstep(0.f,.55f,s))*(1.f-.45f*smoothstep(.80f,.97f,s));
+    return mix(profil,.88f,smoothstep(.2f,.5f,flou/pas));
+}
+// Génoise : rangs de tuiles canal en encorbellement sous l'égout. Rend la
+// part d'ombre des canaux vus par leur bout, « h » mètres au-dessus du mur.
+inline float genoise(float u,float h,float2 flou){
+    float rangee=floor(h/.115f);
+    float2 c=float2(fract(u/.19f+.5f*rangee)-.5f,fract(h/.115f));
+    float vide=1.f-smoothstep(.70f,1.f,length(float2(c.x*2.3f,c.y*1.12f)));
+    return mix(vide,.44f,smoothstep(.25f,.6f,max(flou.x/.19f,flou.y/.115f)));
+}
+// Coulures sous une source (égout, bandeau), « chute » mètres plus bas.
+// Force et longueur viennent du bruit ; les filets arrivent par paquets et
+// l'enduit reste propre entre deux paquets.
+inline float coulure(float chute,float longueur,float4 coule,float4 nappe){
+    float l=longueur*(.15f+1.2f*coule.g);
+    return smoothstep(.62f,.95f,coule.r)*smoothstep(.36f,.72f,nappe.b)*step(0.f,chute)*(1.f-smoothstep(.1f*l,l,chute));
+}
+// Enseignes peintes. Capitales de 5 × 6 cases, une case par bit, de gauche à
+// droite et de haut en bas. Mots communs du commerce, aucune marque : cinq
+// bits par lettre, six lettres par entier, la longueur dans les bits 30-31.
+// TABAC BAR PRESSE PHARMACIE BOULANGERIE COIFFEUR PIZZA GLACES HOTEL CAFE
+// EPICERIE POISSONS GARAGE RESTAURANT BRASSERIE LIBRAIRIE FLEURS OPTIQUE
+// PRIMEURS SNACK BOUCHERIE LAVERIE CREPERIE BAZAR TRAITEUR CHAUSSURES
+// JOUETS VINS CORDONNERIE SERRURERIE ACCASTILLAGE MODE.
+inline float caseLettre(uint dessin,float2 c){
+    return c.x<0.f||c.x>4.f||c.y<0.f||c.y>5.f?0.f:float((dessin>>uint(5.f*clamp(c.y,0.f,5.f)+clamp(c.x,0.f,4.f)))&1u);
+}
+// Encre d'une rangée de cases intégrée sur un pixel large de « w » cases.
+inline float rangeeLettre(uint dessin,float y,float x,float w){
+    uint ligne=y<0.f||y>5.f?0u:(dessin>>uint(5.f*clamp(y,0.f,5.f)))&31u;
+    float4 i=float4(0,1,2,3),bits=float4(uint4(ligne,ligne>>1u,ligne>>2u,ligne>>3u)&1u);
+    float4 parts=saturate(min(x+.5f*w,i+1.f)-max(x-.5f*w,i));
+    return (dot(bits,parts)+float((ligne>>4u)&1u)*saturate(min(x+.5f*w,5.f)-max(x-.5f*w,4.f)))/w;
+}
+inline float enseigne(float2 p,uint tirage,float place,float2 flou){
+    constexpr uint police[27]={0x0u,0x231fc62eu,0x1f18be2fu,0x3c10843eu,0x1f18c62fu,0x3e10bc3fu,0x210bc3fu,0x3d18e43eu,0x2318fe31u,
+        0x1c42108eu,0xc94211cu,0x23149d31u,0x3e108421u,0x231ad771u,0x231cd671u,0x1d18c62eu,0x217c62fu,0x2c9ac62eu,0x2297c62fu,
+        0x1f08383eu,0x842109fu,0x1d18c631u,0x8a8c631u,0x23bad631u,0x22a21151u,0x8422a31u,0x3e11111fu};
+    constexpr uint mots[64]={0x40308834u,0x40000000u,0xc0004822u,0x0u,0x8b399650u,0x40000000u,0x42d90510u,0x80001523u,0xdc1655e2u,
+        0x8054c8a7u,0xa6325e3u,0x80000255u,0x401d6930u,0x40000000u,0xa6518587u,0x40000000u,0x40c2d1e8u,0x40000000u,0x29823u,
+        0x40000000u,0x2451a605u,0x800000a9u,0x1f39a5f0u,0x8000026eu,0x8a70c827u,0x40000000u,0xaa1a4cb2u,0x800a3832u,0x4b398642u,
+        0x80001532u,0x5219092cu,0x80001532u,0xa72a9586u,0x40000000u,0xeb14d20fu,0x40000005u,0x2a56a650u,0x80000272u,0x40b185d3u,
+        0x40000000u,0x4a81d5e2u,0x80001532u,0xd322d82cu,0x40000005u,0x24581643u,0x800000a9u,0x4120e822u,0x40000000u,0xb448654u,
+        0x80000255u,0xa73a8503u,0x80099655u,0xa742d5eau,0x40000000u,0x9b936u,0x40000000u,0xdcf249e3u,0x8054c8aeu,0xa55948b3u,
+        0x8002a645u,0x29308c61u,0xca70b189u,0x291edu,0x40000000u};
+    uint mot=tirage&31u,debut=mots[2u*mot],reste=mots[2u*mot+1u];
+    float nombre=float((debut>>30u)|((reste>>30u)<<2u)),cases=6.f*nombre-1.f;
+    float pas=min(.056f,place/cases);
+    float2 q=float2(p.x/pas+.5f*cases,3.f-p.y/(1.12f*pas));
+    float rang=clamp(floor(q.x/6.f),0.f,nombre-1.f);
+    uint k=uint(rang);
+    uint dessin=police[min(((k<6u?debut:reste)>>(5u*(k<6u?k:k-6u)))&31u,26u)];
+    // Lecture entre quatre cases : les angles et les diagonales s'arrondissent.
+    q=float2(q.x-6.f*rang,q.y)-.5f;
+    float2 c=floor(q),f=q-c;
+    float encre=mix(mix(caseLettre(dessin,c),caseLettre(dessin,c+float2(1,0)),f.x),
+                    mix(caseLettre(dessin,c+float2(0,1)),caseLettre(dessin,c+float2(1,1)),f.x),f.y);
+    float2 grain=flou/pas;
+    float net=saturate((encre-.43f)/max(.9f*max(grain.x,grain.y),.16f)+.5f);
+    // Rue prise en enfilade : le pixel couvre bien plus de largeur que de
+    // hauteur. Intégrer chaque rangée dans ce sens garde le mot lisible.
+    float w=max(grain.x,.25f);
+    float etroit=mix(rangeeLettre(dessin,c.y,q.x+.5f,w),rangeeLettre(dessin,c.y+1.f,q.x+.5f,w),f.y);
+    net=mix(net,etroit,smoothstep(.30f,.60f,grain.x));
+    // Au loin, l'encre moyenne de la police, estompée aux bouts du mot : un
+    // rectangle net se lisait comme une case vide.
+    float etendue=cases*pas;
+    float moyen=.40f*saturate((.5f*etendue-abs(p.x))/max(.35f*etendue,flou.x)+.5f)*bande(p.y,-3.36f*pas,3.36f*pas,flou.y);
+    return mix(net,moyen,max(smoothstep(1.4f,2.8f,grain.x),smoothstep(.55f,1.3f,grain.y)));
+}
+// Fond de vitrine. « q » est la position sur la glace, « b » sur le fond,
+// 60 cm plus loin : étagères garnies, rideau à mi-hauteur sous une salle
+// éclairée, ou affiches collées devant une boutique sombre.
+inline float3 etalage(float2 q,float2 b,float appui,float linteau,uint cle,float3 accent,float tirage,float net,float2 flou){
+    float flouMax=max(flou.x,flou.y);
+    float3 fond;
+    if(tirage<.50f){
+        float2 g=float2(b.x/.21f,(b.y-appui)/.44f),i=floor(g);
+        float h=alea(cle^(uint(i.x+64.f)*0x9e3779b1u)^(uint(i.y+16.f)*0x85ebca6bu));
+        g-=i;
+        float article=step(g.y,.28f+.55f*h)*step(abs(g.x-.5f),.43f);
+        // Cartons, bocaux et tissus : du crème au brun, rarement une couleur vive.
+        float3 marchandise=mix(float3(.42,.36,.26),float3(.14,.085,.05),fract(7.f*h));
+        marchandise=mix(marchandise,fract(13.f*h)<.5f?float3(.40,.09,.06):float3(.10,.20,.19),step(.66f,fract(5.f*h)));
+        fond=mix(float3(.20,.165,.12),accent,.18f);
+        if(tirage<.10f){
+            // Fleuriste : bouquets ronds sur un feuillage, seaux dessous.
+            float2 rond=(g-float2(.5f,.52f))*float2(1.f,1.25f);
+            article=max(1.f-smoothstep(.30f,.44f,length(rond)),step(g.y,.22f)*step(abs(g.x-.5f),.22f));
+            float3 fleur=fract(3.f*h)<.34f?float3(.62,.10,.16):fract(3.f*h)<.60f?float3(.66,.48,.10):fract(3.f*h)<.82f?float3(.66,.60,.56):float3(.40,.16,.42);
+            marchandise=g.y<.24f?float3(.16,.17,.17):mix(float3(.07,.16,.05),fleur,.35f+.65f*step(.45f,fract(9.f*g.x+7.f*g.y+5.f*h)));
+            fond=float3(.06,.085,.05);
+        }
+        fond=mix(fond,marchandise,mix(.50f,article,1.f-smoothstep(.3f,.8f,flouMax/.21f)));
+        fond*=1.f-.55f*raies(b.y-appui,.44f,.016f,flou.y);
+    }else if(tirage<.78f){
+        float2 l=float2(b.x-1.15f*floor(b.x/1.15f+.5f),b.y-linteau+.50f);
+        float lustre=1.f-smoothstep(.04f,.13f+flouMax,length(l));
+        fond=float3(.105,.085,.06)+float3(.55,.40,.20)*lustre;
+        float3 toile=mix(float3(.56,.53,.45),accent,tirage<.64f?.7f:0.f)*(.84f+.16f*cos(44.f*q.x)*net);
+        fond=mix(fond,toile,bande(q.y,appui,appui+.52f*(linteau-appui),flou.y));
+    }else{
+        float i=floor(q.x/.84f+.5f),h=alea(cle^(uint(i+32.f)*0x27d4eb2fu));
+        float2 a=float2(q.x-.84f*i,q.y-appui-.82f-.10f*h);
+        float affiche=bande(a.x,-.25f,.25f,flou.x)*bande(a.y,-.35f,.35f,flou.y)*(h>.35f?1.f:0.f);
+        float titre=bande(a.y,.10f,.24f,flou.y)*bande(a.x,-.19f,.19f,flou.x);
+        float3 papier=h<.58f?float3(.52,.46,.32):h<.78f?float3(.48,.13,.08):float3(.13,.24,.34);
+        // Salle : comptoir de bois, mur du fond plus clair sous les lampes.
+        fond=mix(float3(.055,.048,.04),float3(.20,.165,.115),smoothstep(appui+.5f,linteau-.2f,b.y));
+        fond=mix(fond,float3(.16,.09,.045),bande(b.y,appui-1.f,appui+.62f,flou.y));
+        fond*=1.f-.4f*raies(b.x,1.6f,.04f,flou.x);
+        fond=mix(fond,mix(papier,float3(.62,.60,.54),titre),affiche);
+    }
+    return fond;
+}
+// Gros œuvre des monuments du Vieux-Port. « y » monte du sol, « taille » donne
+// la longueur du mur et sa hauteur. Cinq appareils (APPAREIL de bati.cjs) :
+// fort (0) avec cordon et embrasures, clocher (1) aux baies cintrées, assises
+// de deux tons de la Major (2), résille du musée (3), béton lisse (4).
+inline float3 appareil(float3 base,float2 p,float2 taille,float2 flou,uint sorte,uint graine,float4 nappe,float4 coule){
+    float haut=taille.y-p.y;
+    if(sorte==3u){
+        // Résille de béton sombre : des mailles d'un à trois mètres, le verre
+        // derrière. Au loin, sa moyenne.
+        float maille=smoothstep(.40f,.56f,nappe.g+.35f*(coule.b-.5f));
+        maille=mix(maille,.5f,smoothstep(.8f,2.4f,max(flou.x,flou.y)));
+        return mix(base,float3(.030,.036,.044),.82f*maille*bande(p.y,.6f,taille.y-.8f,flou.y));
+    }
+    if(sorte==4u){
+        base*=1.f-.22f*max(raies(p.y,3.2f,.012f,flou.y),raies(p.x,4.8f,.012f,flou.x));
+        return base*(1.f-.10f*coulure(haut,2.6f,coule,nappe));
+    }
+    // Pierres d'une assise sur l'autre décalées d'un demi-module, le ton de
+    // chacune tiré au sort ; de grandes reprises plus claires ou plus grises.
+    float2 module=sorte==0u?float2(.78f,.39f):float2(.94f,.36f);
+    float assise=floor(p.y/module.y),x=p.x+(fract(.5f*assise)<.25f?0.f:.5f*module.x);
+    uint cle=graine^(uint(assise+400.f)*73856093u)^(uint(floor(x/module.x)+64.f)*19349663u);
+    float net=1.f-smoothstep(.25f,.6f,flou.x/module.x);
+    base*=1.f+.17f*(alea(cle)-.5f)*net;
+    base=mix(base,base*float3(.80,.82,.84),.5f*smoothstep(.45f,.70f,nappe.b));
+    if(sorte==2u)base=mix(base,float3(.155,.185,.155),.80f*raies(p.y,2.16f,.36f,flou.y));
+    base*=1.f-.24f*max(raies(p.y,module.y,.009f,flou.y),raies(x,module.x,.009f,flou.x));
+    // Coulures sombres sous la crête, pied verdi par l'humidité.
+    base*=1.f-.30f*coulure(haut,.55f*taille.y,coule,nappe);
+    base*=1.f-.16f*(1.f-smoothstep(0.f,2.6f,p.y))*(.5f+nappe.a);
+    if(sorte==0u){
+        // Cordon arrondi au pied du parapet, puis une embrasure tous les
+        // 13 m : ébrasement dans l'ombre, jour étroit au fond.
+        base=mix(base,base*1.22f+.015f,bande(haut,1.70f,1.98f,flou.y));
+        float rang=floor(p.x/13.f),decale=p.x-13.f*(rang+.5f),bas=.60f*taille.y;
+        bool percee=taille.y>6.f&&rang>=0.f&&13.f*(rang+1.f)<=taille.x+3.f&&(entier(graine^uint(rang)*0x9e3779b1u)&3u)!=0u;
+        if(percee){
+            base*=1.f-.48f*bande(decale,-.58f,.58f,flou.x)*bande(p.y,bas-.12f,bas+1.02f,flou.y);
+            base=mix(base,float3(.020,.018,.017),bande(decale,-.19f,.19f,flou.x)*bande(p.y,bas+.12f,bas+.86f,flou.y));
+        }
+    }else if(sorte==1u){
+        // Beffroi : une baie cintrée par face, deux sur les faces larges.
+        base=mix(base,base*1.16f,bande(haut,.30f,.62f,flou.y));
+        float n=taille.x>6.f?2.f:1.f,pas=taille.x/n,dx=p.x-pas*(clamp(floor(p.x/pas),0.f,n-1.f)+.5f);
+        float demi=min(.82f,.26f*pas),naissance=haut-2.3f;
+        float baie=max(bande(dx,-demi,demi,flou.x)*bande(naissance,0.f,3.4f,flou.y),
+                       saturate((demi-length(float2(dx,naissance)))/max(max(flou.x,flou.y),.03f)+.5f)*step(naissance,0.f));
+        base=mix(base,float3(.030,.027,.024),taille.x>2.2f?baie:0.f);
+    }
+    return base;
+}
+// Monuments éclairés la nuit : projecteurs chauds au pied, plus faibles en haut.
+inline float3 embrase(float y,float egout,constant Vue& v){
+    return float3(1.f,.66,.34)*((1.f-v.climat.x)*(.16f+.62f*exp(-max(y,0.f)/(3.f+.35f*egout))));
+}
+// Ciel renvoyé par une vitre ou un mur mouillé, dans les tons de voile().
+inline float3 cielVitre(float3 r,constant Vue& v){
+    float midi=smoothstep(.29f,.92f,v.climat.w);
+    float3 horizon=mix(float3(.84,.701,.54),float3(.74,.795,.846),midi);
+    float3 zenith=mix(float3(.36,.42,.57),float3(.19,.33,.60),midi);
+    float3 ciel=mix(horizon,zenith,saturate(1.7f*r.y));
+    ciel=mix(ciel,float3(.608,.632,.663),.75f*v.temps.w);
+    // Vers le bas, la vitre renvoie la chaussée et le pied des immeubles.
+    ciel*=.30f+.70f*smoothstep(-.22f,.04f,r.y);
+    return ciel*mix(float3(.092,.135,.223),float3(1),v.climat.x);
+}
+vertex Mur batiment(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],device const BatiSommet* sommets [[buffer(1)]],
+                    device const Immeuble* immeubles [[buffer(2)]],constant uint& programme [[buffer(3)]]){
+    BatiSommet t=sommets[id];
+    uint u=t.normale,partie=u>>30u,genre=t.mot>>26u,numero=t.mot&65535u;
+    float3 n=float3(int3(u<<22u,u<<12u,u<<2u)>>22)/511.f;
+    float2 facade=float2(int2(int(t.facade<<16u),int(t.facade))>>16)/64.f;
+    Immeuble m=immeubles[numero];
+    uint mot=(t.mot>>16u)|(partie<<16u);
+    // Teinte de la partie : enduit, couverture (génoise comprise), toile des
+    // stores et devantures. Un garde-corps garde la teinte du mur, que le
+    // fragment peint entre les barreaux dès qu'ils sont trop fins.
+    uint x=m.mur;
+    if(partie==1u||partie==2u||(partie==3u&&genre==0u))x=m.toit;
+    if(partie==3u&&(genre==6u||genre==7u))x=m.accent;
+    float4 teinte=pigmentBati(x);
+    float3 p=t.p;
+    // Fondu de portée. Les saillies, fines, ne restent en trame que sur les
+    // derniers mètres ; un volume entier a besoin de plus de chemin.
+    float portee=float(programme);
+    float fondu=1.f-smoothstep((partie==3u?.965f:.86f)*portee,portee,distance(p,v.oeil.xyz));
+    float4 ecran=projet(p,v);
+    // Murs, toits et solides fermés vus de dos : repoussés derrière le plan
+    // lointain, donc ni tramés ni ombrés. La distance signée de l'œil au plan
+    // est la même pour tous les sommets d'une face ; 30 cm couvrent le pas de
+    // la normale. Stores, balcons et corniches ouvertes gardent deux faces.
+    bool ferme=partie!=3u||genre>=9u&&genre<=13u||genre==15u;
+    if(ferme&&v.oeil.w!=1.f&&dot(n,v.oeil.xyz-p)<-.3f)ecran.z=-1.f;
+    float4 uv=float4(facade,partie==0u?0.f:p.y-m.sol,fondu);
+    if(partie==3u&&genre>=40u){
+        // Garde-corps : le mur de l'immeuble, vu d'un peu plus près.
+        mot=(mot&1023u)|(((genre>=48u?3u:1u)|((genre&7u)<<3u))<<10u);
+        uv=float4(facade.x,p.y-m.sol,facade.y,fondu);
+    }
+    mot|=coucheSite(teinte.w,teinte.rgb,n.y)<<18u;
+    return {ecran,p,n,uv,teinte,mot,numero,float4(m.rdc,m.etage,m.travee,m.egout),uint4(m.style,m.graine,m.menuiserie,m.accent)};
+}
+// Clé d'une baie, puis quatre tirages de huit bits dans un seul mélange :
+// fermeture, état, lampe, accessoire. Les mêmes dans toutes les vues.
+inline uint cleBaie(uint graine,float k,float rang,uint mur){
+    return graine^(uint(k)*0x9e3779b1u)^(uint(rang+2.f)*0x85ebca6bu)^(mur*0xc2b2ae35u);
+}
+inline float4 tirerBaie(uint cle){
+    return float4(uint4(entier(cle))>>uint4(0u,8u,16u,24u)&255u)/256.f;
+}
+// Façades, toits et saillies du bâti. Tout le détail vient des coordonnées
+// de façade et de la fiche : travées, étages, embrasures, persiennes, vitres,
+// commerces, modénature, tuiles. Les matières reprennent le caractère des
+// recettes FERRO du Web (enduit à la chaux, pierre de taille, tuiles canal et
+// de Marseille, bois peint, zinc, béton) en motifs calculés et filtrés.
+fragment half4 facade(Mur f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]],
+                      depth2d<float> ombres [[texture(1)]],texture2d<float> fibres [[texture(6)]]){
+    // Fondu tramé à la limite de portée : aucun immeuble n'apparaît d'un bloc.
+    float seuil=fract(52.982f*fract(dot(floor(f.pos.xy),float2(.06711056f,.00583715f))));
+    uint partie=(f.mot>>16u)&3u,genre=(f.mot>>10u)&63u;
+    float3 delta=v.oeil.xyz-f.p;
+    float d=length(delta);
+    float3 vue=delta/max(d,.01f),n=normalize(f.n);
+    // Glissement du regard le long du mur et vers le haut, par mètre
+    // d'enfoncement. Un garde-corps en ferronnerie est une surface opaque qui
+    // porte, entre ses barreaux, le mur trouvé derrière elle : la trouer au
+    // pixel près donnait une trame qui grouillait en roulant.
+    float2 fuite=float2(n.x*vue.z-n.z*vue.x,vue.y)/max(dot(vue,n),.16f);
+    float devant=partie==0u?f.uv.z:0.f;
+    float2 xy=f.uv.xy-devant*fuite;
+    // Toutes les dérivées d'écran sont prises ici, avant le rejet et avant
+    // toute branche : empreinte du pixel en mètres de façade, sens de u.
+    float2 finesse=max(fwidth(xy),float2(.002f));
+    float trame=max(fwidth(f.uv.x+f.uv.z),.002f);
+    float3 selonU=dfdx(f.p)*dfdy(f.uv.y)-dfdy(f.p)*dfdx(f.uv.y);
+    selonU*=dfdx(f.uv.x)*dfdy(f.uv.y)-dfdy(f.uv.x)*dfdx(f.uv.y);
+    if(f.uv.w<=seuil)discard_fragment();
+    uint style=f.fiche.x,graine=f.fiche.y,sorte=style&15u;
+    // Stores et dessous de dalles se voient des deux côtés.
+    if(partie==3u&&dot(n,vue)<0.f)n=-n;
+    bool repere=sorte==15u,fin=v.oeil.w==0.f;
+    float3 S=v.soleil.xyz;
+    float fx=finesse.x,fy=finesse.y;
+    // Les trois lectures de texture, hors de toute branche. Les coordonnées
+    // de façade sont en mètres vrais : le grain ne s'étire plus sur les murs.
+    // Il ne pèse que ±6 % : trilinéaire, car l'anisotrope coûtait jusqu'à
+    // seize lectures par pixel dans une rue vue en enfilade.
+    float2 plan=repere?f.p.xz+f.p.y*float2(.84f,.53f):xy+.71f*float2(float(graine&255u),float((graine>>8u)&255u));
+    float4 grain=motif(fibres,sRepet,plan*.142f,f.mot>>18u,d,f.pos.xy,v);
+    // Reprises et marbrures (48 cm le texel), coulures (12 cm sur 2,4 m).
+    float4 nappe=bruit.sample(lin,plan*.0041f);
+    float4 coule=bruit.sample(lin,plan*float2(.0163f,.00081f));
+    float3 base=f.teinte.rgb;
+    // Parts du soleil et du ciel reçues, abri des saillies, rue étroite.
+    float directe=saturate(dot(n,S)),ambiante=.68f+.32f*saturate(n.y),abri=1.f;
+    float cielVu=1.f,miroir=0.f,mouillable=1.f;
+    // Immeuble d'en face : distance et hauteur rapportée à l'égout. Les deux
+    // à zéro : rien devant le mur. Table VISAVIS de bati.cjs.
+    float2 vis=float2(0,0);
+    float3 lueur=float3(0),nVitre=n;
+    float3 teinteVolet=pigmentBati(f.fiche.z).rgb,teinteAccent=pigmentBati(f.fiche.w).rgb;
+    float hauteur=partie==0u?f.uv.y:f.uv.z,egout=f.gabarit.w;
+    // Les pièces s'allument dès que le soleil baisse.
+    float nuit=1.f-v.climat.x*smoothstep(.1f,.3f,S.y);
+    if(partie==0u){
+        // Vis-à-vis relevé par bati.cjs, et part de ciel qu'il laisse.
+        constexpr float2 enFaces[8]={float2(0,0),float2(5,.6),float2(5,1.1),float2(11,.6),float2(11,1.1),float2(22,.7),float2(22,1.3),float2(5,1.8)};
+        vis=enFaces[(genre>>3u)&7u];
+        cielVu=vis.x==0.f?.95f:mix(.45f,.92f,saturate(xy.y/max(egout*vis.y,3.f)));
+    }
+    if(partie==0u&&!fin){
+        // Rétroviseurs et reflet de la chaussée mouillée : un mur s'y réduit
+        // à ses baies, closes, sombres ou éclairées comme dans la vue directe.
+        float L=float(f.mot&1023u)*.125f,marge=min(.9f,.22f*L),utile=L-2.f*marge,xt=xy.x-marge;
+        float rdc=f.gabarit.x,etage=f.gabarit.y,niveaux=float((style>>4u)&15u),yr=xy.y-rdc;
+        bool moderne=(style&32768u)!=0u,aveugle=(genre&3u)==2u,bas=yr<0.f||niveaux==0.f;
+        bool boutique=bas&&niveaux>0.f&&rdc>=2.9f&&(style&2048u)!=0u&&(genre&1u)!=0u;
+        float nombre=max(1.f,floor(utile/f.gabarit.z));
+        if(boutique)nombre=max(1.f,floor(.5f*nombre+.5f));
+        float pas=utile/nombre,k=clamp(floor(xt/pas),0.f,nombre-1.f),proche=1.f-smoothstep(.3f,.7f,fx/pas);
+        float rang=bas?-1.f:min(floor(yr/etage),niveaux-1.f),ye=bas?xy.y:yr-rang*etage,H=bas?rdc:etage;
+        float4 tirages=tirerBaie(cleBaie(graine,k,rang,f.mot&1023u));
+        float h1=tirages.x-(bas?.22f:0.f);
+        float large=boutique?pas-.56f:clamp(moderne?min(pas-.9f,2.f):1.06f,.4f,max(.4f,pas-.3f));
+        float appui=boutique?.42f:bas?1.05f:.9f,linteau=boutique?min(H-.55f,3.1f):bas?min(H-.6f,2.45f):H-.68f;
+        float MX=baies(xt,pas,large,utile,fx),MY=utile>=1.1f&&!aveugle?bande(ye,appui,linteau,fy):0.f;
+        // Volets tirés, à moitié ou rabattus ; au loin, leur part moyenne.
+        float clos=boutique?0.f:moderne?mix(.22f,step(.84f,h1),proche):mix(.40f,h1<.38f?1.f:h1<.56f?.5f:0.f,proche);
+        float battant=sorte<5u&&!boutique?min(.5f*large,.5f*(pas-large)-.06f):0.f;
+        float rabat=battant>.12f?(baies(xt,pas,large+2.f*battant,utile,fx)-MX)*MY*(1.f-clos):0.f;
+        base*=1.f+.12f*(nappe.r-.5f)+.06f*(nappe.g-.5f)+.12f*(grain.g-.5f);
+        if(aveugle&&sorte!=9u)base=mix(base,float3(.46,.44,.41)*(.88f+.24f*nappe.b),.40f);
+        if(sorte==9u){
+            float3 nu=base;
+            base=appareil(nu,xy,float2(L,f.gabarit.w),finesse,(style>>8u)&7u,graine,nappe,coule);
+            lueur=base*embrase(xy.y,f.gabarit.w,v);
+        }
+        base=mix(base,.88f*teinteVolet,rabat);
+        base=mix(base,moderne?float3(.56,.56,.54):.83f*teinteVolet,MX*MY*clos);
+        float vitre=MX*MY*(1.f-clos);
+        base=mix(base,boutique?mix(float3(.15,.13,.10),teinteAccent,.2f):float3(.17,.17,.165),vitre);
+        directe*=1.f-.5f*vitre;ambiante=mix(ambiante,.63f,vitre);
+        miroir=vitre*(.54f+.26f*tirages.w);
+        float allume=(tirages.z<(boutique?.5f:.30f)*nuit?1.f:0.f)*proche+(boutique?.25f:.17f)*nuit*(1.f-proche);
+        float3 lampe=(tirages.w<.12f?float3(.42,.56,1.f):float3(1.f,.66,.32))*((.45f+.75f*tirages.y)*(.6f+.4f*nuit));
+        lueur+=(boutique?float3(.5,.38,.24):lampe)*(.8f*allume*vitre);
+        if(devant>0.f)base=mix(base,float3(.022,.024,.026),.2f);
+    }else if(partie==0u){
+        float L=float(f.mot&1023u)*.125f;
+        bool surRue=(genre&1u)!=0u,aveugle=(genre&3u)==2u,sousEgout=(genre&4u)!=0u;
+        float rdc=f.gabarit.x,etage=f.gabarit.y;
+        uint niveaux=(style>>4u)&15u,tirage=(style>>8u)&7u,toiture=(style>>20u)&3u;
+        bool commerce=(style&2048u)!=0u,balcons=(style&4096u)!=0u,premier=(style&16384u)!=0u,moderne=(style&32768u)!=0u;
+        float x=xy.x,y=xy.y;
+        float3 T=float3(-n.z,0,n.x);
+        // Descente d'une ombre portée, par mètre de saillie.
+        float sN=dot(S,n),chute=S.y/max(sN,.06f);
+        // Travées et niveaux : la disposition des balcons de bati.cjs.
+        float marge=min(.9f,.22f*L),utile=L-2.f*marge,xt=x-marge;
+        float travees=max(1.f,floor(utile/f.gabarit.z)),pasEtage=utile/travees;
+        bool perce=utile>=1.1f&&!aveugle;
+        bool bas=y<rdc||niveaux==0u;
+        float yr=y-rdc;
+        float rang=bas?-1.f:min(floor(yr/etage),float(niveaux)-1.f);
+        float H=bas?rdc:etage,ye=bas?y:yr-rang*etage;
+        bool boutique=bas&&commerce&&surRue&&niveaux>0u&&rdc>=2.9f;
+        float nombre=boutique?max(1.f,floor(.5f*travees+.5f)):travees,pas=utile/nombre;
+        float k=clamp(floor(xt/pas),0.f,nombre-1.f),dx=xt-(k+.5f)*pas;
+        // Baie du niveau : largeur, appui, linteau, profondeur du tableau et
+        // fermeture (0 persiennes à lames rabattues sur le mur, 1 volets
+        // pleins, 2 volet roulant, 3 persiennes repliées en tableau, 4 aucune).
+        float large=1.12f,appui=.82f,linteau=H-.72f,creux=.20f;
+        uint fermeture=0u;
+        if(sorte==1u){large=1.04f;appui=.86f;linteau=H-.68f;}
+        else if(sorte==2u){large=tirage==3u?1.5f:1.18f;appui=.9f;linteau=H-.74f;}
+        else if(sorte==3u){large=.84f;appui=1.f;linteau=min(H-.5f,2.15f);creux=.16f;fermeture=1u;}
+        else if(sorte==4u){large=.94f;appui=.95f;linteau=H-.64f;fermeture=tirage>5u?1u:0u;}
+        else if(sorte==5u){large=min(pas-.7f,2.3f);appui=.92f;linteau=H-.52f;creux=.14f;fermeture=2u;}
+        else if(sorte==6u){large=min(pas-.9f,1.8f);appui=.95f;linteau=H-.55f;creux=.14f;fermeture=2u;}
+        else if(sorte==7u){large=1.22f;appui=.76f;linteau=H-.8f;creux=.30f;fermeture=3u;}
+        else if(sorte==8u){large=min(pas-1.2f,3.2f);linteau=H-.5f;appui=min(2.3f,linteau-.7f);creux=.10f;fermeture=4u;}
+        // Porte-fenêtre là où bati.cjs pose un balcon : étage noble, parfois
+        // le deuxième, tous les étages des immeubles modernes.
+        bool noble=balcons&&!bas&&(moderne||rang==0.f||(rang==1.f&&niveaux>=4u&&(graine&8u)!=0u));
+        if(noble&&!moderne&&sorte!=0u&&nombre>2.f&&k!=floor(.5f*nombre))noble=false;
+        if(noble)appui=.03f;
+        // Ce mur porte-t-il ses saillies en géométrie (premier rang, sur rue) ?
+        bool saillant=premier&&surRue&&L>=3.f&&sorte!=8u;
+        uint cle=cleBaie(graine,k,rang,f.mot&1023u);
+        float4 tirages=tirerBaie(cle);
+        float h1=tirages.x,h2=tirages.y,h3=tirages.z,h4=tirages.w;
+        bool porte=false,garage=false;
+        if(bas){
+            // Rez-de-chaussée : une porte d'immeuble par façade sur rue,
+            // parfois un garage, des fenêtres plus souvent closes. bati.cjs a
+            // choisi la travée d'entrée (bits 22 à 24) et retiré les ouvertures
+            // qui n'ont pas leur sol devant elles (nature 3, bits 25 et 26).
+            uint tirageMur=entier(graine^((f.mot&1023u)*0x27d4eb2fu));
+            float kPorte=fmod(floor(float(tirageMur&255u)*nombre/256.f)+float((style>>22u)&7u),nombre);
+            bool entree=surRue?(genre&3u)==1u:(style&33554432u)!=0u&&(tirageMur&768u)==0u;
+            porte=!boutique&&entree&&k==kPorte;
+            garage=!boutique&&!porte&&entree&&surRue&&(style&67108864u)!=0u&&(sorte==2u||sorte==4u||sorte==6u||sorte==8u)&&
+                   nombre>=2.f&&k==fmod(kPorte+1.f,nombre)&&(tirageMur&1024u)!=0u;
+            if(sorte!=8u||porte||garage){
+                appui=porte||garage?0.f:1.05f;
+                linteau=porte?min(H-.3f,2.7f):garage?min(H-.4f,2.25f):min(H-.6f,2.45f);
+                large=porte?min(1.3f,pas-.5f):garage?min(2.5f,pas-.4f):.92f*large;
+            }
+            if(boutique){large=pas-.56f;appui=.42f;linteau=min(H-.55f,3.1f);creux=.12f;fermeture=4u;}
+            h1-=.22f;
+        }
+        large=clamp(large,.4f,max(.4f,pas-.3f));
+        float demi=.5f*large,haute=linteau-appui;
+        float MX=baies(xt,pas,large,utile,fx),MY=bande(ye,appui,linteau,fy);
+        // Persiennes ouvertes : deux battants rabattus sur le mur.
+        float battant=fermeture<=1u&&!porte&&!garage?min(demi,.5f*(pas-large)-.06f):0.f;
+        float MV=battant>.12f?baies(xt,pas,large+2.f*battant,utile,fx):MX;
+        float ouverture=perce?MX*MY:0.f,rabat=perce?(MV-MX)*MY:0.f;
+        // Au loin, l'état moyen des baies et non un tirage par pixel.
+        float proche=1.f-smoothstep(.3f,.7f,fx/pas);
+        float ouvert=h1<.38f?0.f:h1<.56f?(dx<0.f?step(.5f,h2):1.f-step(.5f,h2)):1.f;
+        rabat*=mix(.62f,ouvert,proche);
+        // Enduit à la chaux : grandes reprises de ton, marbrures, grain de sable.
+        base*=1.f+.12f*(nappe.r-.5f)+.06f*(nappe.g-.5f)+.12f*(grain.g-.5f);
+        // Pignon mitoyen découvert : enduit ciment gris, jamais repeint.
+        bool rempart=sorte==9u;
+        if(aveugle&&!rempart)base=mix(base,float3(.46,.44,.41)*(.88f+.24f*nappe.b),.40f);
+        // La modénature ne se lit plus quand un pixel couvre un demi-étage.
+        bool decor=fy<.6f&&!rempart;
+        float sousToit=egout-y;
+        // Ombre du débord de tuiles (40 cm) ou de la couvertine (16 cm).
+        if(decor&&sousEgout&&sN>.02f)abri*=1.f-bande(sousToit,-1.f,(toiture!=0u?.40f:.16f)*chute,fy);
+        float3 enduit=base;
+        // Encadrements et bandeaux en pierre ou au badigeon, socles en calcaire.
+        float3 clair=mix(enduit,float3(.60,.57,.50),.55f)*1.06f;
+        float3 pierre=float3(.47,.44,.385)*(.84f+.32f*nappe.a);
+        bool cadre=!moderne&&sorte!=3u&&sorte!=8u&&!boutique&&!garage;
+        // Rien de ce relief ne reste sous une baie ou un volet rabattu.
+        if(decor&&max(ouverture,rabat)<.996f){
+            // Soubassement, prolongé jusqu'au terrain là où la rue descend :
+            // pierre froide à joints vifs, ciment en panneaux des immeubles
+            // modernes. Le même appareil couvre tout le mur en pierre de taille.
+            float socle=bande(y,-64.f,sorte==3u||sorte==8u?0.f:moderne?.45f:.95f,fy);
+            bool taille=sorte==7u&&!aveugle;
+            if(taille||socle>.004f){
+                base=mix(base,moderne?float3(.40,.39,.37)*(.88f+.24f*nappe.a):pierre*1.12f,.88f*socle);
+                float2 module=taille?float2(.94f,.36f):moderne?float2(2.4f,.80f):float2(.68f,.32f);
+                float assise=floor(y/module.y),xb=x+(fract(.5f*assise)<.25f?0.f:.5f*module.x);
+                float joints=max(raies(y,module.y,.007f,fy),raies(xb,module.x,.007f,fx));
+                float bloc=alea(graine^(uint(assise+400.f)*73856093u)^(uint(floor(xb/module.x)+8.f)*19349663u));
+                float appareil=(1.f+.16f*(bloc-.5f)*(1.f-smoothstep(.25f,.6f,fx/module.x)))*(1.f-.32f*joints);
+                base*=taille?appareil:mix(1.f,appareil,socle);
+            }
+            // Rejaillissement de la pluie au pied du mur.
+            base*=1.f-.13f*(1.f-smoothstep(0.f,.45f,y));
+            ambiante*=.78f+.22f*smoothstep(0.f,1.1f,y);
+            // Bandeaux d'étage moulurés et leur ombre.
+            bool moulure=!moderne&&niveaux>0u&&(sorte==0u||sorte==1u||sorte==7u||((sorte==2u||sorte==4u)&&(tirage&1u)!=0u));
+            float ligne=yr-etage*clamp(floor(yr/etage+.5f),0.f,float(niveaux));
+            // Coulures depuis la source la plus proche : l'égout, ou le bandeau
+            // de l'étage au-dessus.
+            float chuteEau=sousToit,longueur=min(3.4f,.30f*egout);
+            if(moulure){
+                base=mix(base,clair,.85f*bande(ligne,-.09f,.09f,fy));
+                float sousBandeau=bande(ligne,-.17f,-.09f,fy);
+                abri*=1.f-.6f*sousBandeau;ambiante*=1.f-.3f*sousBandeau;
+                if(ligne<-.17f&&sousToit>.5f*etage+.5f){chuteEau=-.17f-ligne;longueur=.9f;}
+            }
+            base*=1.f-.11f*coulure(chuteEau,longueur,coule,nappe);
+            if(sousEgout){
+                float couronne=bande(sousToit,0.f,.34f,fy);
+                if(toiture!=0u){
+                    // Génoise peinte là où la géométrie du premier rang manque.
+                    float vide=genoise(x,.34f-sousToit,finesse);
+                    base=mix(base,mix(float3(.50,.28,.185),clair,.35f)*(1.f-.62f*vide),couronne);
+                }else{
+                    base=mix(base,clair,.8f*couronne);
+                    abri*=1.f-.5f*bande(sousToit,.30f,.37f,fy);
+                }
+                ambiante*=.70f+.30f*smoothstep(0.f,.7f,sousToit);
+            }
+            if(moderne&&!bas&&!aveugle){
+                // Nez de dalle à chaque plancher, allèges teintées sous les baies.
+                base=mix(base,float3(.57,.56,.53),.75f*raies(yr,etage,.10f,fy));
+                if((tirage&1u)!=0u&&perce&&!noble){
+                    float allege=baies(xt,pas,min(pas-.2f,large+.6f),utile,fx)*bande(ye,.12f,appui-.03f,fy);
+                    base=mix(base,mix(teinteAccent,float3(.46,.46,.44),.62f),.85f*allege);
+                }
+            }
+            if((sorte==7u||(sorte==0u&&(tirage&2u)!=0u))&&!aveugle&&L>5.f){
+                // Chaînes d'angle harpées.
+                float angle=min(x,L-x),assise=floor(y/.34f);
+                float harpe=bande(angle,-1.f,fract(.5f*assise)<.25f?.48f:.30f,fx)*(1.f-raies(y,.34f,.008f,fy));
+                base=mix(base,clair*1.04f,.8f*harpe*step(.95f,y));
+            }
+            if(perce&&cadre)base=mix(base,clair,.8f*baies(xt,pas,large+.26f,utile,fx)*bande(ye,appui,linteau+.14f,fy));
+            if(perce&&!noble&&!porte&&!garage&&!boutique&&sorte!=8u){
+                // Appui saillant en pierre, son ombre, et les coulures à ses bouts.
+                float tablette=baies(xt,pas,large+.18f,utile,fx);
+                base=mix(base,pierre*1.15f,tablette*bande(ye,appui-.07f,appui,fy));
+                float sousAppui=tablette*bande(ye,appui-.13f,appui-.07f,fy);
+                abri*=1.f-.7f*sousAppui;ambiante*=1.f-.35f*sousAppui;
+                float larme=bande(abs(abs(dx)-demi),-.05f,.05f,fx)*bande(ye,appui-1.4f,appui-.07f,fy)*
+                            saturate(1.f-(appui-ye)/(.35f+h2))*(.2f+.9f*coule.b);
+                base*=1.f-.14f*larme*proche;
+                if(h4>.84f&&!bas){
+                    // Climatiseur sous une fenêtre sur six : caisson clair, grille ronde.
+                    float2 cl=float2(dx-.3f*(h2-.5f),ye-(appui-.52f));
+                    float caisson=bande(cl.x,-.40f,.40f,fx)*bande(cl.y,-.27f,.27f,fy)*proche;
+                    float helice=1.f-smoothstep(.17f,.17f+fx+fy,length(cl-float2(-.12f,0)));
+                    base=mix(base,float3(.60,.60,.585)*(1.f-.55f*helice),caisson);
+                    abri*=1.f-.5f*bande(cl.x,-.40f,.40f,fx)*bande(cl.y,-.38f,-.27f,fy)*proche;
+                }
+            }
+            if(boutique&&perce){
+                // Devanture en applique : pilastres, allège et bandeau peints,
+                // moulurés, et le nom du commerce en capitales.
+                float3 bois=teinteAccent*(.50f+.30f*h2);
+                float coffre=baies(xt,pas,large+.30f,utile,fx);
+                base=mix(base,bois,.94f*coffre*bande(y,-.40f,linteau+.52f,fy));
+                base*=1.f-.35f*coffre*max(bande(y,linteau+.49f,linteau+.56f,fy),bande(y,appui-.05f,appui-.02f,fy));
+                float panneau=baies(xt,pas,large+.14f,utile,fx)*bande(y,linteau+.05f,linteau+.46f,fy);
+                if(panneau>.004f){
+                    // Lettres claires sur un bois foncé, foncées sur un fond
+                    // crème quand le bois est clair. La nuit, la rampe éclaire
+                    // le fond crème ou les lettres claires, jamais les deux.
+                    float clarte=dot(bois,float3(.30f,.59f,.11f));
+                    bool pale=h4>.60f||clarte>.22f;
+                    float nom=enseigne(float2(-dx,y-linteau-.255f),entier(cle+41u),large-.35f,finesse);
+                    float3 encre=pale?bois*(.55f*min(1.f,.22f/max(clarte,.01f))):float3(.64,.60,.49);
+                    base=mix(base,mix(pale?float3(.60,.565,.47):.74f*bois,encre,.94f*nom),panneau);
+                    if(h3<.5f)lueur=(pale?float3(.60,.565,.47)*(.6f*(1.f-nom)):encre*(.9f*nom))*(panneau*nuit);
+                }
+            }
+        }
+        if(rempart){
+            // Forts, clochers, cathédrale et musée : le gros œuvre et sa
+            // lumière de nuit. La corniche garde son ombre sous la crête.
+            base=appareil(base,xy,float2(L,egout),finesse,tirage,graine,nappe,coule);
+            if(tirage<2u){
+                float sousCordon=bande(sousToit,tirage==0u?1.98f:.62f,tirage==0u?2.22f:.82f,fy);
+                abri*=1.f-.55f*sousCordon;ambiante*=1.f-.30f*sousCordon;
+            }
+            ambiante*=.80f+.20f*smoothstep(0.f,1.6f,y);
+            lueur=base*embrase(y,egout,v);
+        }
+        // Ombre portée et pénombre de contact du balcon de l'étage au-dessus.
+        float rs=rang+1.f,kh=boutique?clamp(floor(xt/pasEtage),0.f,travees-1.f):k;
+        bool filant=moderne||(sorte==0u&&(graine&3u)==0u&&rs==0.f);
+        bool dessus=balcons&&saillant&&perce&&rs<float(niveaux)&&(moderne||rs==0.f||(rs==1.f&&niveaux>=4u&&(graine&8u)!=0u));
+        if(dessus&&!moderne&&sorte!=0u&&travees>2.f&&kh!=floor(.5f*travees))dessus=false;
+        if(dessus){
+            float demiB=.5f*min(pasEtage-.5f,1.7f);
+            // L'ombre file dans le sens du soleil en descendant le long du mur.
+            float sousDalle=H-.14f-ye,derive=sN>.02f?max(sousDalle,0.f)*dot(S,T)/max(S.y,.05f):0.f;
+            float sousX=filant?bande(x+derive,.5f,L-.5f,fx):bande(xt-(kh+.5f)*pasEtage+derive,-demiB,demiB,fx);
+            if(sN>.02f)abri*=1.f-sousX*bande(sousDalle,-.2f,(moderne?1.15f:filant?.64f:.52f)*chute,fy);
+            ambiante*=1.f-.42f*sousX*(1.f-smoothstep(0.f,.6f,sousDalle));
+        }
+        // Store banne en relief (bati.cjs, storePose) : il garde la vitrine à
+        // l'ombre et lui cache une part du ciel.
+        if(boutique&&saillant&&pas>=1.7f&&(entier(cle+17u)&255u)<154u){
+            float pose=min(rdc-.55f,3.1f),derive=sN>.02f?max(pose-.48f-ye,0.f)*dot(S,T)/max(S.y,.05f):0.f;
+            float sousX=bande(dx+derive,.25f-.5f*pas,.5f*pas-.25f,fx);
+            if(sN>.02f)abri*=1.f-sousX*bande(ye,pose-.72f-1.35f*chute,pose,fy);
+            ambiante*=1.f-.30f*sousX*bande(ye,pose-1.9f,pose,fy);
+        }
+        // Lames ou planches des volets, rabattus sur le mur ou tirés.
+        float3 volet=.88f*teinteVolet;
+        if(rabat+ouverture>.004f)volet=teinteVolet*(fermeture==1u?1.f-.3f*raies(dx,.11f,.007f,fx):lamelles(ye,.045f,fy));
+        base=mix(base,volet,rabat);
+        if(ouverture>.004f){
+            // Part close de la baie : persiennes tirées, volet roulant baissé.
+            float aGauche=saturate(.5f-dx/fx),clos=0.f;
+            if(fermeture<=1u||fermeture==3u){
+                float cg=h1<.38f?1.f:h1<.56f?1.f-step(.5f,h2):0.f,cd=h1<.38f?1.f:h1<.56f?step(.5f,h2):0.f;
+                clos=mix(.40f,mix(cd,cg,aGauche),proche);
+            }
+            float descente=fermeture==2u?mix(.22f,h1<.50f?0.f:h1<.84f?.15f+.55f*h2:1.f,proche):0.f;
+            if(porte||garage||boutique){clos=0.f;descente=boutique&&h1<-.04f?1.f:0.f;}
+            float3 cb=base,lOuv=float3(0);
+            float dOuv=0.f,aOuv=.63f,mOuv=0.f;
+            float allume=(h3<(boutique?.5f:.30f)*nuit?1.f:0.f)*proche+(boutique?.25f:.17f)*nuit*(1.f-proche);
+            float3 lampe=(h4<.12f?float3(.42,.56,1.f):float3(1.f,.66,.32))*((.45f+.75f*h2)*(.6f+.4f*nuit));
+            if(clos<.998f){
+            // Derrière des persiennes tirées, rien de l'embrasure ne se voit.
+            // Embrasure : le regard entre dans le mur et rencontre un tableau,
+            // le linteau, l'appui ou le plan du vitrage, « creux » plus loin.
+            // Vu à travers l'ouverture, ce plan a glissé de « pousse » : la part
+            // qui en reste est intégrée sur le pixel, si bien qu'une fenêtre
+            // garde sa profondeur et sa valeur à toute distance.
+            float net=1.f-smoothstep(.3f,.9f,max(fx,fy)/creux);
+            float prof=creux*(1.f-.8f*clos),sT=dot(S,T);
+            float2 pousse=prof*fuite,q=float2(dx,ye)-pousse;
+            float fondX=saturate(baies(xt-.5f*pousse.x,pas,max(large-abs(pousse.x),0.f),utile,fx)/max(MX,.002f));
+            float fondY=saturate(bande(ye,appui+max(pousse.y,0.f),linteau+min(pousse.y,0.f),fy)/max(MY,.002f));
+            float paroi=1.f-fondX*fondY;
+            float parX=(abs(q.x)-demi)/max(abs(fuite.x),.001f),parY=max(q.y-linteau,appui-q.y)/max(abs(fuite.y),.001f);
+            // Le côté et le dessous visibles ne dépendent que du regard.
+            bool sousLinteau=fuite.y<0.f;
+            float cote=mix((1.f-fondX)/max(2.f-fondX-fondY,.001f),parX>parY?1.f:0.f,proche);
+            // 0 au fond de l'embrasure, 1 au nu du mur.
+            float sorti=mix(.5f,saturate(max(parX,parY)/max(prof,.001f)),proche);
+            float3 cParoi=mix(sousLinteau?(cadre?clair:enduit):pierre*1.1f,cadre?clair:enduit,cote);
+            // Un mur tourné à l'opposé du soleil garde ses embrasures à l'ombre.
+            float dParoi=mix(saturate(sousLinteau?-S.y:S.y),saturate(fuite.x<0.f?-sT:sT),cote)*saturate(16.f*sN);
+            float aParoi=(.50f+.50f*sorti)*(sousLinteau?.68f:1.f-.32f*cote);
+            // Plan du vitrage : dormant, meneau, traverse d'imposte, petits bois.
+            // Une baie plus petite que le pixel garde la part moyenne du bois.
+            float loin=smoothstep(.25f,.8f,max(fx/large,fy/haute));
+            float chassis=1.f-mix(bande(q.x,.055f-demi,demi-.055f,fx)*bande(q.y,appui+.055f,linteau-.055f,fy),
+                                  (1.f-.11f/large)*(1.f-.11f/haute),loin);
+            if(boutique){
+                chassis=max(chassis,raies(q.x+demi,large/max(1.f,floor(large/1.35f+.5f)),.03f,fx));
+                chassis=max(chassis,bande(q.y,linteau-.52f,linteau-.46f,fy));
+            }else if(sorte==8u){
+                chassis=max(chassis,max(raies(q.x,.62f,.018f,fx),raies(q.y-appui,.62f,.018f,fy)));
+            }else{
+                if(large>.8f)chassis=max(chassis,bande(q.x,-.03f,.03f,fx));
+                if(haute>1.75f)chassis=max(chassis,bande(q.y,linteau-.50f,linteau-.45f,fy));
+                if(!moderne)chassis=max(chassis,raies(q.y-appui,.60f,.011f,fy));
+            }
+            float3 cChassis=boutique?.45f*teinteAccent:moderne?float3(.06,.06,.065):(tirage&4u)!=0u?.9f*teinteVolet:float3(.62,.61,.57);
+            // Derrière la vitre : pénombre, voilage une fois sur deux, lampe le soir.
+            float voilage=(h2>.5f?.75f:0.f)*proche+.3f*(1.f-proche);
+            float3 dedans=mix(float3(.028,.03,.034),float3(.33,.32,.30)*(.86f+.14f*cos(42.f*q.x)*net),voilage);
+            if(boutique){
+                // Le mot de l'enseigne décide du fond : rayonnages, salle à
+                // rideau, étal de fleuriste, sinon comptoir et affiches.
+                uint mot=1u<<(entier(cle+41u)&31u);
+                float genreVitrine=(mot&0xff86840du)!=0u?.25f:(mot&0x004863c2u)!=0u?(h2<.5f?.60f:.70f):(mot&0x00010000u)!=0u?.05f:.90f;
+                dedans=etalage(q,q-.6f*fuite,appui,linteau,cle,teinteAccent,genreVitrine,net,finesse);
+                lampe=float3(1.f,.80,.55)*(.10f+1.5f*dedans);
+            }
+            float3 cPlan=mix(dedans,cChassis,chassis),lPlan=lampe*allume*(1.f-chassis);
+            float mPlan=1.f-chassis;
+            if(porte){
+                // Porte d'immeuble à deux vantaux, bois sombre ou peint.
+                float moulures=max(bande(q.x,-.012f,.012f,fx),max(raies(q.y,.9f,.014f,fy),raies(q.x,.5f*large,.014f,fx)));
+                cPlan=(h2>.5f?.5f*teinteVolet:float3(.13,.075,.04))*(1.f-.45f*moulures);mPlan=0.f;lPlan=float3(0);
+            }
+            if(garage){
+                cPlan=float3(.46,.46,.44)*(1.f-.28f*raies(q.y,.125f,.012f,fy));mPlan=0.f;lPlan=float3(0);
+            }
+            float baisse=descente>0.f?bande(q.y,linteau-descente*haute,linteau+1.f,fy):0.f;
+            // Volet roulant crème, brun ou sable selon l'immeuble.
+            float3 tablier=(graine&512u)!=0u?float3(.74,.70,.60):(graine&1024u)!=0u?float3(.42,.29,.18):float3(.66,.63,.55);
+            cPlan=mix(cPlan,tablier*(1.f-.2f*raies(q.y,.055f,.006f,fy)),baisse);
+            mPlan*=1.f-baisse;lPlan*=1.f-baisse;
+            // Ombre du linteau et des tableaux sur le plan du vitrage.
+            float2 decale=prof*float2(sT,S.y)/max(sN,.06f),qs=q+decale;
+            float soleilPlan=sN>.02f?mix(saturate((demi-abs(qs.x))/max(.03f,fx)+.5f)*saturate((linteau-qs.y)/max(.03f,fy)+.5f),
+                                         saturate(1.f-abs(decale.x)/large)*saturate(1.f-decale.y/haute),loin):0.f;
+            cb=mix(cPlan,cParoi,paroi);
+            dOuv=mix(saturate(sN)*soleilPlan,dParoi,paroi);
+            aOuv=mix(.42f,aParoi,paroi);
+            mOuv=mPlan*(1.f-paroi);
+            lOuv=lPlan*(1.f-paroi);
+            // Les vieilles vitres ne sont jamais tout à fait d'aplomb.
+            nVitre=normalize(n+T*(.05f*(h2-.5f))+float3(0,.05f*(h3-.5f),0));
+            }
+            // Persiennes closes, au nu du mur, fendues au milieu.
+            cb=mix(cb,volet*(.94f-.47f*bande(dx,-.008f,.008f,fx)),clos);dOuv=mix(dOuv,saturate(sN),clos);aOuv=mix(aOuv,.63f,clos);
+            mOuv*=1.f-clos;lOuv*=1.f-clos;
+            if(noble&&!saillant){
+                // Sans balcon en relief : garde-corps à la française dans le
+                // tableau, ou allège pleine des immeubles modernes.
+                float devant=bande(ye,appui,appui+1.02f,fy);
+                float grille=moderne?devant:devant*max(raies(dx,.12f,.011f,fx),max(bande(ye,appui+.97f,appui+1.02f,fy),bande(ye,appui+.06f,appui+.10f,fy)));
+                // Allège peinte dans l'enduit, lisse sombre en haut.
+                float3 plein=mix(enduit*.80f,teinteAccent,.22f)*(1.f-.75f*bande(ye,appui+.95f,appui+1.02f,fy));
+                cb=mix(cb,moderne?plein:float3(.03,.032,.035),grille);
+                dOuv=mix(dOuv,saturate(sN),grille);mOuv*=1.f-grille;lOuv*=1.f-grille;
+            }
+            base=mix(base,cb,ouverture);
+            directe=mix(directe,dOuv,ouverture);ambiante=mix(ambiante,aOuv,ouverture);
+            miroir=mOuv*ouverture*(.68f+.32f*h4);lueur=lOuv*ouverture;
+        }
+        if(moderne&&noble&&perce&&h4>.6f){
+            // Store de balcon à demi déroulé, de la couleur des toiles de l'immeuble.
+            float lisiere=linteau-.25f-.5f*h3,toile=baies(xt,pas,large+.12f,utile,fx)*bande(ye,lisiere,linteau+.06f,fy)*proche;
+            float3 ct=mix(teinteAccent,float3(.66,.62,.52),(graine&16u)!=0u?.85f*raies(dx,.24f,.06f,fx):0.f);
+            // Toile tendue vers l'avant : elle perd le jour en descendant, ourlet sombre.
+            ct*=(.74f+.26f*saturate((ye-lisiere)/(linteau+.06f-lisiere)))*(1.f-.35f*bande(ye,lisiere,lisiere+.06f,fy));
+            base=mix(base,ct,toile);directe=mix(directe,saturate(sN),toile);
+            miroir*=1.f-toile;lueur*=1.f-toile;
+        }
+        if(devant>0.f){
+            // Garde-corps devant ce mur : barreaux de 2 cm tous les 12 cm
+            // entre une lisse basse et une main courante.
+            float h=f.uv.y-rdc-etage*floor((f.uv.y-rdc+.05f)/etage);
+            float fer=max(raies(f.uv.x+f.uv.z,.12f,.0105f,trame),max(bande(h,-.2f,.05f,fy),bande(h,.95f,1.2f,fy)));
+            base=mix(base,float3(.022,.024,.026),fer);
+            directe=mix(directe,saturate(sN),fer);ambiante=mix(ambiante,.68f,fer);abri=mix(abri,1.f,fer);
+            miroir*=1.f-fer;lueur*=1.f-fer;
+        }
+    }else if(partie==1u){
+        // Tuiles canal (20 cm, pureau de 33 cm) ou tuiles de Marseille
+        // (22 cm, rangs décalés). u suit l'égout, v monte vers le faîte.
+        bool mecanique=abs(f.teinte.w-23.75f)<.06f;
+        float pasU=mecanique?.22f:.20f,pasV=mecanique?.36f:.333f;
+        float u=f.uv.x/pasU;
+        if(mecanique)u+=fract(.5f*floor(f.uv.y/pasV))<.25f?0.f:.5f;
+        float colonne=floor(u);
+        float w=f.uv.y/pasV+(mecanique?0.f:.16f*alea(graine^uint(colonne+4096.f)));
+        float rangee=floor(w);
+        float netU=fin?1.f-smoothstep(.22f,.5f,fx/pasU):0.f,netV=fin?1.f-smoothstep(.22f,.5f,fy/pasV):0.f;
+        // D'une tuile à l'autre : orangé, saumon, brun des tuiles surcuites.
+        float cuisson=alea(graine^(uint(colonne+4096.f)*0x9e3779b1u)^(uint(rangee+4096.f)*0x85ebca6bu));
+        float3 tuile=base*mix(float3(.74,.70,.68),float3(1.28,1.24,1.18),cuisson);
+        tuile=mix(tuile,base*float3(.62,.52,.48),smoothstep(.86f,1.f,cuisson));
+        base=mix(base,tuile,netU*netV);
+        base*=1.f+.24f*(nappe.r-.5f)+.10f*(nappe.g-.5f)+.07f*(grain.g-.5f);
+        // Lichens gris-blanc par plaques, salissures entraînées vers l'égout.
+        base=mix(base,float3(.50,.50,.45),.42f*smoothstep(.62f,.80f,nappe.b)*smoothstep(.35f,.75f,coule.g));
+        base*=1.f-.22f*smoothstep(.5f,.9f,coule.r);
+        // Relief : couvert bombé, courant en creux, nez de tuile dans l'ombre.
+        float3 horizontale=float3(n.z,0,-n.x);
+        float lh=length(horizontale);
+        float3 Tu=lh>.02f?horizontale/max(lh,.001f):float3(1,0,0);
+        if(dot(Tu,selonU)<0.f)Tu=-Tu;
+        // Au loin, la moyenne du relief : un toit ne s'éclaircit pas en s'éloignant.
+        float bombe=mecanique?.35f:1.f;
+        directe=saturate(dot(normalize(n+Tu*(.55f*bombe*netU*sin(6.2832f*u))),S))*(1.f-.08f*bombe*(1.f-netU));
+        ambiante*=1.f-.30f*bombe*(.5f-.5f*netU*cos(6.2832f*u));
+        base*=1.f-.30f*netV*(1.f-smoothstep(0.f,.16f,fract(w)))*(mecanique?1.f:.7f+.3f*cos(6.2832f*u));
+        // Faîtières scellées au mortier en haut du rampant, égout doublé.
+        float rampant=float(f.mot&1023u)*.125f;
+        if(rampant>0.f){
+            float faite=bande(f.uv.y,rampant-.20f,rampant+1.f,fy);
+            base=mix(base,base*1.10f+float3(.035,.03,.025),.8f*faite);
+            base*=1.f-.35f*faite*raies(f.uv.x,.42f,.012f,fx);
+        }
+        mouillable=.7f;
+    }else if(partie==2u){
+        // Terrasse : gravillons sur étanchéité, auréoles d'eau stagnante ;
+        // carreaux de terre cuite sur les toits anciens des quais.
+        base*=1.f+.30f*(nappe.r-.5f)+.16f*(grain.g-.5f);
+        base*=1.f-.25f*smoothstep(.55f,.8f,nappe.b);
+        if(abs(f.teinte.w-23.75f)<.06f)base*=1.f-.3f*max(raies(f.uv.x,.2f,.008f,fx),raies(f.uv.y,.2f,.008f,fy));
+        ambiante*=.92f;
+        mouillable=.8f;
+    }else if(repere){
+        // Repères lointains : la teinte et le grain du décor d'origine.
+        base*=1.f+.18f*(grain.g+.84f*nappe.x-.92f);
+    }else{
+        float sy=f.uv.y;
+        float3 clair=mix(base,float3(.60,.57,.50),.55f)*1.06f;
+        float3 pierre=float3(.47,.44,.385)*(.84f+.32f*nappe.a);
+        base*=1.f+.14f*(nappe.r-.5f)+.08f*(grain.g-.5f);
+        if(genre==0u){
+            // Génoise : tuiles scellées au mortier de chaux.
+            base=mix(base*1.05f,float3(.60,.57,.50),.30f)*(1.f-.66f*genoise(f.uv.x,sy-(egout-.34f),finesse));
+            ambiante*=.82f;
+        }else if(genre==1u||genre==2u)base=clair;
+        else if(genre==4u)base=pierre*1.08f;
+        else if(genre==6u){
+            // Store banne : toile unie ou rayée, lambrequin plus sombre.
+            if((graine&16u)!=0u)base=mix(base,float3(.66,.62,.52),.85f*raies(f.uv.x,.24f,.06f,fx));
+            base*=1.f-.18f*bande(sy,1.38f,2.f,fy);
+            directe=.15f+.75f*abs(dot(f.n,S));
+            mouillable=.4f;
+        }else if(genre==8u){
+            // Souche de cheminée : enduit noirci vers le haut.
+            base*=1.f-.30f*smoothstep(.8f,1.7f,sy);
+        }else if(genre==9u){
+            // Acrotère : couvertine en zinc sur le dessus.
+            if(n.y>.9f)base=float3(.45,.47,.49)*(.85f+.3f*nappe.g);
+            else base*=1.f-.18f*smoothstep(.5f,.9f,coule.r);
+        }else if(genre==10u)base=mix(base,float3(.55,.54,.51),.5f);
+        else if(genre==14u){
+            // Allège pleine d'un balcon moderne : même teinte que celles que
+            // le fragment peint dans les baies, lisse sombre.
+            base=mix(base*.80f,teinteAccent,.22f)*(1.f-.10f*raies(sy,.33f,.008f,fy));
+            base*=1.f-.55f*bande(sy,.95f,1.1f,fy);
+        }else if(genre==15u){
+            // Coupole, flèche ou couronnement d'un rempart : assises de pierre.
+            base*=1.f-.22f*raies(sy,.42f,.010f,fy)-.12f*smoothstep(.45f,.9f,coule.r);
+            lueur=base*embrase(sy,egout,v);
+        }
+        // Dessous de dalle, de corniche et de store : à l'abri du ciel.
+        if(n.y<-.5f)ambiante*=.62f;
+    }
+    // Soleil : la carte d'ombres autour de la voiture, une estimation
+    // au-delà. eclat() n'y laisse qu'un fond uniforme et les façades
+    // lointaines devenaient des aplats ; ce fond est remplacé ici par l'ombre
+    // du vis-à-vis que bati.cjs a trouvé devant ce mur, à la distance et à
+    // la hauteur relevées. Un mur dégagé reste en plein soleil.
+    // Une face dos au soleil ne lit pas la carte. Le test porte sur la face
+    // entière : sur « directe » seul, le rebond du sol sautait au bord des
+    // embrasures et la façade grouillait en roulant.
+    float e=0.f;
+    if(max(directe,dot(n,S))>0.f){
+        e=eclat(f.p,v,ombres,.00076f,float2(0),n);
+        float3 qo=repereOmbre(f.p,v);
+        float2 carte=v.centre.w>1.f?qo.xy*v.centre.w+float2(v.ombreX.w,v.ombreY.w):qo.xy;
+        float part=(1.f-smoothstep(.52f,.97f,max(abs(carte.x),abs(carte.y))))*(1.f-smoothstep(.38f,.84f,abs(2.f*qo.z-1.f)));
+        float fondCarte=(v.cimes.w==1.f||v.cimes.w==2.f?.32f:.12f)+.19f*smoothstep(.15f,.65f,S.y);
+        float enFace=egout*vis.y-vis.x*S.y/max(dot(S.xz,n.xz),.05f);
+        float estime=vis.x>0.f?smoothstep(-.4f,.4f,hauteur-enFace):1.f;
+        e=v.effets.x<.5f?estime:e+(estime-fondCarte)*(1.f-part);
+    }
+    float3 soleil=source(v)*e,lampes=soleil;
+    // Phares de la voiture : leur lumière vient de l'œil, pas du soleil, et
+    // s'éteint vers les étages.
+    phares(base,lampes,d,vue,v);
+    lampes=(lampes-soleil)*(.46f*saturate(dot(n,vue))*(1.f-.86f*smoothstep(1.f,10.f,hauteur)));
+    // Façades mouillées : plus sombres, et le ciel s'y reflète un peu.
+    float pluie=v.temps.w*v.gazon.w*mouillable;
+    base*=1.f-.30f*pluie*(.8f+.2f*nappe.g);
+    // Ciel hémisphérique masqué vers le pied des rues, rebond chaud du sol.
+    float3 rebond=source(v)*float3(.20,.165,.12)*(saturate(1.3f*S.y)*(.5f-.5f*n.y)*(1.f-smoothstep(0.f,14.f,hauteur))*(.35f+.65f*e));
+    float3 c=base*(diffus(v)*(ambiante*cielVu)+soleil*(directe*abri)+lampes+rebond*ambiante);
+    // Vitres : reflet du ciel par Fresnel, éclat du soleil sur quelques carreaux.
+    float brillant=pluie*(.7f+.3f*nappe.g);
+    if(miroir+brillant>.002f){
+        float3 r=reflect(-vue,nVitre);
+        float rasant=puissance5(1.f-saturate(dot(vue,n)));
+        float renvoi=miroir*(.07f+.48f*rasant)+(1.f-miroir)*brillant*.24f*rasant;
+        if(renvoi>.004f)c=mix(c,cielVitre(r,v),renvoi);
+        if(miroir*e>.002f)c+=soleil*(miroir*abri*22.f*pow(saturate(dot(r,S)),420.f));
+    }
+    c+=lueur;
+    // Dorure de la Bonne Mère et lanternes des repères lointains.
+    if(partie==3u&&genre==13u)c+=2.9f*base;
+    return half4(half3(voile(film(c),d,v)),1);
 }
 
 struct Empreinte {float4 a,b,d0,d1;};

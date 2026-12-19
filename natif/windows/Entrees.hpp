@@ -2,11 +2,15 @@
 #include "Simulation.hpp"
 #include "Lecture.hpp"
 #include <xinput.h>
+#include <utility>
 
 namespace bitume {
 
-// Un relevé par image. Les impulsions des rapports attendent le prochain
-// pas PhysX même si l'écran a été rafraîchi deux fois entre deux pas.
+// Un relevé par image pour le volant et les pédales. Les rapports au clavier
+// arrivent par événement (frappe), comme sur Mac et dans la page Web : une
+// touche enfoncée et relâchée entre deux images reste une impulsion. Les
+// impulsions attendent le prochain pas PhysX même si l'écran a été
+// rafraîchi deux fois entre deux pas.
 class Entrees {
     struct Manette {
         XINPUT_GAMEPAD pad{};
@@ -57,6 +61,11 @@ class Entrees {
             float u=std::clamp((std::abs(x)-zone)/(1-zone),0.f,1.f);
             return std::copysign(u*(.75f+.25f*u*u),x);
         }
+        // Mêmes seuils que sur Mac : un bouton, une pédale ou le volant.
+        bool active(float zone)const{
+            return connectee&&(fronts||pedale(pad.bRightTrigger)>.15f||pedale(pad.bLeftTrigger)>.15f||
+                               std::abs(direction(zone))>.2f);
+        }
         void vibrer(int index,ULONGLONG t,const Telemetrie& p,const acoustique::Contact* sol,float force){
             if(t<prochaineVibration)return;
             prochaineVibration=t+40;
@@ -75,7 +84,7 @@ class Entrees {
     };
     std::array<Manette,4> manettes{};
     std::array<int,4> affectations{-1,-1,-1,-1};
-    std::array<bool,4> montee{},descente{};
+    std::array<bool,4> frappeHaut{},frappeBas{};
     bool actif=false;
 
     bool attribuer(int joueurs){
@@ -134,19 +143,34 @@ class Entrees {
 
 public:
     std::array<Commandes,4> commandes{};
+    bool activite=false;        // une manette a servi au dernier relevé
     ~Entrees(){arreter();}
     void arreter(){
         commandes={};
         for(int i=0;i<4;++i)manettes[i].arreter(i);
     }
-    template<class Interface> void lire(HWND fenetre,Interface& ui,Simulation& sim,Lecture* lecture=nullptr){
-        commandes={};sim.derive={};sim.analogique={};
+    // Appelée par WM_KEYDOWN, hors répétition automatique. Rapport supérieur
+    // puis inférieur de chaque joueur : E et A, T et G, O et U, 9 et 7 du pavé.
+    void frappe(int code){
+        constexpr int rapports[][2]={{'E','A'},{'T','G'},{'O','U'},{VK_NUMPAD9,VK_NUMPAD7}};
+        for(int j=0;j<4;++j){frappeHaut[j]|=code==rapports[j][0];frappeBas[j]|=code==rapports[j][1];}
+    }
+    // Sans `commander`, le relevé ne sert qu'à voir une présence : pendant la
+    // démonstration, un bouton y met fin et n'atteint pas le menu.
+    template<class Interface> void lire(HWND fenetre,Interface& ui,Simulation& sim,Lecture* lecture=nullptr,bool commander=true){
+        commandes={};sim.derive={};sim.analogique={};activite=false;
+        // Les frappes reçues hors conduite sont jetées avec ce relevé.
+        const auto recuHaut=std::exchange(frappeHaut,{}),recuBas=std::exchange(frappeBas,{});
         if(!fenetre||GetForegroundWindow()!=fenetre){
             actif=false;sim.haut={};sim.bas={};arreter();return;
         }
         const int joueurs=std::clamp(ui.joueurs,1,4);
         const auto maintenant=GetTickCount64();
-        for(int i=0;i<4;++i)manettes[i].relever(i,maintenant,actif);
+        for(int i=0;i<4;++i){
+            manettes[i].relever(i,maintenant,actif);
+            activite|=manettes[i].active(ui.zoneMorte);
+        }
+        if(!commander){arreter();actif=true;return;}
         const bool enPiste=ui.enCourse()&&!ui.pause();
         if(attribuer(joueurs)&&enPiste)ui.touche('P');
         else for(int j=0;j<joueurs;++j){
@@ -159,16 +183,16 @@ public:
             }
         }
         bool conduite=enPiste&&!ui.pause()&&ui.enCourse();
-        constexpr int codes[][6]={
-            {VK_UP,VK_DOWN,VK_LEFT,VK_RIGHT,'E','A'},
-            {'Z','S','Q','D','T','G'}, {'I','K','J','L','O','U'},
-            {VK_NUMPAD8,VK_NUMPAD5,VK_NUMPAD4,VK_NUMPAD6,VK_NUMPAD9,VK_NUMPAD7}
+        constexpr int codes[][4]={
+            {VK_UP,VK_DOWN,VK_LEFT,VK_RIGHT},
+            {'Z','S','Q','D'}, {'I','K','J','L'},
+            {VK_NUMPAD8,VK_NUMPAD5,VK_NUMPAD4,VK_NUMPAD6}
         };
         for(int j=0;j<joueurs;++j){
-            auto lire=[&](int n){return touche(codes[j][n])||(joueurs==1&&n<4&&touche(codes[1][n]));};
-            bool plus=lire(4),moins=lire(5);
-            bool haut=actif&&plus&&!montee[j],bas=actif&&moins&&!descente[j];
-            montee[j]=plus;descente[j]=moins;
+            auto lire=[&](int n){return touche(codes[j][n])||(joueurs==1&&touche(codes[1][n]));};
+            // Une frappe reçue pendant que la fenêtre revenait au premier
+            // plan ne doit pas engager un rapport : même garde que les manettes.
+            bool haut=actif&&recuHaut[j],bas=actif&&recuBas[j];
             if(!conduite||ui.piloteAuto)continue;
             auto& c=commandes[j];
             c={float(lire(0)),float(lire(1)||(!j&&touche(VK_SPACE))),float(lire(3))-float(lire(2))};

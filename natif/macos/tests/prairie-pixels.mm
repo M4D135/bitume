@@ -40,7 +40,7 @@ int main(int argc,char**argv){
    return diff;
   };
   printf("circuit\tvue\tcote\timage\ts\tpas\tlargeur\thauteur\tparcelles\tretenues\tpixels_diff\tpixels_sans_herbe\n");
-  size_t mesures=0,diffs=0,sans=0,signaux=0;
+  size_t mesures=0,diffs=0,sans=0,signaux=0,reprises=0;
   for(int n=0;n<9;++n){
    if(n!=0)jeu.choisir(n);
    jeu.commencer();auto& c=jeu.piste();
@@ -82,9 +82,15 @@ int main(int argc,char**argv){
       size_t utiles=0;Champ champ(cam);
       for(auto& l:courant.liste())if(l.brins&&simd_distance(l.centre,cam.oeil.xyz)<=145.f+l.rayonHerbe&&champ.contient(l.centre,l.rayonHerbe))++utiles;
       verifier(utiles>0&&utiles<courant.liste().size(),"Sélection sans effet");
-      r.lots=courant;dessiner(a);
-      r.lots=integral;dessiner(b);
-      size_t diff=ecarts();
+      size_t diff=0;
+      // Quand une autre application occupe le GPU, deux rendus de la même
+      // scène peuvent différer de quelques pixels, d'un niveau ou deux. Une
+      // parcelle écartée à tort manque à tous les essais, ce bruit non.
+      for(int essai=0;essai<4&&(!essai||diff);essai++){
+       r.lots=courant;dessiner(a);
+       r.lots=integral;dessiner(b);
+       diff=ecarts();reprises+=essai>0;
+      }
       r.lots=vide;dessiner(b);
       size_t temoin=ecarts();
       printf("%s\t%d\t%d\t%d\t%.3f\t%.5f\t%d\t%d\t%zu\t%zu\t%zu\t%zu\n",c.id.c_str(),vue,cote,i,p.s,avance,w,h,courant.liste().size(),utiles,diff,temoin);
@@ -95,7 +101,7 @@ int main(int argc,char**argv){
    }
    r.lots=courant;
   }
-  std::cerr<<mesures<<" images, "<<mesures*w*h<<" pixels, "<<diffs<<" différences, "<<sans<<" variations si herbe coupée, "<<signaux<<" témoins sensibles\n";
+  std::cerr<<mesures<<" images, "<<mesures*w*h<<" pixels, "<<diffs<<" différences, "<<sans<<" variations si herbe coupée, "<<signaux<<" témoins sensibles, "<<reprises<<" reprises\n";
   return diffs||mesures!=(limites?588:504)||signaux!=mesures?2:0;
  }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}
  }

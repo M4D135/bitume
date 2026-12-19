@@ -152,6 +152,8 @@ function sousBois(c,decor){
 // Les masques de neige, les raccords du littoral et les mélanges des pistes
 // multibiomes sont calculés dans le module de terrain, avant l'export.
 // La position, le matériau et les indices restent ceux de l'unique BTD.
+// 0 terrain, 1 accotement, 2 eau, 3 panorama : le type des lots de Decor.hpp.
+const genreNappe=n=>n.surfaceType==='accotement'?1:n.sommets[9]===12?2:n.surfaceType==='panorama'?3:0;
 function palettes(k,reference,n){
   if(process.argv.includes('--garder-palettes')){
     const existante=path.join(destination,k.id+'.saisons');
@@ -168,15 +170,20 @@ function palettes(k,reference,n){
   for(const saison of ['printemps','ete','hiver']){
     const autres=paysage(circuit(k),saison).nappes.filter(t=>t.indices.length);
     assert.equal(autres.length,nappes.length);
+    const seche=k.id==='marseille'?garrigue(saison,circuit(k)):null;
     for(let i=0;i<autres.length;i++){
       const a=nappes[i],b=autres[i],s=b.sommets;
       assert.equal(a.sommets.length,s.length);
       assert.equal(a.indices.length,b.indices.length);
       for(let j=0;j<a.indices.length;j++)assert.equal(a.indices[j],b.indices[j]);
+      const sec=b.surfaceType==='terrain'||b.surfaceType==='accotement'?seche:null;
       for(let j=0;j<s.length;j+=13){
         for(let l=0;l<6;l++)assert.equal(a.sommets[j+l],s[j+l]);
         assert.equal(a.sommets[j+9],s[j+9]);
-        entier(brut,curseur,pigment(s[j+10],s[j+11],s[j+12],s[j+9]));
+        let teinte=[s[j+10],s[j+11],s[j+12],false];
+        if(sec&&(b.surfaceType==='terrain'||s[j+9]===25))teinte=sec(s[j],s[j+2],s[j+4],teinte,b.surfaceType==='accotement');
+        const [rouge,vert,bleu,maquis]=teinte;
+        entier(brut,curseur,pigment(rouge,vert,bleu,k.id==='marseille'&&genreNappe(b)===0&&s[j+9]===25?solVille(maquis):s[j+9]));
         curseur+=4;
       }
     }
@@ -333,16 +340,238 @@ function allees(decor){
   }
   return {retirer,poses};
 }
+// Marseille hors des parcs : calcaire clair et garrigue sèche, pas du gazon.
+// Les teintes de terrain du Web partent d'un vert de prairie ; l'export natif
+// remplace ce vert par de l'herbe sèche, des plaques de roche et des touffes
+// de chêne kermès, au grain de la maille de 12 m. Le calcaire de la côte, les
+// talus et le sol des îlots, presque blancs au soleil, prennent le gris chaud
+// de la pierre de Cassis. Le sable et les pelouses du Prado gardent leur teinte.
+// Quatrième valeur rendue : vrai où la garrigue pousse. Elle passe dans la
+// matière du sommet (solVille), et le fragment y dessine les touffes.
+const HERBE_SECHE={printemps:[.250,.245,.125],ete:[.325,.270,.160],automne:[.290,.245,.145],hiver:[.255,.235,.140]};
+function garrigue(saison,c){
+  const seche=HERBE_SECHE[saison],roche=[.272,.254,.214],touffe=[.098,.110,.056];
+  const axe=B.decor.indexAxe(c);
+  const tirage=(a,b)=>{
+    let h=(Math.imul(a|0,2654435761)^Math.imul(b|0,40503))>>>0;
+    h=Math.imul((h>>>16)^h,0x45d9f3b)>>>0;h=Math.imul((h>>>16)^h,0x45d9f3b)>>>0;
+    return (((h>>>16)^h)&0x7fffffff)/0x7fffffff;
+  };
+  const lisse=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const bruit=(x,z)=>{
+    const i=Math.floor(x),j=Math.floor(z),u=lisse(0,1,x-i),v=lisse(0,1,z-j);
+    return (tirage(i,j)*(1-u)+tirage(i+1,j)*u)*(1-v)+(tirage(i,j+1)*(1-u)+tirage(i+1,j+1)*u)*v;
+  };
+  return (x,z,ny,[r,g,b],accotement)=>{
+    // Part végétale de la teinte : le jaune-vert de l'herbe, quelle que soit la
+    // saison. Le sable, la roche et le sol des rues n'en ont pas.
+    const clair=Math.max(r,g),vif=(Math.min(r,g)-b)/clair;
+    let vert=Math.max(lisse(.16,.34,vif)*lisse(.90,.97,g/r),lisse(1.02,1.25,g/r));
+    // Pelouses arrosées des plages du Prado et du parc Borély.
+    const i=axe(x,z,300,true).i,arrose=i>=0?lisse(4950,5300,i*c.pas):0,pente=1-ny;
+    const mineral=accotement?0:lisse(.26,.40,Math.min(r,g,b))*(1-lisse(.36,.46,(r-b)/clair))*(1-vert);
+    vert*=1-.72*arrose;
+    if(vert<=0&&mineral<=0)return [r,g,b,false];
+    const large=bruit(x*.021,z*.021),fin=bruit(x*.061+7.3,z*.061-3.1),grain=tirage(Math.round(x),Math.round(z));
+    const pierre=accotement?.15*fin:Math.min(.90,.80*lisse(.48,.80,.45*large+.55*fin+1.1*(1-ny))+.5*lisse(.25,.48,clair));
+    const kermes=accotement?.25*grain:.85*lisse(.46,.66,.5*bruit(x*.034-11,z*.034+5)+.5*grain)*(1-.60*pierre);
+    // Roche nue des talus, dallage à plat ; un peu d'herbe sèche sur les replats
+    // des pentes. La côte garde un peu de sa clarté.
+    const talus=lisse(.02,.12,pente),herbe=.45*talus*(1-lisse(.25,.45,pente))*lisse(.42,.70,fin);
+    const teinte=[r,g,b].map((t,k)=>{
+      let q=seche[k]+(roche[k]-seche[k])*pierre;
+      q+=(touffe[k]-q)*kermes;
+      if(accotement)q*=.74;
+      let m=(roche[k]*talus+[.212,.203,.185][k]*(1-talus))*(.84+.32*large);
+      m+=(seche[k]-m)*herbe;
+      return t+(q*(.92+.16*grain)-t)*vert+(.10*t+.90*m-t)*mineral;
+    });
+    const pousse=Math.max(vert*(.45+.55*talus),mineral*talus)*(1-arrose);
+    return [...teinte,!accotement&&pousse*(.40+1.1*bruit(x*.034-11,z*.034+5))>.42];
+  };
+}
+// Matière du sol de Marseille hors accotements : 25,25, ou 25,375 où pousse la
+// garrigue (même couche de sol que 25). Interpolée, elle ouvre le semis en douceur.
+const solVille=maquis=>maquis?25.375:25.25;
+// Blocs du rivage et quai de Rive-Neuve : presque blancs dans la palette du
+// Web, ils passaient pour du plâtre. Ils prennent la pierre des talus.
+const pierreVille=o=>{
+  const ton=/^bitume-lieu-galet/.test(o.shape)?.40:o.shape==='box'&&o.mat===23.125&&o.s[0]>20&&o.s[1]<4?.36:1;
+  return ton===1?o:{...o,color:o.color.map(x=>x*ton)};
+};
+// Terrain réellement dessiné : nappes de terrain, accotements et soutènements,
+// sans l'eau ni le panorama. Rend la plus haute surface à la verticale d'un
+// point, ou null. Les façades s'y calent (bati.cjs).
+function terrainDessine(decor){
+  const PAS=12,cases=new Map(),triangles=[];
+  for(const n of decor.nappes){
+    if(!n.indices.length||n.sommets[9]===12||n.surfaceType==='panorama')continue;
+    const s=n.sommets;
+    for(let i=0;i<n.indices.length;i+=3){
+      const t=[0,1,2].flatMap(k=>[...s.subarray(13*n.indices[i+k],13*n.indices[i+k]+3)]);
+      if(Math.abs((t[5]-t[8])*(t[0]-t[6])+(t[6]-t[3])*(t[2]-t[8]))<1e-6)continue;
+      const [x0,x1,z0,z1]=[Math.min(t[0],t[3],t[6]),Math.max(t[0],t[3],t[6]),Math.min(t[2],t[5],t[8]),Math.max(t[2],t[5],t[8])].map(v=>Math.floor(v/PAS));
+      for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+        const cle=x*65536+z;let l=cases.get(cle);if(!l)cases.set(cle,l=[]);l.push(t);
+      }
+    }
+  }
+  return (x,z)=>{
+    let y=-Infinity;
+    for(const [ax,ay,az,bx,by,bz,cx,cy,cz] of cases.get(Math.floor(x/PAS)*65536+Math.floor(z/PAS))||[]){
+      const det=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);
+      const u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/det,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/det;
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6)y=Math.max(y,u*ay+v*by+(1-u-v)*cy);
+    }
+    return y>-Infinity?y:null;
+  };
+}
+// Marseille : le bâti BD TOPO quitte les lots d'objets et le registre commun
+// pour sa propre archive (bati.cjs). Les repères que la coupe des objets à
+// 622 m ne laisse jamais voir (Notre-Dame de la Garde à 993 m de l'axe, la
+// Joliette, les Cinq-Avenues) l'accompagnent dans un anneau à longue portée.
+const batiNatif=require('./bati.cjs');
+// Tour du Vieux-Port vu de la piste : quai du Port, Panier, quai des Belges,
+// Canebière, forts, Major, Pharo (tools/preparer-marseille-rive-nord.mjs).
+const riveNord=require('./rive-nord-data.json').batiments;
+// Ils remplacent les volumes simples du Web, boîtes sans façade : rangée du
+// quai, Panier, hôtel de ville, Joliette, forts, musée et palais du Pharo.
+// Restent le quai, l'Ombrière, les bateaux et la passerelle du fort.
+function volumeRemplace(o){
+  if(o.collision||o.arbreVille||!['box','bevel','sphere'].includes(o.shape))return false;
+  const [x,,z]=o.p,dans=(x0,x1,z0,z1)=>x>x0&&x<x1&&z>z0&&z<z1,pres=(cx,cz,r)=>Math.hypot(x-cx,z-cz)<r;
+  if(dans(-700,260,-700,39))return true;
+  if(pres(-1004,-59,62))return o.s[0]!==76;
+  if(pres(-940,70,40))return o.mat===23.125&&o.s[0]<60;
+  return pres(-898,567,66)&&[23.125,23].includes(o.mat)||pres(-1222,226,62)&&[13.2,23.875,22.125].includes(o.mat);
+}
+const JAMAIS_VU=700;   // la coupe des objets est à 622 m, plus le rayon de leur lot
+// Pins, cyprès et platanes de src/marseille-decor.js. Le module botanique du
+// Web n'est pas chargé ici (ses maillages d'arbres n'ont pas d'usage natif) :
+// un relevé prend sa place le temps de construire le décor et ne garde que
+// le pied, la taille, le cap et l'essence de chaque arbre.
+function avecArbres(construire){
+  const reel=B.botanique;
+  B.botanique={VARIANTES:1,nomForme:()=>'',matiere:()=>26.25,
+    modeles:(essence,qualite,pose)=>({proche:[{shape:'box',p:pose.p.slice(),s:pose.s.slice(),r:pose.r.slice(),
+      mat:0,color:[0,0,0],arbreVille:essence}],loin:[]})};
+  try{return construire();}
+  finally{if(reel)B.botanique=reel;else delete B.botanique;}
+}
+function ville(c,decor){
+  const versAxe=(x,z)=>{
+    let d=Infinity;
+    for(let i=0;i<c.n;i++)d=Math.min(d,Math.hypot(c.x[i]-x,c.z[i]-z));
+    return d;
+  };
+  const retires=new Set(),reperes=[],arbres=[];
+  for(const l of decor.lots)for(const o of l.objets){
+    if(o.architecture==='marseille-bati'){retires.add(o);continue;}
+    if(o.arbreVille){
+      // Plante native : pied enterré de 50 cm, hauteur, cap, largeur
+      // relative, graine, genre. Genre 1 : épicéa serré en fuseau, qui tient
+      // lieu de cyprès de Provence. Genre .5 : pin, silhouette du chêne (cap sous π), vert en
+      // toute saison. Genre 0 et cap au-dessus de π : hêtre (platane).
+      const cypres=o.arbreVille==='conifere',pin=o.arbreVille==='pin';
+      const cap=(o.r[1]%Math.PI+Math.PI)%Math.PI+(cypres||pin?0:Math.PI);
+      arbres.push([o.p[0],o.p[1]-o.s[1]/2-.5,o.p[2],o.s[1]+.5,cap,cypres?.16:Math.min(.98,o.s[0]/o.s[1]),
+        (Math.abs(o.p[0]*.731+o.p[2]*.377)%1),cypres?1:pin?.5:0]);
+      retires.add(o);continue;
+    }
+    if(volumeRemplace(o)){retires.add(o);continue;}
+    if(!o.shape||o.collision||versAxe(o.p[0],o.p[2])<=JAMAIS_VU)continue;
+    retires.add(o);reperes.push(o);
+  }
+  // Aucun arbre dans un mur, sous la terrasse d'un fort ni dans un immeuble.
+  const emprises=riveNord.map(f=>{
+    const P=[];
+    for(let i=0;i<f.cm.length;i+=2)P.push([(f.x+f.cm[i])/100,(f.z+f.cm[i+1])/100]);
+    return {P,crete:f.y1/100,rayon:Math.max(...P.map(p=>Math.hypot(p[0]-f.x/100,p[1]-f.z/100))),x:f.x/100,z:f.z/100};
+  });
+  const libre=([x,y,z])=>!emprises.some(({P,crete,rayon,x:cx,z:cz})=>{
+    if(Math.hypot(x-cx,z-cz)>rayon+2)return false;
+    let dans=false;
+    for(let i=0,j=P.length-1;i<P.length;j=i++){
+      const [ax,az]=P[i],[bx,bz]=P[j],dx=bx-ax,dz=bz-az,k=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
+      if(Math.hypot(x-ax-k*dx,z-az-k*dz)<1.8)return true;
+      if((az>z)!==(bz>z)&&x<dx*(z-az)/dz+ax)dans=!dans;
+    }
+    return dans&&!(y+.5>crete-1.2);
+  });
+  return {retires,reperes,arbres:arbres.filter(libre)};
+}
+function ecrireBati(c,decor,R,urbain){
+  const {donnees,stats}=batiNatif.construire(B,c,{reperes:urbain.reperes,R,arbres:urbain.arbres||[],complement:riveNord,terrain:terrainDessine(decor)});
+  fs.writeFileSync(path.join(destination,c.id+'.bati'),donnees);
+  console.log(JSON.stringify({id:c.id+'.bati',immeubles:stats.immeubles,stands:stats.exclus.length,reperes:urbain.reperes.length,
+    sommets:stats.sommets,volumes:stats.triangles[0],detail:stats.triangles[1],lointain:stats.triangles[2],lots:stats.lots,
+    pignonsPerces:stats.pignonsPerces,entrees:stats.entrees,
+    arbres:stats.arbres,premierRang:stats.premierRang,toitures:stats.toitures,mitoyennes:stats.mitoyennes,
+    emprisesEnDouble:stats.memeSens,toitsPlatsSansAcrotere:stats.sansRetrait,brut:stats.brut,octets:donnees.length}));
+  return stats;
+}
+// Largeur libre de part et d'autre de la chaussée, pour les caméras de bord de
+// piste de la démonstration (Realisateur.hpp). Un octet par point de l'axe et
+// par côté, en décimètres au-delà du bord : la limite de la conduite, ramenée
+// au muret des stands, puis à l'obstacle le plus proche qui masquerait la vue.
+// Troncs, panneaux et poteaux comptent ; un arc ou un portique enjambe la piste.
+function couloir(k,c,decor,retires){
+  const brut=fs.readFileSync(path.join(destination,k.id+'.bin')),n=brut.readUInt32LE(0);
+  assert.equal(n,c.n,'Axe et couloir différents '+k.id);
+  const bord=[-1,1].map(cote=>Array.from({length:n},(_,i)=>B.circuit.largeurA(c,i*c.pas,cote)));
+  const libre=[-1,1].map((cote,j)=>Array.from({length:n},(_,i)=>B.conduite.limiteCote(c,i*c.pas,cote)-bord[j][i]));
+  const S=c.stands;
+  if(S)for(let i=0;i<n;i++){
+    const s=i*c.pas,j=+(S.cote>0),dans=[0,c.longueur].some(t=>s+t>=S.debut-4&&s+t<=S.fin+4);
+    if(dans)libre[j][i]=Math.min(libre[j][i],Math.abs(S.dMur)-.3-bord[j][i]);
+  }
+  const axe=B.decor.indexAxe(c);
+  let obstacles=0;
+  for(const l of decor.lots)for(const o of l.objets){
+    if(retires?.has(o)||Math.max(...o.s)>100)continue;
+    const r=axe(o.p[0],o.p[2],60,true);
+    if(!r||r.i<0)continue;
+    const dx=o.p[0]-c.x[r.i],dz=o.p[2]-c.z[r.i],ct=Math.cos(c.cap[r.i]),st=Math.sin(c.cap[r.i]);
+    const d=dz*ct-dx*st,j=+(d>0);
+    // Demi-encombrement de la boîte tournée (rz·ry·rx, comme dans FERRO) en
+    // long, en hauteur et en travers de la piste.
+    const [cx,cy,cz]=[0,1,2].map(i=>Math.cos(o.r?.[i]||0)),[sx,sy,sz]=[0,1,2].map(i=>Math.sin(o.r?.[i]||0));
+    const axes=[[cy*cz,cy*sz,-sy],[sx*sy*cz-cx*sz,sx*sy*sz+cx*cz,sx*cy],[cx*sy*cz+sx*sz,cx*sy*sz-sx*cz,cx*cy]];
+    const demi=f=>axes.reduce((t,a,i)=>t+.5*o.s[i]*Math.abs(f(a)),0);
+    const haut=demi(a=>a[1]),y=o.p[1]-c.y[r.i];
+    if(y+haut<.95||y-haut>3.4)continue;
+    const long=demi(a=>a[0]*ct+a[2]*st)+2,reste=Math.abs(d)-demi(a=>a[2]*ct-a[0]*st)-bord[j][r.i];
+    if(Math.abs(d)<bord[j][r.i]||reste>6)continue;
+    ++obstacles;
+    for(let m=Math.ceil(long/c.pas),i=-m;i<=m;i++){
+      const q=c.ouvert?Math.max(0,Math.min(n-1,r.i+i)):(r.i+i+n)%n;
+      libre[j][q]=Math.min(libre[j][q],reste);
+    }
+  }
+  const table=Buffer.alloc(4+2*n);
+  entier(table,0,n);
+  for(let i=0;i<n;i++)for(const j of [0,1])table[4+2*i+j]=Math.max(0,Math.min(255,Math.floor(10*libre[j][i])));
+  fs.writeFileSync(path.join(destination,k.id+'.rails'),table);
+  console.log(JSON.stringify({id:k.id+'.rails',points:n,obstacles,octets:table.length}));
+}
 function exporter(k){
-  const c=circuit(k),decor=paysage(c,'automne');
+  const c=circuit(k),decor=k.id==='marseille'?avecArbres(()=>paysage(c,'automne')):paysage(c,'automne');
   const archive=new Archive();
   const R=ctx.FRender.shared.geometry(false);
+  const urbain=k.id==='marseille'?ville(c,decor):null,seche=urbain&&garrigue('automne',c);
   const centres=[];
   for(const a of c.couverts||[])for(let u=a.debut-4;u<=a.fin+4;u+=4)centres.push(B.circuit.point(c,u,0));
   for(const n of decor.nappes){
     if(!n.indices.length)continue;
     const s=n.sommets;
-    const genre=n.surfaceType==='accotement'?1:s[9]===12?2:n.surfaceType==='panorama'?3:0;
+    let genre=genreNappe(n);
+    // À Marseille, les immeubles se voient jusqu'à 1 500 m. Le sol ordinaire
+    // sort à 622 m et prend la couleur du ciel dès 294 m : tours, pins et
+    // colline de la Garde flottaient au-dessus de la brume. Tout le terrain
+    // de la ville y garde donc la portée du panorama, sans fondu vers lui.
+    // Sa matière (solVille) le signale au fragment.
+    const ville=urbain&&!genre;
+    if(ville)genre=3;
     // Les triangles enherbables sont explicitement marqués par FERRO.
     // Ne jamais semer sur le terre-plein vertical qui ferme le talus.
     if(genre===1&&n.herbeTriangles){
@@ -356,15 +585,19 @@ function exporter(k){
         archive.bandes.push(archive.n+a,archive.n+b,archive.n+c,archive.n+d);
       }
     }
+    const sec=n.surfaceType==='terrain'||genre===1?seche:null;
     const plage=archive.ajouter(s.length/13,n.indices,i=>{
       const j=13*i;
-      return [s[j],s[j+1],s[j+2],s[j+3],s[j+4],s[j+5],pigment(s[j+10],s[j+11],s[j+12],s[j+9])];
+      let teinte=[s[j+10],s[j+11],s[j+12],false];
+      if(sec&&(genre!==1||s[j+9]===25))teinte=sec(s[j],s[j+2],s[j+4],teinte,genre===1);
+      const [rouge,vert,bleu,maquis]=teinte;
+      return [s[j],s[j+1],s[j+2],s[j+3],s[j+4],s[j+5],pigment(rouge,vert,bleu,ville&&s[j+9]===25?solVille(maquis):s[j+9])];
     });
     archive.lots.push([...n.centre,n.rayon,...plage,0,1,genre]);
   }
   const groupes=new Map(),bords=allees(decor);
   for(const l of decor.lots)for(const o of l.objets){
-    if(bords.retirer.has(o))continue;
+    if(bords.retirer.has(o)||urbain?.retires.has(o))continue;
     const g=enregistrer(o.shape,R);
     const cle=[o.shape,Math.floor(o.p[0]/84),Math.floor(o.p[2]/84)].join('/');
     if(!groupes.has(cle))groupes.set(cle,{g,liste:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
@@ -372,7 +605,7 @@ function exporter(k){
     for(let i=0;i<3;i++){
       groupe.min[i]=Math.min(groupe.min[i],o.p[i]-r);groupe.max[i]=Math.max(groupe.max[i],o.p[i]+r);
     }
-    groupe.liste.push(o);
+    groupe.liste.push(urbain?pierreVille(o):o);
   }
   // Les lots de 420 m du sous-bois sont déjà regroupés par forme.
   for(const {objets} of sousBois(c,decor)){
@@ -411,10 +644,18 @@ function exporter(k){
   if(c.stands)sections.push({...c.stands,type:'stands'});
   archive.ecrire(k.id,sections,sol);
   palettes(k,decor,archive.n);
+  if(urbain)ecrireBati(c,decor,R,urbain);
+  couloir(k,c,decor,urbain?.retires);
 }
 if(require.main===module){
   assert(destination,'node decor.cjs <dossier Resources>');
   fs.mkdirSync(destination,{recursive:true});
   for(const k of catalogue)exporter(k);
   bibliotheque.ecrire('formes');
-}else module.exports={catalogue,circuit,paysage,sousBois,pigment};
+}else module.exports={catalogue,circuit,paysage,sousBois,pigment,garrigue,couloir,B,
+  // Régénère la seule archive du bâti (node bati.cjs <dossier Resources>).
+  ecrireBati(){
+    assert(destination,'node bati.cjs <dossier Resources>');
+    const k=catalogue.find(k=>k.id==='marseille'),c=circuit(k),decor=avecArbres(()=>paysage(c,'automne'));
+    return {c,stats:ecrireBati(c,decor,ctx.FRender.shared.geometry(false),ville(c,decor))};
+  }};

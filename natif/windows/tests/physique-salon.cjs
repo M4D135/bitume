@@ -98,6 +98,9 @@ async function tester(){
   console.log('Salon en mémoire, 2 × 2 pilotes, pas',h.t[5],g.t[5],'paquets',x.paquets,y.paquets,'pneus',x.pneus,y.pneus);
   assert.notEqual(g.horloge.now,horloge);
   assert.equal(performance.now,processus);
+  // Une machine en avance sur l'horloge commune le lit, pour l'attendre.
+  for(let n=0;n<6;++n)g.p.pas();
+  assert(g.s.retard()<=-3&&g.s.retard()>=-24,'avance non rendue '+g.s.retard());
   b.fermer();
   assert.equal(g.horloge.now,horloge);
   assert.notEqual(h.horloge.now,horloge);

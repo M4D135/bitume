@@ -41,11 +41,13 @@ inline std::vector<Circuit> catalogue(const fs::path& dossier){
         std::istringstream entree(ligne);
         Circuit c;
         std::getline(entree,c.id,'\t');std::getline(entree,c.nom,'\t');std::getline(entree,c.biome,'\t');
-        entree>>c.longueur>>c.ouvert;
-        verifier(bool(entree)&&c.longueur>100,"Index de piste invalide");
+        entree>>c.longueur>>c.ouvert>>c.depart>>c.arrivee;
+        verifier(bool(entree)&&c.longueur>100&&c.depart>=0&&c.arrivee>c.depart&&c.arrivee<=c.longueur+1,"Index de piste invalide");
         c.points=flux<Point>(dossier/(c.id.ends_with(".bin")?c.id:c.id+".bin"),true);
         c.consignes=flux<std::array<float,2>>(dossier/(c.id+".ia"));
         verifier(c.consignes.size()==c.points.size(),"Consignes IA absentes");
+        c.rails=flux<std::array<uint8_t,2>>(dossier/(c.id+".rails"),true);
+        verifier(c.rails.size()==c.points.size(),"Bords de piste absents");
         liste.push_back(std::move(c));
     }
     verifier(liste.size()==9,"La liste des neuf circuits manque dans "+dossier.string());
@@ -56,12 +58,15 @@ inline Cadre repere(const Point& p,V direction) {
     V d=droite(p),h=simd_normalize(simd_cross(d,direction));
     return {axe(p),d,h,simd_cross(h,d)};
 }
+// Caméra libre, vue 8 : les postes de bord de piste de la démonstration.
+// L'angle est la tangente du demi-champ horizontal, comme pour les autres
+// vues. s et sol situent le pied du poste sur la piste.
+struct PosteCamera { V oeil{},cible{0,0,1};float angle=.5f,s=0,sol=0; };
 struct Hasard {
     uint32_t e;
     float operator()(){e^=e<<13;e^=e>>17;e^=e<<5;return (e>>8)*(1.f/16777216);}
 };
 struct Sol { V4 p,n,c; }; // xyz, U / normale, V / matière, paramètres
-struct Plante { V4 p,d; };
 struct Semis { V4 p,d,a,db; };
 struct Lot {
     V centre;

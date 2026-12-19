@@ -55,7 +55,7 @@ function exporterPiste(k) {
   publier(nom, buffer);
   publier(k.id + ".ia", ia);
   console.log(nom, c.n, 'points', c.longueur, 'm', c.ouvert ? 'arrivée à ' + c.arrivee : 'boucle');
-  return [k.id,k.nom,k.theme,c.longueur,c.ouvert ? 1 : 0].join('\t');
+  return [k.id,k.nom,k.theme,c.longueur,c.ouvert ? 1 : 0,c.depart||0,c.ouvert ? c.arrivee : c.longueur].join('\t');
 }
 const index = catalogue.map(exporterPiste);
 charger(['moteur/renderer','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite','course',
@@ -64,7 +64,25 @@ charger(['moteur/renderer','ferro/vehicle-dynamics','pneus','usure-pneus','chaus
   'poste/cuve','poste/cadrans','poste/volant','poste/gants','poste/retroviseurs','poste/suspension','poste/pneus']);
 const creerGants=B.poste.gants.creer;
 const ajusterPrise=require('./Prise.cjs');
-B.poste.gants.creer=(...args)=>ajusterPrise(creerGants(...args));
+// Sommets des quatre doigts de la main droite, au pas de 5 µm, relevés
+// avant le regroupement des peaux par matière. Le shader les déplie
+// pendant le passage de rapport (groupe 5,625 dans cockpit.bin).
+const doigtsDroits=new Set();
+const pasSommet=p=>p.map(v=>Math.round(v*2e5));
+B.poste.gants.creer=(...args)=>{
+  const peaux=ajusterPrise(creerGants(...args));
+  for (const peau of peaux) {
+    if (peau.groupe!=='main-d' || !/-(index|majeur|annulaire|auriculaire)-/.test(peau.nom)) continue;
+    for (const tri of peau.tri) for (const p of tri.slice(0,3)) doigtsDroits.add(pasSommet(p).join(','));
+  }
+  return peaux;
+};
+function doigtDroit(p) {
+  const [x,y,z]=pasSommet(p);
+  for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) for (let c=-1;c<=1;c++)
+    if (doigtsDroits.has((x+a)+','+(y+b)+','+(z+c))) return true;
+  return false;
+}
 charger(['poste-pilotage','ferroview-geometrie']);
 const V = B.voiture, R = contexte.FRender;
 // Un seul repère pour les embouchures de la carrosserie et les jets Metal.
@@ -224,6 +242,15 @@ function liaison(shape) {
     default: return null;
   }
 }
+const {abriter}=require('./Abri.cjs');
+// Les pièces qui tournent ou se braquent n'abritent ni ne reçoivent rien de la
+// caisse : leur place dans la pose de repos ne vaut que pour elle. Une roue,
+// solide de révolution, s'abrite elle-même et ombrage l'aile et le ponton.
+function abriterVoiture(buffer) {
+  const famille=g=>Math.floor(g), roue=g=>g>=1 && g<5, mobile=g=>[5,6,10,11,12].includes(famille(g));
+  abriter(buffer,{recoit:g=>!roue(g) && !mobile(g), cache:g=>!mobile(g)});
+  for (const id of [1,2,3,4]) abriter(buffer,{recoit:g=>famille(g)===id, cache:g=>famille(g)===id, portee:.3});
+}
 function exporterVoiture(nom, pieces) {
   const n = pieces.reduce((t,p)=>t + ranges[p.shape].count,0);
   assert(n && n % 3 === 0);
@@ -236,7 +263,7 @@ function exporterVoiture(nom, pieces) {
     const {offset,count} = ranges[p.shape], debut = offset/4, M = V.euler(...p.r);
     const id = groupe(p), poids = liaison(p.shape);
     const ajuster = nom==='voiture' && posture(p.shape);
-    plages.push({shape:p.shape,debut:i,fin:i+count*48});
+    plages.push({shape:p.shape,groupe:groupes.get(p)||'',debut:i,fin:i+count*48});
     if (id===10 || (groupes.get(p)||'').startsWith('main-')) {
       for (let k=0;k<count;k+=3) pilote.push(i+k*48);
     }
@@ -281,6 +308,27 @@ function exporterVoiture(nom, pieces) {
   if (nom==='cockpit') {
     patinerPilote(buffer,pilote);
     ajusterPrise.ombrer(buffer,pilote);
+    // Marquage du gant droit, après l'ombrage qui lit le groupe 5 exact.
+    // 5,5 pour la main qui quitte la jante au passage de rapport, 5,625
+    // pour les doigts que le shader déplie. La partie entière reste 5 :
+    // volant, gants et doublures gardent leurs matières et leur rotation.
+    const mains={'main-g':0,'main-d':0};
+    let doigts=0;
+    for (const {groupe:cote,debut,fin} of plages) if (cote in mains) {
+      mains[cote]+=(fin-debut)/144;
+      for (let j=debut;j<fin;j+=48) {
+        assert.equal(buffer.readFloatLE(j+44),5,'Main hors du groupe 5');
+        const position=[0,4,8].map(a=>buffer.readFloatLE(j+a));
+        assert(cote==='main-d' ? position[2]>.05 : position[2]<-.05,'Main du mauvais côté');
+        if (cote!=='main-d') continue;
+        const doigt=doigtDroit(position);
+        doigts+=doigt;
+        flottant(buffer,j+44,doigt ? 5.625 : 5.5);
+      }
+    }
+    assert(mains['main-d']>0 && mains['main-d']===mains['main-g'],'Gants dissymétriques');
+    assert(doigts>0 && doigts%3===0 && doigtsDroits.size>0,'Doigts de la main droite introuvables');
+    console.log('gant droit',mains['main-d'],'triangles dont',doigts/3,'de doigts dépliables');
     // Le premier sommet de chaque triangle est le pivot du miroir.
     // Les deux passes arrière y projettent chacune leur propre point de vue.
     const centres = [[.295,.5605,-.335],[.295,.557,.3377]];
@@ -303,6 +351,7 @@ function exporterVoiture(nom, pieces) {
     require('./tests/pilote.cjs')(buffer,plages);
     require('./tests/echappements.cjs')(buffer,plages,echappements,B.echappement.RENTREE);
   }
+  abriterVoiture(buffer);
   publier(nom+'.bin',buffer);
   console.log(nom,pieces.length,'instances,',n/3,'triangles,',JSON.stringify(totaux));
 }

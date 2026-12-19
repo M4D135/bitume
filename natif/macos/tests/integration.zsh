@@ -5,9 +5,11 @@ build=${build:A}
 cd "${0:A:h}/.."
 ressources="$build/BITUME.app/Contents/Resources"
 flags=(-arch arm64 -std=c++20 -mmacosx-version-min=15.0 -fobjc-arc -Wall -Wextra -Werror -O3 -I . -framework Foundation -framework JavaScriptCore)
-for nom in championnat route physique physique-salon physique-relais tour seance graphismes; do
+for nom in championnat route physique physique-salon physique-relais tour realisateur seance graphismes demo; do
     frameworks=()
-    if [[ "$nom" == "seance" || "$nom" == "graphismes" ]];then
+    if [[ "$nom" == "realisateur" ]];then
+        frameworks=(-framework Metal)
+    elif [[ "$nom" == "seance" || "$nom" == "graphismes" || "$nom" == "demo" ]];then
         frameworks=(-framework Metal -framework MetalKit -framework QuartzCore -framework AppKit -framework CoreGraphics -framework CoreText -framework GameController -framework CoreHaptics -framework AVFoundation -framework AudioToolbox -framework ImageIO)
     fi
     xcrun --sdk macosx clang++ "${flags[@]}" "tests/$nom.mm" "${frameworks[@]}" -o "$build/test-$nom"

@@ -12,6 +12,7 @@ inline std::string decimal(std::string s){
 }
 inline std::string nomPilote(const Navigation& n,int i){
     constexpr const char* noms[]={"VOUS","CAS","VAR","MOR","BRA","DEL","OKA","VAN","FER","LIN","DUV","KOW"};
+    if(n.demonstration)return i?noms[i]:"AUB";
     return i<n.joueurs?(n.joueurs==1?"VOUS":fmt("J%d",i+1)):noms[i];
 }
 inline std::array<int,12> ordre(const Navigation& n,int participants){
@@ -30,9 +31,18 @@ inline void compteTours(Peintre& p,const Navigation& n,const Circuit& c,const Co
     p.label("RAPPORT",233,32,12,creme,false);p.label("KM/H",324,32,12,creme,false);
     p.label(solo?"Solo":fmt("%d/%d",t.rang?t.rang:course.position,course.participants),14,73,34);
     p.label(fmt("%d/%d",std::min(pilote.tour,course.tours),course.tours),130,73,34);
-    p.label(pilote.vitesse<-.5f?"R":fmt("%d",pilote.rapport),242,73,34,ocre);
+    // Même affichage que le jeu Web : R en marche arrière, N au point mort.
+    p.label(pilote.rapport<0?"R":pilote.rapport?fmt("%d",pilote.rapport):"N",242,73,34,ocre);
     p.label(fmt("%03d",int(std::abs(pilote.vitesse)*3.6f+.5f)),302,73,34);
-    for(int i=0;i<26;i++)p.cadre(15+i*14,87,11,5,2,i<pilote.regime/500?(i<20?ocre:0xf9492c):0x55565b);
+    // Voyant de passage du Web : la barre clignote au régime de changement,
+    // 12 100 tr/min en boîte manuelle, 12 600 en automatique (conduite.js).
+    const bool manuelle=!n.boiteAuto&&!n.piloteAuto;
+    const bool passer=pilote.rapport>0&&pilote.rapport<6&&pilote.regime>(manuelle?12100.f:12600.f);
+    const float eclat=passer&&std::fmod(n.horlogeTemoin,.12)>=.06?.35f:1.f;
+    for(int i=0;i<26;i++){
+        const bool allume=i<pilote.regime/500;
+        p.cadre(15+i*14,87,11,5,2,allume?(i<20?ocre:0xf9492c):0x55565b,allume?eclat:1.f);
+    }
     p.local(0,108);p.cadre(0,0,392,62,12,fond,.81f);
     if(t.stand){
         p.label(t.stand==2?decimal(fmt("SERVICE    %.1f s",t.reste)):t.stand==1?"VOIE DES STANDS":"SORTIE DES STANDS",14,24,17,ocre);
@@ -216,6 +226,16 @@ inline void lectureReprise(Peintre& p,const Navigation& n){
     float t=float(std::clamp(n.curseurReprise/std::max(.001,n.dureeReprise),0.,1.));
     p.cadre(226,877,t*1056,9,4,ocre);p.disque(226+t*1056,881,10,creme);
 }
+inline void feuxDepart(Peintre& p,const Navigation& n,int w,int h){
+    if(n.feux<0)return;
+    p.cadreMenu(Cadre(w,h));
+    p.cadre(567,72,378,84,20,0x08090c,.92f);
+    for(int i=0;i<5;i++){
+        float x=616+70*i;
+        p.disque(x,114,31,0x261d1e);p.disque(x,114,27,n.feux>i?0xff3220:0x42161a);
+        if(n.feux>i){p.disque(x,114,37,0xff3f15,.21f);p.disque(x,107,21,0xffac79,.24f,17);}
+    }
+}
 inline void instruments(Peintre& p,Carte& carte,Ecarts& ecarts,const Navigation& n,const Circuit& c,const Course& course,int w,int h){
     int colonnes=(n.joueurs>2||(n.joueurs==2&&n.vertical))?2:1;
     int lignes=(n.joueurs>2||(n.joueurs==2&&!n.vertical))?2:1;
@@ -240,14 +260,6 @@ inline void instruments(Peintre& p,Carte& carte,Ecarts& ecarts,const Navigation&
         p.centre(n.salon.reconnexion?fmt("Reconnexion %d / 3",n.salon.reconnexion):
                  fmt("En ligne   ·   %d ms    ·    Échap   Quitter",n.salon.rtt),756,40,19,397,sable);
     }
-    if(n.feux>=0){
-        p.cadreMenu(Cadre(w,h));
-        p.cadre(567,72,378,84,20,0x08090c,.92f);
-        for(int i=0;i<5;i++){
-            float x=616+70*i;
-            p.disque(x,114,31,0x261d1e);p.disque(x,114,27,n.feux>i?0xff3220:0x42161a);
-            if(n.feux>i){p.disque(x,114,37,0xff3f15,.21f);p.disque(x,107,21,0xffac79,.24f,17);}
-        }
-    }
+    feuxDepart(p,n,w,h);
 }
 }

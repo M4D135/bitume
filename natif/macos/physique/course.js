@@ -156,7 +156,9 @@
     table[1]=co.mode==='chrono' && !co.chronoParti && !co.c.ouvert ? 0 : co.temps-j.debutTour;
     table[2]=j.meilleur??0;
     table[3]=j.position;
-    table[4]=co.termine || (!enLigne && !actifs);
+    // La course s'arrête avec le dernier joueur. La démonstration (2) n'en a
+    // pas : elle court jusqu'au drapeau, même si la voiture 0 abandonne.
+    table[4]=co.termine || (!enLigne && !actifs && table[10]!==2);
     table[5]=co.physique.pas;
     table[6]=co.feux.vert ? -1 : co.feux.allumes;
     table[7]=co.chronoParti;

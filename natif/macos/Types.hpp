@@ -41,6 +41,11 @@ struct Circuit {
     std::vector<std::pair<float,std::string>> paysages;
     std::vector<std::array<float,2>> consignes;
     std::vector<StationRoute> stations{};
+    // Largeur libre au-delà du bord gauche et du bord droit, en décimètres,
+    // pour chaque point de l'axe. Les caméras de la démonstration s'y posent.
+    std::vector<std::array<uint8_t,2>> rails{};
+    // Lignes de départ et d'arrivée. Une spéciale finit avant la fin du tracé.
+    float depart=0,arrivee=0;
 };
 struct Commandes {
     float gaz=0, frein=0, direction=0; // 0..1, 0..1, -1 gauche à +1 droite
@@ -75,7 +80,22 @@ struct Pilote {
     std::array<float,4> debattement{};
     Echappement echappement{};
     bool feuStop=false;
+    // Geste de changement de rapport : rapport quitté et avancement de
+    // 0 à 1 sur 0,36 s. La main est sur le volant quand passage vaut 1.
+    int rapportAvant=1;
+    float passage=1;
 };
+// Même règle que jeu.js : le premier relevé pose la référence sans geste,
+// un rapport reçu pendant le geste change la cible sans le relancer. Le
+// geste n'avance qu'avec la simulation, donc il se fige en pause et se
+// rejoue à l'identique dans la relecture.
+inline void suivreBoite(Pilote& p,int rapport,bool vivant) {
+    constexpr float pas=(1.f/120)/.36f;
+    if (vivant && p.passage<1) p.passage=std::min(1.f,p.passage+pas);
+    if (rapport==p.rapport) return;
+    if (vivant && p.passage>=1) {p.rapportAvant=p.rapport;p.passage=0;}
+    p.rapport=rapport;
+}
 struct Course {
     std::array<Pilote,12> pilotes; // [0] joueur
     int participants=12; // Seuls les premiers emplacements sont engagés, le joueur seul en chrono.

@@ -7,6 +7,7 @@
 #include <memory>
 #include "route/Portiques.hpp"
 #include "Decor.hpp"
+#include "Bati.hpp"
 #include "Pilotage.hpp"
 #include <string_view>
 
@@ -56,6 +57,8 @@ struct Modele {
     Tampon contour,triangles;
     MTLIndexType typeContour=MTLIndexTypeUInt32,type=MTLIndexTypeUInt32;
     NSUInteger pas=4;
+    // Le gant droit porte son marquage (groupe 5,5) et peut quitter la jante.
+    bool geste=false;
 };
 struct Carte { Texture image;V4 rect; };
 inline Cadre orientation(const Circuit& c,const Pilote& p){
@@ -74,6 +77,8 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 }
 #include "Traces.hpp"
 #include "Rayons.hpp"
+#include "Ombrage.hpp"
+#include "MasqueReflet.hpp"
 #include "Reflet.hpp"
 namespace bitume {
 // L'ordre de Monde est celui du dessin. Un même lot peut alimenter
@@ -114,18 +119,27 @@ struct Rendu {
     Programme embruns,empreinte,visiere,flammes,flammesSimples;
     std::array<V4,4> embouchures{};
     Programme decorPrincipal,decorSimple,decorOmbres,animal,animalSimple;
+    // Bâti de Marseille : sa propre archive, ses sommets et ses fiches.
+    Programme batiPrincipal,batiSimple,batiOmbres;
+    Bati bati;
+    Tampon batiSommets,batiIndices,batiFiches;
+    // Triangles et lots du bâti soumis à la dernière image, par vue.
+    struct ChargeBati {uint32_t triangles[5]{},lots[5]{};} chargeBati;
     fs::path ressourcesDecor;
     Decor formes,decor;
     LimiteReflet limiteReflet;
+    Ombrage ombrage;
+    MasqueReflet masque;
 #ifdef BITUME_TEST_REFLET
     bool refletEntier=false,ombresInitiales=false;
     NSUInteger hautIgnore=0;
+    size_t ombresEcartees=0;
 #else
     static constexpr bool refletEntier=false,ombresInitiales=false;
 #endif
     std::vector<std::pair<float,size_t>> ordreArbres;
     std::vector<std::pair<float,unsigned>> ordrePlantes;
-    Programme herbeMiroir,routeArriere,ouvrageOmbre,cielMiroir,arbresMiroir,autoMiroir,arbresOmbre,autoOmbre;
+    Programme herbeMiroir,routeArriere,ouvrageOmbre,cielMiroir,arbresMiroir,autoMiroir,masqueMiroir,arbresOmbre,autoOmbre;
     Profondeur test,ecrire,ecrireOmbre,toujours;
     Texture couleur,z,reflet,refletZ,ombre,bruit,foret,gauche,droite,arriereZ;
     Texture grainMateriau;
@@ -135,6 +149,10 @@ struct Rendu {
     int joueur=0,livree=0,saison=2,moment=1,vent=0;
     int detailRetro=2,detailReflets=2,detailPluie=2;
     float fov=65,secousses=1,orbite=0;
+    // Démonstration : caméra posée au bord de la piste, et voiture filmée.
+    // Cette dernière prend le premier rang du dessin avec ses couleurs.
+    PosteCamera poste;
+    int sujet=-1;
     Pilote fantome{};
     bool avecFantome=false;
     // En écran partagé, élargir le champ d’ombre de 17 m de chaque
@@ -202,6 +220,7 @@ struct Rendu {
             indices.push_back(it->second);
         }
         Modele m{charger(sommets),nil,indices.size(),k,nil,nil};
+        m.geste=std::any_of(data.begin(),data.end(),[](const Sommet& v){return v.groupe==5.5f;});
         if(sommets.size()<=65536&&k%2==0){
             // Le début du verre doit aussi être aligné sur quatre octets.
             m.indices=charger(std::vector<uint16_t>(indices.begin(),indices.end()));
@@ -230,9 +249,10 @@ struct Rendu {
         }else{indices.resize(k);m.triangles=charger(indices);}
         return m;
     }
-    Texture cible(MTLPixelFormat f,int w,int h,int echantillons,bool temporaire=false) {
+    Texture cible(MTLPixelFormat f,int w,int h,int echantillons,bool temporaire=false,int niveaux=1) {
         auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:f width:w height:h mipmapped:NO];
         if(echantillons>1){d.textureType=MTLTextureType2DMultisample;d.sampleCount=echantillons;}
+        d.mipmapLevelCount=niveaux;
         d.usage=MTLTextureUsageRenderTarget|(temporaire?0:MTLTextureUsageShaderRead);
         d.storageMode=temporaire?MTLStorageModeMemoryless:MTLStorageModePrivate;
         auto t=[gpu newTextureWithDescriptor:d];verifier(t!=nil,"Cible Metal indisponible");
@@ -315,6 +335,7 @@ struct Rendu {
         hud=programme(@"tableau",@"pixel",n,2);
         animal=programme(@"environnement",@"animal",n);
         decorPrincipal=programme(@"environnement",@"paysage",n);
+        batiPrincipal=programme(@"batiment",@"facade",n);
     }
     Rendu(id<MTLDevice> g,const fs::path& dossier):gpu(g) {
         verifier(gpu!=nil&&[gpu supportsTextureSampleCount:4],"Metal MSAA 4× indisponible");
@@ -345,6 +366,7 @@ struct Rendu {
         cielMiroir=programme(@"fond",@"ciel",1);
         arbresMiroir=programme(@"arbre",@"feuilles",1);
         autoMiroir=programme(@"voiture",@"matiere",1);
+        masqueMiroir=programme(@"masqueReflet",nil,1);
         flammesSimples=programme(@"echappement",@"combustion",1,1);
         const auto sorties=flux<V4>(dossier/"echappements.bin");
         verifier(sorties.size()==embouchures.size(),"Embouchures d’échappement absentes");
@@ -354,6 +376,8 @@ struct Rendu {
         animalSimple=programme(@"environnement",@"animal",1);
         decorSimple=programme(@"environnement",@"paysage",1);
         decorOmbres=programme(@"environnement",nil,1,0,true);
+        batiSimple=programme(@"batiment",@"facade",1);
+        batiOmbres=programme(@"batiment",nil,1,0,true);
         ressourcesDecor=dossier;
         formes.charger(gpu,dossier/"formes.btd");
         auto z=[MTLDepthStencilDescriptor new];
@@ -374,13 +398,34 @@ struct Rendu {
         compacte=modele(dossier/"compacte.bin");
         familiale=modele(dossier/"break.bin");
     }
+    // Même archive et mêmes octets que le paquet Windows (Deflate brut).
+    void chargerBati(const fs::path& fichier){
+        bati={};batiSommets=nil;batiIndices=nil;batiFiches=nil;
+        if(!fs::exists(fichier))return;
+        @autoreleasepool {
+            NSError* e=nil;
+            auto f=[NSData dataWithContentsOfFile:@(fichier.c_str()) options:NSDataReadingMappedIfSafe error:&e];
+            auto brut=[f decompressedDataUsingAlgorithm:NSDataCompressionAlgorithmZlib error:&e];
+            verifier(brut!=nil,"Bâti illisible "+fichier.string());
+            bati.decoder(static_cast<const uint8_t*>(brut.bytes),brut.length);
+        }
+        batiSommets=charger(bati.sommets);batiIndices=charger(bati.indices);batiFiches=charger(bati.immeubles);
+    }
+    // Coupe franche d'un plan à l'autre : ni l'image précédente ni les
+    // glaces de l'autre voiture ne doivent traîner sur la suivante.
+    void couper(){
+        for(auto& h:historique){h.temps=-1;h.plan=-1;}
+        for(auto& g:glaces)g.temps=-1;
+    }
     void chargerCircuit(const Circuit& c){
         decor={};historique={};glaces={};
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
         limiteReflet.preparer(decor);
+        chargerBati(ressourcesDecor/(c.id+".bati"));
         Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
         if(c.id=="sans-fin")portiquesRoute(monde,c);
+        bati.planter(monde);
         // Un lot par obstacle isolé. Le tronc et son trait de peinture
         // restent à la position physique, même dans les secteurs sans forêt.
         for(const auto& arbre:decor.allee){
@@ -390,6 +435,7 @@ struct Rendu {
             monde.lots.push_back({centre,rayon,0,0,monde.arbres.size(),1,0,0,0,rayon});
             monde.arbres.push_back(arbre);
         }
+        decor.abords.arbres=monde.arbres;
         sol=charger(monde.sol);bosquet=charger(monde.arbres);gazon=charger(monde.prairie);
         pigmentsHerbe=charger(monde.pigments);
         lots=LotsRendu(std::move(monde.lots));
@@ -409,7 +455,7 @@ struct Rendu {
         z=cible(profondeur,w,h,echantillons,true);
         scene=nil;profondeurLue=nil;
         int rw=w*(detailReflets+2)/4,rh=h*(detailReflets+2)/4;
-        reflet=cible(format,rw,rh,1);
+        reflet=cible(format,rw,rh,1,false,niveauxReflet);
         refletZ=cible(profondeur,rw,rh,1,true);
         // Une glace fait environ 8 % de la largeur projetée. Suréchantillonner
         // le verre indépendamment du framebuffer et conserver les deux vues.
@@ -438,6 +484,8 @@ struct Rendu {
             p+=-2.05f*r.a+1.18f*r.h;a=simd_normalize(-r.a-.12f*r.h);angle=.85f;
         }else if(vue==7){
             p+=r.a*7.f+r.d*6.9f+r.h*2.7f;a=simd_normalize(r.p+r.h*.64f-p);angle=.38f;
+        }else if(vue==8){
+            p=poste.oeil;a=simd_normalize(poste.cible-p);h={0,1,0};angle=poste.angle;
         }else{
             V avant=cosf(orbite)*r.a+sinf(orbite)*r.d,cote=cosf(orbite)*r.d-sinf(orbite)*r.a;
             p+=6.48f*avant+3.46f*cote+.92f*r.h;
@@ -455,11 +503,11 @@ struct Rendu {
         lumiere=simd_normalize(V{lumiere.x,elevation,lumiere.z});
         if(vue==0&&hauteur*2<largeur)angle*=std::min(1.65f,float(largeur)/(2*hauteur));
         V ex=simd_normalize(simd_cross(-lumiere,V{0,1,0})),ey=simd_cross(ex,-lumiere);
-        V cible=r.p+r.a*(vue==2?0.f:32.f);
+        V cible=r.p+r.a*(vue==2||vue==8?0.f:32.f);
         // Accrocher la grille d'ombre au monde pour immobiliser les pénombres.
         float pas=(partageOmbre?170.f:136.f)/float(ombre.width);
         cible-=ex*std::remainder(simd_dot(ex,cible),pas)+ey*std::remainder(simd_dot(ey,cible),pas);
-        return {vec(p,0),vec(a,vue==6||vue==7?0.f:vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
+        return {vec(p,0),vec(a,vue>=6?0.f:vitesse),vec(d,1.f/angle),vec(h,float(largeur)/(hauteur*angle)),
                 vec(lumiere,0),teinteSol,teinteArbre,V4{float(largeur),float(hauteur),temps,pluie},
                 vec(cible,0),vec(ex/68.f,0),vec(ey/68.f,0),V4{jour,vent==0?1.f:float(vent-1),float(saison),elevation}};
     }
@@ -484,18 +532,21 @@ struct Rendu {
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
             if(saison==3&&vue.cimes.w!=3.f){vue.cimes.xyz=V{.32,.36,.33};vue.gazon.xyz=V{.605,.638,.682};}
         }
-        vue.gazon.w=decor.abords.dehors(course.pilotes[0].s);
+        vue.gazon.w=decor.abords.dehors(plan==8?poste.s:course.pilotes[0].s);
         std::array<Objet,12> objets,contacts;
         constexpr V couleurs[]={{.8,.008,.01},{.035,.152,.59},{.091,.39,.2},{.93,.44,.015},
                               {.33,.048,.31},{.75,.78,.785},{.96,.21,.03},{.12,.13,.15},
                               {.43,.008,.037},{.18,.34,.61},{.68,.735,.11},{.078,.36,.33}};
         int nombre=plan==2?1:course.participants;
+        const int vu=sujet<0?joueur:sujet;
         for(int i=0;i<nombre;i++){
             const auto& p=course.pilotes[i];auto f=orientation(c,p);
-            int identite=i==0?joueur:i==joueur?0:i;
+            int identite=i==0?vu:i==vu?0:i;
             int couleur=identite==0?livree:identite==livree?0:identite;
-            // La quatrième composante de l'axe porte le feu stop de cette voiture.
-            objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),vec(f.d,0),vec(f.h,0),
+            // La quatrième composante de l'axe porte le feu stop de cette voiture,
+            // celle du travers l'avancement du passage de rapport (0 hors geste).
+            objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
+                       vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,0),
                        V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
@@ -538,17 +589,21 @@ struct Rendu {
                    temps<derniereGlace||temps-derniereGlace>=periode-.0001f);
         if(plan!=0)derniereGlace=-1;
         else if(glace)derniereGlace=temps;
-        for(int mode:{1,2,3,4,0}){
-            if(mode==1&&(reutiliser||!profil.penombre))continue;
-            bool retro=mode>=3;
-            if(retro&&!glace)continue;
-            if(mode==2&&(!profil.route||meteo==0||(!sol&&vue.gazon.w==0.f)))continue;
+        auto rendue=[&](int mode){
+            if(mode==1)return !reutiliser&&profil.penombre!=0;
+            if(mode==2)return profil.route&&meteo!=0&&(sol||vue.gazon.w!=0.f);
+            return mode<3||glace;
+        };
+        // Plan du reflet : la chaussée sous la voiture, ou sous le poste de
+        // bord de piste s'il est plus bas, pour rester devant le miroir.
+        const float eau=plan==8?std::min(contacts[0].p.y,poste.sol):contacts[0].p.y;
+        // Vue de chaque passe. Celle des ombres consulte les suivantes.
+        auto point=[&](int mode){
             Vue v=vue;
             v.oeil.w=mode;
             if(mode)v.decalage={};
             v.soleil.w=(!mode&&echantillons==1)?1.f:0.f;
-            bool occ=mode==1,miroir=mode==2,principal=!mode;
-            if(retro){
+            if(mode>=3){
                 // Deux objectifs de 26° décalés de 6°, aux centres des glaces
                 // de src/poste/retroviseurs.js. Inversion optique horizontale.
                 float k=mode==3?-1.f:1.f;
@@ -559,11 +614,24 @@ struct Rendu {
                 v.oeil=vec(centre,mode);v.axe=vec(axe,v.axe.w);
                 v.droit=vec(droit,4.3314759f);v.haut=vec(haut,v.droit.w*93.f/56.f);
                 v.temps.x=gauche.width;v.temps.y=gauche.height;
-            }else if(miroir){
+            }else if(mode==2){
                 v.temps.x=reflet.width;v.temps.y=reflet.height;
-                v.oeil.y=2*contacts[0].p.y-v.oeil.y;
+                v.oeil.y=2*eau-v.oeil.y;
                 v.axe.y*=-1;v.haut.y*=-1;v.droit.y*=-1;
             }
+            return v;
+        };
+        // La carte commune à deux joueurs garde tous ses lanceurs : la vue
+        // du second n'est pas encore connue.
+        ombrage.vues.clear();
+        if(!partageOmbre&&!ombresInitiales){
+            ombrage.centre=vue.centre.xyz;ombrage.soleil=vue.soleil.xyz;
+            for(int mode:{0,2,3,4})if(rendue(mode))ombrage.vues.emplace_back(point(mode));
+        }
+        for(int mode:{1,2,3,4,0}){
+            if(!rendue(mode))continue;
+            const Vue v=point(mode);
+            const bool occ=mode==1,miroir=mode==2,retro=mode>=3,principal=!mode;
             auto cible=[MTLRenderPassDescriptor renderPassDescriptor];
             auto dep=cible.depthAttachment;
             dep.texture=occ?ombre:miroir?refletZ:retro?arriereZ:z;
@@ -613,13 +681,29 @@ struct Rendu {
             [enc setFragmentTexture:principal&&plan==0&&profil.glaces?droite:bruit atIndex:5];
             [enc setDepthStencilState:occ?ecrireOmbre:ecrire];
             [enc setFrontFacingWinding:miroir||retro?MTLWindingClockwise:MTLWindingCounterClockwise];
+            if(miroir&&plan==0&&!course.pilotes[0].civil&&!refletEntier){
+                masque.preparer(point(0),objets[0],{2*colonnesReflet(reflet.width,vue.temps.y)/reflet.width,
+                                                    2*lignesReflet(reflet.height,vue.temps.y)/reflet.height});
+                if(masque.nombre){
+                    [enc setRenderPipelineState:masqueMiroir];[enc setCullMode:MTLCullModeNone];
+                    [enc setVertexBytes:masque.sommets.data() length:masque.nombre*sizeof(V4) atIndex:1];
+                    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:masque.nombre];
+                }
+            }
             Champ champ(v);Rayons rayons(v);
             auto visible=[&](V p,float rayon,float portee){
                 V delta=p-(occ?v.centre.xyz:v.oeil.xyz);
                 float lim=portee+rayon+(occ&&partageOmbre?17.f:0.f);
                 if(simd_length_squared(delta)>lim*lim)return false;
-                if(occ)return fabsf(simd_dot(delta,v.ombreX.xyz))<=1.f+rayon/68.f&&
-                              fabsf(simd_dot(delta,v.ombreY.xyz))<=1.f+rayon/68.f;
+                if(occ){
+                    if(fabsf(simd_dot(delta,v.ombreX.xyz))>1.f+rayon/68.f||
+                       fabsf(simd_dot(delta,v.ombreY.xyz))>1.f+rayon/68.f)return false;
+                    const bool utile=ombrage.utile(p,rayon);
+#ifdef BITUME_TEST_REFLET
+                    ombresEcartees+=!utile;
+#endif
+                    return utile;
+                }
                 return champ.contient(p,rayon)&&(!profil.raycast()||rayons.atteint(delta,rayon));
             };
             auto monoplaces=[&](bool vitres){
@@ -677,6 +761,26 @@ struct Rendu {
                 decor.afficher(enc,formes,visible,occ,miroir,saison,profil,v.temps.z,v.oeil.xyz,
                                v.temps.y*.5f*v.haut.w,v.temps.w,1.f-v.climat.x,occ?nil:principal?animal:animalSimple);
             }
+            if(batiIndices){
+                [enc setRenderPipelineState:occ?batiOmbres:principal?batiPrincipal:batiSimple];
+                [enc setVertexBuffer:batiSommets offset:0 atIndex:1];
+                [enc setVertexBuffer:batiFiches offset:0 atIndex:2];
+                chargeBati.triangles[mode]=chargeBati.lots[mode]=0;
+                bool repere=false;
+                bati.afficher(visible,[&](const LotBati& l,uint32_t portee){
+                    // Les repères lointains sont des solides FERRO fermés :
+                    // sans leurs faces arrière, rien ne s'y dispute la profondeur.
+                    if((l.anneau==2)!=repere){
+                        repere=l.anneau==2;
+                        [enc setCullMode:repere?MTLCullModeBack:MTLCullModeNone];
+                    }
+                    [enc setVertexBytes:&portee length:sizeof(portee) atIndex:3];
+                    [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:l.nombre indexType:MTLIndexTypeUInt32
+                                   indexBuffer:batiIndices indexBufferOffset:l.premier*4ul];
+                    chargeBati.triangles[mode]+=l.nombre/3;++chargeBati.lots[mode];
+                },mode,profil);
+                if(repere)[enc setCullMode:MTLCullModeNone];
+            }
             // Le ciseau de la chaussée vaut aussi pour les cimes et la prairie.
             if(debutReflet)champ.limiterHaut(v,debutReflet,reflet.height);
             if(bosquet){
@@ -690,9 +794,13 @@ struct Rendu {
                         const auto& l=lots[i];
                         if(!visible(l.centre,l.rayonArbres,140))continue;
                         for(size_t j=l.arbres;j<l.arbres+l.feuilles;j++){
-                            auto p=arbres[j].p;
-                            float d=-simd_dot(v.soleil.xyz,p.xyz+V{0,p.w*.5f,0});
-                            ordrePlantes.emplace_back(d,j);
+                            // Même sphère que LotsRendu pour Windows : pivot
+                            // décentré, recul des pans et vent compris. Les
+                            // coins de la carte sont à 154 m de son centre.
+                            const auto& a=arbres[j];
+                            const V milieu=a.p.xyz+V{0,a.p.w*.5f,0};
+                            if(visible(milieu,std::hypot(.5f*a.p.w,.71f*a.p.w*a.d.y)+.05f,160))
+                                ordrePlantes.emplace_back(-simd_dot(v.soleil.xyz,milieu),j);
                         }
                     }
                     std::sort(ordrePlantes.begin(),ordrePlantes.end());
@@ -790,7 +898,7 @@ struct Rendu {
                         n=0;
                     };
                     for(int i=0;i<traces.nombre;i++){
-                        auto& m=traces.gomme[i];float age=temps-m.a.w;
+                        auto& m=traces.gomme[i];float age=float(course.temps)-m.a.w;
                         if(age<0||age>24||!visible(m.a.xyz,6,168))continue;
                         visibles[n++]=m;if(n==int(visibles.size()))envoyer();
                     }
@@ -847,8 +955,16 @@ struct Rendu {
                 }
             }
             [enc endEncoding];
+            if(miroir){
+                // La chaussée mouillée étale cette image vers la caméra. Les
+                // niveaux réduits évitent de multiplier les lectures.
+                auto copie=[cmd blitCommandEncoder];
+                copie.label=@"Niveaux du reflet";
+                [copie generateMipmapsForTexture:reflet];
+                [copie endEncoding];
+            }
         }
-        if(composerImage)composer(cmd,vue,plan,ssr,taa,contrejour,sortie,cartes);
+        if(composerImage)composer(cmd,vue,plan,ssr,taa,contrejour,eau,sortie,cartes);
     }
 };
 }

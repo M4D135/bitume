@@ -1,8 +1,8 @@
 {
-  "version": "0.2.527",
-  "raw": 24788657,
-  "gzip": 6539615,
-  "sha256": "636be7258d518299544b6fd4505f4217302250db321f2f50b05f7cbc7d2f9cd2",
+  "version": "0.2.528",
+  "raw": 24789290,
+  "gzip": 6539841,
+  "sha256": "8cd8684f229283911278efa78cc35d32e97a2b277c97673d33a582691e49d670",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 488182,
@@ -143,7 +143,7 @@
     "poste/flaques.js": 14276,
     "poste/lointains.js": 8327,
     "lisiere-route.js": 26828,
-    "poste-pilotage.js": 31088,
+    "poste-pilotage.js": 31721,
     "garage.js": 5133,
     "eau-carrosserie.js": 20732,
     "animaux.js": 177414,

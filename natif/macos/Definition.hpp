@@ -50,7 +50,7 @@ struct Definition : TexturesImage {
     int qualite=4,definition=0,cadence=3,aa=0;
     int horizon=-1,detail=-1,densite=-1,faune=-1,public3d=-1,penombre=-1,route=-1;
     int halo=-1,pluie=-1,matieres=-1,glaces=-1,allegement=-1,optimisations=-1;
-    int demo=0;
+    int demo=1;
     // Le navigateur sépare textures et texturesMax. L'ensemble actif est
     // accessible au moteur sans indirection, le second reste en réserve.
     TexturesImage autre{};
@@ -120,7 +120,7 @@ struct Definition : TexturesImage {
         champ(@"route",route,-1,2);champ(@"halo",halo,-1,1);
         champ(@"pluie",pluie,-1,2);champ(@"matieres",matieres,-1,1);
         champ(@"glaces",glaces,-1,3);champ(@"allegement",allegement,-1,1);
-        champ(@"optimisations",optimisations,-1,3);champ(@"demo",demo,0,1);
+        champ(@"optimisations",optimisations,-1,3);champ(@"demoAccueil",demo,0,1);
         auto textures=[&](TexturesImage& t,NSString* prefixe){
             auto lire=[&](NSString* nom,int& x,int bas,int haut){
                 champ([prefixe stringByAppendingString:nom],x,bas,haut);

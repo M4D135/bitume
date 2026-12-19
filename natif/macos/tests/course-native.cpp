@@ -12,17 +12,24 @@ constexpr float pas=1.f/120;
 void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
     auto v=flux<Sommet>(dossier/(nom+".bin"));
     verifier(v.size()==3*attendu,"compte des triangles de "+nom);
-    size_t groupes[19]{}, vitres=0;
+    size_t groupes[19]{}, vitres=0, gantDroit=0, doigts=0;
     size_t fixes[4]{}, mobiles[4]{}, liaisons[4]{}, souples[4]{};
     for (size_t i=0;i<v.size();i++) {
         const auto& p=v[i];
         verifier(std::isfinite(p.x+p.y+p.z+p.r+p.g+p.b+p.matiere),"sommet invalide");
         verifier(std::abs(p.nx*p.nx+p.ny*p.ny+p.nz*p.nz-1)<1e-5,"normale non unitaire");
-        verifier(p.a>0 && p.a<=1 && p.groupe>=0 && p.groupe<std::size(groupes),"attribut invalide");
+        // Au-dessus de 1, part de ciel cachée à une pièce opaque (Abri.cjs).
+        verifier(p.a>0 && p.a<=2 && p.groupe>=0 && p.groupe<std::size(groupes),"attribut invalide");
         const int id=int(p.groupe);
         verifier(id==int(v[i-i%3].groupe),"triangle de plusieurs groupes");
         const float poids=2*(p.groupe-id);
-        if (id<15) verifier(poids==0,"fraction hors suspension");
+        if (id==5) {
+            // Passage de rapport : 5,5 pour la main droite, 5,625 pour
+            // ses doigts dépliables. Le volant et la main gauche restent à 5.
+            verifier(poids==0 || ((poids==1 || poids==1.25f) && nom=="cockpit" && p.z>.05f),"gant droit mal marqué");
+            verifier(p.groupe==v[i-i%3].groupe,"triangle du gant à cheval sur deux zones");
+            gantDroit+=poids!=0;doigts+=poids==1.25f;
+        } else if (id<15) verifier(poids==0,"fraction hors suspension");
         else {
             const int roue=id-15;
             verifier(poids<=1 && (roue<2?p.x>0:p.x<0) && (roue%2?p.z>0:p.z<0),"mauvaise roue de suspension");
@@ -53,7 +60,9 @@ void maillage(const fs::path& dossier,const std::string& nom,size_t attendu) {
         verifier(!groupes[13] && !groupes[14],"casque dans la caméra du pilote");
         verifier(groupes[5] && groupes[6] && groupes[10],"poste incomplet");
         verifier(groupes[11]==96 && groupes[12]==96 && vitres>=960*3,"vitrage incomplet");
+        verifier(gantDroit==3*12838 && doigts==3*4112,"gant droit ou doigts dépliables incomplets");
     } else {
+        verifier(!gantDroit,"gant marqué hors du poste de conduite");
         verifier(groupes[7]==15*24*3,"quinze lentilles du feu stop attendues");
         verifier(groupes[3] && groupes[4],"essieu arrière absent");
         verifier(groupes[13]==48*3 && groupes[14]==996*3,"visière ou coque du casque incomplète");

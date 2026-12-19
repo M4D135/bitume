@@ -1,11 +1,13 @@
 #pragma once
 #include "interface/Parcours.hpp"
 #include "interface/Instruments.hpp"
+#include "interface/Demonstration.hpp"
 
 namespace bitume {
 // Les coordonnées du menu sont celles du Mac. L'appelant garde la main sur
 // BeginDraw / EndDraw de la surface DXGI et sur la présentation de l'image.
 struct Interface : ui::Navigation {
+    std::string annonceDemo;  // compte à rebours sous l'accueil
     void liberer(){
         cache.Reset();atelier={};cartePiste={};derniereCible=nullptr;
     }
@@ -59,15 +61,25 @@ struct Interface : ui::Navigation {
                 if(survole<4)p.filet(p.forme(ui::etape(survole)),2,ui::ocre);
                 else if(survole<=5)p.lueur(p.forme(ui::fleche(survole==4?235:1320)),.94f);
             }
+            if(page==ui::Page::Accueil&&!annonceDemo.empty())ui::attenteDemo(p,annonceDemo,w,h);
         }
-        if(afficherFps){
-            p.cadreMenu(ui::Cadre(w,h));
-            float y=page==ui::Page::Piste?151.f:15.f;
-            p.cadre(1354,y,134,37,8,ui::fond,.79f);
-            p.centre(ui::fmt("%.0f FPS",fps),1420,y+26,22,118,fps<55?ui::ocre:ui::creme);
-        }
+        compteur(p,w,h,fps,page==ui::Page::Piste?151.f:15.f);
+    }
+    // Démonstration : la tour lit la course entière, dans l'ordre des pilotes.
+    void filmer(ID2D1RenderTarget* cible,int w,int h,const Circuit& piste,const Course& course,const ui::Filme& f,float fps){
+        if(!cible||w<1||h<1)return;
+        if(derniereCible!=cible){liberer();derniereCible=cible;}
+        ui::Peintre p(cible,typo);
+        ui::demonstration(p,ecarts,*this,piste,course,f,w,h);
+        compteur(p,w,h,fps,151);
     }
 private:
+    void compteur(ui::Peintre& p,int w,int h,float fps,float y){
+        if(!afficherFps)return;
+        p.cadreMenu(ui::Cadre(w,h));
+        p.cadre(1354,y,134,37,8,ui::fond,.79f);
+        p.centre(ui::fmt("%.0f FPS",fps),1420,y+26,22,118,fps<55?ui::ocre:ui::creme);
+    }
     ui::Typographie typo;
     ui::Atelier atelier;
     ui::Carte cartePiste;

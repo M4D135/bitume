@@ -134,6 +134,10 @@ class Claquements {
         return faible;
     }
 public:
+    // Les rangs changent de voiture : repartir de leurs derniers coups.
+    void suivre(const std::array<Claquement,12>& sources){
+        for(unsigned j=0;j<sources.size();++j)lus[j]=sources[j].numero;
+    }
     void melanger(float* stereo,unsigned n,const std::array<Claquement,12>& sources,float volume){
         if(!(volume>0))voix={};
         unsigned departs=0;

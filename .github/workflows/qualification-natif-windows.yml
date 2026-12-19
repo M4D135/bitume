@@ -1,0 +1,117 @@
+name: Qualification native Windows
+
+# Construit BITUME Direct3D 11 sur une machine Windows neuve avec le script
+# livré, compile les shaders par FXC, lance les essais puis le vrai jeu sur le
+# rendu logiciel de Direct3D. Les cadences et le son se jugent sur un PC :
+# cette machine n'a ni carte graphique ni sortie audio.
+on:
+  push:
+    branches: [main, 'codex/**', 'natif/**']
+    paths:
+      - 'natif/**'
+      - 'src/**'
+      - 'tools/**'
+      - 'docs/references/**'
+      - '.github/workflows/qualification-natif-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: natif-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Construction, FXC et jeu hors écran
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # La révision du jeu en ligne tient aux octets des sources : garder les LF.
+      - name: Conserver les fins de ligne du dépôt
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrouver les outils épinglés
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\bitume\outils
+          key: natif-windows-${{ hashFiles('natif/windows/compiler.ps1') }}
+      # Le jeu confie sa simulation à WebView2. L'image de GitHub le contient ;
+      # s'il venait à manquer, l'installer comme le ferait un joueur.
+      - name: Vérifier WebView2
+        run: |
+          $cle = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $version = (Get-ItemProperty $cle -ErrorAction SilentlyContinue).pv
+          if (-not $version) {
+            $installeur = "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installeur
+            Start-Process $installeur -ArgumentList '/silent', '/install' -Wait
+            $version = (Get-ItemProperty $cle).pv
+          }
+          "WebView2 $version"
+      - name: Construire et tester avec Windows PowerShell 5.1
+        shell: powershell
+        run: ./natif/windows/compiler.ps1 -Dossier "$env:RUNNER_TEMP\bitume" -Tests
+      - name: Comparer les deux hôtes de la simulation
+        run: |
+          $dossier = "$env:RUNNER_TEMP\bitume"
+          Copy-Item "$dossier\outils\node-v24.18.0-x64.exe" "$dossier\node.exe"
+          $comparaison = Copy-Item "$dossier\jeu\Ressources" "$dossier\Comparaison" -Recurse -PassThru
+          Copy-Item "$dossier\node.exe" "$dossier\Comparaison\node.exe"
+          Push-Location $dossier
+          & .\test-moteur.exe Comparaison 0 1200 0
+          if ($LASTEXITCODE -ne 0) { throw "test-moteur : code $LASTEXITCODE" }
+          Pop-Location
+      # Lancer le jeu, attendre sa fin et montrer son journal.
+      - name: Préparer le lanceur
+        run: |
+          @'
+          $jeu = "$env:RUNNER_TEMP\bitume\jeu"
+          $sortie = "$env:RUNNER_TEMP\essai"
+          [void] (New-Item -ItemType Directory -Force $sortie)
+          function Jouer([string[]] $Arguments, [string] $Journal, [int] $Minutes = 25) {
+            $p = Start-Process "$jeu\BITUME.exe" -ArgumentList $Arguments -WorkingDirectory $sortie -PassThru
+            $fini = $p.WaitForExit($Minutes * 60000)
+            if (-not $fini) { $p.Kill($true) }
+            if (Test-Path "$sortie\$Journal") { Get-Content -Encoding utf8 "$sortie\$Journal" }
+            if (-not $fini) { throw "Délai dépassé : $Arguments" }
+            if ($p.ExitCode -ne 0) { throw "BITUME.exe $Arguments : code $($p.ExitCode)" }
+          }
+          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\jouer.ps1"
+      - name: Menus, démonstration et circuits hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          Jouer @('--validation', '--muet', '--logiciel') 'Validation.txt'
+      - name: Marseille hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          foreach ($vue in @('grille 0 0', 'fort 690 -20', 'port 600 72', 'rive-neuve 420 -60')) {
+            $nom, $s, $lacet = $vue.Split(' ')
+            Jouer @('--capture', "marseille-$nom.png", '--circuit', '1', '--abscisse', $s, '--lacet', $lacet,
+                    '--sec', '--moment', '2', '--muet', '--logiciel') 'Capture.txt'
+          }
+      # Vraie fenêtre, démonstration lancée par l'attente et touches envoyées à
+      # l'application. Le bureau de cette machine n'est pas garanti : un échec
+      # est signalé sans bloquer la construction.
+      - name: Fenêtre, démonstration de l'accueil et commandes
+        continue-on-error: true
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          Jouer @('--parcours', '--fenetre', '--muet', '--logiciel') 'Parcours.txt' 12
+      - name: Conserver journaux, images et shaders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: natif-windows
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}\essai\*.txt
+            ${{ runner.temp }}\essai\*.png
+            ${{ runner.temp }}\bitume\fxc.log
+            ${{ runner.temp }}\bitume\jeu\CSO

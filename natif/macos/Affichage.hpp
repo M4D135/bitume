@@ -129,15 +129,20 @@
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
         // La caméra et ses repères doivent rester sur les mêmes maillages
         // tant que seules les miniatures du sélecteur changent.
-        const auto& decorVue=page==Parcours&&numeroDecor>=0?circuits[numeroDecor]:piste();
+        const auto& decorVue=demonstration?pisteDemo():page==Parcours&&numeroDecor>=0?circuits[numeroDecor]:piste();
         Course etat=reprise.active?reprise.instant().course:course;
         float eau=reprise.active?reprise.instant().pluie:pluie;
+        // Écran de 75 ou 144 Hz : la fraction de pas encore due à cette image.
+        if(phase==Phase::Piste&&!reprise.active)prolonger(etat,piste().longueur,piste().ouvert,accu);
         auto& tableau=divise?compteurs[j]:hud;
         std::vector<Carte> cartes;
         if(j){std::swap(etat.pilotes[0],etat.pilotes[j]);etat.position=physique.etats[j].position;}
         if(demonstration){
-            constexpr int plansDemo[]={1,0,4,5,3,6,0,7};
-            etat=defilement;camera=plansDemo[int(etat.temps/7)%8];
+            etat=courseFilmee(resteDemo);eau=pluieDemo;
+            camera=realisateur.courant().camera();
+            rendu.sujet=realisateur.courant().sujet;
+            if(camera==8)rendu.poste=realisateur.cadrer(etat,W/H);
+            if(realisateur.coupes!=coupeVue){coupeVue=realisateur.coupes;rendu.couper();}
         }else if(phase==Phase::Choix){
             // Présentation en bord de forêt, sans les stands sur le capot.
             bool foret=decorVue.id=="forets-du-pacifique";
@@ -146,11 +151,7 @@
             etat.pilotes[0].gomme=prefs.gommes[0];
         }
         if(demonstration){
-            Peintre p(rendu.gpu,e,312,40);
-            p.cadre(CGRectMake(0,0,312,40),12,0x100c09,.76f);
-            p.label("DÉMO",16,27,17,ocre,true);
-            p.label("Une touche pour revenir",85,27,16,creme);
-            cartes.push_back(p.sortie(26*e,H-p.h-24*e,W,H));
+            habillerDemo(cartes,W,H,e);
         }else if(calculClassement){
             Peintre p(rendu.gpu,e,520,95);
             p.cadre(CGRectMake(0,0,520,95),16,fond,.9f);
@@ -184,14 +185,16 @@
             if(interactif&&phase==Phase::Choix&&(mode==GrandPrix||mode==Chrono))
                 diorama.anticiper(rendu.gpu,circuits,numero,W,H);
             if(sale)tableau.choix=-1;
-            cartes=tableau.peindre(rendu.gpu,circuits,etat,numero,eau,phase,W,H,camera,record,mode,joueurs);
+            cartes=tableau.peindre(rendu.gpu,circuits,etat,numero,eau,phase,W,H,camera,record,mode,joueurs,physique.manuelle,
+                                    double(physique.pasEffectues)/120.);
             if(phase==Phase::Piste){
                 cartes.push_back(infoCourse(W,H,j));
                 if(participants==12&&joueurs==1)cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
                 appliquerHUD(cartes,camera,W,H,e,etat,j);
             }
         }
-        if(!sansFin&&phase==Phase::Piste&&physique.feuxAllumes>=0){
+        if(phase==Phase::Choix&&page==Accueil&&!demonstration)annoncerDemo(cartes,W,H,e);
+        if((demonstration?!routeDemo():!sansFin&&phase==Phase::Piste)&&physique.feuxAllumes>=0){
             Peintre p(rendu.gpu,e,310,68);p.cadre(CGRectMake(0,0,310,68),14,fond,.9f);
             for(int i=0;i<5;i++){
                 p.couleur(i<physique.feuxAllumes?0xff2e17:0x432528);
@@ -209,9 +212,11 @@
         rendu.qualite(prefs.ombres,prefs.retro,prefs.reflets,prefs.pluvio,divise);
         rendu.avecFantome=record.actif&&prefs.ghost&&!record.meteoChangee&&phase==Phase::Piste&&
             fantome.chercher(etat.tempsTour,piste().longueur,piste().ouvert,rendu.fantome);
-        if(!divise&&cadence.visible&&phase==Phase::Piste&&!reprise.active)
+        if(!divise&&cadence.visible&&(demonstration||phase==Phase::Piste)&&!reprise.active)
             cartes.push_back(cadenceAffichee(W,H));
-        rendu.dessiner(cmd,cible,decorVue,etat,phase==Phase::Choix&&!demonstration?2:camera,etat.temps,eau,cartes);
+        // La pluie, le vent et la faune vivent aussi sous les feux de départ.
+        const bool accueil=phase==Phase::Choix&&!demonstration;
+        rendu.dessiner(cmd,cible,decorVue,etat,accueil?2:camera,float(etat.temps+(accueil?0:physique.attenteDepart)),eau,cartes);
     }
     Commande image(Texture sortie){
         auto cmd=[rendu.file commandBuffer];

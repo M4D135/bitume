@@ -83,6 +83,14 @@ static void graphismes(){
     n.appliquerProfil(0);assert(n.image.source==0);
     n.appliquerProfil(4);assert(n.image.source==8192);
 }
+static void demonstration(){
+    Navigation n;n.reglages(0);
+    auto ligne=n.lignes().at(7);
+    assert(n.demo&&ligne.nom=="Démo sur l’accueil"&&ligne.index==1&&ligne.liste.size()==2);
+    n.appliquer(7,0);assert(!n.demo&&n.lignes()[7].valeur=="Jamais");
+    n.appliquer(7,1);assert(n.demo);
+    const auto z=Navigation::zone(Page::Options,7);assert(z.y+z.h<840);
+}
 static void reprise(){
     namespace fs=std::filesystem;
     auto fichier=fs::temp_directory_path()/("bitume-ui-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".ini");
@@ -93,12 +101,12 @@ static void reprise(){
     n.terminer();n.touche(13);assert(n.depart&&n.suite);
     n.touche('P');n.touche(27);assert(n.accueil());
     n.image.couches[43]={8192,145,3,7,1};
-    n.image.source=4096;n.fantome=false;n.volume=.75f;n.vibrations=false;n.plan=6;
+    n.image.source=4096;n.demo=false;n.fantome=false;n.volume=.75f;n.vibrations=false;n.plan=6;
     assert(!fichierReglages(n,fichier,false));
     assert(fichierReglages(n,fichier,true));n.livree=8;
     assert(fichierReglages(n,fichier,true));
     Navigation m;assert(fichierReglages(m,fichier,false));
-    assert(m.fantome==false&&m.volume==.75f&&!m.vibrations&&m.plan==6&&m.plans[0]==6&&m.livree==8);
+    assert(!m.demo&&m.fantome==false&&m.volume==.75f&&!m.vibrations&&m.plan==6&&m.plans[0]==6&&m.livree==8);
     assert(m.image.surface(43).taille==8192&&m.image.surface(43).motif==145&&m.image.source==4096);
     m.touche(9);m.touche(13);m.touche(38);m.touche(13);
     assert(m.mode==1&&m.manche==1&&m.circuit==1&&m.tours==5&&m.coupe==1&&m.scores[0]==26&&m.depart&&!m.suite);
@@ -159,6 +167,6 @@ static void salonLocal(){
 }
 int main(){
     menu(1280,720);menu(1920,1080);menu(3440,1440);menu(3420,2146);menu(1024,768);
-    graphismes();reprise();projection();classement();salonLocal();
+    graphismes();demonstration();reprise();projection();classement();salonLocal();
     std::cout<<"Interface BITUME · navigation, partage, championnats, persistance, matières, projection, chronométrage et salon simulé OK\n";
 }

@@ -8,6 +8,7 @@
 #include "../macos/Pilotage.hpp"
 #include "../macos/Son.hpp"
 #include "../macos/route/Portiques.hpp"
+#include <atomic>
 #include <chrono>
 #include <future>
 #include <functional>
@@ -23,7 +24,24 @@ namespace p65 {
 using Requete=std::array<double,24>;
 using Trame=std::array<double,983>;
 
-class Canal {
+// Flux d'octets vers le moteur JavaScript et retour. Deux hôtes parlent le
+// même protocole (protocole.js) : un processus Node relié par deux tubes, ou
+// une page du WebView2 du système reliée par une mémoire partagée.
+struct Transport {
+    virtual ~Transport()=default;
+    virtual void envoyer(const void* ptr,size_t n)=0;
+    virtual void recevoir(void* ptr,size_t n)=0;
+};
+enum class Hote {Automatique,Node,Web};
+// Automatique : Node s'il accompagne le jeu (Ressources/node.exe), sinon le
+// WebView2 de Windows. Les essais imposent l'un ou l'autre pour les comparer.
+inline Hote hoteDemande=Hote::Automatique;
+inline const char* hoteActif="aucun";
+// Fermeture demandée, ou rendu impossible : ne plus attendre un moteur qui
+// tarde à démarrer.
+inline std::atomic<bool> abandon{false};
+
+class Canal final : public Transport {
     struct Poignee {
         HANDLE h=nullptr;
         Poignee()=default;
@@ -40,7 +58,7 @@ public:
     Canal(const fs::path& dossier,bool route){
         const auto dir=fs::absolute(dossier);
         const auto exe=dir/L"node.exe";
-        verifier(fs::is_regular_file(exe)&&fs::is_regular_file(dir/L"physique.cjs"),
+        verifier(fs::is_regular_file(exe)&&fs::is_regular_file(dir/L"physique.cjs")&&fs::is_regular_file(dir/L"protocole.js"),
                  "Moteur de simulation absent du dossier Ressources");
         std::wstring commande=L"\""+exe.wstring()+L"\" physique.cjs";
         if(route)commande+=L" --route";
@@ -69,11 +87,23 @@ public:
         exiger(UpdateProcThreadAttribute(si.lpAttributeList,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
                                          liste,sizeof(liste),nullptr,nullptr),"Héritage des tubes");
         PROCESS_INFORMATION pi{};
+        // Le moteur de conduite calcule chaque image. Sans fenêtre et en
+        // priorité normale, Windows le range sur les cœurs économes : mesuré
+        // sur un Core Ultra 5 325, 2,09 ms par image contre 1,04 ms et des
+        // pointes trois fois plus longues. Le générateur de la Route, lui,
+        // travaille en tâche de fond et garde la priorité normale.
+        const DWORD priorite=route?0:ABOVE_NORMAL_PRIORITY_CLASS;
         exiger(CreateProcessW(exe.c_str(),commande.data(),nullptr,nullptr,TRUE,
-            CREATE_NO_WINDOW|EXTENDED_STARTUPINFO_PRESENT,nullptr,dir.c_str(),&si.StartupInfo,&pi),
+            CREATE_NO_WINDOW|EXTENDED_STARTUPINFO_PRESENT|priorite,nullptr,dir.c_str(),&si.StartupInfo,&pi),
             "Lancement du moteur p65");
         enfant.h=pi.hProcess;
         CloseHandle(pi.hThread);
+        if(!route){
+            // Refuser aussi le mode économe (EcoQoS) pour ce processus.
+            PROCESS_POWER_THROTTLING_STATE regime{PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+                PROCESS_POWER_THROTTLING_EXECUTION_SPEED,0};
+            SetProcessInformation(enfant.h,ProcessPowerThrottling,&regime,sizeof(regime));
+        }
     }
     ~Canal(){
         entree.fermer();
@@ -81,7 +111,7 @@ public:
         // La fin du tube fait libérer le monde PhysX et sortir V8.
         if(WaitForSingleObject(enfant.h,3000)==WAIT_TIMEOUT)TerminateProcess(enfant.h,1);
     }
-    void envoyer(const void* ptr,size_t n){
+    void envoyer(const void* ptr,size_t n) override{
         auto p=static_cast<const unsigned char*>(ptr);
         while(n){
             DWORD nb=0;
@@ -89,7 +119,7 @@ public:
             verifier(nb!=0,"Moteur p65 fermé");p+=nb;n-=nb;
         }
     }
-    void recevoir(void* ptr,size_t n){
+    void recevoir(void* ptr,size_t n) override{
         auto p=static_cast<unsigned char*>(ptr);
         while(n){
             DWORD nb=0;
@@ -98,26 +128,49 @@ public:
         }
     }
 };
+} // namespace p65
+} // namespace bitume
+// L'en-tête du SDK WebView2 vient avec les outils de compilation. Sans lui,
+// seul l'hôte Node est construit.
+#if __has_include("WebView2.h")
+#include "MoteurWeb.hpp"
+#define BITUME_MOTEUR_WEB 1
+#endif
+namespace bitume {
+namespace p65 {
+inline std::unique_ptr<Transport> ouvrirMoteur(const fs::path& dossier,bool route){
+    const bool node=fs::is_regular_file(fs::absolute(dossier)/L"node.exe");
+#ifdef BITUME_MOTEUR_WEB
+    if(hoteDemande==Hote::Web||(hoteDemande==Hote::Automatique&&!node)){
+        auto canal=std::make_unique<CanalWeb>(dossier,route);
+        hoteActif="WebView2";return canal;
+    }
+#else
+    verifier(hoteDemande!=Hote::Web,"Ce programme a été construit sans l’hôte WebView2");
+#endif
+    auto canal=std::make_unique<Canal>(dossier,route);
+    hoteActif="Node";return canal;
+}
 
 struct Pont {
-    Canal tube;
+    std::unique_ptr<Transport> tube;
     std::string version;
-    explicit Pont(const fs::path& dossier,bool route=false):tube(dossier,route),version(texte()){
+    explicit Pont(const fs::path& dossier,bool route=false):tube(ouvrirMoteur(dossier,route)),version(texte()){
         verifier(route?version=="route":version=="5.12.0","Moteur p65 incompatible");
     }
-    void demander(const Requete& q){tube.envoyer(q.data(),sizeof(q));}
+    void demander(const Requete& q){tube->envoyer(q.data(),sizeof(q));}
     template<class T> void segment(const T& v){
         const auto n=v.size()*sizeof(typename T::value_type);
         verifier(n<=64*1024*1024,"Segment p65 trop volumineux");
         uint32_t taille=uint32_t(n);
-        tube.envoyer(&taille,sizeof(taille));tube.envoyer(v.data(),taille);
+        tube->envoyer(&taille,sizeof(taille));tube->envoyer(v.data(),taille);
     }
     struct Entete {uint32_t accepte,taille;};
     Entete entete(){
-        Entete e{};tube.recevoir(&e,sizeof(e));
+        Entete e{};tube->recevoir(&e,sizeof(e));
         if(e.accepte==2&&e.taille<=16384){
             std::string message(e.taille,0);
-            tube.recevoir(message.data(),e.taille);
+            tube->recevoir(message.data(),e.taille);
             throw std::runtime_error("PhysX p65 : "+message);
         }
         verifier(e.accepte<=1&&e.taille<=64*1024*1024,"Trame p65 invalide");
@@ -126,18 +179,18 @@ struct Pont {
     std::string texte(){
         const auto e=entete();
         verifier(e.accepte&&e.taille<=1024*1024,"Texte de route invalide");
-        std::string s(e.taille,0);tube.recevoir(s.data(),e.taille);return s;
+        std::string s(e.taille,0);tube->recevoir(s.data(),e.taille);return s;
     }
     template<class T> bool lire(T& t){
         const auto e=entete();
         verifier(e.taille==sizeof(t),"Taille de trame PhysX incorrecte");
-        tube.recevoir(&t,e.taille);
+        tube->recevoir(&t,e.taille);
         return e.accepte!=0;
     }
     template<class T> std::vector<T> tableau(size_t maximum){
         const auto e=entete();
         verifier(e.accepte&&e.taille%sizeof(T)==0&&e.taille<=maximum*sizeof(T),"Données de route invalides");
-        std::vector<T> v(e.taille/sizeof(T));tube.recevoir(v.data(),e.taille);return v;
+        std::vector<T> v(e.taille/sizeof(T));tube->recevoir(v.data(),e.taille);return v;
     }
 };
 
@@ -244,7 +297,7 @@ class Simulation {
         std::array<double,22> e{};
         const bool changement=moteur.lire(e);
         for(double v:e)verifier(std::isfinite(v)&&std::abs(v)<1e9,"État du salon invalide");
-        retardSalon=std::clamp(int(e[21]),0,24);
+        retardSalon=std::clamp(int(e[21]),-24,24);  // négatif : en avance sur l'horloge commune
         if(!changement)return false;
         salon.ouvert=e[0];salon.hote=e[1];salon.connecte=e[2];salon.confirmation=e[3];salon.pret=e[4];
         salon.depart=e[5];salon.course=e[6];salon.synchronise=e[7];salon.rtt=int(e[8]);salon.reconnexion=int(e[9]);
@@ -287,12 +340,15 @@ class Simulation {
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
         course.position=int(t[3]);course.fini=bool(t[4]);pasEffectues=uint64_t(t[5]);
+        if(!course.temps)attenteDepart=double(pasEffectues)/120.;
         feuxAllumes=int(t[6]);chronoParti=bool(t[7]);ventX=t[12];ventZ=t[15];pluiePiste=t[47];
         for (int i=0;i<corps;i++) {
             const double *u=t+debut+i*taille;
             Pilote& p=course.pilotes[i];Telemetrie& e=etats[i];
             p.s=u[0];p.vitesse=u[1];p.volant=u[2];p.regime=u[3];p.braquage=u[4];
-            p.rapport=int(u[5]);p.coupure=std::max(0.,u[6]);p.tour=int(u[7]);
+            // À l'arrivée la simulation s'arrête : la main reprend le volant.
+            suivreBoite(p,int(u[5]),tourner);if(course.fini)p.passage=1;
+            p.coupure=std::max(0.,u[6]);p.tour=int(u[7]);
             p.arrive=bool(u[8]);p.vertical=u[9];
             e.vitesse=p.vitesse;e.regime=p.regime;e.rapport=p.rapport;
             p.feuStop=(int(masque)&(1<<i))!=0;
@@ -331,6 +387,9 @@ public:
     int feuxAllumes=-1;
     uint32_t graine=42;
     uint64_t pasEffectues=0;
+    // Le chrono attend le feu vert. La pluie, le vent et la faune, non : ces
+    // secondes s'ajoutent au temps de course pour dater l'image.
+    double attenteDepart=0;
     int trianglesSol=0,corps=0;
     std::string version;
     VoieStands voie;
@@ -466,11 +525,14 @@ public:
         return active.piste;
     }
     const Circuit& pisteRoute()const{return active.piste;}
+    double origineRoute()const{return active.origine;}
     const Monde& mondeRoute()const{
         if(!active.monde)throw std::logic_error("Aucune route active");
         return *active.monde;
     }
-    void pas(Course& c,const std::array<Commandes,4>& controles,int nombre,bool automatique=false){
+    // automatique : 1 confie les voitures des joueurs à l'ordinateur, 2 ajoute
+    // qu'aucune n'arrête la course (démonstration de l'accueil).
+    void pas(Course& c,const std::array<Commandes,4>& controles,int nombre,int automatique=0){
         if(c.fini||!nombre)return;
         if(!piste||(!surRoute()&&c.participants!=corps))throw std::logic_error("Aucune séance p65 active");
         if(nombre<0||!(pluie>=0&&pluie<=1)||niveau<0||niveau>2)

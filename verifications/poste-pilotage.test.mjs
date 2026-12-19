@@ -222,6 +222,43 @@ test('les deux poignets restent emboîtés dans les manchettes au braquage et au
   for (const g of H.liste.filter(g => /^(?:main|bras|avant-bras)-/.test(g.nom))) assert.equal(g.visible, false);
 });
 
+test('le passage de rapport se joue avec la phase nulle du jeu et rejoint le même point à tout braquage', () => {
+  const H = P.creer({}), I = [1,0,0, 0,1,0, 0,0,1], ev = { p: [0,0,0] };
+  const piece = B.poste.gants.creer().find(p => p.poignet && p.groupe === 'main-d');
+  const main = H.groupes.get('main-d'), gauche = H.groupes.get('main-g');
+  const position = (g, q) => g.place.map((p, k) => p + q.reduce((s, v, i) => s + (v - g.pivot[i]) * g.m[3 * i + k], 0));
+  const proche = (a, b, e) => Math.hypot(...a.map((v, k) => v - b[k])) < e;
+  // jeu.js fournit toujours passageVisuel, à null hors geste interrompu : la phase de la simulation doit alors jouer.
+  P.poser(H, I, ev, [], { volant: 0, passage: 1, passageVisuel: null }, 'pluie');
+  const repos = position(main, piece.poignet), reposGauche = [...gauche.place];
+  assert.ok(proche(repos, [.1690, .4644, .1361], 1e-3), 'poignet droit au repos : ' + repos);
+  P.poser(H, I, ev, [], { volant: 0, passage: .5, passageVisuel: null }, 'pluie');
+  const creux = position(main, piece.poignet);
+  assert.ok(proche(creux, [.1340, .3394, .1911], 1e-3), 'la main droite descend vers le levier : ' + creux);
+  assert.deepEqual([...gauche.place], reposGauche, 'la main gauche reste sur la jante');
+  // Au creux du geste, la main est au même point de la caisse quelle que soit la position du volant.
+  for (const volant of [-1, -.5, .5, 1]) {
+    P.poser(H, I, ev, [], { volant, passage: .5, passageVisuel: null }, 'pluie');
+    assert.ok(proche(position(main, piece.poignet), creux, 1e-9), 'volant ' + volant);
+  }
+  // En chemin, la main passe devant le boudin : elle s'écarte du plan de la jante vers le pilote.
+  const centre = [.308, .513, 0], axe = [-.9605, .2783, 0], vers = q => q.reduce((s, v, k) => s + (v - centre[k]) * axe[k], 0);
+  P.poser(H, I, ev, [], { volant: -.6, passage: .2, passageVisuel: null }, 'pluie');
+  const enRoute = position(main, piece.poignet);
+  P.poser(H, I, ev, [], { volant: -.6, passage: 1 }, 'pluie');
+  assert.ok(vers(enRoute) > vers(position(main, piece.poignet)) + .02, 'recul vers le pilote pendant le trajet');
+  // Un nombre dans passageVisuel remplace la phase de la simulation (émote interrompue par un passage).
+  P.poser(H, I, ev, [], { volant: 0, passage: .5, passageVisuel: 1 }, 'pluie');
+  assert.ok(proche(position(main, piece.poignet), repos, 1e-9));
+  // Départ et fin du geste : retour exact sur la jante, y compris en butée.
+  for (const passage of [0, 1]) for (const volant of [-1, 0, 1]) {
+    P.poser(H, I, ev, [], { volant, passage: 1 }, 'pluie');
+    const attendu = position(main, piece.poignet);
+    P.poser(H, I, ev, [], { volant, passage, passageVisuel: null }, 'pluie');
+    assert.ok(proche(position(main, piece.poignet), attendu, 1e-12), 'volant ' + volant + ', passage ' + passage);
+  }
+});
+
 test('les deux calottes de chaque coude se recouvrent même en flexion', () => {
   // Les deux repères rigides partagent le centre du coude à toutes les poses.
   // Vérifier aussi la matière autour du centre, sur les triangles du jeu.

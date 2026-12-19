@@ -126,6 +126,32 @@ static void ordreAutomatique(){
     assert(a.cible==60);
 }
 
+// Les cas chiffrés, écran par écran, sont dans windows/tests/cadencement.cpp.
+static void regulariteEnLigne(){
+    using bitume::pasCommuns;
+    // Rien avant le départ commun, puis les pas de l'écran, recalés un à un.
+    assert(pasCommuns(2,0,false)==0&&pasCommuns(2,2,false)==2);
+    assert(pasCommuns(2,1,true)==2&&pasCommuns(2,3,true)==2);
+    assert(pasCommuns(2,4,true)==3&&pasCommuns(2,0,true)==1&&pasCommuns(1,0,true)==1);
+    assert(pasCommuns(2,24,true)==24);
+    // En avance : l'image attend, à 120 Hz comme à 60, sans jamais reculer.
+    assert(pasCommuns(1,-1,true)==0&&pasCommuns(2,-1,true)==1&&pasCommuns(0,-3,true)==0);
+    assert(pasCommuns(1,-18,true)==0&&pasCommuns(1,-5,false)==0);
+    // Deux pas par image à 60 Hz, un seul à 120 Hz ; l'horloge commune avance
+    // ou retarde d'un millième, puis recule de 30 ms en pleine course.
+    for(int ecran:{1,2})for(double derive:{1.001,.999}){
+        long faits=0,irreguliers=0,attentes=0;
+        for(int i=0;i<10800;++i){
+            const double commune=ecran*derive*i-30.4-(i>5400?3.6:0);
+            const int dus=std::clamp(int(std::floor(commune)-double(faits)),faits?-24:0,24),n=pasCommuns(ecran,dus,faits>0);
+            irreguliers+=faits>0&&n!=ecran;attentes+=faits>0&&!n;faits+=n;
+            assert(n>=0&&(faits==0||std::abs(i>5400&&i<5408?0:commune-double(faits))<3));
+        }
+        assert(irreguliers<ecran*11+8);
+        if(derive<1&&ecran==1)assert(attentes>8);
+    }
+}
+
 int main(){
     for(int hz:{30,60,120}){
         const double debut=10., pas=1./hz;
@@ -135,6 +161,7 @@ int main(){
         assert(bitume::echeanceFile(debut,debut-pas,hz)==debut);
         assert(bitume::echeanceFile(debut,0,hz)==debut);
     }
+    regulariteEnLigne();
     bilanPresentation();
     absencesPresentation();
     ciblesPresentation();

@@ -362,21 +362,24 @@
     pivot[0] = pivot[1] = pivot[2] = place[0] = place[1] = place[2] = 0; g.visible = true;
     if (nom === 'volant' || nom.startsWith('main-')) {
       const x = Math.max(-1, Math.min(1, etat.volant || 0));
+      // Passage de rapport : la main droite quitte la jante vers le levier, sous le cadre, puis revient.
+      // jeu.js fournit passageVisuel = null hors geste interrompu : seul un nombre remplace passage.
+      const t = Number.isFinite(etat.passageVisuel) ? etat.passageVisuel : etat.passage;
+      const f = nom === 'main-d' && Number.isFinite(t) && t > 0 && t < 1 ? lisse((t - .08) / .26) * (1 - lisse((t - .66) / .28)) : 0;
       // Les mains tiennent la jante : elles tournent avec elle, d'un bloc, jusqu'en butée (David, 14/12/2026). Les bras suivent.
-      const prise = PRISES.get(nom), tour = -x * VOLANT.course, glisse = tour;
+      // Pendant le passage, la rotation de la main droite se résorbe : elle rejoint le même point de la caisse à tout braquage.
+      const prise = PRISES.get(nom), tour = -x * VOLANT.course, glisse = tour * (1 - f);
       autour(g.m, VOLANT.axe, glisse);
       for (let k = 0; k < 3; k++) { pivot[k] = VOLANT.centre[k]; place[k] = VOLANT.centre[k]; }
-      if (prise) {
-        const a = prise[0] - pivot[0], b = prise[1] - pivot[1], c = prise[2] - pivot[2], m = g.m;
-        for (let k = 0; k < 3; k++) { place[k] += m[k] * a + m[3 + k] * b + m[6 + k] * c; pivot[k] = prise[k]; }
+      if (prise || f) {
+        // Décalage exprimé dans le repère de la main, avant la rotation : vu de la jante, le trajet est le même à tout braquage.
+        // Le terme le long de l'axe fait passer la main devant le boudin, du côté du pilote (même formule que Piste.metal).
+        const q = prise || pivot, e = .18 * f * (1 - f) / Math.hypot(...VOLANT.axe);
+        const a = q[0] - pivot[0] - .035 * f + VOLANT.axe[0] * e, b = q[1] - pivot[1] - .125 * f + VOLANT.axe[1] * e, c = q[2] - pivot[2] + .055 * f + VOLANT.axe[2] * e, m = g.m;
+        for (let k = 0; k < 3; k++) place[k] += m[k] * a + m[3 + k] * b + m[6 + k] * c;
+        if (prise) for (let k = 0; k < 3; k++) pivot[k] = prise[k];
       }
       if (nom !== 'volant' && ev.pilote && ev.pilote.dehors) g.visible = false;
-      // Passage de rapport : la main droite quitte la jante vers le levier, sous le cadre, puis revient.
-      const t = etat.passageVisuel !== undefined ? etat.passageVisuel : etat.passage;
-      if (nom === 'main-d' && Number.isFinite(t) && t > 0 && t < 1) {
-        const f = lisse((t - .08) / .26) * (1 - lisse((t - .66) / .28));
-        place[0] -= .035 * f; place[1] -= .125 * f; place[2] += .055 * f;
-      }
     } else if (nom.startsWith('bras-') || nom.startsWith('avant-bras-')) {
       poserBras(g, groupes);
     } else if (nom.startsWith('roue-')) {

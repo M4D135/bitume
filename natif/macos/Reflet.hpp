@@ -1,4 +1,5 @@
 #pragma once
+#include "Etalement.hpp"
 // Coordonnées de la passe principale, avant la symétrie du point de vue.
 // Le reflet n’est échantillonné que sur la chaussée et les sols humides.
 namespace bitume {
@@ -60,10 +61,8 @@ struct LimiteReflet {
                 if(pic>=1.f)return 0;
             }
         }
-        // filmEau déplace la lecture verticale de 1,35 × 0,5 ×
-        // (0,011 + 0,010 + 0,013) au plus. Ajouter quatre lignes
-        // pour le filtrage bilinéaire, le MSAA et les arrondis.
-        return NSUInteger(std::max(0.f,(.5f*(1.f-pic)-.024f)*hauteur-4.f));
+        const float horizon=v.haut.w*(std::abs(v.droit.y)/v.droit.w-v.axe.y)/std::max(.2f,v.haut.y);
+        return NSUInteger(std::max(0.f,.5f*(1.f-pic)*hauteur-margeReflet(pic,horizon,hauteur,v.temps.y)));
     }
 };
 }

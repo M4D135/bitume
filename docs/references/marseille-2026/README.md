@@ -47,7 +47,7 @@ L’horizon déjà présent dans le fichier source est également conservé : 10
 
 `hauteur` et `base` du bâti sont les attributs relatifs `render_height` et `render_min_height` d’OpenMapTiles. Ils ne représentent pas le niveau absolu du pied du bâtiment. Les 4 194 empreintes sans indicateur `connue` gardent leurs valeurs de fournisseur ; le paquet ne les transforme pas en mesures. Les cinq objets `contour` sont également conservés comme tels.
 
-Le complément **`src/core-heights.js` n’est pas inclus**. C’est pourquoi les 4 122 hauteurs renseignées mentionnées dans la notice [WORLD.md](sources/emprise-WORLD.md), après enrichissement IGN d’EMPRISE, ne sont pas le compte du cœur brut ici archivé. Les cellules de toute la ville et les générateurs de côte, de relief synthétique ou de bâtiments ne sont pas copiés.
+Le complément **`src/core-heights.js` n’est pas inclus** dans ce cœur (ses hauteurs sont archivées à part depuis le 18 décembre 2026, voir « Tour du Vieux-Port » plus bas). C’est pourquoi les 4 122 hauteurs renseignées mentionnées dans la notice [WORLD.md](sources/emprise-WORLD.md), après enrichissement IGN d’EMPRISE, ne sont pas le compte du cœur brut ici archivé. Les cellules de toute la ville et les générateurs de côte, de relief synthétique ou de bâtiments ne sont pas copiés.
 
 Les voies du fichier source excluent les tunnels et souterrains. Un `pont=false` ou une couche zéro ne suffit pas à établir une connexion sûre entre deux chaussées. Les deux espaces de type quai, l’espace de type pont et les huit jetées sont indexés séparément, avec altitude et raccords inconnus. Largeurs utiles, profils longitudinaux/transversaux, dévers, tabliers, escaliers et continuité roulable restent à mesurer ou à sourcer.
 
@@ -181,6 +181,43 @@ comme des silhouettes pâles. La mer du moteur FERRO reflète le bas du ciel et 
 quelle que soit la teinte des sommets : la teinte turquoise des anses n’y changeait rien et n’a pas été retenue.
 
 **Relief et bâti du Frioul :** © IGN, RGE ALTI® et BD TOPO®, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+
+## Tour du Vieux-Port (lot natif, 18 décembre 2026)
+
+Le bâti BD TOPO archivé s’arrête à 260 m de l’axe joué : la rive nord du port, en face de la grille, n’y est pas. Les
+versions macOS et Windows la relèvent dans des données déjà présentes dans le dépôt, sans téléchargement :
+
+- `coeur.json` : emprises **OpenStreetMap** du cœur et des monuments de l’horizon d’EMPRISE ;
+- `sources/emprise-hauteurs-ign.json` : 3 042 hauteurs **BD TOPO®** appariées à ces emprises par EMPRISE
+  (`src/core-heights.js`, commit `cc004826a506e6979eaaec217748fe85d5cd6ac5`, empreinte dans le fichier) ;
+- `sources/bdtopo-bati-couloir-20261212.json` : palais du Pharo, forts Ganteaume et d’Entrecasteaux, que le bâti du
+  couloir contournait. Il gardait la porte et la caserne du fort Ganteaume comme bâtiments ordinaires : l’ouvrage relevé
+  les remplace à l’image (`remplace`), leurs collisions restent celles du Web ;
+- relief RGE ALTI® joué : pied des murs et escarpes du fort Saint-Nicolas.
+
+`tools/preparer-marseille-rive-nord.mjs` en tire `natif/macos/rive-nord-data.json` (137 ko, trois à cinq minutes,
+déterministe ; `--check` compare à l’octet) : 629 emprises sur 3 363, celles dont un œil posé sur la piste entre la
+grille et s = 1 400 m voit un pixel au moins par-dessus les autres. Ce sont 580 immeubles, 48 ouvrages de pierre et le
+palais du Pharo.
+
+Une hauteur inconnue prend la médiane de ses voisines relevées à moins de 45 m, moins 8 %, ou moins 40 % sous 60 m²
+d’emprise. Sans voisine relevée, la base est de 13 m. Elle ne dépasse jamais 24 m, le maximum de neuf immeubles relevés
+sur dix, ni 12 m pour une bande de moins de 5 m de large. Une tour voisine n’en crée donc pas une autre.
+
+- **Relevé** : l’emprise de 562 immeubles, la hauteur de 502, le plan de 42 ouvrages et le palais du Pharo.
+- **Simplifié ou estimé** : 18 immeubles de La Tourette sont des rectangles d’EMPRISE, orientés et à leurs dimensions : un îlot
+  à cour y devient un bloc plein. Des 78 hauteurs sans relevé, 55 suivent la règle ci-dessus et 23 sont fixées dans le code.
+- **Interprété**, faute de donnée : altitudes de crête des forts, forme des coupoles et des flèches, ordonnance des
+  façades, couleurs, clocher des Accoules, échauguettes et escarpes du fort Saint-Nicolas. Le mur qui longe le boulevard
+  Charles-Livon est posé au pied du saut de relief du jeu.
+
+Aucune photo de Marseille n’existe dans le dépôt ni dans ce dossier : la ressemblance a été jugée sur la géographie,
+pas sur image.
+
+**Emprises :** © les contributeurs d’OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Le fichier dérivé
+et l’archive `marseille.bati` des versions natives restent sous cette licence. **Hauteurs :** OpenStreetMap
+pour 222 immeubles, sinon BD TOPO®. **Relief :** RGE ALTI®. BD TOPO® et RGE ALTI® : © IGN,
+[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 
 ## Attributions et suite
 

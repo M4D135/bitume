@@ -22,6 +22,16 @@ xcrun clang++ "${flags[@]}" natif/macos/tests/cadence.cpp -o "$BUILD/cadence"
 "$BUILD/cadence"
 xcrun clang++ "${flags[@]}" natif/macos/tests/essence.cpp -o "$BUILD/essence"
 "$BUILD/essence"
+xcrun clang++ "${flags[@]}" natif/macos/tests/passage.cpp -o "$BUILD/passage"
+"$BUILD/passage"
+# Son : mélange, radio, timbre du moteur et de la pluie. Aucune sortie ouverte.
+for essai in son radio timbre; do
+    xcrun clang++ "${flags[@]}" natif/macos/tests/$essai.cpp -framework AudioToolbox -o "$BUILD/essai-$essai"
+    "$BUILD/essai-$essai"
+done
 node natif/macos/tests/prise.cjs
 node natif/macos/tests/matieres.cjs
+node natif/macos/tests/abri.cjs "$ressources"
 node natif/macos/tests/allees.cjs "$ressources"
+# Archive du bâti de Marseille : emprises, normales, façades, faces coplanaires.
+node natif/macos/tests/bati.cjs "$ressources"

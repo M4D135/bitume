@@ -46,13 +46,27 @@ const code=`#pragma once
 #include "Pilotage.hpp"
 #include "Definition.hpp"
 #include "Canopee.hpp"
+#include "Inflate.hpp"
+#include "Bati.hpp"
 #include <cstring>
 namespace bitume {
+// Tables du décor, de la faune et des saisons : mêmes octets compressés
+// que dans l'application macOS, décompressés à la lecture.
 struct Archive {
     std::vector<uint8_t> contenu;
     const uint8_t* bytes;
     size_t length;
-    explicit Archive(const fs::path& nom):contenu(flux<uint8_t>(nom)),bytes(contenu.data()),length(contenu.size()){}
+    explicit Archive(const fs::path& nom):contenu(ouvrir(nom)),bytes(contenu.data()),length(contenu.size()){}
+    // Nommer le fichier : un exécutable récent sur des ressources anciennes
+    // échoue ici, et « table invalide » seul n'aiderait personne.
+    static std::vector<uint8_t> ouvrir(const fs::path& nom){
+        const auto brut=flux<uint8_t>(nom);
+        try{return Inflate::decompresser(brut);}
+        catch(const std::exception& e){
+            throw std::runtime_error(nom.filename().string()+" : "+e.what()+
+                ". Ressources d’un paquet antérieur ? Les refaire avec ressources.cjs.");
+        }
+    }
 };
 ${faune}
 };
@@ -67,6 +81,8 @@ ${entre(r,'inline Cadre orientation', 'inline std::string erreur(')}
 struct Projection {
     int largeur=0,hauteur=0,saison=2,moment=1,vent=0,anisotropie=4,gouttes=100,materiaux=2;
     float fov=58,secousses=1,orbite=0;
+    PosteCamera poste;
+    int sujet=-1;
     bool partageOmbre=false;
     V soleil{},matin{};
     V4 teinteSol{},teinteArbre{};

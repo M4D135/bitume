@@ -7,8 +7,12 @@ Construit BITUME x64 avec Direct3D 11 sur Windows 10 ou 11.
 .EXAMPLE
 .\natif\windows\compiler.ps1 -Dossier 'D:\Bitume build' -HorsLigne -Export 'D:\Export Metal'
 .DESCRIPTION
-Le premier lancement place LLVM-MinGW, Node et sa licence dans le cache
-outils du dossier de compilation. -HorsLigne exige un cache deja rempli.
+Le premier lancement place LLVM-MinGW, Node, sa licence et le SDK WebView2
+dans le cache outils du dossier de compilation. -HorsLigne exige un cache
+deja rempli.
+Node sert a la compilation. Le jeu, lui, fait tourner sa simulation dans le
+composant WebView2 de Windows : node.exe n'entre dans le paquet qu'avec
+-AvecNode, et le jeu l'emploie alors a la place de WebView2.
 -Export accepte les ressources compressees des exporteurs du Mac. Sans
 ce parametre, les memes scripts sont lances depuis les sources du jeu.
 Pour reproduire la revision de jeu en ligne, conserver les fins de ligne LF
@@ -19,12 +23,15 @@ param(
     [string] $Dossier = (Join-Path $env:LOCALAPPDATA 'BITUME\build'),
     [string] $Export,
     [switch] $HorsLigne,
+    [switch] $AvecNode,
     [switch] $Tests
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Dossier = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dossier)
+# Windows PowerShell 5.1 ne double pas une barre finale devant le guillemet.
+if ($Dossier.Length -gt 3) { $Dossier = $Dossier.TrimEnd('\', '/') }
 if ($Export) { $Export = (Resolve-Path -LiteralPath $Export).ProviderPath }
 $Outils = Join-Path $Dossier 'outils'
 $Jeu = Join-Path $Dossier 'jeu'
@@ -75,6 +82,24 @@ if (-not (Test-Path -LiteralPath $Compilateur -PathType Leaf)) {
     [IO.Compression.ZipFile]::ExtractToDirectory($Archive, $Outils)
 }
 if (-not (Test-Path -LiteralPath $Compilateur -PathType Leaf)) { throw "Compilateur absent : $Compilateur" }
+$SDK = Join-Path $Outils 'webview2-1.0.4402.50'
+if (-not (Test-Path -LiteralPath (Join-Path $SDK 'build/native/include/WebView2.h') -PathType Leaf)) {
+    $Paquet = Get-OutilBitume 'microsoft.web.webview2.1.0.4402.50.nupkg' `
+        'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg' `
+        'ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $Contenu = [IO.Compression.ZipFile]::OpenRead($Paquet)
+    try {
+        # L'en-tete en dernier : sa presence dit que les trois sont extraits.
+        foreach ($Nom in @('LICENSE.txt', 'build/native/x64/WebView2Loader.dll', 'build/native/include/WebView2.h')) {
+            $Cible = Join-Path $SDK $Nom
+            [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $Cible))
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($Contenu.GetEntry($Nom), $Cible, $true)
+        }
+    } finally {
+        $Contenu.Dispose()
+    }
+}
 $Node = Get-OutilBitume 'node-v24.18.0-x64.exe' `
     'https://nodejs.org/dist/v24.18.0/win-x64/node.exe' `
     '9a4eb5f1c29c6a2e93852ead46b999e284a6a5ca8bab4d4e241d587d025a52de'
@@ -84,6 +109,7 @@ $Licence = Get-OutilBitume 'LICENSE-Node.txt' `
 
 $Options = @('-std=c++20', '-DWIN32_LEAN_AND_MEAN', '-D_WIN32_WINNT=0x0A00',
     '-DUNICODE', '-D_UNICODE', '-DNOMINMAX', '-I.', '-I../macos', "-I$Dossier",
+    "-I$(Join-Path $SDK 'build/native/include')",
     '-O2', '-municode', '-static')
 $HLSL = Join-Path $Dossier 'Piste.hlsl'
 $FXC = Join-Path $Dossier 'shaders.exe'
@@ -95,17 +121,34 @@ try {
     Invoke-ProgrammeBitume $Node @('shaders/generer.cjs', $HLSL)
     Invoke-ProgrammeBitume $Node @('tests/shaders.cjs')
     Invoke-ProgrammeBitume $Compilateur ($Options + @('tests/shaders.cpp', '-o', $FXC, '-ld3dcompiler'))
-    $Rapport = Invoke-ProgrammeBitume $FXC @($HLSL, $CSO)
+    # Garder les messages de FXC meme quand il refuse un shader.
+    $Rapport = @(& $FXC $HLSL $CSO)
+    $Code = $LASTEXITCODE
     $Rapport
     $Journal = Join-Path $Dossier 'fxc.log'
     [IO.File]::WriteAllLines($Journal, [string[]] $Rapport)
+    if ($Code -ne 0) { throw "FXC refuse un shader (code $Code). Detail dans $Journal" }
     Invoke-ProgrammeBitume $Node @('tests/shaders.cjs', $Journal)
 
     $Preparation = @('ressources.cjs', $Ressources)
     if ($Export) { $Preparation += $Export }
     Invoke-ProgrammeBitume $Node $Preparation
-    Copy-Item -LiteralPath $Node -Destination (Join-Path $Ressources 'node.exe')
-    Copy-Item -LiteralPath $Licence -Destination $Ressources
+    Copy-Item -LiteralPath 'COMMANDES.md' -Destination $Jeu
+    Copy-Item -LiteralPath (Join-Path $SDK 'build/native/x64/WebView2Loader.dll') -Destination $Ressources
+    Copy-Item -LiteralPath (Join-Path $SDK 'LICENSE.txt') -Destination (Join-Path $Ressources 'LICENSE-WebView2.txt')
+    # BITUME.exe contient le runtime MinGW-w64, lie en statique.
+    Copy-Item -LiteralPath (Join-Path $Outils "$LLVM\x86_64-w64-mingw32\share\mingw32\COPYING.MinGW-w64-runtime.txt") `
+        -Destination (Join-Path $Ressources 'LICENSE-MinGW-w64.txt')
+    if ($AvecNode) {
+        Copy-Item -LiteralPath $Node -Destination (Join-Path $Ressources 'node.exe')
+        Copy-Item -LiteralPath $Licence -Destination $Ressources
+    } else {
+        # Un node.exe laisse par une compilation precedente serait employe.
+        foreach ($Nom in @('node.exe', 'LICENSE-Node.txt')) {
+            $Cible = Join-Path $Ressources $Nom
+            if (Test-Path -LiteralPath $Cible) { Remove-Item -LiteralPath $Cible }
+        }
+    }
 
     Invoke-ProgrammeBitume $Compilateur ($Options + @('-mwindows', 'BITUME.cpp', '-o', $Binaire,
         '-ld3d11', '-ldxgi', '-ld2d1', '-ldwrite', '-lwindowscodecs', '-lole32',
@@ -113,21 +156,35 @@ try {
     if ($Tests) {
         Invoke-ProgrammeBitume $Node @('tests/physique.cjs', $Ressources)
         Invoke-ProgrammeBitume $Node @('tests/physique-salon.cjs', $Ressources)
+        Invoke-ProgrammeBitume $Node @('tests/physique-relais.cjs', $Ressources)
         $Essai = Join-Path $Dossier 'test-physique.exe'
-        Invoke-ProgrammeBitume $Compilateur ($Options + @('tests/physique.cpp', '-o', $Essai))
+        Invoke-ProgrammeBitume $Compilateur ($Options + @('tests/physique.cpp', '-o', $Essai,
+            '-lole32', '-lshell32', '-luuid'))
         Invoke-ProgrammeBitume $Essai @($Ressources)
-        # Ces quatre tests exposent main et se passent de fenetre et de sortie sonore.
+        # Ces tests exposent main et se passent de fenetre et de sortie sonore.
         $Console = @($Options | Where-Object { $_ -ne '-municode' -and $_ -ne '-O2' }) + @('-O3')
-        foreach ($Nom in @('interface', 'physique-chrono', 'son', 'radio')) {
+        $Systeme = @('-ld2d1', '-ldwrite', '-lwinmm', '-lole32', '-luuid')
+        foreach ($Nom in @('interface', 'physique-chrono', 'typographie', 'cadencement', 'hauteur',
+                           'maillage', 'son', 'radio', 'timbre')) {
             $Essai = Join-Path $Dossier "test-$Nom.exe"
-            if ($Nom -in @('son', 'radio')) {
-                $Cas = @('-include', 'SonWin.hpp', "../macos/tests/$Nom.cpp", '-lwinmm')
+            if ($Nom -in @('son', 'radio', 'timbre')) {
+                $Cas = @('-include', 'SonWin.hpp', "../macos/tests/$Nom.cpp")
             } else {
                 $Cas = @("tests/$Nom.cpp")
             }
-            Invoke-ProgrammeBitume $Compilateur ($Console + $Cas + @('-o', $Essai))
-            Invoke-ProgrammeBitume $Essai @()
+            $Entrees = @()
+            if ($Nom -eq 'maillage') {
+                $Entrees = @('voiture.modele', 'compacte.modele', 'break.modele' | ForEach-Object { Join-Path $Ressources $_ })
+            }
+            Invoke-ProgrammeBitume $Compilateur ($Console + $Cas + @('-o', $Essai) + $Systeme)
+            Invoke-ProgrammeBitume $Essai $Entrees
         }
+        # A lancer a la main : test-boucle.exe ecoute la sortie sonore du PC,
+        # test-moteur.exe compare les deux hotes de la simulation.
+        Invoke-ProgrammeBitume $Compilateur ($Options + @('tests/boucle.cpp', '-o',
+            (Join-Path $Dossier 'test-boucle.exe')) + $Systeme)
+        Invoke-ProgrammeBitume $Compilateur ($Console + @('tests/moteur.cpp', '-o',
+            (Join-Path $Dossier 'test-moteur.exe'), '-lshell32') + $Systeme)
     }
     Get-FileHash -LiteralPath $Binaire -Algorithm SHA256
     Write-Host "Dossier du jeu : $Jeu"

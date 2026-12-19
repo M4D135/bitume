@@ -11,6 +11,7 @@ struct Mesures {
     struct Serie {
         ComPtr<ID3D11Query> plage;
         std::array<ComPtr<ID3D11Query>,Fin+1> heures;
+        unsigned echantillon=0;
         bool attente=false;
     };
     std::array<Serie,10> file;
@@ -18,7 +19,15 @@ struct Mesures {
     unsigned numero=0;
     Serie* active=nullptr;
     std::array<std::vector<double>,Fin+1> valeurs;
-    void preparer(Direct3D& r){
+    // En mode chronologie, numéroter les vues à la soumission. Les
+    // compteurs reviennent dix vues plus tard, parfois davantage.
+    std::vector<unsigned> echantillons;
+    bool chronologie=false;
+    void preparer(Direct3D& r, int secondes, bool detail){
+        chronologie=detail;
+        size_t capacite=size_t(secondes+4)*120;
+        for(auto& v:valeurs)v.reserve(capacite);
+        if(detail)echantillons.reserve(capacite);
         ctx=r.ctx.Get();
         for(auto& serie:file){
             D3D11_QUERY_DESC d{D3D11_QUERY_TIMESTAMP_DISJOINT,0};
@@ -37,17 +46,29 @@ struct Mesures {
             if(!d.Disjoint&&d.Frequency){
                 UINT64 t[Fin+1]{};
                 for(int i=0;i<=Fin;i++)if(ctx->GetData(serie.heures[i].Get(),t+i,sizeof(UINT64),option)!=S_OK)return;
+                if(chronologie)echantillons.push_back(serie.echantillon);
                 for(int i=0;i<Fin;i++)valeurs[i].push_back((t[i+1]-t[i])*1000./d.Frequency);
                 valeurs[Fin].push_back((t[Fin]-t[0])*1000./d.Frequency);
             }
             serie.attente=false;
         }
+        serie.echantillon=numero;
         active=&serie;ctx->Begin(serie.plage.Get());
     }
     void marquer(Etape e){
         if(!active)return;
         ctx->End(active->heures[e].Get());
         if(e==Fin){ctx->End(active->plage.Get());active->attente=true;active=nullptr;}
+    }
+    void chronologieGPU(std::ostream& f)const{
+        f<<"vue";
+        for(auto nom:noms)f<<","<<nom;
+        f<<",total_ms\n";
+        for(size_t j=0;j<echantillons.size();++j){
+            f<<echantillons[j];
+            for(const auto& v:valeurs)f<<","<<v[j];
+            f<<"\n";
+        }
     }
     void rapport(std::ostream& log){
         if(valeurs.back().empty())return;

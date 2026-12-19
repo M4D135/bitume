@@ -20,12 +20,13 @@ constexpr Entree entrees[]={
     {"fond","vs_5_0"},{"ciel","ps_5_0"},{"piste","vs_5_0"},{"sol","ps_5_0"},
     {"arbre","vs_5_0"},{"masque","ps_5_0"},{"feuilles","ps_5_0"},
     {"herbe","vs_5_0"},{"brin","ps_5_0"},
-    {"silhouette","vs_5_0"},{"voiture","vs_5_0"},{"matiere","ps_5_0"},
+    {"masqueReflet","vs_5_0"},{"silhouette","vs_5_0"},{"voiture","vs_5_0"},{"matiere","ps_5_0"},
     {"contact","vs_5_0"},{"tache","ps_5_0"},
     {"echappement","vs_5_0"},{"combustion","ps_5_0"},{"gerbe","vs_5_0"},{"embruns","ps_5_0"},
     {"averse","vs_5_0"},{"goutte","ps_5_0"},{"visiere","vs_5_0"},{"menisque","ps_5_0"},
     {"tableau","vs_5_0"},{"pixel","ps_5_0"},
     {"environnement","vs_5_0"},{"animal","ps_5_0"},{"paysage","ps_5_0"},
+    {"batiment","vs_5_0"},{"facade","ps_5_0"},
     {"empreinte","vs_5_0"},{"caoutchouc","ps_5_0"},
     {"ecranMetal","vs_5_0"},{"compositionMetal","ps_5_0"},{"vitrineMetal","ps_5_0"},
     {"profondeurMS","ps_5_0"},
@@ -72,7 +73,9 @@ int wmain(int argc,wchar_t**argv){
             ComPtr<ID3DBlob> code,messages;
             auto hr=D3DCompileFromFile(argv[1],marque,nullptr,e.nom,e.profil,
                 D3DCOMPILE_ENABLE_STRICTNESS|D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&code,&messages);
-            if(messages)std::fprintf(stderr,"%s : %s\n",e.nom,(const char*)messages->GetBufferPointer());
+            // Sur la sortie standard : compiler.ps1 la relit et refuse tout
+            // avertissement du compilateur.
+            if(messages)std::printf("%s : %s\n",e.nom,(const char*)messages->GetBufferPointer());
             if(FAILED(hr)){
                 std::fprintf(stderr,"%s : FXC 0x%08lx\n",e.nom,static_cast<unsigned long>(hr));
                 continue;

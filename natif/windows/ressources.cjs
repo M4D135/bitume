@@ -1,6 +1,9 @@
 'use strict';
-// Export natif unique. Les tables du décor sont décompressées au paquetage.
-// Le chargeur Direct3D lit directement les mêmes octets que le chargeur Metal.
+// Export natif unique. Le paquet Windows reçoit les mêmes données que l'application
+// macOS : les tables du décor restent compressées (deflate brut) et le chargeur
+// Direct3D les décompresse à la lecture (Inflate.hpp), comme le chargeur Metal.
+// Les quatre modèles de voiture sont rangés sans perte par modeles.cjs.
+const {ranger}=require('./modeles.cjs');
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const mac=path.resolve(__dirname,'../macos'),root=path.resolve(mac,'../..');
 const out=path.resolve(process.argv[2]),src=path.resolve(process.argv[3]||path.resolve(out,'../../export'));
@@ -21,18 +24,43 @@ fs.mkdirSync(out,{recursive:true});
 const index=fs.readFileSync(path.join(src,'index.txt'),'utf8').trim().split(/\r?\n/).map(x=>x.split('\t')[0]);
 if(index.length!==9||index.some(n=>!/^[a-z0-9-]+$/.test(n)))throw Error('Catalogue natif invalide');
 const noms=['index.txt','LICENCES-PhysX.txt','physique-p65.js','cockpit.bin','voiture.bin','compacte.bin','break.bin','echappements.bin','formes.btd'];
-for(const f of index)for(const e of ['bin','ia','btd','faune','saisons']){
+// « bati » : immeubles de Marseille (natif/macos/bati.cjs), absent des autres circuits.
+for(const f of index)for(const e of ['bin','ia','rails','btd','faune','saisons','bati']){
  const nom=f+'.'+e;
- if(e!=='saisons'||fs.existsSync(path.join(src,nom)))noms.push(nom);
+ if((e!=='saisons'&&e!=='bati')||fs.existsSync(path.join(src,nom)))noms.push(nom);
 }
 for(const f of ['circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-fin-seance','pont'])noms.push('route/'+f+'.js');
+// Le geste de boîte du shader déplace le gant droit d'après son marquage. Un
+// export antérieur laisserait la main sur la jante et la manche partir seule.
+{
+ const c=fs.readFileSync(path.join(src,'cockpit.bin'));
+ let main=0,doigts=0;
+ for(let i=44;i+4<=c.length;i+=48){const g=c.readFloatLE(i);main+=g===5.5;doigts+=g===5.625;}
+ if(c.length%48||!main||!doigts)
+  throw Error('cockpit.bin sans gant droit marqué (5,5 et 5,625) : relancer natif/macos/export.cjs');
+}
+// Les voitures sont rangées sommets uniques et indices (modeles.cjs). Le reste
+// garde les octets de l'export.
+const modeles=['cockpit.bin','voiture.bin','compacte.bin','break.bin'];
 const empreintes={};
-for(const n of noms){
- const brut=fs.readFileSync(path.join(src,n)),data=/\.(btd|faune|saisons)$/.test(n)?zlib.inflateRawSync(brut,{maxOutputLength:200000000}):brut;
+for(const f of noms){
+ const brut=fs.readFileSync(path.join(src,f)),modele=modeles.includes(f);
+ const n=modele?f.replace(/bin$/,'modele'):f,data=modele?ranger(brut):brut;
+ // Refuser au paquetage une table que le jeu ne saurait pas relire.
+ if(/\.(btd|faune|saisons|bati)$/.test(n))zlib.inflateRawSync(data,{maxOutputLength:200000000});
  fs.mkdirSync(path.dirname(path.join(out,n)),{recursive:true});
  fs.writeFileSync(path.join(out,n),data);
  empreintes[n]=crypto.createHash('sha256').update(data).digest('hex');
 }
-fs.writeFileSync(path.join(out,'ressources.json'),JSON.stringify(empreintes,null,2)+'\n');
-copier(path.join(__dirname,'physique.cjs'),path.join(out,'physique.cjs'));
+// Dossier déjà rempli par un paquetage antérieur : retirer ce que sa liste
+// nommait et qui n'en fait plus partie. Rien d'autre n'est effacé.
+const liste=path.join(out,'ressources.json');
+if(fs.existsSync(liste))for(const n of Object.keys(JSON.parse(fs.readFileSync(liste,'utf8'))))
+ if(!(n in empreintes)&&/^(route\/)?[\w-]+(\.\w+)+$/.test(n))fs.rmSync(path.join(out,n),{force:true});
+fs.writeFileSync(liste,JSON.stringify(empreintes,null,2)+'\n');
+// Les deux hôtes de la simulation : processus Node (physique.cjs) et page du
+// WebView2 de Windows (physique.html), autour du même protocole.
+for(const f of ['physique.cjs','protocole.js','physique.html','physique-page.js'])
+ copier(path.join(__dirname,f),path.join(out,f));
+copier(path.join(__dirname,'../SOURCES.txt'),path.join(out,'SOURCES.txt'));
 console.log(noms.length,'ressources natives pour',index.length,'circuits');

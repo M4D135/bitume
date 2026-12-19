@@ -17,6 +17,7 @@ if [[ "${2:-}" != "--sans-export" ]]; then
   cp ../../src/{circuit,route-sans-fin,route-sans-fin-fenetre,route-sans-fin-seance}.js route/pont.js "$bundle/Resources/route/"
   node decor.cjs "$bundle/Resources"
 fi
+cp ../SOURCES.txt "$bundle/Resources/"   # données OpenStreetMap et IGN de Marseille
 cat Piste.metal Composition.metal > "$bundle/Resources/Piste.metal"
 cp Info.plist "$bundle/"
 xcrun --sdk macosx clang++ -arch arm64 -std=c++20 -mmacosx-version-min=15.0 \

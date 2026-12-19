@@ -99,7 +99,7 @@ struct Navigation {
     int gomme=-1,livree=0,realisme=1,aide=1,difficulte=1,mode=0,vent=0,station=0;
     bool pleinEcran=true,boiteAuto=true,instruments=true,afficherFps=false,vertical=false;
     bool vibrations=true,piloteAuto=false,multiActif=true,championnatActif=true,routeActive=true;
-    float volume=1,volumeMoteurs=1,volumeEffets=1,zoneMorte=.12f,intensitePluie=1;
+    float volume=.8f,volumeMoteurs=1,volumeEffets=1,zoneMorte=.12f,intensitePluie=1;
     std::array<int,4> plans{0,1,1,1},gommes{-1,-1,-1,-1};
     int pneusDemandes=-2,piloteStand=0,selectionStand=0,manche=0,coupe=0;
     bool attenteClassement=false;
@@ -109,9 +109,14 @@ struct Navigation {
     int coupeSauvee=0,mancheSauvee=0,toursSauves=3,toursCoupe=3;
     std::array<int,12> classementSauve{};
     bool carte=true,classement=true;
+    bool demo=true;           // l'accueil laissé seul lance la démonstration
+    bool demonstration=false; // en cours : la voiture 0 n'est pas au joueur
     Page page=Page::Accueil;
     int ligne=0,tab=0,selection=0,choixPneus=0,feux=-1,nombreCircuits=9;
     bool enPause=false;
+    // Horloge du voyant de passage : celle de la simulation, qui tourne aussi
+    // sous les feux de départ.
+    double horlogeTemoin=0;
     std::array<EtatPilote,12> infos{};
     float distanceRoute=0,prochain=0,restant=0,distanceBox=-1;
     int coteStation=0,checkpoints=0;
@@ -139,6 +144,7 @@ struct Navigation {
             checkpoints=sim.route.checkpoints;
         }
         feux=sim.feux?sim.feuxAllumes:-1;
+        if constexpr(requires {sim.pasEffectues;})horlogeTemoin=double(sim.pasEffectues)/120.;
         if constexpr(requires {sim.route.distance;sim.route.prochain;sim.route.restant;sim.route.distanceBox;sim.route.coteStation;}){
             distanceRoute=float(sim.route.distance);prochain=float(sim.route.prochain);restant=float(sim.route.restant);
             distanceBox=float(sim.route.distanceBox);coteStation=int(sim.route.coteStation);
@@ -336,6 +342,7 @@ struct Navigation {
                     choix("Cadence",cadence==30?0:cadence==60?1:2,{"30 Hz","60 Hz","120 Hz"},[this](int k){cadence=30<<k;});
                     entier("Anticrénelage",aa,{"Sans","MSAA 4×"},1);
                     oui("Plein écran",pleinEcran);oui("Cadence affichée",afficherFps);
+                    choix("Démo sur l’accueil",demo,{"Jamais","Après 5 s"},[this](int k){demo=k!=0;});
                 }else if(sectionImage==1){
                     entier("Distance d’affichage",horizon,{"Couloir","Étendu","Complet"});
                     entier("Détail du décor",detail,{"Léger","Moyen","Fin","Maximal"});
@@ -395,7 +402,7 @@ struct Navigation {
                 entier("Niveau de réalisme",realisme,{"Arcade","Sport","Simulation"});
                 choix("Boîte",!boiteAuto,{"Automatique","Manuelle"},[this](int i){boiteAuto=!i;});
                 entier("Aide au volant",aide,{"Profil","Aucune","Légère","Forte"},-1);
-                v.push_back({"Champ vertical cockpit",fmt("%d°",champ),{},champ-45,60,[this](int i){champ=i+45;}});
+                v.push_back({"Champ du cockpit",fmt("%d°",champ),{},champ-45,60,[this](int i){champ=i+45;}});
                 oui("Instruments",instruments);oui("Carte du circuit",carte);oui("Classement",classement);oui("Fantôme du chrono",fantome);pourcent("Secousses",secousses,40);
             }else if(tab==2){
                 pourcent("Volume général",volume);pourcent("Moteurs",volumeMoteurs);pourcent("Effets",volumeEffets);

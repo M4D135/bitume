@@ -44,6 +44,15 @@ void passages(){
     exiger(rendre(ecouter(course,0,true))==seul,"Raccourci sur une piste ouverte");
     auto approche=ecouter(course,0,true,1,1000);
     exiger(approche.rivaux[0].regime>r.regime,"Doppler en approche");
+    // Le Doppler déplace la hauteur, pas le régime qui règle le passe-bas.
+    exiger(approche.rivaux[0].tours==r.regime,"Régime réel du rival");
+    // Gaz ouverts en grand, fermés au freinage et au passage du rapport.
+    exiger(approche.rivaux[0].gaz==1,"Gaz du rival");
+    r.feuStop=true;
+    exiger(ecouter(course,0,true,1,1000).rivaux[0].gaz==0,"Gaz du rival au freinage");
+    r.feuStop=false;r.coupure=.05f;
+    exiger(ecouter(course,0,true,1,1000).rivaux[0].gaz==0,"Gaz du rival pendant la coupure");
+    r.coupure=0;
     r.s=10;
     auto sortie=ecouter(course,0,true,1,1000);
     exiger(sortie.rivaux[0].regime<r.regime,"Doppler en sortie");
@@ -86,11 +95,27 @@ void surfaces(){
     p.vitesse=51;
     sol.vibreurD=0;sol.derive=1.6f;
     exiger(ecart(rendre(cible()),sec,0)>.005f,"Dérive silencieuse");
+    // Bande serrée du sifflement en travers, comme reglerPneus du jeu Web.
+    exiger(std::abs(cible().finesseGomme-(1.4f+3.4f*.6f/.65f))<1e-4f&&
+           std::abs(cible().frequenceGomme-(440+1190*.6f/.65f))<.01f,"Bande de la dérive");
+    sol.derive=.8f;
+    exiger(std::abs(cible().finesseGomme-1.4f)<1e-6f&&cible().frequenceGomme<440,"Bande du frottement à la limite");
+    exiger(cible().longitudinal==0,"Bande longitudinale sans patinage ni blocage");
+    // Seconde bande de reglerPneus : râpe des roues motrices, crissement
+    // des roues bloquées, gains du Web rapportés à la dérive pleine.
     sol.derive=0;sol.patinage=1;
-    exiger(cible().crissement>.7f&&cible().frequenceGomme<900,"Patinage absent");
+    exiger(cible().crissement==0&&std::abs(cible().longitudinal-.41f/.515f)<1e-6f&&
+           std::abs(cible().frequenceLongitudinale-850)<.01f,"Patinage absent");
+    exiger(ecart(rendre(cible()),sec,0)>.003f,"Patinage silencieux");
     sol.patinage=0;sol.blocage=1;
-    exiger(cible().crissement>.7f&&cible().frequenceGomme>=2700,"Blocage absent");
-    sol.blocage=0;
+    exiger(cible().crissement==0&&std::abs(cible().longitudinal-.39f/.515f)<1e-6f&&
+           std::abs(cible().frequenceLongitudinale-3200)<.01f,"Blocage absent");
+    exiger(ecart(rendre(cible()),sec,0)>.003f,"Blocage silencieux");
+    // Les deux efforts coexistent : freinage en dérive, centre entre les deux.
+    sol.derive=1.6f;sol.patinage=.5f;sol.blocage=.5f;
+    exiger(cible().crissement>.8f&&std::abs(cible().longitudinal-.41f*.5f/.515f)<1e-6f&&
+           std::abs(cible().frequenceLongitudinale-.5f*(750+2950))<.01f,"Efforts latéral et longitudinal ensemble");
+    sol.derive=sol.patinage=sol.blocage=0;
     auto pluie=rendre(ecouter(course,1,true,1,1000,&sol));
     sol.roulement=1;
     auto eau=rendre(ecouter(course,1,true,1,1000,&sol));
@@ -190,6 +215,7 @@ void echappements(){
     auto& e=p.echappement;
     e.numero=1;e.genre=1;e.force=1;e.variante=5;e.hauteur=1.08f;
     auto cible=[&](bool actif=true,bool dedans=true){return ecouter(course,0,actif,1,1000,nullptr,dedans);};
+    exiger(cible().dedans&&!cible(true,false).dedans,"Écoute du poste non transmise");
     const auto proche=cible().echappements[0],dehors=cible(true,false).echappements[0];
     exiger(proche.timbre==1&&proche.hauteur==e.hauteur&&proche.coupe==2600&&dehors.coupe==9500&&
            std::abs(proche.niveau-.294f)<1e-6f&&dehors.niveau==.42f,"Masquage cockpit");
@@ -267,6 +293,16 @@ void echappements(){
     comparer(cible(false));++r.echappement.numero;comparer(cible());
     r.s=p.s;
     exiger(comparer(cible())==0,"Détonation ancienne entendue au rapprochement");
+    {
+        // Coupe de la démonstration : une autre voiture prend la première place.
+        // Ses coups passés ne rejouent pas, le suivant s'entend.
+        auto autre=cible();
+        for(auto& c:autre.echappements)c.numero+=7;
+        ++autre.oreille;
+        exiger(comparer(autre)==0,"Claquements rejoués au changement de voiture écoutée");
+        ++autre.echappements[0].numero;
+        exiger(comparer(autre)>.0001f,"Claquement perdu après le changement de voiture");
+    }
     std::puts("Échappement, 13 timbres Web, cockpit, distance, panoramique et coupure validés.");
 }
 void transmission(){

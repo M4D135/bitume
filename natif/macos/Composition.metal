@@ -29,6 +29,11 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
                          texture2d<half> scene,depth2d<float> fond,constant RaccordMetal& c){
     constant PerspectiveMetal& v=c.vue;
     if(z<1.6f||z>94.f||abs(normale.y)<.65f)return base;
+    // Sur le plan de la chaussée, l'image planaire est déjà exacte. Le rayon
+    // ne sert que sur les pentes et les dévers, où elle se décale.
+    float utile=max(smoothstep(.12f,.65f,abs(v.oeil.y+q.y-c.effets.z)),
+                    smoothstep(.004f,.014f,1.f-abs(normale.y)));
+    if(utile<=0.f)return base;
     float3 rayon=normalize(q);
     float3 dir=reflect(rayon,normale);
     float avant=dot(dir,v.axe.xyz);
@@ -44,6 +49,15 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
         float mur=profondeurVue(fond.sample(compositionProche,point),v);
         float ecart=profondeur-mur;
         if(ecart>0.f){
+            // Resserrer le point touché entre les deux derniers pas. Sans cela,
+            // les neuf pas dessinent des marches dans le reflet.
+            float debut=t-pas,fin=t;
+            for(int k=0;k<4;++k){
+                float milieu=.5f*(debut+fin),p=z+avant*milieu;
+                float2 r=positionEcran(q+dir*milieu,v,p);
+                float m=profondeurVue(fond.sample(compositionProche,r),v);
+                if(p>m){fin=milieu;point=r;mur=m;ecart=p-m;}else debut=milieu;
+            }
             // Rejeter le nez de la voiture et les premiers plans disjoints.
             confiance=(1.f-smoothstep(.15f,.4f+pas,ecart))*smoothstep(.15f,1.3f,mur-z);
             break;
@@ -55,7 +69,7 @@ inline half3 refletEcran(float2 uv,float3 q,float z,float3 normale,half3 base,
     confiance*=smoothstep(0.f,.08f,min(bordure.x,bordure.y))*(1.f-smoothstep(42.f,94.f,z));
     half4 incident=scene.sample(compositionLineaire,point);
     float fresnel=1.f-saturate(abs(dot(rayon,normale)));
-    return mix(base,incident.rgb,half(confiance*c.effets.x*fresnel*.23f)*smoothstep(.24h,.9h,incident.a));
+    return mix(base,incident.rgb,half(confiance*utile*c.effets.x*fresnel*.23f)*smoothstep(.24h,.9h,incident.a));
 }
 inline half4 composerPixel(EcranMetal f,constant RaccordMetal& c,
     texture2d<half> scene,depth2d<float> fond,texture2d<half> passe){

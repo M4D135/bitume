@@ -276,10 +276,13 @@
       saison:Math.max(0,saisons.indexOf(k?.saison)),vent:Math.max(0,vents.indexOf(k?.vent)),
       moment:Math.max(0,moments.indexOf(k?.moment))};
   }
+  // Pas dus à l'horloge commune. Négatif quand cette machine est en avance :
+  // l'horloge a reculé, ou l'écran bat un peu plus vite qu'annoncé. Zéro tant
+  // que la course n'est pas partie.
   function retard(){
     if(!session || session.course.termine)return 0;
-    const cible=(EL.R.horloge()-session.enLigne.T0)*.12;
-    return Math.max(0,Math.min(24,Math.floor(cible+1e-6)-session.course.physique.pas));
+    const cible=(EL.R.horloge()-session.enLigne.T0)*.12,faits=session.course.physique.pas;
+    return Math.max(faits?-24:0,Math.min(24,Math.floor(cible+1e-6)-faits));
   }
   globalThis.salonMetal={ouvrir,fermer,annoncer,pret,actualiser,entree,commencer,apresPas,retard,
     dater,meteo:k=>meteoPourConditions(k,k.i,k.graine),prochain:()=>lancement,sorties:()=>sortants.splice(0)};

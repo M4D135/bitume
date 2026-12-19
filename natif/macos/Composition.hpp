@@ -87,13 +87,13 @@
             [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
         }
     }
-    void composer(Commande cmd,const Vue& v,int plan,bool ssr,bool taa,bool contrejour,Texture sortie,const std::vector<Carte>& cartes){
+    void composer(Commande cmd,const Vue& v,int plan,bool ssr,bool taa,bool contrejour,float sol,Texture sortie,const std::vector<Carte>& cartes){
         auto& h=historique[joueur];
         Perspective maintenant=Perspective::depuis(v);
         bool garder=taa&&h.couleur&&h.plan==plan&&h.temps<v.temps.z&&v.temps.z-h.temps<.15f&&
             simd_distance(h.vue.oeil.xyz,v.oeil.xyz)<16.f&&simd_dot(h.vue.axe.xyz,v.axe.xyz)>.93f;
         struct Raccord {Perspective vue,avant;V4 effets;};
-        Raccord raccord{maintenant,h.vue,{ssr?v.temps.w:0.f,float(garder),0,0}};
+        Raccord raccord{maintenant,h.vue,{ssr?v.temps.w:0.f,float(garder),sol,0}};
         auto passe=[&](Texture destination){
             auto d=[MTLRenderPassDescriptor renderPassDescriptor];
             auto col=d.colorAttachments[0];col.texture=destination;
