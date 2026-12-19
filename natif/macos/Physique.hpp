@@ -4,6 +4,7 @@
 #include "Monde.hpp"
 #include "Pilotage.hpp"
 #include "Son.hpp"
+#include "ManetteCommune.hpp"
 #include "physique/Salon.hpp"
 #include "route/Profil.hpp"
 
@@ -33,6 +34,7 @@ class Physique : public LiaisonSalon {
     static constexpr int debut=48,taille=40,son=debut+12*taille;
     static constexpr int pots=son+10,taillePots=5+4*8;
     static constexpr int feuxStop=pots+12*taillePots;
+    static constexpr int vib=feuxStop+1,tailleVib=18,tailleTrame=vib+4*tailleVib;
     static std::string texte(JSValue *v) {
         return v.toString.UTF8String ?: "Erreur JavaScriptCore";
     }
@@ -76,6 +78,12 @@ class Physique : public LiaisonSalon {
             throw std::runtime_error("Trame des feux stop invalide");
         sonPiste={float(a[0]),float(a[1]),float(a[2]),float(a[3]),float(a[4]),
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
+        for(int i=0;i<4;i++){
+            const double* v=t+vib+i*tailleVib;
+            for(int k=0;k<tailleVib;k++)if(!std::isfinite(v[k]))
+                throw std::runtime_error("Trame de vibration invalide");
+            vibPiste[i]=manette::TelemetrieVibration::lire(v);
+        }
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
         course.position=int(t[3]);course.fini=bool(t[4]);pasEffectues=uint64_t(t[5]);
         if(!course.temps)attenteDepart=double(pasEffectues)/120.;
@@ -131,6 +139,7 @@ public:
     std::string version;
     VoieStands voie;
     acoustique::Contact sonPiste;
+    std::array<manette::TelemetrieVibration,4> vibPiste{};
     std::array<Telemetrie,12> etats{};
     std::array<bool,4> haut{},bas{},derive{},analogique{};
 
@@ -170,7 +179,7 @@ public:
             }
             version=texte(jeu[@"version"]);
             table=jeu[@"table"];avancer=jeu[@"pas"];
-            if ([table[@"length"] toInt32]!=feuxStop+1)
+            if ([table[@"length"] toInt32]!=tailleTrame)
                 throw std::runtime_error("Format de trame PhysX incompatible");
         }
     }

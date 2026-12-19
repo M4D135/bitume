@@ -15,9 +15,11 @@
   // Les 12 lignes de pilote suivent. Le format miroir est dans Physique.hpp.
   const AUDIO = 48 + 12 * 40, POTS = AUDIO + 10;
   const FEUX_STOP = POTS + 12 * B.potsMetal.TAILLE;
-  const table = new Float64Array(FEUX_STOP+1);
+  const VIB = FEUX_STOP + 1, TAILLE_VIB = 18;
+  const table = new Float64Array(VIB + 4 * TAILLE_VIB);
   const sol = {};
   let choc = 0;
+  const vibEtat = Array.from({length:4}, () => ({chocForce:0, chocNum:0, atterrissageNum:0, casseNum:0, rapportNum:0}));
 
   // Lecture des appuis réels de J1, y compris si sa machine est invitée.
   // Le compteur survit à la fin de course pour ne pas rejouer le choc
@@ -57,6 +59,23 @@
       }
     }
     if(force>0){table[AUDIO+7]=force;choc++;}
+    for(let i=0;i<locaux;i++){
+      const vid=ordre[i], ve=vibEtat[i];
+      let chocF=0, att=false, cas=false, rap=false;
+      for(const x of ev){
+        if(x.type==='contact' && (x.a===vid || x.b===vid)) chocF=Math.max(chocF, x.force??0);
+        else if(x.id===vid){
+          if(x.type==='choc') chocF=Math.max(chocF, x.force??0);
+          else if(x.type==='reception') att=true;
+          else if(x.type==='roue' || x.type==='casse') cas=true;
+          else if(x.type==='rapport') rap=true;
+        }
+      }
+      if(chocF>0){ve.chocForce=chocF;ve.chocNum++;}
+      if(att)ve.atterrissageNum++;
+      if(cas)ve.casseNum++;
+      if(rap)ve.rapportNum++;
+    }
   }
 
   function circuit(id) {
@@ -204,6 +223,35 @@
       table[k+39]=v.meilleur??0;
     }
     table[FEUX_STOP]=feuxStop;
+    for(let i=0;i<4;i++){
+      const b=VIB+i*TAILLE_VIB;
+      if(i>=locaux){for(let q=0;q<TAILLE_VIB;q++)table[b+q]=0;continue;}
+      const v=co.voitures[ordre[i]], e=v.etat, ph=e._physx, pr=B.conduite.params(e), ve=vibEtat[i];
+      const auSol=ph?ph.groundCount>0:!(e.bond>.03);
+      let vibreur=ph?false:!!e.vibreur;
+      if(ph&&auSol)for(let r=0;r<ph.contacts.length;r++){
+        const c=ph.contacts[r];
+        if(c.load>0&&c.surface==='vibreur'){vibreur=true;break;}
+      }
+      table[b]=e.gaz||0;
+      table[b+1]=pr.ralenti||3000;
+      table[b+2]=pr.maxUtile||12500;
+      table[b+3]=auSol?1:0;
+      table[b+4]=e.surface==='herbe'?1:0;
+      table[b+5]=vibreur?1:0;
+      table[b+6]=e.patinage||0;
+      table[b+7]=e.blocage||0;
+      table[b+8]=e.glisseAr||0;
+      table[b+9]=e.glisseAv||0;
+      table[b+10]=e.derive?.actif?1:0;
+      table[b+11]=e.derive?.niveau||0;
+      table[b+12]=e.derive?.fenetre||0;
+      table[b+13]=ve.chocForce;
+      table[b+14]=ve.chocNum;
+      table[b+15]=ve.atterrissageNum;
+      table[b+16]=ve.casseNum;
+      table[b+17]=ve.rapportNum;
+    }
   }
   function pas() {
     if(enLigne && !co.distant)enLigne=null;

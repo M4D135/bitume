@@ -193,7 +193,7 @@
         await transport.ceder();
       }
       const t = p.table, page = vue(t);
-      if (t.length !== 983) throw new Error('Version de la trame p65 incompatible');
+      if (t.length !== 1055) throw new Error('Version de la trame p65 incompatible');
       transmettre(p.version);
       const q = commande;
       while (await transport.lire(demande, true)) {

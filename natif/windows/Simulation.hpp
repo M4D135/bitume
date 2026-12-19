@@ -7,6 +7,7 @@
 #include "../macos/Monde.hpp"
 #include "../macos/Pilotage.hpp"
 #include "../macos/Son.hpp"
+#include "../macos/ManetteCommune.hpp"
 #include "../macos/route/Portiques.hpp"
 #include <atomic>
 #include <chrono>
@@ -22,7 +23,7 @@ namespace p65 {
 // Un seul moteur V8 par partie, réutilisé à chaque départ. Le générateur
 // de la Route a son propre moteur et ne bloque pas la boucle de conduite.
 using Requete=std::array<double,24>;
-using Trame=std::array<double,983>;
+using Trame=std::array<double,1055>;
 
 // Flux d'octets vers le moteur JavaScript et retour. Deux hôtes parlent le
 // même protocole (protocole.js) : un processus Node relié par deux tubes, ou
@@ -313,6 +314,7 @@ class Simulation {
     static constexpr int debut=48,taille=40,son=debut+12*taille;
     static constexpr int pots=son+10,taillePots=5+4*8;
     static constexpr int feuxStop=pots+12*taillePots;
+    static constexpr int vib=feuxStop+1,tailleVib=18;
     static V vecteur(const double *v) {return {float(v[0]),float(v[1]),float(v[2])};}
     static void pose(const Circuit& c,Pilote& p,const double *u) {
         // Décomposer les axes du corps dans le même repère que orientation()
@@ -338,6 +340,12 @@ class Simulation {
             throw std::runtime_error("Trame des feux stop invalide");
         sonPiste={float(a[0]),float(a[1]),float(a[2]),float(a[3]),float(a[4]),
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
+        for(int i=0;i<4;i++){
+            const double* v=t+vib+i*tailleVib;
+            for(int k=0;k<tailleVib;k++)if(!std::isfinite(v[k]))
+                throw std::runtime_error("Trame de vibration invalide");
+            vibPiste[i]=manette::TelemetrieVibration::lire(v);
+        }
         course.temps=t[0];course.tempsTour=t[1];course.meilleur=t[2];
         course.position=int(t[3]);course.fini=bool(t[4]);pasEffectues=uint64_t(t[5]);
         if(!course.temps)attenteDepart=double(pasEffectues)/120.;
@@ -394,6 +402,7 @@ public:
     std::string version;
     VoieStands voie;
     acoustique::Contact sonPiste;
+    std::array<manette::TelemetrieVibration,4> vibPiste{};
     std::array<Telemetrie,12> etats{};
     std::array<bool,4> haut{},bas{},derive{},analogique{};
 
