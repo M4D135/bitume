@@ -1,5 +1,11 @@
 # BITUME — reprise courte
 
+## 19 décembre 2026 · 0.2.16 en ligne (web 0.2.529)
+
+- **En ligne** (commit `1e8a4d76`, page `0.2.529`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.16 (19) et Windows 0.2.16 (13). La mise à jour dans le jeu propose 0.2.16.
+- **Contenu 0.2.16** : gerbes d’eau aux pneus ; manette avec vibrations (Windows/Mac, XInput fiable) ; ombres d’arbres stabilisées ; signature `M4D135` + logo GitHub ; cadence visible en démo (F9/⌘I Mac, F11/F12 Windows) ; son des passages depuis la caméra fixe, rivaux plus audibles, échos (couvert/tunnel, tribunes) ; gouttes d’écran plus gênantes.
+- **À confirmer sur PC** : recompiler les CSO Piste.hlsl (ombres + visière), mesurer `--mesure 245 --chronologie --circuit 0 --moteur web --muet` vs 0.2.15, essai manette réel, contrôle visuel pluie/neige/soleil bas. Windows autonome reste en 0.2.15.
+
 ## 19 décembre 2026 · macOS 0.2.15 et Windows 0.2.15
 
 - [Accueil en production](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt) et les trois ZIP 0.2.15 publiés depuis le Spark au commit `2a79b58d72a406148d160b06f6f583e4d9bea4c2` après [qualification sur main](https://github.com/M4D135/bitume/actions/runs/50469888052) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/50469888008). La première tentative de la qualification avait échoué sur une mesure de temps : construction du décor de Val-Brûlé à 155 ms pour 150, sans changement du Web ; la seconde est passée. La page Web reste la 0.2.528, à l’identique. 16 contrôles du site réussis : pages, paquets téléchargés en entier, empreintes et salon.
