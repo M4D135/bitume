@@ -1577,6 +1577,19 @@
       "Manettes physiques",
       "Cartes NVIDIA et AMD, jamais essayées"
     ],
-    "production": null
+    "production": {
+      "commit": "2a79b58d72a406148d160b06f6f583e4d9bea4c2",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/50469888052",
+      "qualification_tentatives": 2,
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/50469888008",
+      "qualification_branche": [
+        "https://github.com/M4D135/bitume/actions/runs/50468142762",
+        "https://github.com/M4D135/bitume/actions/runs/50468142799"
+      ],
+      "accueil_sha256": "9bb39a0081aa6dd46dafc444b8fa44d9cd31cef3dd4742c28b228f7d00aebae7",
+      "web_sha256": "8cd8684f229283911278efa78cc35d32e97a2b277c97673d33a582691e49d670",
+      "versions_txt_sha256": "66be44217bef930e1ac3e8c2cf3f8f08aae0ecc71034b7644dfcba579d703817",
+      "controles_site": "16 passés, 0 en échec"
+    }
   }
 }

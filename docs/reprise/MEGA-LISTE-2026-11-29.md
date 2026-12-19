@@ -2,7 +2,7 @@
 
 ## 19 décembre 2026 · macOS 0.2.15 et Windows 0.2.15 : mise à jour depuis le jeu, sons du PC, gouttes et geste
 
-Demandes de David du 19 décembre. Détail et limites dans [REPRISE.md](../../REPRISE.md).
+Demandes de David du 19 décembre. Publiées le 19 décembre au commit `2a79b58d`. Détail et limites dans [REPRISE.md](../../REPRISE.md).
 
 | Demande | État |
 |---|---|
