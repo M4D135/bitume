@@ -86,12 +86,13 @@ private:
     ui::Ecarts ecarts;
     ui::ComPtr<ID2D1Bitmap> cache;
     ID2D1RenderTarget* derniereCible=nullptr; // Identité uniquement, aucune référence sur le swapchain.
-    using Cle=std::array<int,29>;
+    using Cle=std::array<int,32>;
     Cle dernierEtat{};
     Cle etat(int w,int h){
         Cle cle={w,h,int(page),circuit,joueurs,mode,ligne,tab,selection,choixPneus,championnatActif,multiActif,routeActive,
                 page==ui::Page::Parcours?-1:survole,manche,coupe};
         cle[25]=selectionStand;cle[26]=saisonEnCours;cle[27]=sectionImage;cle[28]=int(revisionMaj);
+        cle[29]=sectionCommandes;cle[30]=joueurManette;cle[31]=int(revisionManette)+(actionCapture+2)*65536;
         if(page!=ui::Page::Accueil&&page!=ui::Page::Parcours){
             auto v=lignes();
             for(size_t i=0;i<v.size()&&16+i<25;i++)cle[16+i]=v[i].index;

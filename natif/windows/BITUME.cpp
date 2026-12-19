@@ -185,7 +185,7 @@ struct Jeu {
         if(!jeu)return DefWindowProcW(f,msg,wp,lp);
         auto& menu=jeu->ui;
         switch(msg){
-            case WM_CLOSE:jeu->quitter=true;return 0;
+            case WM_CLOSE:jeu->entrees.arreter();jeu->quitter=true;return 0;
             // Alt ou F10 seuls ouvriraient le menu de la fenêtre, qui figerait le
             // jeu jusqu'à la touche suivante. Alt+F4 passe par SC_CLOSE.
             case WM_SYSCOMMAND:if((wp&0xFFF0)==SC_KEYMENU)return 0;break;
@@ -595,6 +595,8 @@ struct Jeu {
             double instant=maintenant(),dt=std::clamp(instant-dernier,0.,.25);dernier=instant;
             if(ui.pneusDemandes>=0){sim.demanderPneus(ui.pneusDemandes,ui.piloteStand);ui.pneusDemandes=-2;}
             if(replacer){if(actif)sim.replacer(course);replacer=false;}
+            for(int j=0;j<4;j++)if(entrees.demandeReplacer[j]&&actif)sim.replacer(course,j);
+            if(entrees.demandeKlaxon&&actif)son.klaxon(1,ui.volume);
             if(actif&&cadre)ui.telemetrie(sim);
             const double balayage=fenetre?r.balayage():0;
             const int attente=balayages(ui.cadence,balayage>0?1/balayage:60);
