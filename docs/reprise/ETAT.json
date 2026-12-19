@@ -1590,6 +1590,41 @@
       "web_sha256": "8cd8684f229283911278efa78cc35d32e97a2b277c97673d33a582691e49d670",
       "versions_txt_sha256": "66be44217bef930e1ac3e8c2cf3f8f08aae0ecc71034b7644dfcba579d703817",
       "controles_site": "16 passés, 0 en échec"
+    },
+    "mesure_pc": {
+      "date": "2026-12-19",
+      "paquet": "BITUME-Windows-x64-0.2.15-12.zip publié",
+      "gpu": "Intel Graphics, Core Ultra 5 325",
+      "definition": [
+        1920,
+        1200
+      ],
+      "msaa": 4,
+      "profil": "Max",
+      "circuit0_245s": {
+        "images_s": 60.0154,
+        "mediane_ms": 16.6633,
+        "p95_ms": 16.8719,
+        "max_ms": 30.9623,
+        "plus_de_25ms": 1,
+        "presentations": 14704,
+        "rafraichissements": 14704,
+        "gpu_mediane_ms": 14.4229,
+        "gpu_p95_ms": 15.1071
+      },
+      "circuit1_90s": {
+        "images_s": 60.0155,
+        "mediane_ms": 16.6619,
+        "p95_ms": 16.8636,
+        "max_ms": 17.8698,
+        "plus_de_25ms": 0,
+        "presentations": 5402,
+        "rafraichissements": 5402,
+        "gpu_mediane_ms": 14.7481,
+        "gpu_p95_ms": 15.2385
+      },
+      "pic": "Image 6028 du circuit 0, à 100,5 s : composition 15,4 ms au lieu de 1,3, puis 0,83 ms ensuite. Cause à trouver.",
+      "fichiers": "Mesure.txt, Images.csv et GPU.csv hors dépôt"
     }
   }
 }

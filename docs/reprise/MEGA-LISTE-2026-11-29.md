@@ -1,5 +1,14 @@
 # BITUME — grande liste des demandes de David
 
+## 19 décembre 2026, fin de matinée · demandes pour la page 0.2.529 et les applications 0.2.16
+
+| Demande | État |
+|---|---|
+| « le FERRO sur l'ecran titre ça veut rien dire c'est m4d135 mon pseudo, avec pti logo qui est sur mon github » | En cours : « M4D135 » et le logo de son avatar GitHub, retracé en formes calculées, à la place de « FERRO » sur la page, et ajoutés à l’accueil Mac et Windows. Page et applications publiées ensemble, pour garder le jeu en ligne commun |
+| « on voit l'ombrage s'appliquer en mode deroulage sur les arbres ça fait moche » | Cause trouvée : la carte d’ombre couvre environ 120 m autour de la voiture ; au-delà, `eclat()` (`natif/macos/Piste.metal`) assombrit d’office les arbres et leur vrai éclairage apparaît entre 116 et 62 m, en bande qui avance avec la voiture. Correction prévue : éclairage moyen des cimes au-delà de la carte, sans coût |
+| « et on voit plus les fps » | Le compteur est masqué pendant les mesures, qui prennent les réglages par défaut. Dans le jeu : F12 sur PC, F9 ou ⌘I sur Mac |
+| « c pas assez genant l'eau, les procjections sur ecran aussi, brume etc neige, bref faut que ça dérange quand meme un peu, reflets solei en été ou couché lever soleil etc faut que ça soit un handicap un peu genre » | À faire après les gerbes d’eau : eau sur l’écran qui trouble vraiment, gerbes et brume derrière les voitures, neige, éblouissement au soleil bas. Dans la marge d’environ 2 ms du PC |
+
 ## 19 décembre 2026 · macOS 0.2.15 et Windows 0.2.15 : mise à jour depuis le jeu, sons du PC, gouttes et geste
 
 Demandes de David du 19 décembre. Publiées le 19 décembre au commit `2a79b58d`. Détail et limites dans [REPRISE.md](../../REPRISE.md).
@@ -10,7 +19,7 @@ Demandes de David du 19 décembre. Publiées le 19 décembre au commit `2a79b58d
 | « les bruitages sur la version pc n'ont rien à voir avec ceux de la version mac / ils sont insupportable trop aigus » | Faite : équilibre du Mac repris, réglage « Aigus », adoucissement seul sur les haut-parleurs d’un portable. Écoute sur le PC à faire par David |
 | « c pas terrible ces gouttes de pluie blanches » | Faite : gouttes transparentes, vues sur Mac et PC |
 | « chelou le mouvement des doigt en vue cockpit lors des changements de vitesse » | Faite : nouveau geste. Reste à voir à 120 i/s, en vue arceau et volant en butée |
-| 60 i/s constants affichés en Max pleine définition sous la pluie | Ouverte sur Windows : 59,96 i/s sur 245 s en 0.2.14, 14 images de plus de 25 ms quand la puce graphique ralentit |
+| 60 i/s constants affichés en Max pleine définition sous la pluie | Presque atteinte sur le PC en 0.2.15 (paquet publié) : 60,02 i/s sur 245 s au circuit 0 avec une seule image de plus de 25 ms (pic unique de 15 ms de la composition à 100 s, à comprendre), 60,02 i/s sur 90 s au circuit 1 sans aucune. Carte graphique occupée 14,4 à 14,8 ms par image sur 16,7 : marge d’environ 2 ms pour tout ajout |
 | Photoréalisme des modèles | Ouverte, après la preuve de cadence |
 | « effet d'eclaboussure brume eau qui gicle vers les pneus aussi pour le realisme sous la pluie » | Lot 0.2.16, macOS et Windows : gerbes d’eau du Web (`src/traces.js`) pour toutes les voitures, selon la vitesse et l’eau sur la piste |
 | « il faut aussi biensur le controle manette comme on a sur la version web avec vibrations etc » | Lot 0.2.16, macOS et Windows : menus entiers à la manette, commandes réglables, deux manettes, vibrations en course seulement. Aucune manette physique encore essayée en natif |
