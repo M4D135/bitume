@@ -2,6 +2,7 @@
 #include "../../macos/Types.hpp"
 #include "../../macos/Definition.hpp"
 #include "../../macos/MiseAJour.hpp"
+#include "../../macos/ManetteCommune.hpp"
 #include "../Record.hpp"
 #include "../SalonWin.hpp"
 #include "Traces.hpp"
@@ -102,6 +103,12 @@ struct Navigation {
     bool vibrations=true,piloteAuto=false,multiActif=true,championnatActif=true,routeActive=true;
     float volume=.8f,volumeMoteurs=1,volumeEffets=1,aigus=1,zoneMorte=.12f,intensitePluie=1;
     std::array<int,4> plans{0,1,1,1},gommes{-1,-1,-1,-1};
+    std::array<manette::Profil,4> profilsManette{
+        manette::Profil::defaut(),manette::Profil::defaut(),
+        manette::Profil::defaut(),manette::Profil::defaut()
+    };
+    int sectionCommandes=0,joueurManette=0,actionCapture=-1,demandeCapture=-1;
+    unsigned revisionManette=0;
     int pneusDemandes=-2,piloteStand=0,selectionStand=0,manche=0,coupe=0;
     bool attenteClassement=false;
     std::array<int,4> strategie{};
@@ -175,7 +182,7 @@ struct Navigation {
         p.glaces=glaces;p.allegement=0;p.optimisations=optimisations;
         return p;
     }
-    void ouvrir(Page p,int l=0){page=p;ligne=l;survole=-1;glisse=-1;}
+    void ouvrir(Page p,int l=0){page=p;ligne=l;survole=-1;glisse=-1;actionCapture=-1;demandeCapture=-1;}
     void commencer(){
         attenteClassement=false;enPause=false;ouvrir(Page::Piste);plans[0]=plan;gommes[0]=gomme;feux=-1;
     }
@@ -245,7 +252,7 @@ struct Navigation {
     }
     void parcours(int d){circuit=cycle(circuit+d,nombreCircuits);}
     void choixCircuit(){ouvrir(mode==1?Page::Coupe:mode==3?Page::Conditions:Page::Parcours);}
-    void reglages(int k){tab=cycle(k,4);sectionImage=0;ouvrir(Page::Options);}
+    void reglages(int k){tab=cycle(k,4);sectionImage=0;sectionCommandes=0;actionCapture=-1;demandeCapture=-1;ouvrir(Page::Options);}
     void ouvrirMaj(Page depuis=Page::Accueil){retourMaj=depuis;ouvrir(Page::MiseAJour);}
     void partage(){if(multiActif){discipline(0);joueurs=std::max(2,joueurs);ouvrir(Page::Partage);}}
     // Les lignes décrivent ensemble la valeur affichée, son action et la plage de
@@ -418,13 +425,34 @@ struct Navigation {
                 pourcent("Aigus",aigus);
                 entier("Radio de la Route",station,{"Éteinte","Nuit","Crête","Port"});
             }else{
-                pourcent("Zone morte du stick",zoneMorte,40,1);oui("Vibrations",vibrations);pourcent("Force des vibrations",force);
-                v.push_back({"Sensibilité",fmt("%.0f %%",100*sensibilite),{},int(std::lround(10*sensibilite))-1,19,
-                             [this](int i){sensibilite=.1f*(i+1);}});
-                oui("Pilote automatique",piloteAuto);
-                fixe("Direction / accélération","←  →   /   ↑");fixe("Frein / dérive","↓ ou Espace  /  Maj");
-                fixe("Rapports  + / −   ·   Replacer","E   /   A     ·     B");
-                fixe("Caméra · Météo · Pause · Rejouer","V     ·     M     ·     P     ·     R");
+                choix("Section",sectionCommandes,{"Général","Conduite","Actions"},[this](int k){
+                    sectionCommandes=k;actionCapture=-1;demandeCapture=-1;++revisionManette;
+                });
+                if(sectionCommandes==0){
+                    pourcent("Zone morte du stick",zoneMorte,40,1);oui("Vibrations",vibrations);pourcent("Force des vibrations",force);
+                    v.push_back({"Sensibilité",fmt("%.0f %%",100*sensibilite),{},int(std::lround(10*sensibilite))-1,19,
+                                 [this](int i){sensibilite=.1f*(i+1);}});
+                    oui("Pilote automatique",piloteAuto);
+                    fixe("Direction / accélération","←  →   /   ↑");fixe("Frein / dérive","↓ ou Espace  /  Maj");
+                    fixe("Rapports  + / −   ·   Replacer","E   /   A     ·     B");
+                    fixe("Caméra · Météo · Pause · Rejouer","V     ·     M     ·     P     ·     R");
+                }else{
+                    choix("Pilote",joueurManette,{"J1","J2","J3","J4"},[this](int k){
+                        joueurManette=k;actionCapture=-1;demandeCapture=-1;++revisionManette;
+                    });
+                    const int debut=sectionCommandes==1?0:5,fin=sectionCommandes==1?5:10;
+                    for(int a=debut;a<fin;a++){
+                        std::string val=actionCapture==a?"Appuyez… (B : annuler)":
+                            profilsManette[joueurManette].liaisons[a].nom();
+                        action(manette::nomAction(manette::ActionConduite(a)),std::move(val),[this,a]{
+                            demandeCapture=a;actionCapture=a;++revisionManette;
+                        });
+                    }
+                    action("Boutons du pilote","Réinitialiser",[this]{
+                        profilsManette[joueurManette].reinitialiser();
+                        actionCapture=-1;demandeCapture=-1;++revisionManette;
+                    });
+                }
             }
             break;
           case Page::Pause:
@@ -509,6 +537,10 @@ struct Navigation {
         if(i==3)lancer();
     }
     void touche(int key){
+        if(actionCapture>=0){
+            if(key==27){actionCapture=-1;demandeCapture=-1;++revisionManette;}
+            return;
+        }
         if(attenteClassement||(page==Page::Salon&&salon.depart))return;
         if(salon.course&&page==Page::Piste){
             if(key==27){commandeSalon=CommandeSalon::Fermer;retourAccueil();return;}

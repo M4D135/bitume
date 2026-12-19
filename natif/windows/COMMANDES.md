@@ -8,12 +8,13 @@ BITUME demande Windows 10 ou 11 en 64 bits, DirectX 11 et le composant **WebView
 
 | Action | Clavier | Manette XInput |
 | --- | --- | --- |
-| Changer de ligne | ↑ ou ↓ | Croix ou stick gauche |
-| Changer une valeur ou un circuit | ← ou → | Croix ou stick gauche |
+| Changer de ligne | ↑ ou ↓ | Croix ou stick gauche (avec répétition) |
+| Changer une valeur ou un circuit | ← ou → | Croix ou stick gauche (avec répétition) |
 | Valider | Entrée ou Espace | A |
 | Revenir | Échap | B |
 | Changer de discipline à l’accueil | Tab | LB ou RB |
 | Changer d’onglet dans les réglages | A ou E, Tab | LB ou RB |
+| Changer de pilote aux stands en pause (écran partagé) | Tab | Y |
 
 La souris permet de cliquer sur les choix et de faire glisser les curseurs. Sur l’accueil, **J** ouvre le multijoueur, **C** les conditions et **G** le garage. Les chiffres **1** à **9** choisissent un circuit à l’accueil ou dans le sélecteur. **Échap** quitte le jeu depuis l’accueil.
 
@@ -21,16 +22,20 @@ Après cinq secondes sans y toucher, l’accueil lance une course de démonstrat
 
 ## Conduire
 
-| Action | Clavier du pilote 1 | Manette XInput |
+| Action | Clavier du pilote 1 | Manette XInput (par défaut, réglable) |
 | --- | --- | --- |
 | Accélérer | ↑ | RT |
 | Freiner | ↓ ou Espace | LT |
 | Braquer | ← et → | Stick gauche |
 | Monter ou descendre un rapport en boîte manuelle | E ou A | RB ou LB |
-| Déclencher la dérive | Maj | Appui sur le stick gauche |
+| Déclencher la dérive | Maj | Appui sur le stick gauche (L3) |
+| Replacer sur la piste | B | View / Back |
+| Klaxon | H ou 1, 2, 3 | A |
 | Changer de caméra | V | X |
 | Alterner soleil et pluie hors ligne | M | Y du pilote 1 |
 | Mettre en pause ou reprendre hors ligne | P | Start |
+
+Chaque joueur (J1 à J4) peut personnaliser ses boutons et axes dans **Réglages → Commandes → Conduite** et **Actions** (validez une ligne puis actionnez un bouton ou un axe ; **B** ou **Start** annule). Les vibrations reproduisent le modèle du jeu Web sur les deux moteurs XInput (grave et aigu) et ne fonctionnent **qu’en course**, jamais dans les menus, en pause ni en démonstration.
 
 En solo, **Z, Q, S, D** fonctionnent aussi pour accélérer, tourner à gauche, freiner et tourner à droite. Maintenez le frein à l’arrêt pour reculer. **B** replace la voiture sur la piste. **H** actionne le klaxon. Les touches **1**, **2** et **3** permettent de choisir un signal.
 

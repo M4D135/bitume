@@ -53,25 +53,27 @@ Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le c
 - **Multijoueur local** partage l’écran entre deux à quatre pilotes. Les commandes sont les flèches pour J1, les positions ZQSD sur clavier français pour J2, IJKL pour J3 et 8, 4, 5, 6 du pavé numérique pour J4. Les manettes sont affectées dans l’ordre des contrôleurs disponibles.
 - **En ligne** utilise le relais WebSocket du jeu. L’hôte crée un salon et communique le code à quatre lettres. Les invités le saisissent dans Rejoindre. Chaque machine gère un ou deux joueurs locaux, avec quatre pilotes au total. Après la proposition de l’hôte, les participants valident leur disponibilité. Échap quitte la partie en ligne. Elle ne s’arrête pas quand une fenêtre perd le focus.
 
-| Action | Clavier | Manette avec profil étendu |
+| Action | Clavier | Manette avec profil étendu (par défaut, réglable) |
 |---|---|---|
-| Choisir un parcours | Flèches ou 1 à 9 à l’accueil | Croix directionnelle |
-| Changer de mode à l’accueil | Tab, T pour alterner Course et Chrono | Bouton supérieur gauche |
-| Régler une valeur | ← et → | Boutons supérieurs |
-| Conditions, garage, multijoueur | C, G, J | |
+| Choisir un parcours ou une entrée d’accueil | Flèches ou 1 à 9 à l’accueil | Croix ou stick gauche (avec répétition) |
+| Changer de mode à l’accueil | Tab, T pour alterner Course et Chrono | LB ou RB |
+| Changer d’onglet / de rubrique dans Réglages | Tab / A et E | LB et RB (ou X) / Y |
+| Régler une valeur | ← et → | Croix, stick gauche, LB ou RB |
 | Valider, reprendre, rejouer | Entrée | A |
 | Braquer | ← et → | Stick gauche |
-| Accélérer | ↑ | Gâchette droite |
-| Freiner | ↓ ou espace | Gâchette gauche |
-| Rapport supérieur ou inférieur | E ou A sur clavier français | Boutons supérieurs |
-| Dérive, retour sur la piste | Maj, B | |
+| Accélérer | ↑ | RT (gâchette droite) |
+| Freiner | ↓ ou espace | LT (gâchette gauche) |
+| Rapport supérieur ou inférieur | E ou A sur clavier français | RB ou LB |
+| Dérive | Maj | L3 (appui sur le stick gauche) |
+| Replacer sur la piste | B | View / Options |
+| Klaxon en course | G ou 1, 2, 3 pour le timbre | A |
 | Changer de caméra | V, puis F2 à F4 pour les autres pilotes | X |
 | Pluie ou sec | M | Y |
 | Pause et reprise | P | Menu |
-| Pause puis choix du circuit | Échap | B |
-| Redémarrer la course | R | |
-| Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | |
-| Klaxon en course | G ou 1, 2, 3 pour le timbre | |
+| Pause puis retour | Échap | B |
+| Redémarrer la course | R | Depuis la pause |
+| Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | X (en pause/arrivée), puis A/Menu, ← et →, X, B |
+| Saisir un code de salon | Lettres, Entrée | ↑ ↓ lettre, ← → position, A valider, B retour |
 | Changer de station en Route sans fin, en conduite ou en pause | F8 | |
 | Afficher la cadence, le 95ᵉ percentile des intervalles et la définition | F9 ou ⌘I | |
 | Alterner 60 Hz et la fréquence de l’écran jusqu’à 120 Hz | F10 | |
@@ -87,7 +89,7 @@ Dans **Réglages**, Tab change d’onglet. A et E ou Fn + ↑ et ↓ changent de
 - **Bâti de Marseille** : les emprises BD TOPO ont leur propre archive `marseille.bati` (murs à coordonnées de façade, toits à croupes, à deux pans ou plats à acrotère épais, saillies du premier rang, repères lointains, arbres), décrite dans [DECOR.md](DECOR.md). Trois anneaux : volumes jusqu’à 1 500 m en détail maximal, saillies jusqu’à 220 m dans la vue du pilote, repères jusqu’à l’horizon. Le fragment `facade` dessine le reste par calcul, filtré sur l’empreinte du pixel : baies et embrasures, volets, balcons, devantures et enseignes sans marque, modénature, tuiles, salissures, vitres éclairées la nuit. Aucune image importée.
 - **Finesse, textures et matières** ajustent les cibles de rendu, le filtrage de 1× à 16×, le budget et la résolution du grain entre 64 et 8 192 pixels. Max et les autres profils ont deux catalogues mémorisés. Les 47 entrées héritent de sept familles. Chacune peut fixer une période de motif et deux biais de mip selon la distance. La résolution par matière plafonne les niveaux utilisables dans une source commune. Le budget porte sur cette source et les atlas de feuillage, hors géométrie et cibles de rendu. Le mode libre reste soumis aux capacités de Metal et à la mémoire physique.
 - **Pilotage et instruments** séparent réalisme, boîte et aide au volant. Le champ du cockpit, mesuré en largeur, va de 45° à 105° avec 58° par défaut. Celui du jeu Web se mesure en hauteur. Les vues des quatre pilotes, les secousses, les gouttes, les annonces des virages et la position de la carte se règlent indépendamment. Le menu **Multijoueur** permet le partage côte à côte ou haut et bas à deux.
-- **Son et commandes** règlent le volume général, les moteurs, les effets, les aigus, la musique d’accueil, la radio de la Route, la zone morte et les vibrations des manettes compatibles. La touche F8 parcourt les trois stations et le silence. La synthèse reprend les notes et les rythmes de `src/son.js`. Les timbres, le bruit et le limiteur sont propres à la version native. `--muet` désactive la sortie audio.
+- **Son et commandes** règlent le volume général, les moteurs, les effets, les aigus, la musique d’accueil, la radio de la Route, la zone morte, les vibrations (en course uniquement, jamais dans les menus ; moteur fort/faible et gâchettes sur les manettes compatibles) et les boutons ou axes de chaque pilote (J1 à J4) dans les rubriques **Manettes**, **Conduite** et **Actions**. La touche F8 parcourt les trois stations et le silence. La synthèse reprend les notes et les rythmes de `src/son.js`. Les timbres, le bruit et le limiteur sont propres à la version native. `--muet` désactive la sortie audio.
 
 ### Démonstration de l’accueil
 

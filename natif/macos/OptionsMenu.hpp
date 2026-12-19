@@ -16,7 +16,8 @@ struct FicheOptions {
     std::vector<std::string> notes;   // texte sous les rangées, titre en premier
 };
 struct OptionsMenu {
-    int section=0,famille=0,matiere=0;
+    int section=0,famille=0,matiere=0,joueurManette=0;
+    int actionCapture=-1,demandeCapture=-1;
     bool confirmer=false;
     // Mise à jour : ce que la page montre, et le bouton pressé à transmettre.
     maj::Suivi maj;
@@ -25,7 +26,7 @@ struct OptionsMenu {
     static std::vector<std::string> rubriques(Page page){
         if(page==ImagePage)return {"Profil","Décor","Éclairage","Finesse","Textures","Matières"};
         if(page==Reglages)return {"Pilotage","Caméras","Instruments","Mise à jour"};
-        if(page==CommandesPage)return {"Clavier","Manettes"};
+        if(page==CommandesPage)return {"Clavier","Manettes","Conduite","Actions"};
         return {};
     }
     bool compose(Page page)const{
@@ -185,6 +186,33 @@ struct OptionsMenu {
             choix("Position de la carte",p.coin,{"Bas gauche","Bas droite","Haut gauche","Haut droite"});
             choix("Taille de la carte",p.tailleCarte,{"Petite","Normale","Grande"});
             f.conseil="La voix française, si elle est disponible sur le Mac, guide le premier pilote.";
+        }else if(page==CommandesPage&&section==1){
+            curseur("Zone morte du stick",p.zone,0,40,1,"%d %%");
+            choix("Vibrations de conduite",p.vibrations,{"Non","Oui"});
+            curseur("Puissance des vibrations",p.force,0,20,1,"%d");
+            f.lignes.back().valeur=texte("%d %%",p.force*5);
+            choix("Pilote à régler",joueurManette,{"J1","J2","J3","J4"});
+            if(action("Boutons du pilote",confirmer?"Confirmer la remise à zéro":"Réinitialiser")){
+                if(confirmer)p.profilsManette[joueurManette].reinitialiser();
+                confirmer=!confirmer;
+            }
+            f.conseil="Vibrations en course seulement. Ouvrez Conduite ou Actions pour régler chaque bouton ou axe.";
+        }else if(page==CommandesPage&&(section==2||section==3)){
+            choix("Pilote",joueurManette,{"J1","J2","J3","J4"});
+            const int debut=section==2?0:5,fin=section==2?5:10;
+            for(int a=debut;a<fin;a++){
+                auto act=manette::ActionConduite(a);
+                std::string val=actionCapture==a?"Appuyez… (B : annuler)":p.profilsManette[joueurManette].liaisons[a].nom();
+                if(action(manette::nomAction(act),val))demandeCapture=a;
+            }
+            if(section==3){
+                if(action("Réglages du pilote",confirmer?"Confirmer la remise à zéro":"Réinitialiser")){
+                    if(confirmer)p.profilsManette[joueurManette].reinitialiser();
+                    confirmer=!confirmer;
+                }
+            }
+            f.conseil=actionCapture>=0?"Actionnez un bouton ou un axe sur la manette. B ou Menu annule.":
+                "Validez une ligne avec A ou Entrée pour lui affecter un bouton ou un axe.";
         }else{
             curseur("Zone morte du stick",p.zone,0,40,1,"%d %%");
             choix("Vibrations de conduite",p.vibrations,{"Non","Oui"});

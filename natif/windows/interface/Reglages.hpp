@@ -95,6 +95,12 @@ inline bool fichierReglages(Navigation& n,const std::filesystem::path& fichier,b
             if constexpr(std::is_integral_v<Type>)if(v!=std::trunc(v))return;
             val=static_cast<Type>(v);
         });
+        for(int j=0;j<4;j++)for(int a=0;a<manette::nbActions;a++){
+            auto it=valeurs.find("manette."+std::to_string(j)+"."+std::to_string(a));
+            if(it==valeurs.end())continue;
+            double v=it->second;
+            if(v>=0&&v<=200&&v==std::trunc(v))n.profilsManette[j].liaisons[a]=manette::Liaison::decoder(int(v));
+        }
         normaliser(n);return true;
     }
     std::error_code ec;
@@ -105,6 +111,8 @@ inline bool fichierReglages(Navigation& n,const std::filesystem::path& fichier,b
     f.imbue(std::locale::classic());
     f<<std::setprecision(7);
     parcourirReglages(n,[&](const std::string& nom,auto val,double,double){f<<nom<<'='<<val<<'\n';});
+    for(int j=0;j<4;j++)for(int a=0;a<manette::nbActions;a++)
+        f<<"manette."<<j<<'.'<<a<<'='<<n.profilsManette[j].liaisons[a].encoder()<<'\n';
     f.close();
     if(f)fs::rename(temporaire,fichier,ec);
     if(!f||ec){fs::remove(temporaire,ec);return false;}

@@ -119,6 +119,8 @@ if (( tests )); then
   "$dossier/miseajour"
   xcrun clang++ $hote ../macos/tests/gerbes.cpp -o "$dossier/gerbes"
   "$dossier/gerbes"
+  xcrun clang++ $hote ../macos/tests/manette-commune.cpp -o "$dossier/manette-commune"
+  "$dossier/manette-commune"
   # Essais à lancer sous Windows. Seuls physique et boucle ont un wmain.
   console=(${compilation:#-municode})
   "$cxx" $compilation tests/physique.cpp -o "$dossier/test-physique.exe" -lole32 -lshell32 -luuid
@@ -129,6 +131,7 @@ if (( tests )); then
   done
   "$cxx" $console ../macos/tests/miseajour.cpp -o "$dossier/test-miseajour.exe" -lole32 -luuid
   "$cxx" $console ../macos/tests/gerbes.cpp -o "$dossier/test-gerbes.exe"
+  "$cxx" $console ../macos/tests/manette-commune.cpp -o "$dossier/test-manette-commune.exe"
   "$cxx" $console -I../macos/tests tests/miseajour-win.cpp -o "$dossier/test-miseajour-win.exe" -lwinhttp -lws2_32 -lole32
   for nom in son radio timbre rendu-son; do
     "$cxx" $console -include SonWin.hpp ../macos/tests/$nom.cpp -o "$dossier/test-$nom.exe" -lwinmm -lole32 -luuid

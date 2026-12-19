@@ -18,6 +18,8 @@ xcrun clang++ -O3 -std=c++20 -I natif/macos natif/macos/tests/prairie-native.cpp
 xcrun clang++ "${flags[@]}" -fobjc-arc natif/macos/tests/manette.mm \
     -framework Foundation -framework GameController -o "$BUILD/manette-native"
 "$BUILD/manette-native"
+xcrun clang++ "${flags[@]}" natif/macos/tests/manette-commune.cpp -o "$BUILD/manette-commune"
+"$BUILD/manette-commune"
 xcrun clang++ "${flags[@]}" natif/macos/tests/cadence.cpp -o "$BUILD/cadence"
 "$BUILD/cadence"
 xcrun clang++ "${flags[@]}" natif/macos/tests/essence.cpp -o "$BUILD/essence"

@@ -1,6 +1,7 @@
 #pragma once
 #include "Tableau.hpp"
 #include "Definition.hpp"
+#include "ManetteCommune.hpp"
 #include <array>
 
 namespace bitume {
@@ -17,13 +18,17 @@ inline int vueSuivante(int plan,int sens=1){
 struct Preferences {
     int niveau=1,rivaux=1,aide=-1,boite=0,sensibilite=10,champ=58,secousses=20,gouttes=100;
     int musiqueTitre=1,stationRadio=0,vertical=0;
-    int volume=16,moteurs=20,effets=20,aigus=20,vibrations=0,force=10,zone=12;
+    int volume=16,moteurs=20,effets=20,aigus=20,vibrations=1,force=10,zone=12;
     int saison=2,moment=1,meteo=1,intensite=4,vent=0,livree=0,ghost=1,info=1;
     int ombres=2,retro=2,reflets=2,pluvio=2;
     int materiaux=2,vegetation=2;
     int carte=1,coin=0,tailleCarte=1,instruments=1,annonces=0;
     int recherche=1;    // mise à jour cherchée au lancement
     std::array<int,4> cameras={0,1,1,1},gommes={-1,-1,-1,-1};
+    std::array<manette::Profil,4> profilsManette={
+        manette::Profil::defaut(),manette::Profil::defaut(),
+        manette::Profil::defaut(),manette::Profil::defaut()
+    };
     Definition image;
     // Un seul enregistrement par geste au lieu de centaines de notifications
     // de changement de préférences. En test, le magasin est un dictionnaire local.
@@ -71,6 +76,11 @@ struct Preferences {
             appliquer([NSString stringWithFormat:@"gomme%d",i],gommes[i],-1,3);
             appliquer([NSString stringWithFormat:@"vue%d",i],cameras[i],0,7);
             if(cameras[i]==2)cameras[i]=i?1:0; // 2 = caméra de présentation
+            for(int a=0;a<manette::nbActions;a++){
+                int code=profilsManette[i].liaisons[a].encoder();
+                appliquer([NSString stringWithFormat:@"manette%d.%d",i,a],code,0,200);
+                if(!ecrire)profilsManette[i].liaisons[a]=manette::Liaison::decoder(code);
+            }
         }
         image.stocker(appliquer);
         if(ecrire&&![sortie isEqualToDictionary:valeurs])[magasin setObject:sortie forKey:archive];
