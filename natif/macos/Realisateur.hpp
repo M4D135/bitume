@@ -176,7 +176,7 @@ class Realisateur {
     std::vector<Virage> virages;
     std::vector<bool> croisements;
     int numero=0,vainqueur=-1;
-    bool sprint=false;
+    bool sprint=false,neige=false;
     double horloge=0,vert=-1,drapeau=-1,dernierTour=-1,freinage=-1e9,averse=-1e9,masque=-1;
 
     static float lisse(float x){x=std::clamp(x,0.f,1.f);return x*x*(3-2*x);}
@@ -596,11 +596,11 @@ public:
     // Compte les coupes, changements de poste compris : l'image précédente et
     // les sons en attente n'ont plus rien à voir avec la suivante.
     unsigned coupes=0;
-    void commencer(const Circuit& circuit,const Abords& decor,uint32_t graine){
+    void commencer(const Circuit& circuit,const Abords& decor,uint32_t graine,bool flocons=false){
         const unsigned avant=coupes;
         *this=Realisateur{};
         coupes=avant+1;
-        piste=&circuit;abords=&decor;
+        piste=&circuit;abords=&decor;neige=flocons;
         alea.etat=graine+0x51ED270Bu;
         relever();
     }
@@ -664,7 +664,7 @@ public:
     std::string legende()const{
         const std::string pilote=pilotes[size_t(plan.sujet)];
         if(plan.motif==Motif::Freinage)return std::string("Freinage · ")+plan.virage;
-        if(plan.motif==Motif::Pluie)return "Sous la pluie · "+pilote;
+        if(plan.motif==Motif::Pluie)return (neige?"Sous la neige · ":"Sous la pluie · ")+pilote;
         constexpr const char* noms[nombreVues]={"Bord de piste","Caméra embarquée","Poursuite","Au-dessus de l’arceau",
             "Caméra arrière","Au ras de la piste","Dans le peloton"};
         return std::string(noms[int(plan.vue)])+" · "+pilote;

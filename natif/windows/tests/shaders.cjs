@@ -248,7 +248,8 @@ assert.match(programmes.get('profondeurMS'),/profondeur\.Load\(int2\(f\.position
   assert.match(programmes.get('environnement'),/\(t\.teinte>>25u\)==101u/);
   for(const m of [25.25,25.375])assert.equal(Math.round(m*8)>>1,101);
 }
-for(const nom of ['articuler','coucheSite']){
+// Plusieurs retours autour d'une lecture de texture : FXC signale X4000.
+for(const nom of ['articuler','coucheSite','motifFile']){
   const bloc=source.slice(source.indexOf(' '+nom+'(')).split('\n}')[0];
   assert.equal((bloc.match(/\breturn\b/g)||[]).length,1,nom);
 }

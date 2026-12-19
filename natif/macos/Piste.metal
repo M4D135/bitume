@@ -61,8 +61,11 @@ inline float4 motifPente(texture2d<float> fibres,sampler filtre,float2 uv,float2
 // À l'arrêt, dans les glaces et dans le reflet, la pose ne dépasse pas le pixel :
 // les dérivées du matériel suffisent et coûtent moins.
 inline float4 motifFile(texture2d<float> fibres,sampler filtre,float2 uv,float2 pose,float lectures,uint couche,float d,float2 pixel,constant Vue& v){
-    if(abs(v.axe.w)<1.f||v.oeil.w!=0.f)return motif(fibres,filtre,uv,couche,d,pixel,v);
-    return motifPente(fibres,filtre,uv,dfdx(uv),dfdy(uv),pose,lectures,couche,d,pixel,v);
+    // Une seule sortie, définie dès l'entrée : FXC signale X4000 sinon.
+    float4 lu=float4(.5f);
+    if(abs(v.axe.w)<1.f||v.oeil.w!=0.f)lu=motif(fibres,filtre,uv,couche,d,pixel,v);
+    else lu=motifPente(fibres,filtre,uv,dfdx(uv),dfdy(uv),pose,lectures,couche,d,pixel,v);
+    return lu;
 }
 // Lectures utiles au grain fin. Ses traînées se voient jusqu'à 60 km/h ; plus
 // vite, la pose en fait la moyenne et quatre lectures donnent la même image.

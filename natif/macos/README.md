@@ -91,7 +91,7 @@ Dans **Réglages**, Tab change d’onglet. A et E ou Fn + ↑ et ↓ changent de
 
 ### Démonstration de l’accueil
 
-Une course à douze voitures part sur un circuit tiré au hasard, va jusqu’au drapeau, puis laisse la place à la suivante. La Route sans fin fait exception : une seule voiture dans la circulation, pendant trois minutes. Les neuf circuits et la Route passent tous avant qu’un seul revienne. La simulation est celle du jeu, avec sa propre course : ni les records, ni la coupe, ni la sélection du joueur ne changent. [Realisateur.hpp](Realisateur.hpp), partagé avec Windows, choisit la voiture filmée et la caméra d’après la course : duels, freinages annoncés, dépassements, sprint et drapeau. Les postes de bord de piste évitent le terrain, les murs et les arbres. Une touche, un clic ou la manette ramène à l’accueil ; un simple mouvement de souris ne l’interrompt pas.
+Une course à douze voitures part sur un circuit tiré au hasard, va jusqu’au drapeau, puis laisse la place à la suivante. La Route sans fin fait exception : une seule voiture dans la circulation, pendant trois minutes au plus. Les neuf circuits et la Route passent tous avant qu’un seul revienne. La simulation est celle du jeu, avec sa propre course : ni les records, ni la coupe, ni la sélection du joueur ne changent. [Realisateur.hpp](Realisateur.hpp), partagé avec Windows, choisit la voiture filmée et la caméra d’après la course : duels, freinages annoncés, dépassements, sprint et drapeau. Les postes de bord de piste évitent le terrain, les murs et les arbres. Une touche, un clic ou la manette ramène à l’accueil ; un simple mouvement de souris ne l’interrompt pas.
 
 ### Rendu et cadence
 

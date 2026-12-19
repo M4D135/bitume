@@ -74,7 +74,7 @@ public:
         else sim.depart(course,v.pistes.at(size_t(circuit)),12,regie::tours,pluie);
         meubler(v);
         v.r.traces={};
-        realisateur.commencer(piste(v),v.r.decor.abords,sim.graine);
+        realisateur.commencer(piste(v),v.r.decor.abords,sim.graine,tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
         if(!route())sim.apresPas=[this,v](const Course&){
             const auto& roues=v.sim.sonPiste;
             v.r.traces.noter(piste(v),course,std::max({roues.derive,roues.patinage,roues.blocage}),pluie);

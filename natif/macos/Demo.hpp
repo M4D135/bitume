@@ -29,7 +29,7 @@
     }
     // Déplacer la souris montre une présence sans interrompre la course.
     void effleurer(double maintenant=heure()){
-        if(!demonstration&&!chargementDemo)geste(maintenant);
+        if(!demonstration&&!chargementDemo)attenteDemo.geste(maintenant);
     }
     void quitterDemo(){
         son.taire();
@@ -64,8 +64,8 @@
             physique.depart(defilement,circuits[circuitDemo],12,regie::tours,pluieDemo);
         }
         demonstration=true;
-        realisateur.commencer(pisteDemo(),rendu.decor.abords,physique.graine);
-        rendu.traces={};tourTV.reset();
+        realisateur.commencer(pisteDemo(),rendu.decor.abords,physique.graine,tombeNeige(int(rendu.teinteArbre.w),prefs.saison));
+        rendu.traces={};tourTV.reset();tourTV.livree=prefs.livree;
         instantDemo=resteDemo=0;
         avancerDemo(1);
     }

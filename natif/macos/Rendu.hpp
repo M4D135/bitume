@@ -900,7 +900,10 @@ struct Rendu {
                     for(int i=0;i<traces.nombre;i++){
                         auto& m=traces.gomme[i];float age=float(course.temps)-m.a.w;
                         if(age<0||age>24||!visible(m.a.xyz,6,168))continue;
-                        visibles[n++]=m;if(n==int(visibles.size()))envoyer();
+                        // Le nuanceur lit l'âge à l'horloge de l'image, en avance
+                        // sur celle de la course de toute la durée des feux.
+                        visibles[n]=m;visibles[n].a.w+=temps-float(course.temps);
+                        if(++n==int(visibles.size()))envoyer();
                     }
                     if(n)envoyer();
                 }

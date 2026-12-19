@@ -329,6 +329,8 @@ using namespace bitume;
     NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];
     self.jeu->clic(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
+-(void)rightMouseDown:(NSEvent*)e{(void)e;self.jeu->geste();}
+-(void)otherMouseDown:(NSEvent*)e{(void)e;self.jeu->geste();}
 -(void)scrollWheel:(NSEvent*)e{(void)e;self.jeu->geste();}
 -(void)mouseMoved:(NSEvent*)e{(void)e;self.jeu->effleurer();}
 -(void)mouseDragged:(NSEvent*)e{
@@ -336,7 +338,7 @@ using namespace bitume;
     self.jeu->glisser(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
 -(void)mouseUp:(NSEvent*)e{(void)e;self.jeu->relacher();}
--(void)flagsChanged:(NSEvent*)e{self.jeu->touche(56,(e.modifierFlags&NSEventModifierFlagShift)!=0);}
+-(void)flagsChanged:(NSEvent*)e{if(!self.jeu->geste())self.jeu->touche(56,(e.modifierFlags&NSEventModifierFlagShift)!=0);}
 -(void)keyUp:(NSEvent*)e{self.jeu->touche(e.keyCode,false);}
 @end
 @interface LanceurMac : NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate>{
@@ -478,7 +480,12 @@ using namespace bitume;
 }
 -(void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)taille{repeindre=true;}
 -(void)windowDidBecomeKey:(NSNotification*)notification{jeu->sonActif=true;repeindre=true;}
--(void)windowDidChangeOcclusionState:(NSNotification*)notification{repeindre=true;[self veiller];}
+-(void)windowDidChangeOcclusionState:(NSNotification*)notification{
+    // Écran en veille ou fenêtre couverte, la vue n'est plus rappelée : la
+    // démonstration s'arrête ici, sinon son moteur tiendrait la même note.
+    if(!(fenetre.occlusionState&NSWindowOcclusionStateVisible))jeu->geste();
+    repeindre=true;[self veiller];
+}
 -(void)drawInMTKView:(MTKView*)view{
     @autoreleasepool{
         // Une fenêtre non composée ne peut pas présenter de drawable.

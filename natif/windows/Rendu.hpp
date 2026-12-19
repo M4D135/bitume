@@ -742,7 +742,10 @@ struct Rendu : Direct3D,Projection {
                     UINT n=0;
                     for(int i=0;i<traces.nombre;i++){
                         auto& m=traces.gomme[i];float age=float(course.temps)-m.a.w;
-                        if(age>=0&&age<=24&&visible(m.a.xyz,6,168))visibles[n++]=m;
+                        if(age<0||age>24||!visible(m.a.xyz,6,168))continue;
+                        // Le nuanceur lit l'âge à l'horloge de l'image, en avance
+                        // sur celle de la course de toute la durée des feux.
+                        visibles[n]=m;visibles[n++].a.w+=temps-float(course.temps);
                     }
                     if(n){
                         actualiser(marques,visibles.data(),n);sommet(8,marques);

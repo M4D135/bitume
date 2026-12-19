@@ -44,7 +44,7 @@ L’écran reste allumé pendant la course, même à la manette. Cette demande e
 
 ## Démonstration de l’accueil
 
-L’accueil laissé seul cinq secondes lance une course à douze voitures, puis une autre. La Route sans fin fait exception : une seule voiture dans la circulation, pendant trois minutes. La démonstration emploie le moteur de simulation du jeu avec sa propre course, sans toucher aux records, à la coupe ni à la sélection du joueur. [Realisateur.hpp](../macos/Realisateur.hpp), partagé avec macOS, choisit la voiture filmée et la caméra : duels, freinages, dépassements, drapeau, postes de bord de piste vérifiés contre le terrain et les arbres. [Demo.hpp](Demo.hpp) raccorde ce réalisateur à la boucle, au son et à l’habillage de Windows.
+L’accueil laissé seul cinq secondes lance une course à douze voitures, puis une autre. La Route sans fin fait exception : une seule voiture dans la circulation, pendant trois minutes au plus. La démonstration emploie le moteur de simulation du jeu avec sa propre course, sans toucher aux records, à la coupe ni à la sélection du joueur. [Realisateur.hpp](../macos/Realisateur.hpp), partagé avec macOS, choisit la voiture filmée et la caméra : duels, freinages, dépassements, drapeau, postes de bord de piste vérifiés contre le terrain et les arbres. [Demo.hpp](Demo.hpp) raccorde ce réalisateur à la boucle, au son et à l’habillage de Windows.
 
 ## Contrôler une distribution
 

@@ -76,6 +76,10 @@ struct Lot {
     float rayonArbres=62.f;
     size_t solides=SIZE_MAX; // sommets physiques au début du lot, sans la peinture
 };
+// Flocons ou gouttes : la règle d'« averse » dans Piste.metal, pour les textes.
+// Le climat est celui de « teinteArbre » dans Rendu.hpp.
+inline bool tombeNeige(int climat,int saison){return (climat==2||saison==3)&&climat!=1&&climat!=3;}
+
 struct Monde {
     std::vector<Sol> sol;
     std::vector<Plante> arbres;
