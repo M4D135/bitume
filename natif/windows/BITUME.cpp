@@ -440,12 +440,13 @@ struct Jeu {
                     case 9:nom="Route";ui.mode=3;ui.lancer();break;
                     case 10:nom="Salon";ui.retourAccueil();ui.mode=0;ui.ouvrir(Page::Salon);break;
                     case 11:nom="Attente";ui.retourAccueil();demo.compte=3;break;
-                    // Démonstration : vingt secondes d'un circuit, dix de la Route.
+                    // Démonstration : vingt secondes d'un circuit, quinze de la Route,
+                    // dont le chrono ne part qu'après neuf secondes de départ lancé.
                     case 12:case 13:{
                         const bool sansFin=etape==14;
                         nom=sansFin?"DemoRoute":"Demo";ui.pluie=0;
                         demo.tournee.reste={sansFin?regie::routeSansFin:5};demo.lancer(scene,7);
-                        for(int i=0;i<(sansFin?600:1200);++i)demo.derouler(scene,1/60.);
+                        for(int i=0;i<(sansFin?900:1200);++i)demo.derouler(scene,1/60.);
                         verifier(demo.active&&!demo.chargement&&demo.course.temps>3&&demo.realisateur.coupes>2&&
                                  ui.page==Page::Accueil&&(sansFin||demo.course.participants==12),"Démonstration");
                         log<<"Démo "<<demo.piste(scene).id<<", "<<demo.realisateur.coupes<<" changements de plan, "
@@ -507,7 +508,7 @@ struct Jeu {
             if(!defile)cadencement.reprendre();
             const double duree=defile?cadencement.avancer(dt,attente*balayage):dt;
             lecture.avancer(ui,duree);
-            if(demo.active&&!essai)demo.derouler(scene,duree);
+            if(demo.active&&!o.validation)demo.derouler(scene,duree);
             if(actif&&!cadre){
                 sim.pluie=ui.pluie;sim.aide=ui.aide;sim.niveau=ui.realisme;sim.manuelle=!ui.boiteAuto;
                 reste+=duree*120;

@@ -62,6 +62,19 @@ void verifierManette(){
     bouton(p.buttonMenu,&LectureManette::pause);bouton(p.buttonX,&LectureManette::vue);
     bouton(p.buttonY,&LectureManette::meteo);
     bouton(p.leftShoulder,&LectureManette::formule);bouton(p.rightShoulder,&LectureManette::tours);
+    // Sans commande attachée, ces gestes ramènent tout de même de la démonstration.
+    [p.leftThumbstick setValueForXAxis:0 yAxis:0];exiger(!lire().presence,"Présence sans geste");
+    [p.leftThumbstick setValueForXAxis:.5f yAxis:-.6f];
+    auto menu=m.lireDepuis(@[un],un,true);exiger(!menu.presence&&!menu.navigation,"Présence sous le seuil du menu");
+    [p.leftThumbstick setValueForXAxis:1 yAxis:0];
+    exiger(m.lireDepuis(@[un],un,true).navigation==1&&!m.lireDepuis(@[un],un,true).navigation,"Stick du menu sans front");
+    [p.leftThumbstick setValueForXAxis:0 yAxis:0];lire();
+    for(GCControllerButtonInput* b in @[p.buttonOptions,p.leftThumbstickButton,p.rightThumbstickButton]){
+        [b setValue:1];auto l=lire();[b setValue:0];
+        exiger(l.presence&&repos(l),"Appui sans présence");
+    }
+    [p.rightThumbstick setValueForXAxis:0 yAxis:-.8f];exiger(lire().presence,"Stick droit sans présence");
+    [p.rightThumbstick setValueForXAxis:0 yAxis:0];exiger(!lire().presence,"Présence conservée au repos");
     auto croix=[&](float x,float y){[p.dpad setValueForXAxis:x yAxis:y];return lire().navigation;};
     exiger(croix(-1,0)==-1&&croix(-1,0)==0&&croix(0,0)==0,"Gauche répétée");
     exiger(croix(1,0)==1&&croix(0,0)==0&&croix(0,1)==-1&&croix(0,0)==0&&croix(0,-1)==1,"Navigation croix");

@@ -13,7 +13,7 @@ struct LectureManette {
     int navigation=0;
     bool horizontal=false;
     bool connectee=false, valider=false, retour=false, pause=false, vue=false, meteo=false, formule=false, tours=false;
-    bool presence=false; // bouton ou stick sans commande, tenu : il ramène de la démonstration
+    bool presence=false; // bouton ou stick sans effet dans les menus, tenu : il ramène de la démonstration
 };
 
 class Manette {
@@ -80,7 +80,7 @@ public:
         l.vue=fronts&vue;l.meteo=fronts&meteo;
         l.formule=fronts&formule;l.tours=fronts&tours;
         l.presence=p.buttonOptions.isPressed||p.leftThumbstickButton.isPressed||p.rightThumbstickButton.isPressed||
-            std::hypot(p.rightThumbstick.xAxis.value,p.rightThumbstick.yAxis.value)>.5f||std::abs(p.leftThumbstick.yAxis.value)>.5f;
+            std::hypot(p.rightThumbstick.xAxis.value,p.rightThumbstick.yAxis.value)>.5f;
         return l;
     }
 

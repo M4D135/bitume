@@ -135,7 +135,8 @@ void courir(Physique& physique,const Circuit& piste,const Abords& abords,uint32_
     physique.feux=true;physique.difficulte=regie::difficulte;physique.graine=graine;
     physique.depart(c,piste,12,regie::tours,pluie);
     regie::Realisateur r;
-    r.commencer(piste,abords,graine);
+    const bool flocons=piste.biome=="baikal";
+    r.commencer(piste,abords,graine,flocons);
     const unsigned premiere=r.coupes;
     unsigned coupes=premiere;
     Bilan b;
@@ -179,6 +180,7 @@ void courir(Physique& physique,const Circuit& piste,const Abords& abords,uint32_
         const auto vue=montrer(c,physique.etats,piste,plan.sujet,false);
         controler(piste,abords,r,vue,b);
         verifier(!plan.virage[0]||plan.motif==Motif::Freinage,"Virage annoncé sans freinage");
+        verifier(plan.motif!=Motif::Pluie||r.legende().starts_with(flocons?"Sous la neige · ":"Sous la pluie · "),"Légende sans rapport avec le ciel");
         verifier(!r.legende().empty(),"Légende absente");
     }
     b.coupes=int(r.coupes-premiere);

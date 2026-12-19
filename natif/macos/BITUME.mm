@@ -483,7 +483,7 @@ using namespace bitume;
 -(void)windowDidChangeOcclusionState:(NSNotification*)notification{
     // Écran en veille ou fenêtre couverte, la vue n'est plus rappelée : la
     // démonstration s'arrête ici, sinon son moteur tiendrait la même note.
-    if(!(fenetre.occlusionState&NSWindowOcclusionStateVisible))jeu->geste();
+    if(!test&&!(fenetre.occlusionState&NSWindowOcclusionStateVisible))jeu->geste();
     repeindre=true;[self veiller];
 }
 -(void)drawInMTKView:(MTKView*)view{

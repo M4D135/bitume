@@ -82,4 +82,4 @@ Dans **Réglages → Image**, changez de section sur la première ligne. **Écra
 
 ## Données du circuit de Marseille
 
-Le tracé et des emprises viennent d’OpenStreetMap, © les contributeurs d’OpenStreetMap, licence ODbL. Le relief et le reste du bâti viennent de la BD TOPO® et du RGE ALTI®, © IGN, Licence Ouverte 2.0. Le détail figure dans `Ressources\SOURCES.txt`.
+Le tracé et des emprises viennent d’OpenStreetMap, © les contributeurs d’OpenStreetMap, licence ODbL. Le relief et le reste du bâti viennent de la BD TOPO® et du RGE ALTI®, © IGN, données de 2026, Licence Ouverte 2.0. Le détail figure dans `Ressources\SOURCES.txt`.

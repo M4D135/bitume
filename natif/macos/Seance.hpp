@@ -630,8 +630,10 @@ struct Jeu {
                     j?nullptr:&physique.sonPiste,prefs.force*.05f,course.temps);
             else if(vibrations[j].moteur)vibrations[j].arreter();
             if(!pad.connectee){if(liee&&phase==Phase::Piste)pause();continue;}
+            // Le stick gauche ne compte qu'au seuil du menu : quitter la
+            // démonstration plus tôt déplacerait la sélection au passage.
             if((pad.navigation||pad.valider||pad.retour||pad.pause||pad.vue||pad.meteo||pad.formule||pad.tours||
-               pad.commandes.gaz>.15f||pad.commandes.frein>.15f||std::abs(pad.commandes.direction)>.2f||pad.presence)&&geste())continue;
+               pad.commandes.gaz>.15f||pad.commandes.frein>.15f||pad.presence)&&geste())continue;
             auto impulsion=[&](int code){touche(code,true);touche(code,false);};
             if(pad.pause)impulsion(35);
             if(j){if(pad.vue)changerCamera(j);continue;}

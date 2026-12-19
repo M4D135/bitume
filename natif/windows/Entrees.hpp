@@ -61,10 +61,11 @@ class Entrees {
             float u=std::clamp((std::abs(x)-zone)/(1-zone),0.f,1.f);
             return std::copysign(u*(.75f+.25f*u*u),x);
         }
-        // Mêmes seuils que sur Mac : un bouton, une pédale ou le volant.
-        bool active(float zone)const{
+        // Mêmes gestes que sur Mac. Le stick gauche ne compte qu'au seuil du
+        // menu : quitter la démonstration plus tôt déplacerait la sélection.
+        bool active()const{
             return connectee&&(fronts||pedale(pad.bRightTrigger)>.15f||pedale(pad.bLeftTrigger)>.15f||
-                               std::abs(direction(zone))>.2f);
+                               std::hypot(float(pad.sThumbRX),float(pad.sThumbRY))>16384);
         }
         void vibrer(int index,ULONGLONG t,const Telemetrie& p,const acoustique::Contact* sol,float force){
             if(t<prochaineVibration)return;
@@ -168,7 +169,7 @@ public:
         const auto maintenant=GetTickCount64();
         for(int i=0;i<4;++i){
             manettes[i].relever(i,maintenant,actif);
-            activite|=manettes[i].active(ui.zoneMorte);
+            activite|=manettes[i].active();
         }
         if(!commander){arreter();actif=true;return;}
         const bool enPiste=ui.enCourse()&&!ui.pause();
