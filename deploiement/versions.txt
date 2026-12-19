@@ -1,6 +1,6 @@
 BITUME versions 1
 macos 0.2.16 19 BITUME-macOS-Metal-0.2.16-19.zip 36177818 73c63651488b1e429146409c15c40ecd9a6c41b9e508029683463f4bef17b66f
-windows 0.2.15 12 BITUME-Windows-x64-0.2.15-12.zip 34285343 239567fd063b1b7da8f5e529c5bab4e821da7d4393c1b1e5fc75aea70885ae71
+windows 0.2.16 13 BITUME-Windows-x64-0.2.16-13.zip 34347607 1ca4f9597f95d68e3b3184fafabab6defbc1a7f53c5ec29c1843d4da5407e0e1
 windows-autonome 0.2.15 12 BITUME-Windows-x64-0.2.15-12-autonome.zip 68740194 0f24e0ee9fde4c4469754c1bc826d10171b5bd985575e9e0e17d2710425d2f0f
 - Manette : vibrations Windows/Mac, tenue en course, LB/RB
 - Son : voitures mieux entendues en passage et en bord de piste, échos (tunnel/tribunes)
