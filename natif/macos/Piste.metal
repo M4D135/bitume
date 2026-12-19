@@ -110,7 +110,7 @@ inline float4 quatreTexels(float2 uv,float pixel,depth2d<float> ombres,thread fl
 }
 // tole : pièce de voiture, dont les faces planes passent tout près du soleil.
 inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0004f,
-                   float2 diffusion=float2(0),float3 normale=float3(0),bool tole=false){
+                   float2 diffusion=float2(0),float3 normale=float3(0),bool tole=false,float lointain=-1.f){
     if(v.effets.x<.5f)return 1.f;
     // Une face que le soleil rase change de profondeur plus vite, d'un texel
     // à l'autre, que le biais constant : elle s'ombrait elle-même, en dents de
@@ -131,6 +131,10 @@ inline float eclat(float3 p,constant Vue& v,depth2d<float> ombres,float biais=.0
     // Le ciel diffus reste intact. Le désert et la glace sont plus ouverts.
     bool ouvert=v.cimes.w==1.f||v.cimes.w==2.f;
     float fond=(ouvert?.32f:.12f)+.19f*smoothstep(.15f,.65f,v.soleil.y);
+    // Une cime reçoit hors de la carte la part estimée par feuilles(). Avec le
+    // seul fond, sombre au loin, elle s'éclairait en approchant et la bande de
+    // transition avançait avec la voiture.
+    if(lointain>=0.f)fond=mix(lointain,diffusion.x,diffusion.y);
     if(part==0.f)return fond;
     float2 uv=q.xy*float2(.5f,-.5f)+.5f;
     float z=q.z-biais;
@@ -557,7 +561,18 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float2 q=(f.uv-float2(.5f,buisson?.45f:.61f))*float2(2.f,1.92f);
     float relief=saturate(1.f-dot(q,q))*lumi;
     float2 diffusion=diffusionRamure(f.droite,lumi,f.uv.y,v);
-    float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f,diffusion);
+    // Part de soleil estimée hors de la carte d'ombre. La couronne cache sa
+    // moitié opposée quand le soleil vient de côté. La forêt arrête un soleil
+    // bas, sauf s'il traverse la trouée de la piste.
+    float2 sxz=normalize(v.soleil.xz+float2(.0001f,0.f)),axe=normalize(v.droit.xz);
+    float2 piste=-axe*clamp(dot(f.p.xz-v.oeil.xz,axe)*.125f,-1.f,1.f);
+    float face=dot(normalize(v.oeil.xz-f.p.xz),sxz);
+    float propre=1.f-.75f*smoothstep(0.f,.35f,.48f*q.x*q.x*face*(1.f-face)-dot(f.droite,sxz)*q.x);
+    bool ouvert=v.cimes.w==1.f||v.cimes.w==2.f;
+    float voisins=mix(mix(ouvert?.45f:.15f,.85f,smoothstep(-.15f,.45f,dot(sxz,piste))),.42f,
+                      smoothstep(.2f,.65f,v.soleil.y));
+    float lointain=saturate(propre*voisins*mix(.75f,1.25f,f.uv.y))*(buisson?.8f:1.f);
+    float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f,diffusion,float3(0),false,lointain);
     float lat=dot(f.droite,v.soleil.xz)*q.x;
     float incidence=saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
     float soleil=saturate(dot(rayon,v.soleil.xyz)/max(d,.0001f));
