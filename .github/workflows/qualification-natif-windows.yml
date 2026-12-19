@@ -96,6 +96,16 @@ jobs:
             Jouer @('--capture', "marseille-$nom.png", '--circuit', '1', '--abscisse', $s, '--lacet', $lacet,
                     '--sec', '--moment', '2', '--muet', '--logiciel') 'Capture.txt'
           }
+      # La seconde archive ajoute node.exe au même dossier, pour les PC sans
+      # WebView2 : le jeu doit alors lui confier la simulation.
+      - name: Variante autonome hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          Copy-Item $jeu "$env:RUNNER_TEMP\autonome" -Recurse
+          $jeu = "$env:RUNNER_TEMP\autonome"
+          Copy-Item "$env:RUNNER_TEMP\bitume\node.exe" "$jeu\Ressources\node.exe"
+          Jouer @('--capture', 'autonome.png', '--circuit', '0', '--temps', '4', '--muet', '--logiciel') 'Capture.txt'
+          if (-not (Select-String -Quiet 'moteur Node' "$sortie\Capture.txt")) { throw 'Simulation hors de Node.js' }
       # Vraie fenêtre, démonstration lancée par l'attente et touches envoyées à
       # l'application. Le bureau de cette machine n'est pas garanti : un échec
       # est signalé sans bloquer la construction.
@@ -104,7 +114,8 @@ jobs:
         run: |
           . "$env:RUNNER_TEMP\jouer.ps1"
           Jouer @('--parcours', '--fenetre', '--muet', '--logiciel') 'Parcours.txt' 12
-      - name: Conserver journaux, images et shaders
+      # Le dossier entier : le paquet publié reprend celui qui a passé ces essais.
+      - name: Conserver journaux, images et dossier du jeu
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -114,4 +125,4 @@ jobs:
             ${{ runner.temp }}\essai\*.txt
             ${{ runner.temp }}\essai\*.png
             ${{ runner.temp }}\bitume\fxc.log
-            ${{ runner.temp }}\bitume\jeu\CSO
+            ${{ runner.temp }}\bitume\jeu

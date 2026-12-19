@@ -92,11 +92,14 @@ void enchainer(Jeu& j){
     j.geste(10);j.animerAccueil(true,10.1);verifier(j.compteDemo==5,"Compte à rebours absent");
     e.image();
     j.effleurer(12);j.animerAccueil(true,16.9);verifier(j.compteDemo==1&&!j.chargementDemo,"Souris ignorée");
-    // Balayer l'accueil à la souris ne le redessine qu'au changement du compte.
+    // Une souris en mouvement ou une gâchette tenue ne redessine l'accueil qu'au
+    // changement du compte.
     j.effleurer(17);j.animerAccueil(true,17);verifier(j.compteDemo==5,"Attente non relancée par la souris");
     j.sale=false;
     for(int i=1;i<60;++i){j.effleurer(17+i/60.);j.animerAccueil(true,17+i/60.);}
     verifier(!j.sale&&j.compteDemo==5,"Accueil redessiné à chaque mouvement de souris");
+    for(int i=1;i<60;++i){j.geste(18+i/60.);j.animerAccueil(true,18+i/60.);}
+    verifier(!j.sale&&j.compteDemo==5,"Accueil redessiné tant qu'une gâchette est tenue");
     j.prefs.image.demo=0;j.animerAccueil(true,30);j.animerAccueil(true,60);
     verifier(!j.compteDemo&&!j.chargementDemo,"Réglage « Jamais » ignoré");
     j.prefs.image.demo=1;

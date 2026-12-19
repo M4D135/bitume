@@ -338,7 +338,8 @@ using namespace bitume;
     self.jeu->glisser(p.x,self.isFlipped?p.y:self.bounds.size.height-p.y,self.bounds.size.width,self.bounds.size.height);
 }
 -(void)mouseUp:(NSEvent*)e{(void)e;self.jeu->relacher();}
--(void)flagsChanged:(NSEvent*)e{if(!self.jeu->geste())self.jeu->touche(56,(e.modifierFlags&NSEventModifierFlagShift)!=0);}
+// Seule, une touche morte laisse courir la démonstration : Cmd+Maj+3 la capture.
+-(void)flagsChanged:(NSEvent*)e{self.jeu->touche(56,(e.modifierFlags&NSEventModifierFlagShift)!=0);}
 -(void)keyUp:(NSEvent*)e{self.jeu->touche(e.keyCode,false);}
 @end
 @interface LanceurMac : NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate>{

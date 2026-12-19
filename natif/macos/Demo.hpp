@@ -22,7 +22,6 @@
     // l'accueil et ne commande rien d'autre.
     bool geste(double maintenant=heure()){
         attenteDemo.geste(maintenant);
-        if(compteDemo){compteDemo=0;sale=true;}
         if(!demonstration&&!chargementDemo)return false;
         quitterDemo();
         return true;
@@ -91,6 +90,7 @@
     void animerAccueil(bool visible,double maintenant=heure(),double cible=0){
         if(!visible||!prefs.image.demo||phase!=Phase::Choix||page!=Accueil||
            physique.salon.ouvert||sansFin||reprise.active||calculClassement||!attenteDemo.armee){
+            if(compteDemo){compteDemo=0;sale=true;}
             geste(maintenant);return;
         }
         if(chargementDemo)lancerDemo();
