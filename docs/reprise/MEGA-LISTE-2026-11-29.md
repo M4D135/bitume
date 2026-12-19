@@ -1,5 +1,21 @@
 # BITUME — grande liste des demandes de David
 
+## 19 décembre 2026 · Web 0.2.528, macOS 0.2.14 et Windows 0.2.14 : démonstration, boîte, son, Marseille et poids
+
+Demandes de David du 18 et du 19 décembre. Détail et limites dans [REPRISE.md](../../REPRISE.md).
+
+| Demande | État |
+|---|---|
+| « le mode demo quand on reste sur ecran accueil t'as oublié » | Faite sur macOS et Windows. Courses entières filmées par un réalisateur commun, sur les neuf circuits et la Route sans fin. Essayée sur le Mac et, sans PC, sur le rendu logiciel de GitHub |
+| « le pilote ne change plus les vitesses » | Faite. La boîte et l'affichage fonctionnaient, le geste de la main droite manquait aux cockpits natifs |
+| Sons trop aigus sous Windows | Timbre du V12 repris et sortie audio refaite. Écoute sur le PC à faire par David |
+| Ombres qui clignotent à Marseille | Corrigées et mesurées sur le Mac. À regarder en mouvement sur le PC |
+| Marseille plus fidèle, avec comparaison avant et après | Faite : 5 304 bâtis et ouvrages, forts, Major, MuCEM, quais, La Tourette. Couleurs et façades interprétées, sans photo de référence dans le projet |
+| Windows aussi léger que macOS, sans perte | Faite : 34,2 Mo au lieu de 72,1. WebView2 remplace Node.js ; version autonome à part |
+| 60 i/s constants affichés en Max pleine définition sous la pluie | Ouverte sur Windows. Cadencement, voitures lointaines, ombres et reflet allégés ; mesure à refaire sur le PC |
+| Photoréalisme des modèles | Ouverte, après la preuve de cadence |
+| « go comit push deploy sur site les pack je teste sur pc a la main » | Les trois versions partent ensemble, l'essai sur PC revient à David |
+
 ## 17 décembre 2026 · BITUME 0.2.526 en ligne et macOS Metal 0.1.0
 
 - [Production et mesures](rapports/bitume-0.2.526/PRODUCTION.json) du jeu web `609dae126181`, [qualification GitHub](https://github.com/M4D135/bitume/actions/runs/50010323974) puis [contrôle de main](https://github.com/M4D135/bitume/actions/runs/50012752077). WebGPU Max sous déluge à douze sur M5 en 3 420 × 2 146 avec MSAA 4×, 15,07 et 15,20 i/s lors des deux passages isolés.

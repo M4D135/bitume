@@ -1370,9 +1370,9 @@
     "numerotation": "0.2.410 à 0.2.444 sont réservés par des candidats locaux du 3 décembre, non publiés ; 0.2.413 porte 27ef061."
   },
   "reference_macos": {
-    "date": "2026-12-18",
-    "version_web": "0.2.526",
-    "version_native": "0.2.13",
+    "date": "2026-12-19",
+    "version_web": "0.2.528",
+    "version_native": "0.2.14",
     "feu_stop": "Masque de freinage par voiture à 120 Hz, quinze lentilles par monoplace. Vérification du rival depuis le cockpit sur le sec et sous la pluie.",
     "ramure": "Diffusion des ombres rasantes selon la hauteur et la densité des feuilles. Fourches basses du hêtre ramifiées et courbées.",
     "presentation": "Mesurer.command lance le tour Max sous la pluie à douze au premier plan. Écran principal détecté automatiquement, comparaison à chaque dessin des surfaces AppKit et Metal. 3 420 × 2 214 sur le M5 de test.",
@@ -1387,7 +1387,10 @@
     "controle_reflets_ombres": {"poses": 504, "pixels": 3699017280, "ecarts": 0},
     "controle_pixels": "Aucun écart sur les 1 092 poses de prairie et les 504 poses de reflets et ombres. Ces contrôles ne mesurent pas la cadence affichée.",
     "modes": ["course", "chrono", "championnat", "route sans fin", "écran partagé", "salon par relais"],
-    "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. La cadence en Max sous la pluie varie avec la charge. Signature ad hoc."
+    "limites": "Route sans fin en solo, réseau vérifié en mémoire sans WebRTC direct, effets et matériaux distincts du Web. La cadence en Max sous la pluie varie avec la charge. Signature ad hoc.",
+    "demonstration": "Après cinq secondes sans geste sur l'accueil, courses entières à douze sur les neuf circuits, Route sans fin une fois sur dix. Realisateur.hpp est commun à macOS et Windows. Un geste, un écran en veille ou une fenêtre couverte ramènent à l'accueil.",
+    "boite": "Geste de la main droite du poste Web repris dans le cockpit, à 2 µm près.",
+    "marseille": "5 304 bâtis et ouvrages dans marseille.bati, emprises IGN et OpenStreetMap. Aucune face confondue sur 214 426 paires examinées."
   },
   "reference_macos_022": {
     "date": "2026-12-17",
@@ -1499,5 +1502,38 @@
       "intervalles_plus_25_ms": 0
     },
     "essais": "Recompilation sous Windows et 24 captures identiques au paquet sur le PC. Deux simulations p65 sur Mac et Windows via le salon public, départ commun et 471 paquets reçus de chaque côté."
+  },
+  "distribution_0528": {
+    "date": "2026-12-19",
+    "web": "0.2.528",
+    "macos": "0.2.14 (17) arm64",
+    "windows": "0.2.14 (11) x64",
+    "windows_autonome": "0.2.14 (11) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "jeu": "/bitume.html",
+    "publications": "deploiement/publications.sha256",
+    "revision": "ddad7599e3aa529b4af4131422f7011bcadd2428b177186d977b80ea0d0dce65",
+    "poids_octets": {
+      "avant": {
+        "windows_zip": 72123455,
+        "windows_dossier": 230626100,
+        "macos_zip": 35816699,
+        "macos_dossier": 87335382
+      },
+      "windows_zip": 34210046,
+      "windows_dossier": 51050144,
+      "windows_autonome_zip": 68664897,
+      "macos_zip": 36083386,
+      "macos_dossier": 87337595
+    },
+    "a_verifier": [
+      "Cadence affichée en Max sous la pluie sur un PC, 245 s",
+      "Écoute du son par David",
+      "Démonstration de l'accueil et geste de la boîte sur un PC",
+      "Manettes physiques",
+      "Cartes NVIDIA et AMD, jamais essayées",
+      "Partie depuis les interfaces des deux applications"
+    ],
+    "windows_essais": "Compilation, 38 shaders FXC, essais, démonstration en fenêtre et captures sur Windows Server 2025 avec le rendu logiciel WARP : https://github.com/M4D135/bitume/actions/runs/50434125246. Le paquet publié contient les fichiers de cette construction. Aucun essai sur un PC avec carte graphique pour cette version."
   }
 }
