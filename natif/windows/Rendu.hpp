@@ -4,6 +4,7 @@
 #include "Rayons.hpp"
 #include "Ombrage.hpp"
 #include "Traces.hpp"
+#include "Gerbes.hpp"
 #include "Maillage.hpp"
 #include "MasqueReflet.hpp"
 #include "Modeles.hpp"
@@ -162,6 +163,7 @@ struct Rendu : Direct3D,Projection {
     static constexpr UINT nombreGouttes=23970;
     TableauGPU indicesPluie;
     Traces traces;
+    Gerbes gerbes;
     struct Perspective {
         V4 oeil,axe,droit,haut,projection;
         static Perspective depuis(const Vue& v){
@@ -302,7 +304,7 @@ struct Rendu : Direct3D,Projection {
         poser(exterieure,allegements.get());
     }
     void circuit(const Circuit& c,const Monde* route=nullptr){
-        decor={};glaces={};traces={};
+        decor={};glaces={};traces={};gerbes.effacer();
         if(!route)decor.charger(dossier/(c.id+".btd"),indicesCommuns);
         limiteReflet.preparer(decor);
         bati={};
@@ -773,22 +775,17 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 mesures.marquer(Mesures::Eau);
+                if(plan!=2&&!gerbes.vide()){
+                    std::array<GrainEau,Gerbes::maxTotal> grains;
+                    const size_t n=gerbes.extraire(grains,float(course.temps),v.oeil.xyz,r,plan,vu,
+                                                   niveauGerbes(profil),visible);
+                    if(n){
+                        actualiser(spray,grains.data(),UINT(n));sommet(8,spray);
+                        lot();passe("gerbe","embruns",2,1);ctx->DrawInstanced(6,UINT(n),0,0);
+                    }
+                }
                 if(meteo>0&&v.gazon.w>0){
                     index(indicesPluie);
-                    if(plan!=2&&profil.pluie==2){
-                        std::array<Objet,12> sillages;
-                        int n=0;
-                        for(int i=plan==0?1:0;i<nombre;i++){
-                            const auto& p=course.pilotes[i];
-                            if(p.arrive||p.vitesse<=3.f||p.hauteur>.04f||!visible(contacts[i].p.xyz,16,90))continue;
-                            sillages[n]=contacts[i];
-                            sillages[n++].pilote={p.vitesse,float(i),0,0};
-                        }
-                        if(n){
-                            actualiser(spray,sillages.data(),n);sommet(9,spray);
-                            passe("gerbe","embruns",2,1);ctx->DrawIndexedInstanced(1152,n,0,0,0);
-                        }
-                    }
                     passe("averse","goutte",2,1);ctx->DrawIndexed(6*(nombreGouttes*(2+profil.pluie)/4),0,0);
                     if(plan==0&&gouttes>0){passe("visiere","menisque",3,1);ctx->DrawIndexed(6*152*4,0,0);}
                 }

@@ -76,6 +76,7 @@ inline Cadre orientation(const Circuit& c,const Pilote& p){
 inline std::string erreur(NSError* e){return e?std::string(e.localizedDescription.UTF8String):"Erreur Metal";}
 }
 #include "Traces.hpp"
+#include "Gerbes.hpp"
 #include "Rayons.hpp"
 #include "Ombrage.hpp"
 #include "MasqueReflet.hpp"
@@ -111,6 +112,8 @@ public:
 };
 struct Rendu {
     Traces traces;
+    Gerbes gerbes;
+    std::array<Tampon,3> tamponsGerbes{};
     bool masquerVoiture=false;
     id<MTLDevice> gpu;
     id<MTLCommandQueue> file;
@@ -397,6 +400,11 @@ struct Rendu {
         cockpit=modele(dossier/"cockpit.bin");
         compacte=modele(dossier/"compacte.bin");
         familiale=modele(dossier/"break.bin");
+        for(auto& b:tamponsGerbes){
+            b=[gpu newBufferWithLength:4*Gerbes::maxTotal*sizeof(GrainEau)
+                               options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+            verifier(b!=nil,"Tampon des gerbes Metal indisponible");
+        }
     }
     // Même archive et mêmes octets que le paquet Windows (Deflate brut).
     void chargerBati(const fs::path& fichier){
@@ -418,7 +426,7 @@ struct Rendu {
         for(auto& g:glaces)g.temps=-1;
     }
     void chargerCircuit(const Circuit& c){
-        decor={};historique={};glaces={};
+        decor={};historique={};glaces={};gerbes.effacer();
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
         limiteReflet.preparer(decor);
@@ -929,22 +937,20 @@ struct Rendu {
                         [enc setCullMode:MTLCullModeNone];
                     }
                 }
-                if(meteo>0&&v.gazon.w>0){
-                    if(plan!=2&&profil.pluie==2){
-                        std::array<Objet,12> sillages;
-                        int n=0;
-                        for(int i=plan==0?1:0;i<nombre;i++){
-                            const auto& p=course.pilotes[i];
-                            if(p.arrive||p.vitesse<=3.f||p.hauteur>.04f||!visible(contacts[i].p.xyz,16,90))continue;
-                            sillages[n]=contacts[i];
-                            sillages[n++].pilote={p.vitesse,float(i),0,0};
-                        }
-                        if(n){
-                            [enc setRenderPipelineState:embruns];
-                            [enc setVertexBytes:sillages.data() length:n*sizeof(Objet) atIndex:2];
-                            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*2*96 instanceCount:n];
-                        }
+                if(plan!=2&&!gerbes.vide()){
+                    std::array<GrainEau,Gerbes::maxTotal> grains;
+                    const size_t n=gerbes.extraire(grains,float(course.temps),v.oeil.xyz,r,plan,vu,
+                                                   niveauGerbes(profil),visible);
+                    if(n){
+                        const size_t tranche=size_t(std::clamp(joueur,0,3))*Gerbes::maxTotal*sizeof(GrainEau);
+                        auto& tampon=tamponsGerbes[numeroImage%tamponsGerbes.size()];
+                        std::memcpy(static_cast<char*>(tampon.contents)+tranche,grains.data(),n*sizeof(GrainEau));
+                        [enc setRenderPipelineState:embruns];
+                        [enc setVertexBuffer:tampon offset:tranche atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
                     }
+                }
+                if(meteo>0&&v.gazon.w>0){
                     [enc setRenderPipelineState:pluie];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*(23970*(2+detailPluie)*(2+profil.pluie)/16)];
                     if(plan==0&&gouttes>0){

@@ -575,11 +575,13 @@ struct Jeu {
                     lecture.noter(c,sim.pluie);
                     float glisse=std::max({sim.sonPiste.derive,sim.sonPiste.patinage,sim.sonPiste.blocage});
                     r.traces.noter(pistes[ui.circuit],c,glisse,ui.pluie);
+                    r.gerbes.noter(pistes[ui.circuit],r.decor.abords,c,ui.pluie,niveauGerbes(ui.profilImage()),0,
+                                   tombeNeige(int(r.teinteArbre.w),ui.saison));
                 };
                 // Charger le circuit d'une capture avant ses pas de simulation :
                 // circuit() efface les traces de gomme notées pendant --temps.
                 if(cadre&&!route&&decor!=ui.circuit){r.circuit(pistes[ui.circuit]);decor=ui.circuit;}
-                r.traces={};reste=0;cadencement.reprendre();
+                r.traces={};r.gerbes.effacer();reste=0;cadencement.reprendre();
                 if(o.validation||o.mesure)sim.pas(course,{},1200,true);
                 if(cadre&&o.temps>0)sim.pas(course,{},int(o.temps*120+.5f),true);
                 // Le tableau d'une capture est celui du joueur, pas de la démonstration.
@@ -629,7 +631,12 @@ struct Jeu {
             int selection=accueil?(ui.page==Page::Accueil||ui.page==Page::Parcours||ui.page==Page::Coupe?0:ui.circuit):
                 route?-1:ui.circuit;
             const auto& piste=selection<0?sim.pisteRoute():pistes.at(selection);
-            if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse))cadrer(piste,image);
+            if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse)){
+                cadrer(piste,image);
+                const bool neige=tombeNeige(int(r.teinteArbre.w),ui.saison);
+                if(!image)r.gerbes.amorcerVoiture(piste,r.decor.abords,course,0,ui.pluie,niveauGerbes(ui.profilImage()),neige);
+                else r.gerbes.noter(piste,r.decor.abords,course,ui.pluie,niveauGerbes(ui.profilImage()),0,neige);
+            }
             configurer(ui,r);
             std::vector<unsigned char> cle;
             if(accueil){
@@ -656,7 +663,11 @@ struct Jeu {
             son.musique(ui.page==Page::Accueil&&!demo.active,actif&&route?ui.station:0);
             if(demo.active)demo.emettre(scene);
             else son.emettre(course,ui.pluie,actif,ui.volume,route||piste.ouvert?0:piste.longueur,&sim.sonPiste);
-            if(actif&&route)r.traces.noter(piste,course,sim.sonPiste.derive,ui.pluie);
+            if(actif&&route){
+                r.traces.noter(piste,course,sim.sonPiste.derive,ui.pluie);
+                r.gerbes.noter(piste,r.decor.abords,course,ui.pluie,niveauGerbes(ui.profilImage()),0,
+                               tombeNeige(int(r.teinteArbre.w),ui.saison));
+            }
             ui.record=chrono.record;
             // Fraction de pas que l'image doit encore à l'écran. Nulle à 60 et 120 Hz.
             const double du=actif&&!cadre&&reste>1e-4?reste/120:0;
@@ -673,7 +684,21 @@ struct Jeu {
             // La pluie, le vent et la faune vivent aussi sous les feux de départ.
             const double horloge=accueil?0:sim.attenteDepart;
             if(demo.active)demo.dessiner(scene,w,h);
-            else if(!reutiliser)for(int j=0;j<joueurs;j++){
+            else if(!reutiliser){
+                if(ui.reprise){
+                    Course etat=lecture.course(affichee);
+                    const float eauR=lecture.pluie(ui.pluie);
+                    const bool neige=tombeNeige(int(r.teinteArbre.w),ui.saison);
+                    const float dt=float(etat.temps)-r.gerbes.temps();
+                    if(std::abs(dt)>.15f){
+                        r.gerbes.effacer();
+                        for(int i=0;i<etat.participants;++i)
+                            r.gerbes.amorcerVoiture(piste,r.decor.abords,etat,i,eauR,niveauGerbes(r.profil),neige);
+                    }else if(dt>=Gerbes::pas*.995f){
+                        r.gerbes.noter(piste,r.decor.abords,etat,eauR,niveauGerbes(r.profil),0,neige);
+                    }
+                }
+                for(int j=0;j<joueurs;j++){
                 Course etat=lecture.course(affichee);
                 if(accueil){
                     etat={};auto& p=etat.pilotes[0];bool foret=piste.id=="forets-du-pacifique";
@@ -686,6 +711,7 @@ struct Jeu {
                     ++vuesMesurees;
                     for(int k=0;k<5;++k){cumul[0][k]+=r.chargeAutos[k];cumul[1][k]+=r.chargeBati.triangles[k];}
                 }
+            }
             }
             if(accueil&&!reutiliser&&!demo.active){
                 if(fond.w!=w||fond.h!=h)fond=r.cible(w,h);

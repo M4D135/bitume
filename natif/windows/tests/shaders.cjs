@@ -84,7 +84,7 @@ const cases={
   arbre:['Plante'],piste:['Sol'],voiture:['Sommet'],silhouette:['float4'],masqueReflet:['float4'],
   voitureExterne:['Sommet'],silhouetteExterne:['float4'],
   environnement:['TerrainSommet','PieceSite','uint'],batiment:['BatiSommet','Immeuble'],herbe:['Semis','uint4'],
-  echappement:['SortieGaz'],gerbe:[null,'Objet'],empreinte:['Empreinte']
+  echappement:['SortieGaz'],gerbe:['GrainEau'],empreinte:['Empreinte']
 };
 for(const [nom,tampons] of Object.entries(cases)){
   for(const [i,t] of tampons.entries())if(t)
@@ -160,7 +160,7 @@ assert.equal((source.match(/\.Sample(?:CmpLevelZero|Bias|Level|Grad)?\(/g)||[]).
              (msl.match(/\.sample(?:_compare)?\(/g)||[]).length);
 assert.doesNotMatch(source,/\b(?:level|bias|min_lod_clamp|simd_all|discard_fragment|dfdx|dfdy|fract|mix|texture2d|depth2d)\(/);
 for(const nom of ['gauche','droite'])assert.ok(programmes.get('matiere').includes(nom+'.Sample(sBord,f.uv)'));
-assert.match(programmes.get('gerbe'),/voitures\[inst\]/);
+assert.match(programmes.get('gerbe'),/grains\[inst\]/);
 assert.match(programmes.get('echappement'),/sorties\[inst\]/);
 assert.match(programmes.get('herbe'),/inst\+=uint\(t.db.w\)/);
 assert.match(programmes.get('herbe'),/smoothstep\(42.f,145.f/);

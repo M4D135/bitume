@@ -198,6 +198,8 @@ void banc(Jeu& jeu,const Options& o){
         else p.s=std::fmod(p.s+longueur,longueur);
         p.d+=k?0.f:o.decalage-(o.abscisse>=0?p.d:0.f);
         p.vitesse=v;p.rotation+=k?v/60.f/.33f:0.f;
+        if(!k)jeu.rendu.gerbes.amorcerVoiture(jeu.piste(),jeu.rendu.decor.abords,jeu.course,0,jeu.pluie,jeu.niveauPluie(),jeu.estNeige());
+        else jeu.rendu.gerbes.noter(jeu.piste(),jeu.rendu.decor.abords,jeu.course,jeu.pluie,jeu.niveauPluie(),0,jeu.estNeige());
     };
     cadrer(0);
     une();
