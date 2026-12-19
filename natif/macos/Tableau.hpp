@@ -1,6 +1,7 @@
 #pragma once
 #import <CoreText/CoreText.h>
 #include "Rendu.hpp"
+#include "Signature.hpp"
 #include <cstdio>
 
 namespace bitume {
@@ -127,6 +128,25 @@ struct Peintre {
         couleur(c);CGContextSetTextMatrix(ctx,CGAffineTransformMake(std::min(1.,max/std::max(largeur,1.)),0,italique?.23:0,-1,0,0));
         CGContextSetTextPosition(ctx,x,y);CTLineDraw(ligne,ctx);
         CFRelease(ligne);CFRelease(contenu);CFRelease(props);CFRelease(str);CFRelease(police);
+    }
+    // Avatar de David (Signature.hpp), de rayon r autour de (x, y).
+    void avatar(float x,float y,float r){
+        namespace s=bitume::signature;
+        CGContextSaveGState(ctx);
+        CGContextTranslateCTM(ctx,x,y);CGContextScaleCTM(ctx,r,r);
+        couleur(s::disque);CGContextFillEllipseInRect(ctx,CGRectMake(-1,-1,2,2));
+        couleur(0);
+        s::masque([&](float a,float b){CGContextMoveToPoint(ctx,a,b);},
+                  [&](float a,float b,float c,float d,float e,float f){CGContextAddCurveToPoint(ctx,a,b,c,d,e,f);});
+        CGContextClosePath(ctx);CGContextFillPath(ctx);
+        couleur(s::amandes);
+        s::yeux([&](float u,float v,float a,float b,float angle){
+            CGContextSaveGState(ctx);
+            CGContextTranslateCTM(ctx,u,v);CGContextRotateCTM(ctx,angle*.017453293f);
+            CGContextFillEllipseInRect(ctx,CGRectMake(-a,-b,2*a,2*b));
+            CGContextRestoreGState(ctx);
+        });
+        CGContextRestoreGState(ctx);
     }
     // Ruban dessiné une fois à la définition de l'écran. Les mêmes chemins
     // donnent le bord biseauté, le liseré et la découpe des dégradés.
@@ -463,7 +483,12 @@ struct AccueilFerro {
         p.label("Entrée   Choisir",39,922,18,0xe9d2bb);
         p.label("Tab   Mode",204,922,18,0xe9d2bb);
         p.label("D   Départ rapide",328,922,18,0xe9d2bb);
-        p.label("F E R R O",1358,926,17,0xe6c9ac);
+        // David, 19/12/2026 : « le FERRO sur l’écran titre ça veut rien dire
+        // c’est m4d135 mon pseudo, avec pti logo qui est sur mon github ».
+        NSString* version=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+        p.avatar(1288,920,11);
+        p.label(std::string(bitume::signature::pseudo)+([version isKindOfClass:NSString.class]?
+                std::string("   ·   ")+version.UTF8String:std::string()),1306,926,17,0xe6c9ac);
         if(joueurs>1)p.label(texte("%d pilotes",joueurs),49,811,23,ocre,true);
     }
 };

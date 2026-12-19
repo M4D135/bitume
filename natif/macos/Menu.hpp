@@ -121,7 +121,7 @@ inline Carte panneau(id<MTLDevice> gpu,Page page,const Lignes& liste,int ligne,f
     if(!note.empty())p.label(note,58,865,23,ocre,true,false,1380);
     p.label("←   Retour",55,916,23,creme,true);
     p.label("↑  ↓   Parcourir          ←  →   Régler          Entrée   Valider",287,916,21,creme,false,true);
-    p.label("F E R R O",1356,916,17);
+    p.avatar(1338,910,11);p.label(bitume::signature::pseudo,1356,916,17);
     return p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H);
 }
 }

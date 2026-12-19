@@ -309,9 +309,18 @@
     const aideTitre = ajouter(titre, 'p', 'fv-aide-bas', 'Entrée · Choisir     Échap · Retour');
     const aidePause = ajouter(pause, 'p', 'fv-aide-bas', 'Échap · Reprendre');
     // Le numéro de version reste lisible sur le titre (David, 14/12/2026 : « on ne voit plus la version sur l'écran d'accueil ») :
-    // la pastille de l'ancien menu est masquée ici, il s'écrit donc à la place du « CONCEPT » des maquettes, après FERRO.
+    // la pastille de l'ancien menu est masquée ici, il s'écrit donc à la place du « CONCEPT » des maquettes, après la signature.
+    // David, 19/12/2026 : « le FERRO sur l'ecran titre ça veut rien dire c'est m4d135 mon pseudo, avec pti logo qui est sur
+    // mon github ». L'avatar est celui que la page embarque déjà pour le lien m4d135.
     const version = (doc.querySelector?.('.version-jeu')?.textContent || '').trim();
-    for (const parent of [titre, preparation, reglages, pause]) ajouter(parent, 'small', 'fv-signature-moteur', parent === titre && version ? 'FERRO · ' + version : 'FERRO');
+    const avatar = doc.querySelector?.('.signature-avatar');
+    for (const parent of [titre, preparation, reglages, pause]) {
+      const signature = ajouter(parent, 'small', 'fv-signature-moteur', parent === titre && version ? 'M4D135 · ' + version : 'M4D135');
+      if (signature && avatar?.cloneNode) {
+        const logo = avatar.cloneNode(false); logo.className = 'fv-signature-avatar'; logo.alt = '';
+        signature.insertBefore(logo, signature.firstChild);
+      }
+    }
     decor(titre, 'titre-arche', [-100, 148, 1640, 360], archeAccueil);
     decor(titre, 'titre-pied', [-50, 836, 1090, 170], pied);
     decor(pause, 'pause-pied', [-35, 848, 770, 160], pied);
