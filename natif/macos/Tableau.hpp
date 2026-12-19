@@ -382,7 +382,7 @@ struct AccueilFerro {
             CGContextRestoreGState(c);CGPathRelease(t);
         }
     }
-    void lateral(int i){
+    void lateral(int i,bool actif){
         auto t=lame(i);
         float y=i==0?269:i==1?439:590;
         // La face est décalée de son chant poli. Ne pas épaissir le liseré
@@ -393,17 +393,17 @@ struct AccueilFerro {
         CGFloat lieux[]={0,.5,.89,1};
         CGFloat tons[]={.254,.202,.17,1,.168,.126,.112,1,.583,.449,.353,1,.93,.739,.558,1};
         fondu(t,{0,0},{430,0},tons,lieux,4);trait(t,1.4,0xf5c9a1,.36);
-        reflet(t,i?371:410,y-12,94,46,i?.37:.64);
+        reflet(t,i?371:410,y-12,94,46,actif?.64:.37);
         CGContextRestoreGState(c);
-        volume(t,181,y,i?146:161,-.206f,i==0,true);
-        if(i==0){
+        volume(t,181,y,i?146:161,-.206f,actif,true);
+        if(actif){
             reflet(t,429,301,126,150,.36);
             reflet(nullptr,114,285,105,19,.32);
             reflet(nullptr,398,386,93,15,.41);
         }
         CGPathRelease(t);
         CGContextSaveGState(c);
-        unsigned encre=i?0xe2c4a8:0xffead1;
+        unsigned encre=actif?0xffead1:0xe2c4a8;
         CGContextTranslateCTM(c,i==0?99:i==1?87:91,i==0?380:i==1?553:706);
         CGContextRotateCTM(c,i==0?-.193:-.218);
         CGContextConcatCTM(c,CGAffineTransformMake(1,0,-.17,1,0,0));
@@ -435,7 +435,7 @@ struct AccueilFerro {
         else p.label("Réglages",58,1,44,encre,true,false,219);
         CGContextRestoreGState(c);
     }
-    void peindre(int choix,int joueurs){
+    void peindre(int choix,int joueurs,int selectionAccueil=0){
         p.voile(0,318,.54f,0);p.voile(734,950,0,.47f);
         CGContextSaveGState(c);CGContextTranslateCTM(c,71,102);CGContextScaleCTM(c,1.42,1);
         ombre(6,3);p.label("BITUME",0,0,75,creme,true);CGContextRestoreGState(c);
@@ -452,7 +452,7 @@ struct AccueilFerro {
         CGContextSaveGState(c);ombre(11,0,true);trait(aile,2.35,0xfbba66,.81f);
         CGContextRestoreGState(c);CGPathRelease(aile);
         modes(choix);
-        for(int i=2;i>=0;i--)lateral(i);
+        for(int i=2;i>=0;i--)lateral(i,i==selectionAccueil);
         auto pied=CGPathCreateMutable();
         CGPathMoveToPoint(pied,nullptr,-28,904);
         CGPathAddCurveToPoint(pied,nullptr,190,774,487,927,823,960);
@@ -479,7 +479,8 @@ struct Tableau {
     Phase phase=Phase::Piste;
     const std::vector<Carte>& peindre(id<MTLDevice> gpu,const std::vector<Circuit>& liste,const Course& course,
                                      int selection,float pluie,Phase etat,float largeur,float hauteur,int plan=0,
-                                     const RecordChrono& record={},int mode=0,int joueurs=1,bool manuelle=false,double horloge=0){
+                                     const RecordChrono& record={},int mode=0,int joueurs=1,bool manuelle=false,double horloge=0,
+                                     int selectionAccueil=0){
         if(etat!=Phase::Piste&&etat==phase&&W==largeur&&H==hauteur&&selection==choix&&meteo==pluie&&camera==plan&&
            participants==course.participants&&tours==course.tours)return cartes;
         cartes.clear();
@@ -489,7 +490,7 @@ struct Tableau {
         float e=std::min(W/1512.f,H/950.f);
         if(phase==Phase::Choix){
             Peintre p(gpu,CadreMenu(W,H));
-            AccueilFerro(p).peindre(mode,joueurs);
+            AccueilFerro(p).peindre(mode,joueurs,selectionAccueil);
             cartes.push_back(p.sortie((W-p.w)*.5f,(H-p.h)*.5f,W,H));
         }else if(phase==Phase::Piste){
             auto& pilote=course.pilotes[0];

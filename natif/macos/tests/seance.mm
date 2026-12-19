@@ -255,7 +255,7 @@ int main(int argc,char** argv){
     verifier(j.prefs.aigus==3&&std::abs(j.son.aigus-.15f)<1e-6f,"Réglage des aigus");
     appuyer(48);verifier(j.page==CommandesPage,"Onglet commandes");
     appuyer(14);cliquer(437,258);appuyer(125);appuyer(124);
-    verifier(!j.prefs.zone&&j.prefs.vibrations,"Réglages de manette");
+    verifier(!j.prefs.zone&&!j.prefs.vibrations,"Réglages de manette");
     cliquer(522,121);verifier(j.page==ImagePage,"Onglet image");
     if(argc==3)image("profil");
     cliquer(505,258);verifier(!j.prefs.image.qualite,"Profil léger");

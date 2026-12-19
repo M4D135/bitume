@@ -6,7 +6,7 @@
           case Reglages:if(phase==Phase::Pause)return "Le niveau de réalisme se choisit avant le départ";
             return "Les préférences sont conservées sur ce Mac";
           case EnLigne:return "Les parties en ligne utilisent le relais BITUME. La connexion commence à la création ou à la saisie du code.";
-          case Saisie:return "Tapez les quatre lettres reçues puis validez avec Entrée.";
+          case Saisie:return "Clavier ou manette : ↑ ↓ lettre · ← → position · A ou Entrée valider.";
           case Salon:return physique.salon.message;
           case Partage:return "Un clavier partagé ou une manette par pilote   ·   Jusqu’à quatre pilotes";
           case Arret:return sansFin&&physique.stands?"Choisissez vos pneus, puis arrêtez-vous dans le cadre au sol à la prochaine station.":physique.stands?"Entrez dans la voie puis immobilisez la voiture au box pour changer les pneus.":piste().nom;
@@ -206,7 +206,7 @@
                 diorama.anticiper(rendu.gpu,circuits,numero,W,H);
             if(sale)tableau.choix=-1;
             cartes=tableau.peindre(rendu.gpu,circuits,etat,numero,eau,phase,W,H,camera,record,mode,joueurs,physique.manuelle,
-                                    double(physique.pasEffectues)/120.);
+                                    double(physique.pasEffectues)/120.,selectionAccueil);
             if(phase==Phase::Piste){
                 cartes.push_back(infoCourse(W,H,j));
                 if(participants==12&&joueurs==1)cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
