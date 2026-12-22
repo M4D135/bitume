@@ -1,6 +1,7 @@
 //! Banc du son en direct : rejoue les ordres de son-direct-entrees.py et
 //! écrit le même flux que controles/son-direct-ref.cpp.
-//! Usage : son_direct mac|windows ENTREES > SORTIE
+//! Usage : son_direct mac|windows ENTREES [zero] > SORTIE
+//! « zero » met les nombres dénormalisés à zéro, comme le fil audio de Windows.
 use bitume::son_direct::claquements::{Claquement, Claquements, Echappement, ecouter_echappement};
 use bitume::son_direct::ecoute::{Contact, Ecoute, Voiture, ecouter};
 use bitume::son_direct::klaxons::Klaxons;
@@ -300,7 +301,22 @@ impl Fond {
     }
 }
 
-fn jouer<P: Plateforme>(mut e: Entree) {
+/// Même réglage que `_mm_setcsr(_mm_getcsr() | 0x8040)` du client Windows.
+#[cfg(target_arch = "x86_64")]
+fn denormalises_a_zero() {
+    let mut etat = 0u32;
+    unsafe {
+        std::arch::asm!("stmxcsr [{}]", in(reg) &mut etat, options(nostack));
+        etat |= 0x8040;
+        std::arch::asm!("ldmxcsr [{}]", in(reg) &etat, options(nostack));
+    }
+}
+#[cfg(not(target_arch = "x86_64"))]
+fn denormalises_a_zero() {
+    panic!("réglage propre à x86-64");
+}
+
+fn jouer<P: Plateforme>(mut e: Entree, zero: bool) {
     let mut o = Sortie {
         flux: BufWriter::with_capacity(1 << 20, std::io::stdout().lock()),
         valeurs: 0,
@@ -329,6 +345,9 @@ fn jouer<P: Plateforme>(mut e: Entree) {
     let klaxons = Klaxons::default();
     let mut claquements = Claquements::default();
     let mut equilibre = Equilibre::default();
+    if zero {
+        denormalises_a_zero();
+    }
     let mut derniere = Consigne::default();
     let mut fond = Fond {
         graine: 0x1234567,
@@ -504,16 +523,18 @@ fn jouer<P: Plateforme>(mut e: Entree) {
 
 fn main() {
     let arguments: Vec<String> = std::env::args().collect();
-    let [_, variante, chemin] = arguments.as_slice() else {
-        panic!("son_direct mac|windows ENTREES");
+    let (variante, chemin, zero) = match arguments.as_slice() {
+        [_, variante, chemin] => (variante, chemin, false),
+        [_, variante, chemin, zero] if zero == "zero" => (variante, chemin, true),
+        _ => panic!("son_direct mac|windows ENTREES [zero]"),
     };
     let entree = Entree {
         octets: std::fs::read(chemin).unwrap(),
         curseur: 0,
     };
     match variante.as_str() {
-        "mac" => jouer::<Mac>(entree),
-        "windows" => jouer::<Windows>(entree),
+        "mac" => jouer::<Mac>(entree, zero),
+        "windows" => jouer::<Windows>(entree, zero),
         _ => panic!("variante {variante}"),
     }
 }
