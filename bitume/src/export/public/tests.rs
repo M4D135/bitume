@@ -53,11 +53,16 @@ fn places_et_tuiles() {
     let toit = Solide {
         rond: false,
         collision: Collision::Toit,
-        p: [0., 8., 22.],
+        p: [c.x[0], 8., c.z[0] + 22.],
         s: [60., 0.2, 14.],
         cap: 0.,
     };
-    let foule = creer(&c, &terrain(&[toit], &[TRIBUNE]));
+    let tribune = Tribune {
+        x: c.x[0],
+        z: c.z[0],
+        ..TRIBUNE
+    };
+    let foule = creer(&c, &terrain(&[toit], &[tribune]));
     let assis: Vec<_> = foule.iter().filter(|s| s.flottants[4] > 0.).collect();
     assert!(assis.len() > 100);
     // Sous un toit, personne n'ouvre de parapluie.

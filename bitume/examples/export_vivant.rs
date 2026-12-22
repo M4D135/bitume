@@ -10,9 +10,9 @@ use bitume::export::animaux::habitat::{Decor, Grille, Lagon, Maillage, Obstacle,
 use bitume::export::animaux::peuplement::{Peuplement, Trajet};
 use bitume::export::animaux::{self, Bestiaire, formes::Triangle, sommets};
 use bitume::export::public::{
-    self, Collision, Corps, Lot, Pose, Solide, Terrain, Tribune, maillages::Maillages,
+    self, Collision, Corps, Lot, Pose, Solide, Spectateur, Terrain, Tribune, maillages::Maillages,
 };
-use bitume::export::vegetation::{self, Ecologie};
+use bitume::export::vegetation::{self, Bosquet, Ecologie};
 use std::collections::HashMap;
 
 struct Entrees(Vec<u8>, usize);
@@ -91,6 +91,22 @@ impl Sortie {
             self.f(v);
         }
         self.f([o.matiere]);
+    }
+    fn bosquets(&mut self, l: &[Bosquet]) {
+        self.u([l.len()]);
+        for l in l {
+            self.t(l.forme.nom());
+            self.u([l.plants.len()]);
+            l.plants.iter().for_each(|p| self.pose(p));
+        }
+    }
+    fn foule(&mut self, foule: &[Spectateur]) {
+        let n = foule.len();
+        self.u([n]);
+        let flottants = foule.iter().flat_map(|s| s.flottants);
+        self.brut(n * 8, flottants.map(f32::to_le_bytes));
+        let entiers = foule.iter().flat_map(|s| s.entiers);
+        self.brut(n * 8, entiers.map(u32::to_le_bytes));
     }
     fn grille(&mut self, g: &Grille) {
         self.f([g.x0, g.z0]);
@@ -286,6 +302,16 @@ fn main() {
     for n in maillages.niveaux {
         o.u([n.premier, n.compte]);
     }
+    for biome in ["foret", "cote", "montagne", "baikal", "pacifique"] {
+        for graine in [0, 1, 2, 3, u32::MAX] {
+            let e = Ecologie::nouvelle(graine, biome);
+            for i in 0..400 {
+                let (x, z) = (f64::from(i) * 37.5 - 3000., f64::from(i * i % 977) * -7.25);
+                let r = e.richesse(x, z + 1500.);
+                o.f([r.herbe, r.boisement]);
+            }
+        }
+    }
     let mut corps = Corps::nouveaux(maillages);
     let mut bibliotheque = Bibliotheque::default();
     for _ in 0..e.u() {
@@ -431,12 +457,7 @@ fn circuit(
     let connues = (b.formes.len(), b.sommets.len(), b.indices.len());
 
     let bosquets = vegetation::sous_bois(&c, &ecologie);
-    o.u([bosquets.len()]);
-    for l in &bosquets {
-        o.t(l.forme.nom());
-        o.u([l.plants.len()]);
-        l.plants.iter().for_each(|p| o.pose(p));
-    }
+    o.bosquets(&bosquets);
     let (mut lots, mut poses) = (Vec::new(), Vec::new());
     vegetation::grouper(b, &bosquets, &mut lots, &mut poses);
     for l in &lots {
@@ -461,17 +482,21 @@ fn circuit(
         tribunes: &tribunes,
         stands: &stands,
     };
+    let mut autre = c.clone();
+    for theme in ["foret", "pacifique"] {
+        autre.theme = theme.into();
+        let ecologie = Ecologie::nouvelle(c.graine.unwrap(), theme);
+        o.bosquets(&vegetation::sous_bois(&autre, &ecologie));
+    }
+    autre.theme.clone_from(&c.theme);
+    let rang = CATALOGUE.iter().position(|d| d.id == id).unwrap() as u32;
+    for graine in [0, 7, u32::MAX - rang] {
+        autre.graine = Some(graine);
+        o.foule(&public::creer(&autre, &terrain));
+    }
     let foule = public::creer(&c, &terrain);
     let n = foule.len();
-    o.u([n]);
-    o.brut(
-        n * 8,
-        foule.iter().flat_map(|s| s.flottants.map(f32::to_le_bytes)),
-    );
-    o.brut(
-        n * 8,
-        foule.iter().flat_map(|s| s.entiers.map(u32::to_le_bytes)),
-    );
+    o.foule(&foule);
     let (mut lots, mut poses) = (Vec::new(), Vec::new());
     corps.grouper(
         b,

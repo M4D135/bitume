@@ -15,7 +15,7 @@ fn formes_dans_le_cube() {
 }
 #[test]
 fn une_couronne_par_fougere() {
-    let def = CATALOGUE.iter().find(|d| d.troncons.is_empty()).unwrap();
+    let def = CATALOGUE.iter().find(|d| d.id == "grand-huit").unwrap();
     let mut c = fabriquer(def, Maths::V8).unwrap();
     c.theme = "foret".into();
     let e = Ecologie::nouvelle(c.graine.unwrap(), "foret");

@@ -435,11 +435,11 @@ impl Chantier<'_> {
             derriere.rem_euclid(c.n as i64)
         } as usize;
         let (hauteur, oeil) = (self.grille.sol(k) + 0.55, c.y[j] + 1.25);
-        (1..8).all(|p| {
+        // Un sol non fini ne cache rien.
+        !(1..8).any(|p| {
             let u = f64::from(p) / 8.;
             let sol = self.decor.sol.hauteur(mix(c.x[j], x, u), mix(c.z[j], z, u));
-            // Un sol non fini ne cache rien.
-            !(sol > mix(oeil, hauteur, u))
+            sol > mix(oeil, hauteur, u)
         })
     }
 

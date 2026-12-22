@@ -292,17 +292,24 @@ fn crane(g: V3) -> bool {
 
 fn accessoires(m: &mut Constructeur, fin: bool, tete: &Surface) {
     let choix = |proche: usize, loin: usize| if fin { proche } else { loin };
-    let chevelures: [(u8, fn(V3) -> bool, f64); 3] = [
-        (partie::CHEVEUX_DESSUS, |g| crane(g) && g[1] > 1.775, 1.025),
-        (partie::CHEVEUX_TOUR, |g| crane(g) && g[1] <= 1.775, 1.025),
-        (partie::VOLUME, crane, 1.12),
+    let chevelures: [Cheveux; 3] = [
+        Cheveux {
+            partie: partie::CHEVEUX_DESSUS,
+            filtre: |g| crane(g) && g[1] > 1.775,
+            gonfle: 1.025,
+        },
+        Cheveux {
+            partie: partie::CHEVEUX_TOUR,
+            filtre: |g| crane(g) && g[1] <= 1.775,
+            gonfle: 1.025,
+        },
+        Cheveux {
+            partie: partie::VOLUME,
+            filtre: crane,
+            gonfle: 1.12,
+        },
     ];
-    for (partie, filtre, gonfle) in chevelures {
-        let cheveux = Cheveux {
-            partie,
-            filtre,
-            gonfle,
-        };
+    for cheveux in chevelures {
         m.verser(tete, Some(cheveux));
     }
     // Cheveux longs : une coque ouverte devant, du crâne jusqu'aux épaules.
