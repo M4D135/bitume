@@ -3,6 +3,8 @@
 //! Démonstration de l'accueil, commune aux clients Mac et Windows : portage de Realisateur.hpp.
 //! Rien ici n'agit sur la course. Le réalisateur lit un relevé, puis rend une voiture filmée et
 //! une caméra. Même graine et même course, mêmes plans.
+// Les bornes s'écrivent comme dans l'original, où un NaN ne sort pas de l'intervalle.
+#![allow(clippy::manual_range_contains)]
 pub mod ramure;
 pub mod terrain;
 pub mod tournee;

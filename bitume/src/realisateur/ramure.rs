@@ -13,6 +13,10 @@ const SILHOUETTES: [[[i8; 2]; 16]; 4] = [
     [[-4,18],[-19,18],[-25,31],[-25,32],[-23,30],[-24,34],[-25,32],[-23,32],[-23,32],[-16,27],[-19,27],[-20,27],[-11,18],[-13,19],[-9,15],[-1,15]],
 ];
 
+/// Constante de l'original, un bit au-dessus de π en simple précision.
+#[allow(clippy::approx_constant)]
+const DEMI_TOUR: f32 = 3.141_593;
+
 /// Nappe tournée vers l'œil, dont les bords reculent, comme dans le nuanceur des arbres.
 #[derive(Clone, Copy, Debug)]
 pub struct Ramure<C> {
@@ -33,7 +37,7 @@ impl<C: Calcul> Ramure<C> {
         // Les arbres balisés du bord de piste portent 3 pour un feuillu et 4 pour un conifère.
         let balise = genre >= 3.;
         let (genre, graine) = if balise {
-            (genre - 3., angle * 0.754_877_66)
+            (genre - 3., angle * 0.754_877_7)
         } else {
             (genre, graine)
         };
@@ -42,7 +46,7 @@ impl<C: Calcul> Ramure<C> {
         } else if genre == 1. {
             2
         } else {
-            usize::from(angle > 3.141_593)
+            usize::from(angle > DEMI_TOUR)
         };
         let (vers_x, vers_z) = (x - oeil.x, z - oeil.z);
         let distance = vers_x.hypot(vers_z);
