@@ -315,7 +315,7 @@ mod tests {
         }
         assert_eq!(vues[..4], Phase::TOUTES);
         assert_eq!(vues[4], Phase::Clair);
-        assert!(m.mouille > 0. && m.mouille < 1.);
+        assert!(m.mouille > 0.9, "la piste sort trempée du cycle");
     }
     #[test]
     fn un_pas_invalide_ne_change_rien() {
