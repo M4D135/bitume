@@ -205,7 +205,8 @@ fn evenements(l: &mut Lecteur) -> Result<Vec<Evenement>> {
                     [p.s, p.d, p.lacet, p.vitesse, p.hauteur] = l.f32s()?;
                     p.arrive = l.vrai()?;
                 }
-                Evenement::Cadrer(poses, participants.clamp(0, 12) as usize, aspect)
+                // L'original lit la voiture filmée même sans engagé.
+                Evenement::Cadrer(poses, participants.clamp(1, 12) as usize, aspect)
             }
             3 => Evenement::Glisser(l.f32()?, l.u32()? as usize),
             _ => Evenement::Terminee(l.vrai()?),

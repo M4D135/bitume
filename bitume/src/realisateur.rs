@@ -81,8 +81,9 @@ pub struct Releve {
 }
 impl Releve {
     /// Sur la Route sans fin, seule la voiture 0 court, les autres rangs sont la circulation.
+    /// Une place sans engagé garde l'état d'une voiture neuve, comme dans l'original.
     pub fn new(
-        voitures: [Voiture; 12],
+        mut voitures: [Voiture; 12],
         participants: i32,
         tours: i32,
         feux_allumes: i32,
@@ -94,6 +95,7 @@ impl Releve {
         } else {
             participants.clamp(1, 12) as usize
         };
+        voitures[nombre..].fill(Voiture::default());
         let mut classement = [0; 12];
         for (i, c) in classement.iter_mut().enumerate().take(nombre) {
             *c = i;
@@ -226,7 +228,8 @@ const ALLURE: f32 = 15.;
 const ARRET: f32 = 6.;
 const FINALE: f64 = 300.;
 const PRES_TETE: f64 = 150.;
-/// Tangentes de 4°, 14°, 27,5° et 35°, que le compilateur d'origine calcule d'avance.
+/// Tangentes de 4°, 14°, 27,5° et 35°. Le compilateur du client Windows les calcule d'avance ;
+/// le client Mac appelle `tanf`, qui rend les mêmes valeurs.
 const TAN_4: f32 = 0.069_926_81;
 const TAN_14: f32 = 0.249_328;
 const TAN_27_5: f32 = 0.520_567_06;
