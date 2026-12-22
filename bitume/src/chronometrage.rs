@@ -1,0 +1,1 @@
+//! Chronométrage par secteurs.

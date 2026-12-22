@@ -1,0 +1,1 @@
+//! Obstacles de la course.
