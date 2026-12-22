@@ -595,7 +595,8 @@ impl Echappement {
     /// ses sorties.
     pub fn intensite(&self, k: usize, t: f64) -> f64 {
         let mut m = 0.;
-        for i in self.voitures[k].sorties.iter().flat_map(|s| &s.impulsions) {
+        let sorties = self.voitures.get(k).map_or(&[][..], |v| &v.sorties);
+        for i in sorties.iter().flat_map(|s| &s.impulsions) {
             let v = enveloppe(self.calcul, t - i.t0, i.vie.into()) * f64::from(i.force);
             if v > m {
                 m = v;
@@ -797,6 +798,7 @@ mod tests {
         e.pas(&[moteur(12300., 1., 4)], 0.5);
         assert_eq!(e.voitures[0].fin, f64::NEG_INFINITY);
         let n = e.sons.n;
+        assert_eq!(e.intensite(1, 0.5), 0.);
         e.liberer();
         e.pas(&[moteur(12800., 1., 4)], 9.);
         assert_eq!((e.horloge, e.sons.n), (0.5, n));

@@ -166,6 +166,14 @@ fn feux(q: &mut Entree, s: &mut Vec<f64>) {
             12 => saute = e.enflammer(a),
             13 => e.bruler(a, b, c != 0.),
             14 => e.reparer(),
+            16 => {
+                st.t = a;
+                e.eteindre(st, b);
+            }
+            17 => {
+                assert_eq!([e.feu, e.brasier, e.integrite.unwrap_or(-1.)], [a, b, c]);
+                continue;
+            }
             _ => {
                 *st = Extinction {
                     feu_avant: if a != 0. { b } else { e.feu },

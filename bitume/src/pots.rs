@@ -42,8 +42,8 @@ impl Pots {
             // Une voiture absente de l'ordre écrit dans la ligne précédente,
             // comme l'indice -1 d'origine.
             let ligne = match ordre.iter().position(|&k| k == son.voiture) {
-                Some(i) => Some(base + TAILLE * i),
-                None => base.checked_sub(TAILLE),
+                Some(i) => (base + TAILLE * i) as isize,
+                None => base as isize - TAILLE as isize,
             };
             let valeurs = [
                 self.numero as f64,
@@ -52,9 +52,7 @@ impl Pots {
                 f64::from(son.variante),
                 son.hauteur,
             ];
-            if let Some(a) = ligne {
-                ecrire(table, a, &valeurs);
-            }
+            ecrire(table, ligne, &valeurs);
         }
         for (i, &k) in ordre.iter().enumerate() {
             // Ne pas effacer l'impulsion sonore entre deux lectures du mixeur.
@@ -64,15 +62,18 @@ impl Pots {
                 let flamme = allumee.map_or([0.; 8], |v| {
                     sortie(e, &v.sorties[o], v.vitesse.into(), horloge)
                 });
-                ecrire(table, a + 8 * o, &flamme);
+                ecrire(table, (a + 8 * o) as isize, &flamme);
             }
         }
     }
 }
-/// Hors de la table, une écriture est perdue, comme dans un Float64Array.
-fn ecrire(table: &mut [f64], a: usize, valeurs: &[f64]) {
-    for (case, &v) in table.iter_mut().skip(a).zip(valeurs) {
-        *case = v;
+/// Avant ou après la table, une écriture est perdue, comme dans un
+/// Float64Array.
+fn ecrire(table: &mut [f64], a: isize, valeurs: &[f64]) {
+    for (i, &v) in (a..).zip(valeurs) {
+        if let Some(case) = usize::try_from(i).ok().and_then(|i| table.get_mut(i)) {
+            *case = v;
+        }
     }
 }
 
@@ -161,5 +162,17 @@ mod tests {
             Pots::default().pas(&mut e, &lancee(12800.), t, &[7, 0], &mut table, 3);
         }
         assert_eq!(table[..3], [0.; 3]);
+    }
+    #[test]
+    fn ligne_precedente_coupee_par_le_debut_de_la_table() {
+        let mut e = Echappement::creer(2, 1);
+        let mut table = [0.; 80];
+        for i in 0..240 {
+            let t = f64::from(i) / 120.;
+            Pots::default().pas(&mut e, &lancee(12800.), t, &[0], &mut table, 35);
+        }
+        // Le numéro et le genre tombent avant la table ; la force reste.
+        let son = e.sons.depuis(0).filter(|s| s.voiture == 1).last().unwrap();
+        assert_eq!(table[..3], [son.force, son.variante.into(), son.hauteur]);
     }
 }
