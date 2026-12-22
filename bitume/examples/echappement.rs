@@ -168,7 +168,7 @@ fn feux(q: &mut Entree, s: &mut Vec<f64>) {
             14 => e.reparer(),
             _ => {
                 *st = Extinction {
-                    feu_avant: if a != 0. { 0. } else { e.feu },
+                    feu_avant: if a != 0. { b } else { e.feu },
                     ..Default::default()
                 }
             }
