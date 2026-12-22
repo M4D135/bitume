@@ -2,6 +2,7 @@
 #include "Capture.hpp"
 #include "Cadencement.hpp"
 #include "Cadence.hpp"
+#include "../macos/Presence.hpp"
 #include "Entrees.hpp"
 #include "SonWin.hpp"
 #include "Interface.hpp"
@@ -172,6 +173,7 @@ struct Jeu {
     bool quitter=false,replacer=false,plein=false,essai=false;
     bool montre=false;          // Direct3D a présenté sa première image
     HWND fenetre=nullptr;
+    Presence presence;          // une fenêtre passée un instant devant ne suspend rien
     LPARAM souris=-1;           // dernière place du pointeur
     int avalee=0;               // touche qui a quitté la démonstration
     // Majuscule, verrouillages, touches Windows, volume et navigation ne
@@ -194,8 +196,9 @@ struct Jeu {
             case WM_DISPLAYCHANGE:if(menu.pleinEcran)jeu->plein=false;break;
             case WM_ERASEBKGND:return 1;
             case WM_PAINT:if(!jeu->montre){jeu->annoncer();return 0;}break;
+            case WM_SETFOCUS:jeu->presence.revenir();return 0;
             case WM_KILLFOCUS:
-                if(!jeu->essai&&!menu.salon.course)menu.suspendre();
+                jeu->presence.partir(maintenant());
                 jeu->demo.geste(maintenant());
                 jeu->entrees.arreter();return 0;
             case WM_KEYDOWN:
@@ -474,6 +477,7 @@ struct Jeu {
         while(!quitter&&!ui.quitter){
             pomper();
             if(quitter||ui.quitter)break;
+            if(presence.echue(maintenant())&&!essai&&!ui.salon.course)ui.suspendre();
             if(miseur){
                 if(premiereImage&&!rechercheLancement&&maintenant()-heurePremiere>=1.){
                     rechercheLancement=true;

@@ -18,6 +18,7 @@
 #include "Manette.hpp"
 #include "Presentation.hpp"
 #include "Cadence.hpp"
+#include "Presence.hpp"
 #include "Realisateur.hpp"
 #include "MiseAJourMac.hpp"
 #include <chrono>
@@ -309,13 +310,21 @@ using namespace bitume;
 }
 @end
 
+// État réel d'une touche, que la frappe soit arrivée ici ou non. La dérive
+// répond aux deux touches Majuscule.
+static bool toucheTenue(int code){
+    auto lire=[](int k){return bool(CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState,CGKeyCode(k)));};
+    return lire(code)||(code==56&&lire(60));
+}
 @interface PisteView : MTKView
 @property(nonatomic,assign) Jeu* jeu;
+@property(nonatomic,assign) BOOL clavierLisible;   // macOS a confirmé une frappe reçue ici
 @end
 @implementation PisteView
 -(BOOL)acceptsFirstResponder{return YES;}
 -(void)keyDown:(NSEvent*)e{
     if(e.isARepeat)return;
+    if(!self.clavierLisible)self.clavierLisible=toucheTenue(e.keyCode);
     // David, 19/12/2026 : la cadence « même en démo je veux voir ». F9 ou ⌘I
     // l'affiche sans quitter la démonstration.
     if(e.keyCode==101||((e.modifierFlags&NSEventModifierFlagCommand)&&e.keyCode==34)){
@@ -363,6 +372,7 @@ using namespace bitume;
     bool repeindre,enPiste;
     id<NSObject> eveil;
     CadenceAuto regulation;
+    Presence presence;
     bool montree;               // première image achevée par la carte graphique
     bool relance,quitte;        // la nouvelle version démarre ; le joueur a quitté entre-temps
 }
@@ -513,13 +523,24 @@ using namespace bitume;
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
 -(void)applicationDidHide:(NSNotification*)notification{[self veiller];}
 -(void)windowDidMiniaturize:(NSNotification*)notification{[self veiller];}
--(void)windowDidResignKey:(NSNotification*)notification{jeu->sonActif=false;if(!pres)jeu->pause();[self veiller];}
+// Le joueur est parti pour de bon : couper le son et suspendre la course.
+-(void)absent{jeu->sonActif=false;if(!pres)jeu->pause();[self veiller];}
+-(void)windowDidResignKey:(NSNotification*)notification{
+    presence.partir(heure());
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,int64_t((Presence::delai+.01)*NSEC_PER_SEC)),dispatch_get_main_queue(),^{
+        if(self->presence.echue(heure()))[self absent];
+    });
+}
+-(void)applicationDidResignActive:(NSNotification*)notification{if(presence.quitter())[self absent];}
 -(void)windowWillClose:(NSNotification*)notification{
     [affichage invalidate];affichage=nil;vue.paused=YES;jeu->pause();
     if(eveil){[NSProcessInfo.processInfo endActivity:eveil];eveil=nil;}
 }
 -(void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)taille{repeindre=true;}
--(void)windowDidBecomeKey:(NSNotification*)notification{jeu->sonActif=true;repeindre=true;}
+-(void)windowDidBecomeKey:(NSNotification*)notification{
+    if(presence.revenir()&&vue.clavierLisible)jeu->relireConduite(toucheTenue);
+    jeu->sonActif=true;repeindre=true;
+}
 -(void)windowDidChangeOcclusionState:(NSNotification*)notification{
     // Écran en veille ou fenêtre couverte, la vue n'est plus rappelée : la
     // démonstration s'arrête ici, sinon son moteur tiendrait la même note.
@@ -535,8 +556,8 @@ using namespace bitume;
             jeu->actualiserSalon();
             jeu->suivreMaj();
             if(std::exchange(jeu->relancer,false))[self relancer];
-            jeu->commandesManette(fenetre.isKeyWindow);
-            jeu->animerAccueil(fenetre.isKeyWindow&&(fenetre.occlusionState&NSWindowOcclusionStateVisible),heure(),cibleAffichage);
+            jeu->commandesManette(presence.la);
+            jeu->animerAccueil(presence.la&&(fenetre.occlusionState&NSWindowOcclusionStateVisible),heure(),cibleAffichage);
             [self veiller];
             // Les rubans et la caméra de choix sont fixes. Laisser le
             // compositeur conserver leur dernière image entre deux entrées.

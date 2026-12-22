@@ -771,6 +771,11 @@ struct Jeu {
             else if(pad.meteo){impulsion(pageOptions(page)?14:46);menuTraite=true;}
         }
     }
+    // Des frappes ont pu aller ailleurs pendant une courte absence du clavier
+    // (Presence.hpp) : reprendre les commandes de conduite réellement tenues.
+    template<class Tenue> void relireConduite(Tenue tenue){
+        for(int code:{126,125,123,124,13,1,0,2,34,40,38,37,91,87,86,88,49,56})touches[code]=tenue(code);
+    }
     Commandes commande(int j){
         constexpr int codes[][4]={{126,125,123,124},{13,1,0,2},{34,40,38,37},{91,87,86,88}};
         auto lire=[&](int n){return touches[codes[j][n]]||(!j&&joueurs==1&&touches[codes[1][n]]);};
