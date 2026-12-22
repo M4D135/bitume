@@ -542,6 +542,7 @@ fn circuit(
         o.t(nom);
         o.u([plage.depart as usize, plage.compte as usize]);
     }
-    o.0.extend(&b.sommets[connues.1..]);
-    o.0.extend(&b.indices[connues.2..]);
+    for nouveaux in [&b.sommets[connues.1..], &b.indices[connues.2..]] {
+        o.brut(nouveaux.len(), nouveaux.iter().map(|&v| [v]));
+    }
 }
