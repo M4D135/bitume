@@ -1,0 +1,11 @@
+[package]
+name = "bitume-p65"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib","rlib"]
+
+[dependencies]
+bitume = {path="../bitume"}
