@@ -4,6 +4,10 @@ use bitume::{
     bords::{self, Danger, Stands, TypeDanger, Zone},
     couverts::{self, Boite, Cote, Couvert, Couverts, Emprise, Erreur, Genre, Trace},
 };
+// Les fonctions des couverts, privées dans la bibliothèque, dans la même variante.
+#[allow(dead_code)]
+#[path = "../src/couverts/math.rs"]
+mod math;
 use std::{env, error::Error, fs};
 
 struct Entrees {
@@ -345,8 +349,12 @@ fn abris(e: &mut Entrees, f: &mut Sorties, c: &Colonnes) {
         f.b(q.is_some());
         f.n(exposition);
     }
-    for t in &liste {
-        let Some(g) = f.erreur(couverts::construire_galerie(&trace, t)) else {
+    galeries(f, &trace, &liste);
+}
+
+fn galeries(f: &mut Sorties, trace: &Trace, liste: &[Couvert]) {
+    for t in liste {
+        let Some(g) = f.erreur(couverts::construire_galerie(trace, t)) else {
             continue;
         };
         f.liste(&g.lots, |f, l| {
@@ -385,6 +393,20 @@ fn main() -> Result<(), Box<dyn Error>> {
                 f.texte(v.embleme);
                 f.tab(&v.lettres);
             }
+            5 => {
+                let rang = e.n() as usize;
+                for [x, y, z] in e.liste(Entrees::v) {
+                    f.n(match rang {
+                        0 => math::sin(x),
+                        1 => math::cos(x),
+                        2 => math::tan(x),
+                        3 => math::asin(x),
+                        4 => math::atan2(x, y),
+                        _ => math::hypot3(x, y, z),
+                    });
+                }
+            }
+            6 => galeries(&mut f, &colonnes.trace(), &e.ouvrages()),
             code => return Err(format!("code {code} inconnu, valeur {}", e.position).into()),
         }
     }

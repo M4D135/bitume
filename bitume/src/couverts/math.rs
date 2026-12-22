@@ -23,10 +23,24 @@ mod moteur {
     pub fn atan2(y: f64, x: f64) -> f64 {
         y.atan2(x)
     }
-    /// JavaScriptCore passe trois arguments à `std::hypot` de libc++, contractée en FMA et sans la somme compensée
-    /// de V8. Sa mise à l'échelle au-delà de 2^512, impossible ici, n'est pas reprise.
+    /// JavaScriptCore écarte les infinis puis passe trois arguments à `std::hypot` de libc++, contractée en FMA et
+    /// sans la somme compensée de V8. Hors de 2^±512, les arguments sont mis à l'échelle.
     pub fn hypot3(x: f64, y: f64, z: f64) -> f64 {
-        z.mul_add(z, x.mul_add(x, y * y)).sqrt()
+        const SEUIL: f64 = f64::from_bits((1023 + 512) << 52);
+        const ECHELLE: f64 = f64::from_bits((1023 - 532) << 52);
+        if x.is_infinite() || y.is_infinite() || z.is_infinite() {
+            return f64::INFINITY;
+        }
+        let grand = x.abs().max(y.abs()).max(z.abs());
+        let echelle = if grand > SEUIL {
+            ECHELLE
+        } else if grand < 1. / SEUIL {
+            1. / ECHELLE
+        } else {
+            1.
+        };
+        let (x, y, z) = (x * echelle, y * echelle, z * echelle);
+        z.mul_add(z, x.mul_add(x, y * y)).sqrt() / echelle
     }
 }
 #[cfg(any(not(target_os = "macos"), feature = "reference-node"))]

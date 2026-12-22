@@ -4,7 +4,7 @@
 //! Le circuit arrive en colonnes ([`Trace`]). Les caches que l'original attache au circuit deviennent un objet
 //! explicite, [`Couverts`], à refaire quand le tracé ou un ouvrage change.
 mod galerie;
-mod math;
+pub(crate) mod math;
 
 pub use galerie::{Boite, Galerie, Lot, Solide, construire_galerie};
 use math::{borner, max, min, ou_zero, ramener, tan};

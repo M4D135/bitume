@@ -2,7 +2,10 @@
 //!
 //! Tout vient d'un générateur propre au circuit, jamais du hasard du décor ni de celui de la course. L'original garde
 //! le plan sur le circuit ; ici, l'appelant le conserve. La pose des objets appartient au décor.
-use crate::couverts::Couvert;
+use crate::couverts::{
+    Couvert,
+    math::{borner, max, min},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Marque {
@@ -541,7 +544,8 @@ impl Circuit<'_> {
                     _ => 0.,
                 };
                 let actuelle = limite.lire();
-                let v = route.max(actuelle.min(cible + dehors * 0.35));
+                // Un NaN traverse Math.min et Math.max : la station reste alors intacte.
+                let v = max(route, min(actuelle, cible + dehors * 0.35));
                 if v < actuelle {
                     limite.ecrire(v);
                     touches += 1;
@@ -557,20 +561,22 @@ impl Circuit<'_> {
             return w;
         }
         let transition = |t: f64| {
-            let t = t.clamp(0., 1.);
+            let t = borner(t, 0., 1.);
             t * t * (3. - 2. * t)
         };
-        let acces = transition(
-            ((s - stands.debut) / (stands.mur0 - stands.debut))
-                .min((stands.fin - s) / (stands.fin - stands.mur1)),
-        );
-        let aire =
-            transition(((s - stands.garage0 + 18.) / 18.).min((stands.garage1 + 18. - s) / 18.));
+        let acces = transition(min(
+            (s - stands.debut) / (stands.mur0 - stands.debut),
+            (stands.fin - s) / (stands.fin - stands.mur1),
+        ));
+        let aire = transition(min(
+            (s - stands.garage0 + 18.) / 18.,
+            (stands.garage1 + 18. - s) / 18.,
+        ));
         let demi = stands.demi + 0.8;
         let (centre, fond) = (stands.d, stands.d_fond);
         if stands.detachee {
             let axe = w - demi + (centre - w + demi) * acces;
-            w.max(axe + demi + aire * (fond - centre - demi))
+            max(w, axe + demi + aire * (fond - centre - demi))
         } else {
             w + acces
                 * (centre + stands.demi + 0.8 - w + aire * (fond - centre - stands.demi - 0.8))
