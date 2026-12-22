@@ -123,9 +123,9 @@ fn prisme(p: Vecteur, s: Vecteur, r: Vecteur, cotes: u32, m: Moteur) -> Option<P
     if !o.axes.iter().chain(&o.aretes).all(|v| finis(v)) {
         return None;
     }
-    for j in 0..3 {
-        o.min[j] += p[j];
-        o.max[j] += p[j];
+    for (j, centre) in p.into_iter().enumerate() {
+        o.min[j] += centre;
+        o.max[j] += centre;
     }
     Some(o)
 }
@@ -447,5 +447,46 @@ pub fn tester(a: &Caisse, o: &Objet, m: Moteur) -> Option<Contact> {
             }
             Some(contact)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mur(x: f64, hx: f64) -> Descripteur {
+        let source = Source::Boite {
+            x,
+            z: 0.,
+            ymin: 0.,
+            ymax: 2.,
+            angle: 0.,
+            hx,
+            hz: 1.,
+        };
+        Descripteur { genre: 0, source }
+    }
+    #[test]
+    fn descripteurs_refuses() {
+        // Vide, non fini, et 4098 cellules : les rangs suivants se resserrent.
+        let liste = [
+            mur(0., 0.),
+            mur(f64::NAN, 1.),
+            mur(8., 16. * 1024.),
+            mur(40., 2.),
+        ];
+        let index = Index::creer(&liste, Moteur::V8X64);
+        assert_eq!(index.objets.len(), 1);
+        assert_eq!(index.cellule(2, 0), [0]);
+        assert_eq!(index.cellule(2, -1), [0]);
+        assert!(index.cellule(0, 0).is_empty());
+    }
+    #[test]
+    fn sonde_geante_sans_boucle() {
+        // L'original ne finit jamais au-delà de 2^53 : cx++ n'y change plus rien.
+        let index = Index::creer(&[mur(0., 2.)], Moteur::V8X64);
+        assert_eq!(index.sommet_proche(1e300, 0., 10.), f64::NEG_INFINITY);
+        assert_eq!(index.sommet_proche(0., 0., 1e300), 2.);
+        assert_eq!(index.sommet_proche(f64::NAN, 0., 10.), f64::NEG_INFINITY);
     }
 }

@@ -545,3 +545,52 @@ impl Solides {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fichier(id: &str) -> Vec<u8> {
+        let nom = format!("{}/solides/{id}.sol", env!("CARGO_MANIFEST_DIR"));
+        std::fs::read(nom).unwrap()
+    }
+    #[test]
+    fn neuf_circuits_pour_trois_moteurs() {
+        for c in &crate::CIRCUITS {
+            let f = fichier(c.id);
+            let t = Moteur::TOUS.map(|m| Solides::lire(&f, m).unwrap());
+            assert!(t[0] != t[1] && t[0] != t[2] && t[1] != t[2]);
+            assert_eq!(ecrire(t.each_ref()).unwrap(), f);
+        }
+    }
+    #[test]
+    fn structures_differentes_refusees() {
+        let t = Solides::lire(&fichier("ovale-des-forges"), Moteur::Jsc).unwrap();
+        let mut autre = t.clone();
+        autre.surfaces[0] ^= 1;
+        assert_eq!(ecrire([&t, &autre, &t]), Err(Erreur::Structure));
+    }
+    #[test]
+    fn fichier_abime_refuse() {
+        let f = fichier("ovale-des-forges");
+        for n in [0, 5, 9, 200, f.len() - 1] {
+            assert!(Solides::lire(&f[..n], Moteur::Jsc).is_err());
+        }
+        // La somme zlib arrête un octet changé ; sans elle, la lecture doit quand même
+        // rendre une erreur ou une table cohérente, jamais paniquer.
+        let deplie = decompress_to_vec_zlib_with_limit(&f[10..], LIMITE).unwrap();
+        for k in 0..400 {
+            let mut o = deplie.clone();
+            let rang = k * 2654435761 % if k % 2 == 0 { 300 } else { o.len() };
+            o[rang] = o[rang].wrapping_add(1 + k as u8 % 255);
+            let mut abime = f[..10].to_vec();
+            abime.extend(compress_to_vec_zlib(&o, 1));
+            if let Ok(t) = Solides::lire(&abime, Moteur::V8Arm64) {
+                for g in 0..t.maillages.len() as u32 {
+                    assert!(!t.maillage(g).1.is_empty() || t.maillage(g).0.is_empty());
+                }
+                t.index(Moteur::V8Arm64);
+            }
+        }
+    }
+}
