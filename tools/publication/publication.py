@@ -89,9 +89,13 @@ def main():
     apres = avant
     for cle in ('mac', 'win', 'seul'):
         apres = remplacer_unique(apres, re.escape(f'versions/{anciens[cle]}'), f'versions/{noms[cle]}')
-    apres = remplacer_unique(apres, r'<small>Apple Silicon · ZIP [0-9]+ Mo</small>', f'<small>Apple Silicon · ZIP {mo["mac"]} Mo</small>')
-    apres = remplacer_unique(apres, r'<small>x64 · ZIP [0-9]+ Mo</small>', f'<small>x64 · ZIP {mo["win"]} Mo</small>')
-    apres = remplacer_unique(apres, r'version autonome</a> \(ZIP [0-9]+ Mo\)\.</p>', f'version autonome</a> (ZIP {mo["seul"]} Mo).</p>')
+    # La carte cite la version depuis la 0.2.16 ; une page plus ancienne ne la portait pas.
+    apres = remplacer_unique(apres, r'<small>Apple Silicon · (?:[0-9.]+ · )?ZIP [0-9]+ Mo</small>',
+                             f'<small>Apple Silicon · {version} · ZIP {mo["mac"]} Mo</small>')
+    apres = remplacer_unique(apres, r'<small>x64 · (?:[0-9.]+ · )?ZIP [0-9]+ Mo</small>',
+                             f'<small>x64 · {version} · ZIP {mo["win"]} Mo</small>')
+    apres = remplacer_unique(apres, r'version autonome</a> \((?:[0-9.]+ · )?ZIP [0-9]+ Mo\)\.</p>',
+                             f'version autonome</a> ({version} · ZIP {mo["seul"]} Mo).</p>')
 
     motif_reseau = (
         r'(<p>Pour jouer ensemble en ligne, mettez chaque machine à jour\. '
@@ -114,7 +118,7 @@ def main():
     apres = apres[:m[0].start()] + bloc_reseau + apres[m[0].end():]
 
     liste = depot / 'publications.sha256'
-    lignes = [l for l in liste.read_text().splitlines() if l.split()[-1] not in anciens.values()]
+    lignes = [l for l in liste.read_text().splitlines() if l.split()[-1] not in {*anciens.values(), *noms.values()}]
     nouvelles = sorted([f'{somme[k]}  {noms[k]}' for k in noms] + lignes, key=lambda l: l.split()[-1])
     manifeste = '\n'.join(nouvelles) + '\n'
 

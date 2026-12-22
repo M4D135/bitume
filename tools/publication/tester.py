@@ -5,7 +5,7 @@ Fabrique de faux paquets ZIP dans un dossier temporaire et simule le serveur
 avec de faux ssh, scp et curl placés en tête de PATH. N'accède jamais au réseau
 ni au vrai serveur.
 """
-import hashlib, os, pathlib, plistlib, shutil, stat, subprocess, sys, tempfile, zipfile
+import hashlib, os, pathlib, plistlib, re, shutil, stat, subprocess, sys, tempfile, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parents[2]
 
@@ -195,7 +195,17 @@ def tester_publication_py(tmp):
     pub = copie / 'tools/publication/publication.py'
     index = copie / 'deploiement/index.html'
     sha = copie / 'deploiement/publications.sha256'
-    avant_index, avant_sha = index.read_text(), sha.read_text()
+    # Partir toujours de l'accueil de la 0.2.14, quelle que soit la version en ligne aujourd'hui.
+    page, liste = index.read_text(), sha.read_text()
+    for motif, neuf in ((r'(BITUME-macOS-Metal-)[0-9.]+-[0-9]+', r'\g<1>0.2.14-17'),
+                        (r'(BITUME-Windows-x64-)[0-9.]+-[0-9]+', r'\g<1>0.2.14-11')):
+        page, liste = re.sub(motif, neuf, page), re.sub(motif, neuf, liste)
+    page = re.sub(r'((?:<small>(?:Apple Silicon|x64) · |version autonome</a> \())[0-9.]+ · ', r'\1', page)
+    page = re.sub(r'(et les applications )[0-9.]+(?: et [0-9.]+)?( se rejoignent, les applications )[0-9.]+',
+                  r'\g<1>0.2.14\g<2>0.2.13', page)
+    page = re.sub(r'\n[^\n]*mises à jour dès l’accueil[^\n]*', '', page)
+    index.write_text(page); sha.write_text(liste)
+    avant_index, avant_sha = page, liste
 
     # Sans --ecrire : affiche diff et ne modifie rien
     r = lancer([sys.executable, str(pub), str(lot15)])
@@ -211,6 +221,7 @@ def tester_publication_py(tmp):
     t15 = index.read_text()
     verifier('versions/BITUME-macOS-Metal-0.2.15-18.zip' in t15, 'lien mac 0.2.15 absent')
     verifier('versions/BITUME-Windows-x64-0.2.15-12.zip' in t15, 'lien win 0.2.15 absent')
+    verifier('Apple Silicon · 0.2.15 · ZIP' in t15 and 'x64 · 0.2.15 · ZIP' in t15, 'version absente des cartes 0.2.15')
     verifier('versions/BITUME-Windows-x64-0.2.15-12-autonome.zip' in t15, 'lien autonome 0.2.15 absent')
     verifier('0.2.14 et 0.2.15 se rejoignent, les applications 0.2.13 ne les rejoignent plus.' in t15, 'texte réseau 0.2.15 incorrect')
     verifier(t15.count('mises à jour dès l’accueil') == 1, 'phrase mise à jour absente ou dupliquée')
@@ -495,7 +506,33 @@ def tester_deposer_sh(tmp):
     r = lancer([str(depot / 'deposer.sh')], env=env)
     verifier(r.returncode != 0 and 'publications.sha256' in r.stderr, f'empreinte fausse non refusée : {r.stderr}')
 
-    print('OK  deposer.sh (premier dépôt, cache/cmp, retour arrière, refus git/taille locale/taille serveur/empreinte)')
+    # 8. Refus avant envoi si l'archive contient une autre version que celle annoncée (cas réel du 0.2.16-19)
+    for fichier, contenu, attendu in (
+        ('BITUME-macOS-Metal-0.2.15-18.zip',
+         {'BITUME.app/Contents/Info.plist': faire_plist('0.2.14', 17)}, 'Info.plist indique 0.2.14-17'),
+        ('BITUME-Windows-x64-0.2.15-12.zip',
+         {'BITUME/BITUME.exe': b'BITUME Windows x64 0.2.14 (11)', 'BITUME/CSO/a.cso': b'x',
+          'BITUME/Ressources/a.js': b'x'}, 'BITUME Windows x64 0.2.15 (12)'),
+    ):
+        faux = tmp / ('faux_' + fichier.split('-')[1])
+        shutil.copytree(pubs, faux)
+        ecrire_zip(faux / fichier, contenu)
+        octets, empreinte = (faux / fichier).stat().st_size, hashlib.sha256((faux / fichier).read_bytes()).hexdigest()
+        liste = []
+        for l in v_orig.splitlines():
+            c = l.split(' ')
+            if len(c) == 6 and c[3] == fichier:
+                c[4], c[5] = str(octets), empreinte
+            liste.append(' '.join(c))
+        (depot / 'deploiement/versions.txt').write_text('\n'.join(liste) + '\n', encoding='utf-8')
+        (depot / 'deploiement/publications.sha256').write_text('\n'.join(
+            f'{empreinte}  {fichier}' if l.endswith('  ' + fichier) else l for l in lignes_sha) + '\n', encoding='utf-8')
+        git(depot, 'commit', '-q', '-am', 'version interne fausse')
+        r = lancer([str(depot / 'deposer.sh')], env={**env, 'BITUME_PUBLICATIONS': str(faux)})
+        verifier(r.returncode != 0 and attendu in r.stderr, f'version interne fausse non refusée ({fichier}) : {r.stderr}')
+        verifier(os.readlink(en_ligne) == f'releases/{commit_ok}', 'current a basculé malgré une version interne fausse')
+
+    print('OK  deposer.sh (premier dépôt, cache/cmp, retour arrière, refus git/taille locale/taille serveur/empreinte/version interne)')
 
 
 def main():

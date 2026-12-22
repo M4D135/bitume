@@ -64,8 +64,11 @@ MANIFESTE
 cp "$depot/deploiement/index.html" "$paquet/index.html"
 cp "$depot/deploiement/versions.txt" "$paquet/versions.txt"
 cp "$depot/dist/bitume.html" "$paquet/bitume.html"
-python3 - "$paquet/versions.txt" "$paquet/NATIFS" "${BITUME_PUBLICATIONS:-}" <<'VERSIONS'
+python3 - "$paquet/versions.txt" "$paquet/NATIFS" "${BITUME_PUBLICATIONS:-}" "$depot/tools/publication" <<'VERSIONS'
 import pathlib, re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[4])
+import versions
 publies = {}
 for ligne in pathlib.Path(sys.argv[2]).read_text("ascii").splitlines():
     empreinte, nom = ligne.split("  ", 1)
@@ -92,6 +95,13 @@ for i, l in enumerate(lignes[1:], 2):
         local = dossier_pub / nom
         if local.is_file() and local.stat().st_size != octets:
             sys.exit(f"versions.txt : taille locale de {nom} ({local.stat().st_size}) différente de {octets}")
+        # Le jeu refuse un paquet dont la version interne n'est pas celle de la liste (0.2.16-19 du
+        # 19 décembre 2026 : Info.plist resté en 0.2.15). Ouvrir l'archive avant tout envoi.
+        if local.is_file():
+            if m[1] == "macos":
+                versions.verifier_macos(local, m[2], m[3])
+            elif m[1] in ("windows", "windows-autonome"):
+                versions.verifier_windows(local, m[2], m[3], autonome=m[1] == "windows-autonome")
 if not plateformes:
     sys.exit("versions.txt ne cite aucune archive")
 VERSIONS
