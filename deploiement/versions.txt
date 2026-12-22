@@ -1,8 +1,8 @@
 BITUME versions 1
-macos 0.2.16 19 BITUME-macOS-Metal-0.2.16-19.zip 36177818 73c63651488b1e429146409c15c40ecd9a6c41b9e508029683463f4bef17b66f
-windows 0.2.16 13 BITUME-Windows-x64-0.2.16-13.zip 34400832 673721c3292c58d306f603621704df448c44daed10a99b165af3236121c84577
-windows-autonome 0.2.16 13 BITUME-Windows-x64-0.2.16-13-autonome.zip 69037448 a9103b10721599179fd1c14af128376884b7000c6139c45bfc1e23ad3e19d78e
-- Manette : vibrations Windows/Mac, tenue en course, LB/RB
-- Son : voitures mieux entendues en passage et en bord de piste, échos (tunnel/tribunes)
-- Gouttes de pluie plus gênantes sur l’écran, cadence visible en démo (F9/F12)
-- Ombres d’arbres et signature M4D135
+macos 0.2.17 20 BITUME-macOS-Metal-0.2.17-20.zip 36191037 8ff3afaadb155ae066dc5bd49022896fb3ea81809816aa26cb77592697e5b381
+windows 0.2.17 14 BITUME-Windows-x64-0.2.17-14.zip 34404064 f2867a4e51b84cdeb8cf775dfa10cb88c0bbde4aacdc57d9abd1538af8a4de81
+windows-autonome 0.2.17 14 BITUME-Windows-x64-0.2.17-14-autonome.zip 68827884 d5a3380e2e9dcdb566e3ac357e31a9e41902e79f475bcfa224a7c9d1746656ec
+- Voiture trop abîmée ou choc violent : elle prend feu et explose
+- Flammes, fumée, éclair et débris ; le stand éteint le feu à temps
+- Le jeu ne se met plus en pause tout seul en pleine course
+- Mise à jour réparée sur Mac : la 0.2.16 en ligne était refusée
