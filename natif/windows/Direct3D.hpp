@@ -46,7 +46,7 @@ struct Direct3D {
     std::map<std::string,ComPtr<ID3D11VertexShader>,std::less<>> vs;
     std::map<std::string,ComPtr<ID3D11PixelShader>,std::less<>> ps;
     std::array<ComPtr<ID3D11RasterizerState>,3> raster;
-    std::array<ComPtr<ID3D11BlendState>,3> melange;
+    std::array<ComPtr<ID3D11BlendState>,4> melange;
     std::array<ComPtr<ID3D11DepthStencilState>,4> profondeur;
     std::array<ComPtr<ID3D11SamplerState>,6> filtres;
     std::array<ComPtr<ID3D11Buffer>,4> cb;
@@ -69,9 +69,9 @@ struct Direct3D {
             verifierHR(hr,nom.c_str());
         };
         for(auto n:{"piste","fond","arbre","herbe","masqueReflet","voiture","silhouette","voitureExterne","silhouetteExterne","environnement","batiment","empreinte","contact",
-                    "echappement","gerbe","averse","visiere","ecranMetal","tableau"})creer(n,true);
+                    "echappement","gerbe","brasier","averse","visiere","ecranMetal","tableau"})creer(n,true);
         for(auto n:{"sol","ciel","masque","feuilles","brin","matiere","paysage","facade","animal","caoutchouc","tache",
-                    "combustion","embruns","goutte","menisque","vitrineMetal","compositionMetal","pixel","profondeurMS"})creer(n,false);
+                    "combustion","embruns","incendie","goutte","menisque","vitrineMetal","compositionMetal","pixel","profondeurMS"})creer(n,false);
         for(int i=0;i<3;i++){
             D3D11_RASTERIZER_DESC d{};d.FillMode=D3D11_FILL_SOLID;d.CullMode=i?D3D11_CULL_BACK:D3D11_CULL_NONE;
             d.FrontCounterClockwise=i==1;d.DepthClipEnable=TRUE;d.MultisampleEnable=TRUE;d.ScissorEnable=TRUE;
@@ -81,6 +81,10 @@ struct Direct3D {
             m.SrcBlend=D3D11_BLEND_SRC_ALPHA;m.SrcBlendAlpha=D3D11_BLEND_ONE;
             m.DestBlend=m.DestBlendAlpha=D3D11_BLEND_INV_SRC_ALPHA;
             verifierHR(gpu->CreateBlendState(&b,&melange[i]),"Transparences");
+            if(i!=1)continue;
+            // Couleur déjà multipliée par son opacité : une flamme ajoute sa lumière.
+            m.SrcBlend=D3D11_BLEND_ONE;
+            verifierHR(gpu->CreateBlendState(&b,&melange[3]),"Lumières ajoutées");
         }
         for(int i=0;i<4;i++){
             D3D11_DEPTH_STENCIL_DESC d{};d.DepthEnable=i!=3;

@@ -73,13 +73,14 @@ public:
         if(route())sim.demarrerRoute(course,sim.graine,pluie);
         else sim.depart(course,v.pistes.at(size_t(circuit)),12,regie::tours,pluie);
         meubler(v);
-        v.r.traces={};v.r.gerbes.effacer();
+        v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();
         realisateur.commencer(piste(v),v.r.decor.abords,sim.graine,tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
         if(!route())sim.apresPas=[this,v](const Course&){
             const auto& roues=v.sim.sonPiste;
             v.r.traces.noter(piste(v),course,std::max({roues.derive,roues.patinage,roues.blocage}),pluie);
             v.r.gerbes.noter(piste(v),v.r.decor.abords,course,pluie,niveauGerbes(v.r.profil),realisateur.courant().sujet,
                              tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
+            v.r.feux.noter(piste(v),course);
             observer(v);
         };
         active=v.ui.demonstration=true;
@@ -89,7 +90,7 @@ public:
         v.son.taire();
         active=chargement=sortie=v.ui.demonstration=false;
         v.sim.apresPas={};v.sim.graine=42;v.sim.feux=false;
-        v.r.sujet=-1;v.r.traces={};v.r.gerbes.effacer();v.r.couper();
+        v.r.sujet=-1;v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();v.r.couper();
         v.ui.feux=-1;
         ++v.son.oreille;ecoutee=-1;
     }
@@ -155,6 +156,7 @@ private:
             v.r.traces.noter(piste(v),course,v.sim.sonPiste.derive,pluie);
             v.r.gerbes.noter(piste(v),v.r.decor.abords,course,pluie,niveauGerbes(v.r.profil),0,
                              tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
+            v.r.feux.noter(piste(v),course);
             observer(v);
         }
     }

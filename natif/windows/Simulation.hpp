@@ -23,7 +23,7 @@ namespace p65 {
 // Un seul moteur V8 par partie, réutilisé à chaque départ. Le générateur
 // de la Route a son propre moteur et ne bloque pas la boucle de conduite.
 using Requete=std::array<double,24>;
-using Trame=std::array<double,1055>;
+using Trame=std::array<double,1103>;
 
 // Flux d'octets vers le moteur JavaScript et retour. Deux hôtes parlent le
 // même protocole (protocole.js) : un processus Node relié par deux tubes, ou
@@ -314,7 +314,8 @@ class Simulation {
     static constexpr int debut=48,taille=40,son=debut+12*taille;
     static constexpr int pots=son+10,taillePots=5+4*8;
     static constexpr int feuxStop=pots+12*taillePots;
-    static constexpr int vib=feuxStop+1,tailleVib=18;
+    static constexpr int vib=feuxStop+1,tailleVib=18,feux0=vib+4*tailleVib,tailleFeu=4;
+    static_assert(std::tuple_size_v<p65::Trame> ==feux0+12*tailleFeu);
     static V vecteur(const double *v) {return {float(v[0]),float(v[1]),float(v[2])};}
     static void pose(const Circuit& c,Pilote& p,const double *u) {
         // Décomposer les axes du corps dans le même repère que orientation()
@@ -386,7 +387,13 @@ class Simulation {
             e.usure=*std::max_element(e.usures.begin(),e.usures.end());
             e.abandon=bool(u[35]);e.tourValide=bool(u[36]);e.progression=u[37];
             e.tempsFinal=u[38];e.meilleur=u[39];
+            brasier(p,t+feux0+i*tailleFeu);
         }
+    }
+    static void brasier(Pilote& p,const double* f){
+        for(int k=0;k<tailleFeu;k++)if(!(f[k]>=0&&f[k]<1e6))throw std::runtime_error("Trame du feu invalide");
+        p.feu=std::min(1.f,float(f[0]));p.fumee=std::min(1.f,float(f[1]));
+        p.explosions=int(f[2]);p.epave=std::min(2,int(f[3]));
     }
 public:
     int niveau=1,aide=-1,difficulte=1,joueurs=1,saison=2,vent=0;

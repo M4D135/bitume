@@ -382,8 +382,12 @@ verifier('à l’arrêt hors du box, le feu du choc gagne ; la poudre seule ne r
   const debut=e.feu, puissance=F.puissance(e);
   for(let i=0;i<10/DT;i++) F.bruler(e,DT,0);
   assert.ok(e.feu>debut && F.puissance(e)<puissance);
-  for(let i=0;i<45/DT;i++) F.bruler(e,DT,0);
+  let saute=0;
+  for(let i=0;i<45/DT;i++) if(F.bruler(e,DT,0)&&!saute) saute=10+i*DT;
   assert.equal(e.feu,1);assert.ok(Math.abs(F.puissance(e)-P.secours)<1e-10);
+  // David, 22/12 : le feu que le box n'éteint pas à temps fait sauter la voiture, et le dit au pas où elle saute
+  const attendu=(1-P.feuChoc)/(P.feuCroit*P.feuLent)+P.brasierCircuit;
+  assert.ok(Math.abs(saute-attendu)<.1,'explosion à '+saute.toFixed(1)+' s au lieu de '+attendu.toFixed(1));
   const st={t:0,feuAvant:e.feu};
   for(let i=0;i<6/DT;i++){st.t+=DT;F.eteindre(e,st,DT);}
   assert.equal(e.feu,0);assert.equal(e.feuChoc,false);
@@ -406,7 +410,7 @@ function droitAuRail(co, v, secondes = 1) {
   for (let i = 0; i < Math.round(secondes / DT); i++) for (const x of B.course.pas(co, [GAZ], DT)) ev.push(x);
   return ev;
 }
-verifier('en course : un gros choc au rail met le feu et fait sauter la voiture ; le feu coûte de la puissance, et persiste à l’arrêt', () => {
+verifier('en course sans éjection : un gros choc au rail fait sauter la voiture, qui revient en piste neuve et éteinte', () => {
   const co = courseOrdinaire(0), v = co.joueur, e = v.etat;
   const ev = droitAuRail(co, v);
   const casse = ev.find(x => x.type === 'casse' && x.id === v.id);
@@ -416,12 +420,12 @@ verifier('en course : un gros choc au rail met le feu et fait sauter la voiture 
   assert.equal(ex.length, 1, 'explosions : ' + ex.length);
   assert.ok(ex[0].choc && ex[0].force === casse.force);
   assert.ok(e.feuChoc && e.feu > .9, 'feu ' + e.feu);
-  // remise en piste : le feu suit la voiture et lui coûte de la puissance
-  for (let i = 0; i < Math.round(2 / DT); i++) B.course.pas(co, [GAZ], DT);
+  // remise en piste : rien ne brûle plus, sinon la voiture sauterait de nouveau sans nouveau choc
+  const suite = [];
+  for (let i = 0; i < Math.round(40 / DT); i++) for (const x of B.course.pas(co, [FREIN], DT)) if (x.id === v.id) suite.push(x.type);
   assert.ok(!e.recuperation, 'toujours en récupération');
-  assert.ok(e.feu > 0 && v._commandeFeu && v._commandeFeu.gaz < 1 - P.perte * .8, 'gaz ' + (v._commandeFeu && v._commandeFeu.gaz));
-  for (let i=0;i<30/DT;i++) B.course.pas(co,[FREIN],DT);
-  assert.equal(e.feu,1);assert.ok(Math.abs(F.puissance(e)-P.secours)<1e-9);
+  assert.equal(e.feu, 0); assert.equal(F.puissance(e), 1); assert.equal(B.degats.sante(v.degats), 1);
+  assert.ok(!suite.includes('explosion'), 'seconde explosion sans choc');
   assert.equal(v.abandon, false);
 });
 

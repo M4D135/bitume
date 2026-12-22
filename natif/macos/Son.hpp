@@ -2,6 +2,7 @@
 #include "Types.hpp"
 #include "Klaxons.hpp"
 #include "Claquements.hpp"
+#include "Deflagrations.hpp"
 #include "Radio.hpp"
 #ifndef _WIN32
 #include <AudioToolbox/AudioToolbox.h>
@@ -70,6 +71,10 @@ struct Consigne {
     float pose=0,propre=1,propreG=1,propreD=1;
     // Écho du lieu (tunnel, tribunes, bâtiments, arbres) : niveau et délai.
     float echo=0,echoDelai=.06f;
+    // Explosions et feux des voitures alentour. Une épave n'a plus de moteur.
+    std::array<Detonation,12> explosions{};
+    Incendie feu{};
+    bool eteint=false;
 };
 inline float borner(float x){return std::clamp(x,0.f,1.f);}
 // Rampe d'un niveau vers sa cible, posée dessus à moins de −160 dB : un
@@ -127,10 +132,19 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
     }
     // Transmettre les compteurs même en pause. Un changement de caméra,
     // de volume ou de distance ne doit jamais rejouer un ancien coup.
-    for(unsigned i=0;i<c.echappements.size();++i)
+    for(unsigned i=0;i<c.echappements.size();++i){
         c.echappements[i].numero=course.pilotes[i].echappement.numero;
+        c.explosions[i].numero=unsigned(std::max(0,course.pilotes[i].explosions));
+    }
+    c.eteint=p.epave!=0;
     if(!actif)return c;
-    if(!p.civil)c.echappements[0]=ecouterEchappement(p.echappement,dedans);
+    if(!p.civil&&!p.epave)c.echappements[0]=ecouterEchappement(p.echappement,dedans);
+    {
+        const float distance=pose?std::sqrt(ecouteAvant*ecouteAvant+ecouteCote*ecouteCote):0;
+        const float pan=pose?.5f*(c.propreD*c.propreD-c.propreG*c.propreG):0;
+        c.explosions[0]=ecouterExplosion(p.explosions,distance,pan);
+        ajouterFeu(c.feu,p.feu,distance,pan);
+    }
     if(course.participants<=1)return c;
     // Cinq sources proches, jusqu'à 140 m : depuis un bord de piste on
     // entend la meute arriver bien avant qu'elle ne passe.
@@ -154,7 +168,12 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
         }
         const float dsE=ds-ecouteAvant,dE=d-ecouteCote;
         const float distance=std::sqrt(dsE*dsE+dE*dE);
-        if(r.regime<=0||distance>=proches.back().distance)continue;
+        if(r.explosions||r.feu>0){
+            const float pan=std::clamp((dE*ca-dsE*sa)/std::max(.001f,distance),-.95f,.95f);
+            c.explosions[size_t(i)]=ecouterExplosion(r.explosions,distance,pan);
+            ajouterFeu(c.feu,r.feu,distance,pan);
+        }
+        if(r.epave||r.regime<=0||distance>=proches.back().distance)continue;
         Source s{i,distance,dsE,dE};
         for(auto& q:proches)if(s.distance<q.distance)std::swap(s,q);
     }
@@ -442,6 +461,7 @@ struct V12 {
 struct Synthese {
     Klaxons klaxons;
     Claquements claquements;
+    Deflagrations deflagrations;
     unsigned coupure=0;
     bool enPassage=false;
     uint64_t dernierRate=0;
@@ -532,7 +552,10 @@ struct Synthese {
             oreille=cible.oreille;
             numero=cible.numero;dernierRate=std::max(dernierRate,cible.rupteur);
             claquements.suivre(cible.echappements);
+            deflagrations.suivre(cible.explosions);
         }
+        if(cible.gain>0)deflagrations.ecouter(cible.explosions);
+        else deflagrations.suivre(cible.explosions);
         if(cible.numero&&numero!=cible.numero){
             numero=cible.numero;
             if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
@@ -594,7 +617,8 @@ struct Synthese {
             if(coupure){
                 --coupure;
                 allumage=std::max(0.f,allumage-1.f/(frequence*.004f));
-            }else allumage=std::min(1.f,allumage+1.f/(frequence*.024f));
+            }else if(cible.eteint)allumage=std::max(0.f,allumage-1.f/(frequence*.12f));
+            else allumage=std::min(1.f,allumage+1.f/(frequence*.024f));
             const float moteur=allumage*niveauMoteur*v12.produire(onde,regime,charge,interieur,combustion);
             const float propre=std::lerp(1.f,cible.propre,pose);
             const float propreG=std::lerp(1.f,cible.propreG,pose)*propre;
@@ -642,8 +666,10 @@ struct Synthese {
             gain+=(cible.gain-gain)*.002f;
             glisser(niveauEcho,cible.echo,.0008f);
             delaiEcho+=(cible.echoDelai-delaiEcho)*.0005f;
-            float l=gain*std::tanh(stereo[2*i]);
-            float r=gain*std::tanh(stereo[2*i+1]);
+            float souffleG,souffleD;
+            deflagrations.produire(cible.feu,souffleG,souffleD);
+            float l=gain*(std::tanh(stereo[2*i])+cible.effets*souffleG);
+            float r=gain*(std::tanh(stereo[2*i+1])+cible.effets*souffleD);
             if(niveauEcho>1e-4f){
                 const unsigned d1=std::min<unsigned>(ligneEcho.size()/2-2,std::max<unsigned>(220,unsigned(delaiEcho*frequence)));
                 const unsigned d2=std::min<unsigned>(ligneEcho.size()/2-2,std::max<unsigned>(220,unsigned(delaiEcho*1.65f*frequence)));
@@ -666,6 +692,7 @@ struct Synthese {
         if(audibles<n){
             // Silence : rien ne rejoue à la reprise, ni choc ni voix de rival.
             impact=gain=vibreurG=vibreurD=crissement=longitudinal=roulement=0; rivaux={};
+            deflagrations.taire();
             std::fill(stereo+2*audibles,stereo+2*n,0.f);
         }
         radio.melanger(stereo,n,cible.station,cible.general);

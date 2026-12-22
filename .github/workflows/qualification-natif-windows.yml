@@ -96,6 +96,16 @@ jobs:
             Jouer @('--capture', "marseille-$nom.png", '--circuit', '1', '--abscisse', $s, '--lacet', $lacet,
                     '--sec', '--moment', '2', '--muet', '--logiciel') 'Capture.txt'
           }
+      # Mêmes cadrages que sur le Mac : flammes, éclair, épave et retour en piste.
+      - name: Incendie et explosion hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          foreach ($vue in @('incendie 2 4 7 0', 'explosion 3 0.25 5 0', 'epave 3 5 5 0', 'vitesse 2 4 1 220')) {
+            $nom, $feu, $depuis, $plan, $vitesse = $vue.Split(' ')
+            Jouer @('--capture', "feu-$nom.png", '--circuit', '2', '--abscisse', '900', '--vue', $plan,
+                    '--vitesse', $vitesse, '--feu', $feu, '--depuis', $depuis,
+                    '--sec', '--moment', '2', '--muet', '--logiciel') 'Capture.txt'
+          }
       # La seconde archive ajoute node.exe au même dossier, pour les PC sans
       # WebView2 : le jeu doit alors lui confier la simulation.
       - name: Variante autonome hors écran

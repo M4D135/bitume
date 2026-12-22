@@ -76,7 +76,7 @@ inline Cadre orientation(const Circuit& c,const Pilote& p){
 inline std::string erreur(NSError* e){return e?std::string(e.localizedDescription.UTF8String):"Erreur Metal";}
 }
 #include "Traces.hpp"
-#include "Gerbes.hpp"
+#include "Feux.hpp"
 #include "Rayons.hpp"
 #include "Ombrage.hpp"
 #include "MasqueReflet.hpp"
@@ -113,13 +113,14 @@ public:
 struct Rendu {
     Traces traces;
     Gerbes gerbes;
-    std::array<Tampon,3> tamponsGerbes{};
+    Feux feux;
+    std::array<Tampon,3> tamponsGerbes{},tamponsFeux{};
     bool masquerVoiture=false;
     id<MTLDevice> gpu;
     id<MTLCommandQueue> file;
     id<MTLLibrary> lib;
     Programme ciel,route,arbres,herbe,autoOpaque,verre,contact,pluie,hud;
-    Programme embruns,empreinte,visiere,flammes,flammesSimples;
+    Programme embruns,empreinte,visiere,flammes,flammesSimples,incendie,incendieSimple;
     std::array<V4,4> embouchures{};
     Programme decorPrincipal,decorSimple,decorOmbres,animal,animalSimple;
     // Bâti de Marseille : sa propre archive, ses sommets et ses fiches.
@@ -334,6 +335,7 @@ struct Rendu {
         visiere=programme(@"visiere",@"menisque",n,1);
         empreinte=programme(@"empreinte",@"caoutchouc",n,1);
         embruns=programme(@"gerbe",@"embruns",n,1);
+        incendie=programme(@"brasier",@"incendie",n,2);
         flammes=programme(@"echappement",@"combustion",n,1);
         hud=programme(@"tableau",@"pixel",n,2);
         animal=programme(@"environnement",@"animal",n);
@@ -371,6 +373,7 @@ struct Rendu {
         autoMiroir=programme(@"voiture",@"matiere",1);
         masqueMiroir=programme(@"masqueReflet",nil,1);
         flammesSimples=programme(@"echappement",@"combustion",1,1);
+        incendieSimple=programme(@"brasier",@"incendie",1,2);
         const auto sorties=flux<V4>(dossier/"echappements.bin");
         verifier(sorties.size()==embouchures.size(),"Embouchures d’échappement absentes");
         std::copy(sorties.begin(),sorties.end(),embouchures.begin());
@@ -405,6 +408,12 @@ struct Rendu {
                                options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
             verifier(b!=nil,"Tampon des gerbes Metal indisponible");
         }
+        // Une tranche par joueur et par vue : route, reflet et deux glaces.
+        for(auto& b:tamponsFeux){
+            b=[gpu newBufferWithLength:16*Feux::maxTotal*sizeof(GrainFeu)
+                               options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+            verifier(b!=nil,"Tampon des feux Metal indisponible");
+        }
     }
     // Même archive et mêmes octets que le paquet Windows (Deflate brut).
     void chargerBati(const fs::path& fichier){
@@ -426,7 +435,7 @@ struct Rendu {
         for(auto& g:glaces)g.temps=-1;
     }
     void chargerCircuit(const Circuit& c){
-        decor={};historique={};glaces={};gerbes.effacer();
+        decor={};historique={};glaces={};gerbes.effacer();feux.effacer();
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
         limiteReflet.preparer(decor);
@@ -555,7 +564,7 @@ struct Rendu {
             // celle du travers l'avancement du passage de rapport (0 hors geste).
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
                        vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,0),
-                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0),p.debattement};
+                       V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
             contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
@@ -570,7 +579,7 @@ struct Rendu {
             // d’ombre à portée. Le suivant ne peut réutiliser cette carte
             // que dans la même commande et pour le même soleil.
             bool complet=std::none_of(course.pilotes.begin(),course.pilotes.begin()+nombre,
-                                      [](const Pilote& p){return p.arrive;});
+                                      [](const Pilote& p){return p.absente();});
             reutiliser=ombrePrete&&complet&&simd_equal(soleilOmbre,vue.soleil)&&
                        simd_distance(centreOmbre,vue.centre)<16.f;
             if(!reutiliser){
@@ -720,7 +729,7 @@ struct Rendu {
                 for(int i=0;i<nombre;i++){
                     // Éviter que la géométrie de la caméra embarquée
                     // (ailerons et pilote) masque la route et les concurrents.
-                    if((retro&&i==0)||(i&&course.pilotes[i].arrive))continue;
+                    if((retro&&i==0)||(i&&course.pilotes[i].absente()))continue;
                     if(!visible(objets[i].p.xyz,4,occ?112:profil.portee()))continue;
                     const auto& m=course.pilotes[i].civil==1?compacte:course.pilotes[i].civil==2?familiale:
                                   i==0&&plan==0&&principal?cockpit:voiture;
@@ -895,6 +904,25 @@ struct Rendu {
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
                 }
             }
+            // Incendies et explosions. Au poste de pilotage, ses propres flammes
+            // sont dans le dos : elles ne se voient que dans les glaces.
+            auto flamber=[&](){
+                if(plan==2||feux.vide(course,nombre))return;
+                static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
+                const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
+                    [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
+                    plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
+                if(!n)return;
+                const size_t vue=size_t(4*std::clamp(joueur,0,3)+(principal?0:mode-1));
+                const size_t tranche=vue*Feux::maxTotal*sizeof(GrainFeu);
+                auto& tampon=tamponsFeux[numeroImage%tamponsFeux.size()];
+                std::memcpy(static_cast<char*>(tampon.contents)+tranche,grains.data(),n*sizeof(GrainFeu));
+                [enc setRenderPipelineState:principal?incendie:incendieSimple];
+                [enc setCullMode:MTLCullModeNone];
+                [enc setVertexBuffer:tampon offset:tranche atIndex:1];
+                [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
+            };
+            if(!occ&&!principal)flamber();
             if(principal){
                 if(plan!=2&&traces.nombre){
                     std::array<Empreinte,60> visibles;
@@ -916,7 +944,7 @@ struct Rendu {
                     if(n)envoyer();
                 }
                 [enc setRenderPipelineState:contact];
-                for(int i=0;i<nombre;i++)if((!i||!course.pilotes[i].arrive)&&visible(objets[i].p.xyz,4,245)){
+                for(int i=0;i<nombre;i++)if((!i||!course.pilotes[i].absente())&&visible(objets[i].p.xyz,4,245)){
                     [enc setVertexBytes:&contacts[i] length:sizeof(Objet) atIndex:2];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
                 }
@@ -950,6 +978,7 @@ struct Rendu {
                         [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
                     }
                 }
+                flamber();
                 if(meteo>0&&v.gazon.w>0){
                     [enc setRenderPipelineState:pluie];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*(23970*(2+detailPluie)*(2+profil.pluie)/16)];

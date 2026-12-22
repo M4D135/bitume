@@ -36,6 +36,9 @@ struct Options {
     // nombre d'images successives à 1/60 s.
     float abscisse=-1,decalage=0,vitesse=0,lacet=0;
     int serie=0;
+    // Voiture du joueur en feu (1 à 4, voir embraser) depuis tant de secondes.
+    int feu=0;
+    float depuis=0;
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
     bool hzImpose=false,chronologie=false,ecranNatif=false;
@@ -67,6 +70,8 @@ struct Options {
             else if(option=="--vitesse")vitesse=std::stof(valeur());
             else if(option=="--lacet")lacet=std::stof(valeur());
             else if(option=="--serie")serie=std::stoi(valeur());
+            else if(option=="--feu")feu=std::stoi(valeur());
+            else if(option=="--depuis")depuis=std::stof(valeur());
             else if(option=="--banc"||option=="--debit"){
                 verifier(!images,"Choisir un seul mode de mesure");
                 debit=option=="--debit";images=std::stoi(valeur());
@@ -115,9 +120,10 @@ struct Options {
         verifier(ecranNatif||definitionValide(largeur,hauteur),"Définition non prise en charge");
         verifier(images>=0&&images<=20000&&circuit>=0&&circuit<9&&instant>=0&&instant<2400,"Options hors domaine");
         verifier(capture.empty()||capture.extension()==".png","Capture PNG attendue");
-        verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie)||
+        verifier(feu>=0&&feu<=4&&depuis>=0&&depuis<=60&&(feu||depuis==0),"Incendie de capture hors domaine");
+        verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie&&!feu)||
                  (!debit&&(!capture.empty()||(images>0&&!serie))&&!menu&&!route&&joueurs==1),
-                 "--abscisse, --decalage, --lacet et --vitesse accompagnent --capture ou --banc en course, --serie la seule capture");
+                 "--abscisse, --decalage, --lacet, --vitesse et --feu accompagnent --capture ou --banc en course, --serie la seule capture");
         verifier(abscisse<100000&&std::abs(decalage)<=400&&std::abs(lacet)<=180&&vitesse>=0&&vitesse<=400&&serie>=0&&serie<=240,
                  "Cadrage de capture hors domaine");
     }
@@ -201,8 +207,10 @@ void banc(Jeu& jeu,const Options& o){
         p.vitesse=v;p.rotation+=k?v/60.f/.33f:0.f;
         if(!k)jeu.rendu.gerbes.amorcerVoiture(jeu.piste(),jeu.rendu.decor.abords,jeu.course,0,jeu.pluie,jeu.niveauPluie(),jeu.estNeige());
         else jeu.rendu.gerbes.noter(jeu.piste(),jeu.rendu.decor.abords,jeu.course,jeu.pluie,jeu.niveauPluie(),0,jeu.estNeige());
+        jeu.rendu.feux.noter(jeu.piste(),jeu.course);
     };
     cadrer(0);
+    embraser(jeu.rendu.feux,jeu.piste(),jeu.course,0,o.feu,o.depuis);
     une();
     if(jeu.rendu.batiIndices){
         // Charge du bâti dans l'image rendue : vue principale, ombres, reflet,

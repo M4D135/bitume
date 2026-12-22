@@ -65,7 +65,7 @@ Exécuter depuis un répertoire de travail accessible en écriture. Les fichiers
 | `BITUME.exe --boite --fenetre --muet --circuit 0` | Boîte automatique et manuelle au clavier, rapport affiché, geste de la main droite, avec trois captures |
 | `BITUME.exe --mesure 90` | Plein écran, douze pilotes, cockpit, pluie maximale, trois secondes de chauffe et 90 secondes de mesure |
 | `BITUME.exe --mesure 20 --circuit 3 --joueurs 2` | Même test en écran partagé, circuits numérotés de 0 à 8 |
-| `BITUME.exe --capture image.png --circuit 1 --abscisse 2584 --sec` | Image hors écran au cadrage voulu, avec `--decalage`, `--lacet`, `--vitesse`, `--temps`, `--serie`, `--vue`, `--pluie`, `--moment` et `--saison` |
+| `BITUME.exe --capture image.png --circuit 1 --abscisse 2584 --sec` | Image hors écran au cadrage voulu, avec `--decalage`, `--lacet`, `--vitesse`, `--feu` (1 fumée, 2 feu, 3 explosion fatale, 4 explosion en Arcade), `--depuis` (secondes écoulées), `--temps`, `--serie`, `--vue`, `--pluie`, `--moment` et `--saison` |
 | `test-moteur.exe jeu\Ressources 0 3600 1` | Aller-retour de la simulation avec Node et WebView2, puis comparaison des deux courses. À lancer dans le dossier qui contient `jeu`, construit avec `--node` ou `-AvecNode` |
 
 `--chronologie` ajoute à une mesure les fichiers Images.csv et GPU.csv, image par image. `--donnees` range préférences, records et journal dans le dossier courant. `--son brut` et `--son winmm` imposent une sortie audio pour comparer à l’écoute.

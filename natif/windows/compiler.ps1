@@ -177,12 +177,13 @@ try {
         $Console = @($Options | Where-Object { $_ -ne '-municode' -and $_ -ne '-O2' }) + @('-O3')
         $Systeme = @('-ld2d1', '-ldwrite', '-lwinmm', '-lole32', '-luuid')
         foreach ($Nom in @('interface', 'physique-chrono', 'typographie', 'cadencement', 'hauteur',
-                           'maillage', 'archive', 'remplacement', 'miseajour', 'son', 'radio', 'timbre')) {
+                           'maillage', 'archive', 'remplacement', 'miseajour', 'presence', 'feux',
+                           'son', 'radio', 'timbre')) {
             $Essai = Join-Path $Dossier "test-$Nom.exe"
             if ($Nom -in @('son', 'radio', 'timbre')) {
                 $Cas = @('-include', 'SonWin.hpp', "../macos/tests/$Nom.cpp")
-            } elseif ($Nom -eq 'miseajour') {
-                $Cas = @('../macos/tests/miseajour.cpp')
+            } elseif ($Nom -in @('miseajour', 'presence', 'feux')) {
+                $Cas = @("../macos/tests/$Nom.cpp")
             } else {
                 $Cas = @("tests/$Nom.cpp")
             }

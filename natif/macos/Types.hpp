@@ -84,6 +84,13 @@ struct Pilote {
     // 0 à 1 sur 0,36 s. La main est sur le volant quand passage vaut 1.
     int rapportAvant=1;
     float passage=1;
+    // Feu du moteur et fumée, de 0 à 1, explosions depuis le départ, puis ce
+    // qu'il reste de la voiture : 0 entière, 1 épave d'un abandon, 2 explosée,
+    // en attente de son retour en piste.
+    float feu=0,fumee=0;
+    int explosions=0,epave=0;
+    // Une voiture arrivée ou retirée quitte l'image. Son épave y reste.
+    bool absente()const{return arrive&&epave!=1;}
 };
 // Même règle que jeu.js : le premier relevé pose la référence sans geste,
 // un rapport reçu pendant le geste change la cible sans le relancer. Le

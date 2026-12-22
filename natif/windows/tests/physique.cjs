@@ -50,7 +50,7 @@ function lancer(input,mode=[],echec=false){
       let t;
       for(let i=0;i<n;i++){
         const buf=prochain();
-        assert.equal(buf.byteLength,1055*8);
+        assert.equal(buf.byteLength,1103*8);
         t=new Float64Array(Uint8Array.from(buf).buffer);
       }
       return t;

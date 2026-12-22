@@ -37,7 +37,7 @@
         if(demonstration&&routeDemo())route.arreter();
         demonstration=chargementDemo=false;
         physique.graine=42;physique.feux=false;
-        rendu.sujet=-1;rendu.traces={};rendu.gerbes.effacer();rendu.couper();
+        rendu.sujet=-1;rendu.traces={};rendu.gerbes.effacer();rendu.feux.effacer();rendu.couper();
         tourTV.reset();tourTV.suivre(0);
         ++son.oreille;voitureEcoutee=-1;
         chargerSelection();
@@ -66,7 +66,7 @@
         }
         demonstration=true;
         realisateur.commencer(pisteDemo(),rendu.decor.abords,physique.graine,tombeNeige(int(rendu.teinteArbre.w),prefs.saison));
-        rendu.traces={};rendu.gerbes.effacer();tourTV.reset();tourTV.livree=prefs.livree;
+        rendu.traces={};rendu.gerbes.effacer();rendu.feux.effacer();tourTV.reset();tourTV.livree=prefs.livree;
         instantDemo=resteDemo=0;
         avancerDemo(1);
     }
@@ -86,6 +86,7 @@
                 rendu.gerbes.noter(piste,rendu.decor.abords,defilement,pluieDemo,niveauPluie(),realisateur.courant().sujet,estNeige());
                 tourTV.suivre(defilement,piste,physique.etats);
             }
+            rendu.feux.noter(pisteDemo(),defilement);
             realisateur.tenir(regie::relever(defilement,physique.etats,physique.feuxAllumes,routeDemo(),pluieDemo),1);
         }
     }

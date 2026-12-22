@@ -110,7 +110,7 @@ struct Navigation {
     int sectionCommandes=0,joueurManette=0,actionCapture=-1,demandeCapture=-1;
     unsigned revisionManette=0;
     int pneusDemandes=-2,piloteStand=0,selectionStand=0,manche=0,coupe=0;
-    bool attenteClassement=false;
+    bool attenteClassement=false,passerExplosion=false,stands=false;
     std::array<int,4> strategie{};
     std::array<int,12> scores{};
     bool finChampionnat=false,saisonEnCours=false;
@@ -156,6 +156,7 @@ struct Navigation {
             avantStation=float(sim.route.station);ecartBox=float(sim.route.ecartBox);cause=sim.route.cause;
             checkpoints=sim.route.checkpoints;
         }
+        if constexpr(requires {sim.stands;})stands=sim.stands;
         feux=sim.feux?sim.feuxAllumes:-1;
         if constexpr(requires {sim.pasEffectues;})horlogeTemoin=double(sim.pasEffectues)/120.;
         if constexpr(requires {sim.route.distance;sim.route.prochain;sim.route.restant;sim.route.distanceBox;sim.route.coteStation;}){
@@ -566,6 +567,8 @@ struct Navigation {
             if(key=='V')plans[0]=plan=vue(plan,1);
             if(key>=113&&key<=115)plans[key-112]=vue(plans[key-112],1);
             if(key=='M')pluie=pluie>0?0:intensitePluie;
+            // L'explosion se regarde quelques secondes. Entrée la passe.
+            if(key==13)passerExplosion=true;
             return;
         }
         if(key==13||key==32){valider();return;}

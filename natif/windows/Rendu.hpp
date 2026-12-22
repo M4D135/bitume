@@ -4,7 +4,7 @@
 #include "Rayons.hpp"
 #include "Ombrage.hpp"
 #include "Traces.hpp"
-#include "Gerbes.hpp"
+#include "Feux.hpp"
 #include "Maillage.hpp"
 #include "MasqueReflet.hpp"
 #include "Modeles.hpp"
@@ -149,7 +149,7 @@ struct Rendu : Direct3D,Projection {
     TableauGPU batiSommets,batiIndices,batiFiches;
     struct ChargeBati {uint32_t triangles[5]{},lots[5]{};} chargeBati;
     UINT indicesCommuns=0;
-    TableauGPU insectes,poses,sol,gazon,pigments,animaux,spray,flammes,marques;
+    TableauGPU insectes,poses,sol,gazon,pigments,animaux,spray,flammes,incendies,marques;
     std::array<TableauGPU,4> palettes;
     std::vector<std::pair<float,size_t>> ordreArbres;
     std::vector<Plante> arbres,rangee;
@@ -164,6 +164,7 @@ struct Rendu : Direct3D,Projection {
     TableauGPU indicesPluie;
     Traces traces;
     Gerbes gerbes;
+    Feux feux;
     struct Perspective {
         V4 oeil,axe,droit,haut,projection;
         static Perspective depuis(const Vue& v){
@@ -304,7 +305,7 @@ struct Rendu : Direct3D,Projection {
         poser(exterieure,allegements.get());
     }
     void circuit(const Circuit& c,const Monde* route=nullptr){
-        decor={};glaces={};traces={};gerbes.effacer();
+        decor={};glaces={};traces={};gerbes.effacer();feux.effacer();
         if(!route)decor.charger(dossier/(c.id+".btd"),indicesCommuns);
         limiteReflet.preparer(decor);
         bati={};
@@ -479,7 +480,7 @@ struct Rendu : Direct3D,Projection {
             // celle du travers l'avancement du passage de rapport (0 hors geste).
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
                        vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,0),
-                       V4{p.rotation,p.braquage,p.volant,p.regime},vec(couleurs[couleur],couleur?1:0),p.debattement};
+                       V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
             contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
@@ -594,7 +595,7 @@ struct Rendu : Direct3D,Projection {
                 for(int i=0;i<nombre;i++){
                     // Éviter que la géométrie de la caméra embarquée
                     // (ailerons et pilote) masque la route et les concurrents.
-                    if((retro&&i==0)||(i&&course.pilotes[i].arrive))continue;
+                    if((retro&&i==0)||(i&&course.pilotes[i].absente()))continue;
                     if(!visible(objets[i].p.xyz,4,occ?112:profil.portee()))continue;
                     // Dans l'habitacle, le reflet de sa propre voiture ne se
                     // voit sur la route qu'au-delà du museau.
@@ -740,6 +741,19 @@ struct Rendu : Direct3D,Projection {
                     passe("echappement","combustion",2,1);ctx->DrawInstanced(6,UINT(n),0,0);
                 }
             }
+            // Incendies et explosions. Au poste de pilotage, ses propres flammes
+            // sont dans le dos : elles ne se voient que dans les glaces.
+            auto flamber=[&](){
+                if(plan==2||feux.vide(course,nombre))return;
+                static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
+                const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
+                    [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
+                    plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
+                if(!n)return;
+                actualiser(incendies,grains.data(),UINT(n));sommet(8,incendies);
+                lot();passe("brasier","incendie",2,3);ctx->DrawInstanced(6,UINT(n),0,0);
+            };
+            if(!occ&&!principal)flamber();
             if(principal){
                 if(plan!=2&&traces.nombre){
                     std::array<Empreinte,512> visibles;
@@ -757,7 +771,7 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 passe("contact","tache",2,1);
-                for(int i=0;i<nombre;i++)if((!i||!course.pilotes[i].arrive)&&visible(objets[i].p.xyz,4,245)){
+                for(int i=0;i<nombre;i++)if((!i||!course.pilotes[i].absente())&&visible(objets[i].p.xyz,4,245)){
                     constante(2,contacts[i]);ctx->Draw(6,0);
                 }
                 monoplaces(true);
@@ -784,6 +798,7 @@ struct Rendu : Direct3D,Projection {
                         lot();passe("gerbe","embruns",2,1);ctx->DrawInstanced(6,UINT(n),0,0);
                     }
                 }
+                flamber();
                 if(meteo>0&&v.gazon.w>0){
                     index(indicesPluie);
                     passe("averse","goutte",2,1);ctx->DrawIndexed(6*(nombreGouttes*(2+profil.pluie)/4),0,0);

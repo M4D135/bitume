@@ -39,7 +39,9 @@ Chaque joueur (J1 à J4) peut personnaliser ses boutons et axes dans **Réglages
 
 En solo, **Z, Q, S, D** fonctionnent aussi pour accélérer, tourner à gauche, freiner et tourner à droite. Maintenez le frein à l’arrêt pour reculer. **B** replace la voiture sur la piste. **H** actionne le klaxon. Les touches **1**, **2** et **3** permettent de choisir un signal.
 
-Hors ligne, **R** relance la course. **Échap** ouvre la pause. Depuis la pause, **P** reprend la conduite et **Échap** retourne à l’accueil. Dans **Stratégie de stand**, choisissez les pneus du prochain arrêt avec ← et →. En écran partagé, changez de pilote avec **Tab** ou cliquez sur son numéro.
+Hors ligne, **R** relance la course. **Échap** ouvre la pause. Depuis la pause, **P** reprend la conduite et **Échap** retourne à l’accueil. Dans **Stratégie de stand**, choisissez les pneus du prochain arrêt avec ← et →. En écran partagé, changez de pilote avec **Tab** ou cliquez sur son numéro. La course se suspend aussi quand le jeu passe à l’arrière-plan.
+
+Une voiture trop abîmée prend feu : il faut rejoindre le stand, ou la station de la Route sans fin, avant qu’elle explose. Un choc très violent la fait exploser tout de suite. L’explosion met fin à la course du pilote ; en Arcade, en chrono et en ligne, la voiture revient en piste à neuf. **Entrée** passe l’explosion et ouvre les résultats.
 
 ## Disciplines et reprise vidéo
 

@@ -16,7 +16,15 @@
   const AUDIO = 48 + 12 * 40, POTS = AUDIO + 10;
   const FEUX_STOP = POTS + 12 * B.potsMetal.TAILLE;
   const VIB = FEUX_STOP + 1, TAILLE_VIB = 18;
-  const table = new Float64Array(VIB + 4 * TAILLE_VIB);
+  // Feu de chaque voiture, à la suite : flammes et fumée de 0 à 1 (la fumée est
+  // claire tant que rien ne brûle), nombre d'explosions, puis ce qu'il reste de
+  // la voiture : 1 épave d'un abandon, 2 explosée, en attente de son retour.
+  const FEUX = VIB + 4 * TAILLE_VIB, TAILLE_FEU = 4;
+  const table = new Float64Array(FEUX + 12 * TAILLE_FEU);
+  // Une explosion qui finit la course se regarde : secondes gardées avant les
+  // résultats. Entrée les passe.
+  const SPECTACLE = 5;
+  let sautee = null;
   const sol = {};
   let choc = 0;
   const vibEtat = Array.from({length:4}, () => ({chocForce:0, chocNum:0, atterrissageNum:0, casseNum:0, rapportNum:0}));
@@ -67,7 +75,7 @@
         else if(x.id===vid){
           if(x.type==='choc') chocF=Math.max(chocF, x.force??0);
           else if(x.type==='reception') att=true;
-          else if(x.type==='roue' || x.type==='casse') cas=true;
+          else if(x.type==='roue' || x.type==='casse' || x.type==='explosion') cas=true;
           else if(x.type==='rapport') rap=true;
         }
       }
@@ -76,6 +84,7 @@
       if(cas)ve.casseNum++;
       if(rap)ve.rapportNum++;
     }
+    for(const x of ev)if(x.type==='explosion' && ordre.indexOf(x.id)<locaux)sautee=co.horloge;
   }
 
   function circuit(id) {
@@ -103,6 +112,7 @@
   function depart(id, longueur, participants, nombreTours, pluie, joueurs, niveau, difficulte, pneus, graine, feux, saison, vent, profilRoute) {
     liberer();
     pasClassement=0;
+    sautee=null;
     const route = id === 'sans-fin';
     enLigne = !route && globalThis.salonMetal?.prochain();
     if (enLigne) {
@@ -177,7 +187,8 @@
     table[3]=j.position;
     // La course s'arrête avec le dernier joueur. La démonstration (2) n'en a
     // pas : elle court jusqu'au drapeau, même si la voiture 0 abandonne.
-    table[4]=co.termine || (!enLigne && !actifs && table[10]!==2);
+    const spectacle=sautee!==null && co.horloge-sautee<SPECTACLE;
+    table[4]=co.termine || (!enLigne && !actifs && !spectacle && table[10]!==2);
     table[5]=co.physique.pas;
     table[6]=co.feux.vert ? -1 : co.feux.allumes;
     table[7]=co.chronoParti;
@@ -221,6 +232,11 @@
       table[k+37]=v.progression;
       table[k+38]=v.tempsFinal??-1;
       table[k+39]=v.meilleur??0;
+      const f=FEUX+i*TAILLE_FEU;
+      table[f]=e.feu||0;
+      table[f+1]=B.feuMoteur.fumee(e);
+      table[f+2]=e.explosions||0;
+      table[f+3]=v.abandon && (e.epave || v.sansFin?.cause==='feu') ? 1 : e.explosee ? 2 : 0;
     }
     table[FEUX_STOP]=feuxStop;
     for(let i=0;i<4;i++){

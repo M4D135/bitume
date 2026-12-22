@@ -820,6 +820,8 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
     if(g==7&&o.a.w>.5f)couleur=float4(1,.014,.006,2.4);
     bool amortisseur=(g==17||g==18)&&s.mat==17.f&&couleur.r>.25f&&couleur.g<.1f&&couleur.b<.1f;
     if((g==8||amortisseur)&&o.livree.w>0.f)couleur.rgb=o.livree.rgb;
+    // Épave : tout a brûlé, la suie couvre chaque pièce.
+    if(o.livree.w<0.f)couleur.rgb=.06f*couleur.rgb+o.livree.rgb;
     if(g==11||g==12){
         float k=g==11?-1.f:1.f;
         float3 c=float3(.295f,g==11?.5605f:.557f,g==11?-.335f:.3377f);
@@ -1602,6 +1604,152 @@ fragment half4 embruns(Embrun f [[stage_in]],texture2d<float> bruit [[texture(0)
         alpha=f.param.w*(env*env*voileEau*.74f+perles*.64f);
     }
     return half4(half3(teinte),half(saturate(alpha)));
+}
+// Feu, fumée et explosions (Feux.hpp). Couleur prémultipliée : la flamme
+// ajoute sa lumière, la fumée couvre ce qu'elle a derrière elle.
+struct GrainFeu {float4 p,axe,forme,teinte;};
+struct Foyer {
+    float4 pos [[position]];
+    float3 uv; // place dans la bouffée, hauteur au-dessus du sol
+    float4 forme [[flat]];
+    float4 teinte [[flat]];
+    float4 soleil [[flat]]; // direction du soleil dans la bouffée, distance
+    float4 ciel [[flat]];   // lumière d'ambiance, pixel rapporté à la taille
+    float4 direct [[flat]]; // lumière du soleil, allongement
+};
+vertex Foyer brasier(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                     constant GrainFeu* foyers [[buffer(1)]]){
+    constant GrainFeu& g=foyers[inst];
+    float2 uv=coin[id%6u]*2.f-1.f;
+    float3 rayon=g.p.xyz-v.oeil.xyz;
+    float dist=max(length(rayon),1.e-4f);
+    float3 vue=rayon/dist;
+    float genre=g.forme.x,demi=g.p.w,longueur=g.axe.w,opacite=g.teinte.x;
+    float pixel=dist/max(1.f,v.temps.y*.5f*v.haut.w);
+    float3 centre=g.p.xyz,eU,eV;
+    if(genre>.5f&&genre<2.5f){
+        // Langue de flamme et braise : bande tournée vers l'œil, autour de son axe.
+        float3 u=g.axe.xyz,dir=u-dot(u,vue)*vue;
+        float oblique=length(dir);
+        // Couchée par la vitesse et vue de derrière, elle se dresse à l'image :
+        // sinon sa direction n'est plus que hasard.
+        if(genre<1.5f)dir+=v.haut.xyz*(.9f-.9f*smoothstep(.12f,.72f,oblique));
+        eV=length(dir)>.02f?normalize(dir):v.haut.xyz;
+        float3 t=cross(eV,vue);
+        eU=t*rsqrt(max(1.e-8f,dot(t,t)));
+        if(genre<1.5f){
+            // Vue dans son axe, la flamme garde l'épaisseur de son foyer.
+            longueur=max(longueur*max(oblique,.62f),1.5f*demi);
+            uv.y=.60f*uv.y+.45f;
+            demi*=1.7f;
+        }else{
+            float large=max(demi,.85f*pixel);
+            opacite*=demi/large;
+            demi=large;longueur=max(1.2f*large,longueur*max(.3f,oblique));
+        }
+    }else if(genre>3.5f&&genre<5.5f){
+        // Lueur et onde couchées sur la chaussée. Les rapprocher un peu de
+        // l'œil : la route n'est plane que de près.
+        float3 n=g.axe.xyz,t=cross(n,abs(n.x)<.9f?float3(1,0,0):float3(0,0,1));
+        eU=t*rsqrt(max(1.e-8f,dot(t,t)));
+        eV=cross(n,eU);
+        centre-=vue*min(.45f,.014f*dist);
+        longueur=demi;
+    }else{
+        float cr=cos(g.forme.w),sr=sin(g.forme.w);
+        eU=v.droit.xyz*cr+v.haut.xyz*sr;
+        eV=v.haut.xyz*cr-v.droit.xyz*sr;
+        if(genre<6.5f)longueur=demi;
+        // Un éclat tourne sur lui-même : sa face visible se rétrécit.
+        else longueur*=.28f+.72f*abs(cos(1.7f*g.forme.w));
+    }
+    float3 p=centre+eU*(uv.x*demi)+eV*(uv.y*longueur);
+    float hauteur=g.teinte.w+p.y-g.p.y;
+    // Un éclair traverse la chaussée : l'éteindre avant qu'elle ne le coupe net.
+    if(genre>5.5f&&genre<6.5f)hauteur/=.42f*demi;
+    float3 local=float3(dot(eU,v.soleil.xyz),dot(eV,v.soleil.xyz),-dot(vue,v.soleil.xyz));
+    float4 teinte=float4(opacite,g.teinte.yzw);
+    return {projet(p,v),float3(uv,hauteur),g.forme,teinte,float4(local,dist),
+            float4(diffus(v)*1.75f,pixel/max(.001f,g.p.w)),float4(source(v)*(1.f-.62f*v.temps.w),longueur/max(.001f,demi))};
+}
+// Couleur d'une flamme selon sa chaleur : rouge sombre, orange, ambre, puis
+// jaune pâle. Le vert reste loin du rouge : à égalité, la flamme vire au citron.
+inline float3 rougeoiement(float h){
+    float r=smoothstep(.02f,.46f,h);
+    return float3(r,r*(.12f+.71f*smoothstep(.24f,1.22f,h)),.50f*smoothstep(.72f,1.34f,h));
+}
+fragment half4 incendie(Foyer f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]]){
+    float genre=f.forme.x,age=f.forme.y,graine=f.forme.z;
+    float opacite=f.teinte.x,chaleur=f.teinte.y,dist=f.soleil.w;
+    float2 q=f.uv.xy;
+    float r2=dot(q,q),bord=saturate(1.f-r2);
+    float2 origine=float2(graine*.61f,fract(graine*11.37f));
+    float3 lueur=float3(0,0,0),matiere=float3(0,0,0);
+    float alpha=0.f;
+    if(genre<.5f||est(genre,3.f)){
+        // Volutes : deux échelles, la plus fine entraînée par la première.
+        float fin=log2(max(1.f,6.f*f.ciel.w));
+        float2 monte=float2(.35f,-1.7f)*age;
+        float3 n1=pli(bruit,origine+(q*2.2f+monte)/512.f);
+        float4 n2=bruit.sample(lin,origine.yx+(q*5.9f+1.8f*monte+1.5f*n1.xy)/512.f,level(fin));
+        float masse=.58f*n1.g+.42f*n2.r;
+        // Le dernier facteur efface la volute avant le bord de son carré.
+        float densite=smoothstep(.15f,.74f,.95f*bord+1.1f*(masse-.5f)-.16f*age)*smoothstep(0.f,.20f,bord);
+        float3 n=normalize(float3(q+.75f*float2(n1.r-.5f,n1.b-.5f)+.5f*float2(n2.g-.5f,n2.b-.5f),sqrt(bord)+.18f));
+        float face=saturate(.40f+.60f*dot(n,f.soleil.xyz));
+        float3 c=f.teinte.z*(f.ciel.rgb*(.55f+.45f*masse)+f.direct.rgb*face*(.45f+.55f*masse));
+        alpha=opacite*densite*smoothstep(-.03f,.40f,f.uv.z);
+        matiere=voile(film(c),dist,v);
+        if(genre<.5f){
+            // Le brasier éclaire la fumée par-dessous, tant qu'elle en est proche.
+            matiere+=float3(.92f,.38f,.12f)*(carre(chaleur)*(.12f+.50f*masse));
+        }else{
+            float chaud=saturate(chaleur*(.42f+.92f*bord)+(masse-.5f)*(1.15f-.35f*chaleur)-.13f);
+            matiere=mix(matiere,rougeoiement(1.24f*chaud),smoothstep(.09f,.40f,chaud));
+        }
+    }else if(genre<1.5f){
+        // Langue : le bruit monte plus vite qu'elle, la pince et la déchire.
+        float x=1.7f*q.x,y=q.y,t=v.temps.z;
+        float2 flux=float2(1.55f*x,1.25f*f.direct.w*y-5.2f*t);
+        float3 n=pli(bruit,origine+flux/512.f);
+        float4 m=bruit.sample(lin,origine.yx+(flux*float2(2.4f,2.1f)+float2(1.4f*n.r,-3.4f*t))/512.f,level(0.f));
+        float ondule=(1.30f*(n.r-.5f)+.60f*(m.g-.5f))*smoothstep(.02f,.80f,y);
+        float profil=sqrt(saturate(4.2f*(y+.15f)))*(1.f-.86f*smoothstep(.10f,1.04f,y));
+        float d=abs(x+ondule)/max(.06f,profil);
+        float corps=1.f-smoothstep(.40f,1.04f,d+.85f*(m.b-.5f)*saturate(y+.25f));
+        corps*=smoothstep(-.15f,.03f,y)*(1.f-smoothstep(.60f,1.03f,y+.60f*(n.b-.5f)));
+        float coeur=saturate(1.f-1.25f*d)*(1.f-smoothstep(.08f,.80f,y));
+        lueur=rougeoiement(corps*(.45f+.40f*saturate(1.f-y))+.60f*coeur)*corps*opacite;
+        alpha=corps*opacite*(.70f+.26f*coeur);
+    }else if(genre<2.5f){
+        // Braise ou étincelle : la tête claire devant, la traîne derrière.
+        float filet=carre(saturate(1.f-q.x*q.x))*smoothstep(-1.f,.62f,q.y)*(1.f-smoothstep(.72f,1.f,q.y));
+        lueur=mix(float3(1.f,.24f,.03f),float3(1.f,.84f,.52f),chaleur*(.35f+.65f*smoothstep(-.2f,.7f,q.y)))*filet*opacite*1.25f;
+        alpha=.4f*filet*opacite;
+    }else if(genre<4.5f){
+        lueur=float3(1.f,.43f,.115f)*(bord*bord*opacite);
+    }else if(genre<5.5f){
+        // Onde de choc : un anneau de poussière net, que le bruit effrange.
+        float r=sqrt(r2);
+        float3 n=pli(bruit,origine+q*7.f/512.f);
+        float bande=smoothstep(.72f+.13f*age,.92f,r+.07f*(n.r-.5f))*(1.f-smoothstep(.94f,1.f,r));
+        matiere=voile(film(float3(.40f,.35f,.28f)*(f.ciel.rgb+.5f*f.direct.rgb)),dist,v);
+        alpha=bande*opacite*(.62f+.38f*n.g);
+        lueur=float3(1.f,.52f,.2f)*(bande*opacite*carre(1.f-age)*.45f);
+    }else if(genre<6.5f){
+        float halo=exp2(-5.f*r2)*bord*opacite*smoothstep(0.f,1.f,f.uv.z);
+        lueur=mix(float3(1.f,.40f,.10f),float3(1.f,.93f,.74f),chaleur)*halo;
+        alpha=.22f*halo*chaleur;
+    }else{
+        // Éclat de carrosserie : bord irrégulier, encore rouge au départ.
+        float3 n=pli(bruit,origine+q*1.4f/512.f);
+        float contour=max(abs(q.x)*(.82f+.55f*n.r),abs(q.y)*(.78f+.60f*n.g));
+        alpha=opacite*(1.f-smoothstep(.70f,.84f,contour));
+        matiere=voile(film(f.teinte.z*(f.ciel.rgb+f.direct.rgb*(.25f+.5f*n.b))),dist,v)+
+                rougeoiement(chaleur*(.30f+.75f*n.b))*chaleur;
+    }
+    lueur*=1.f-saturate(dist*(1.f/1400.f));
+    return half4(half3(lueur+matiere*alpha),half(saturate(alpha)));
 }
 vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;

@@ -1,5 +1,13 @@
 # BITUME — grande liste des demandes de David
 
+## 22 décembre 2026 · Web 0.2.530, macOS 0.2.17 et Windows 0.2.17 : mise à jour refusée, pause seule, voiture qui explose
+
+| Demande | État |
+|---|---|
+| « corrige ça » (Réglages › Mise à jour : « Le paquet ne contient pas la version annoncée ») | Cause : le ZIP macOS 0.2.16-19 en ligne contient une application restée en 0.2.15 (18), que le jeu refuse à raison. La 0.2.17 le remplace. [deposer.sh](../../deposer.sh) et [publication.py](../../tools/publication/publication.py) lisent maintenant la version à l’intérieur de chaque paquet et refusent un écart avant tout envoi |
+| « le jeu se met en pause tout seul en cours de partie » | Cause : sur Mac, chaque programme lancé ailleurs fait prendre le clavier 11 à 41 ms par un contrôle de sécurité du système. La course ne se suspend plus qu’après une absence de 350 ms ou un vrai changement d’application ([Presence.hpp](../../natif/macos/Presence.hpp)). Même règle sous Windows et dans la page |
+| « si la voiture est trop abimé ou crash trop violent elle doit prendre feu et exploser ou exploser direct » | Les chocs s’additionnent d’un passage au box à l’autre. À bout, ou après une casse franche, le moteur prend feu ; sans extincteurs du box, la voiture explose après 8 s de plein brasier. Un choc de 36 m/s ou plus la fait exploser aussitôt. En course, le pilote abandonne, l’épave brûle et les résultats viennent 5 s plus tard (Entrée les ouvre) ; en Arcade, en chrono et en ligne, retour en piste à neuf. Flammes, fumée, éclair, débris, lueur au sol et son calculés, sur Mac et Windows ([Feux.hpp](../../natif/macos/Feux.hpp), [Deflagrations.hpp](../../natif/macos/Deflagrations.hpp)). Un tour sans accident reste identique au bit près : records et fantômes gardés |
+
 ## 19 décembre 2026, fin de matinée · demandes pour la page 0.2.529 et les applications 0.2.16
 
 | Demande | État |

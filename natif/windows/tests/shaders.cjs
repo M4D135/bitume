@@ -50,7 +50,7 @@ for(const {nom,profil} of etapes){
 // qui ne produisent que de la profondeur. SV_Position reste en pixels en PS.
 const passes={
   fond:['ciel'],piste:['sol'],arbre:['masque','feuilles'],herbe:['brin'],
-  voiture:['matiere'],voitureExterne:['matiere'],contact:['tache'],echappement:['combustion'],gerbe:['embruns'],
+  voiture:['matiere'],voitureExterne:['matiere'],contact:['tache'],echappement:['combustion'],gerbe:['embruns'],brasier:['incendie'],
   averse:['goutte'],visiere:['menisque'],tableau:['pixel'],environnement:['animal','paysage'],batiment:['facade'],
   empreinte:['caoutchouc'],ecranMetal:['compositionMetal','vitrineMetal','profondeurMS']
 };
@@ -84,7 +84,7 @@ const cases={
   arbre:['Plante'],piste:['Sol'],voiture:['Sommet'],silhouette:['float4'],masqueReflet:['float4'],
   voitureExterne:['Sommet'],silhouetteExterne:['float4'],
   environnement:['TerrainSommet','PieceSite','uint'],batiment:['BatiSommet','Immeuble'],herbe:['Semis','uint4'],
-  echappement:['SortieGaz'],gerbe:['GrainEau'],empreinte:['Empreinte']
+  echappement:['SortieGaz'],gerbe:['GrainEau'],brasier:['GrainFeu'],empreinte:['Empreinte']
 };
 for(const [nom,tampons] of Object.entries(cases)){
   for(const [i,t] of tampons.entries())if(t)
@@ -161,6 +161,7 @@ assert.equal((source.match(/\.Sample(?:CmpLevelZero|Bias|Level|Grad)?\(/g)||[]).
 assert.doesNotMatch(source,/\b(?:level|bias|min_lod_clamp|simd_all|discard_fragment|dfdx|dfdy|fract|mix|texture2d|depth2d)\(/);
 for(const nom of ['gauche','droite'])assert.ok(programmes.get('matiere').includes(nom+'.Sample(sBord,f.uv)'));
 assert.match(programmes.get('gerbe'),/grains\[inst\]/);
+assert.match(programmes.get('brasier'),/foyers\[inst\]/);
 assert.match(programmes.get('echappement'),/sorties\[inst\]/);
 assert.match(programmes.get('herbe'),/inst\+=uint\(t.db.w\)/);
 assert.match(programmes.get('herbe'),/smoothstep\(42.f,145.f/);

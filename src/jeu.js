@@ -1431,7 +1431,16 @@
   let pauseAuto = true; // coupée par BITUME_JEU.pauseAuto = false, pour les captures et le banc
   let pilotageAuto = false; // BITUME_JEU.pilotageAuto = true : l'ordinateur conduit la voiture du joueur en temps réel (essais en ligne)
   let cameraEssai = null; // BITUME_JEU.camera = (pose, camera) => ({ pos, yaw, pitch, fov }) : vue libre pour les captures
-  addEventListener('blur', () => { touches.clear(); souris.gaz = souris.frein = souris.derive = false; relacherTactile(); if (pauseAuto && enCourse()) basculerPause(true); });
+  // Pause automatique (David, 22/12 : « le jeu se met en pause tout seul en cours de partie ») : sur Mac, chaque programme
+  // lancé ailleurs prend le clavier quelques millisecondes pour un contrôle de sécurité. Seule une absence qui dure compte.
+  let absence = 0;
+  const partir = () => {
+    if (document.hasFocus()) return;
+    touches.clear(); souris.gaz = souris.frein = souris.derive = false; relacherTactile();
+    if (pauseAuto && enCourse()) basculerPause(true);
+  };
+  addEventListener('blur', () => { clearTimeout(absence); absence = setTimeout(partir, 350); });
+  addEventListener('focus', () => clearTimeout(absence));
   document.addEventListener('visibilitychange', () => {
     oublierIntervalle();
     if (document.hidden) { arreterManettes(); relacherTactile(); viderStock(); suspendreAnnoncesVirages(); }   // un onglet masqué peut être tué sans autre avis
@@ -2495,7 +2504,9 @@
     const ou = co && co.sansFin ? 'à la station' : 'au stand';
     if (fatal) { /* l'annonce tient à l'événement « abandon » (annoncerAbandon), dans le même pas */ }
     else if (e.type === 'retour' && e.repositionnement) { if (!enFeu) message('Replacé', '', true, qui); }
+    else if (e.type === 'explosion' && v && v.etat.explosee) { message('Explosion', 'rouge', false, qui); sousMessage('Retour en piste · voiture neuve', qui); }
     else if (e.type === 'explosion' && e.choc) { message('Explosion', 'rouge', false, qui); sousMessage('En feu · extincteurs ' + ou, qui); }
+    else if (e.type === 'ruine') { if (!e.deja) { message('En feu', 'rouge', false, qui); sousMessage('Voiture trop abîmée · extincteurs ' + ou, qui); } }
     else if (e.type === 'casse' && enFeu) { message('En feu', 'rouge', false, qui); sousMessage('Retour en piste · extincteurs ' + ou, qui); }
     else if (e.type === 'roue' || e.type === 'casse' || e.type === 'tonneau') message('Retour en piste', 'ambre', true, qui);
   }
@@ -2528,6 +2539,14 @@
     sousMessage('Entrée · passer aux résultats', qui);
   }
 
+  // Écrans qui reçoivent une annonce de piste. Celui d'un pilote dont la voiture a explosé garde « Explosion · abandon »
+  // et la touche des résultats, que son propre drapeau jaune effaçait aussitôt.
+  function ecransEnPiste(co) {
+    const perdu = v => !!v?.joueur && v.causeAbandon === 'explosion';
+    if (!co.duo) return perdu(co.joueur) ? [] : [undefined];
+    return (session?.locaux || []).flatMap((id, n) => perdu(co.voitures[id]) ? [] : [n]);
+  }
+
   // Drapeaux de course (lot L5) : annonce, une fois par changement d'état. qui : indice du pilote local
   // (écran partagé) ou rien pour le dire à tous ; le bleu ne concerne que celui à qui la voiture est montrée.
   function annoncerDrapeau(e, co, qui) {
@@ -2538,17 +2557,12 @@
       sousMessage(q ? q.nom + ' vous reprend d’un tour · laissez passer' : 'Une voiture plus rapide approche', qui);
       return;
     }
+    const annoncer = (titre, ton, detail) => { for (const n of ecransEnPiste(co)) { message(titre, ton, false, n); sousMessage(detail, n); } };
     if (e.etat === 'jaune') {
-      const v = e.id !== undefined && e.id !== null ? co.voitures[e.id] : null;
-      message('Drapeau jaune', 'ambre');
-      sousMessage((v ? v.nom : 'Un pilote') + ' est en danger · allure ralentie, aucun dépassement');
-    } else if (e.etat === 'securite') {
-      message('Voiture de sécurité virtuelle', 'ambre');
-      sousMessage('Danger sur la piste · le peloton est contenu, aucun dépassement');
-    } else if (e.etat === 'vert') {
-      message('Drapeau vert', 'vert');
-      sousMessage('Piste libre · la course reprend');
-    }
+      const nom = co.voitures[e.id]?.nom || 'Un pilote';
+      annoncer('Drapeau jaune', 'ambre', (nom === 'Vous' ? 'Vous êtes' : nom + ' est') + ' en danger · allure ralentie, aucun dépassement');
+    } else if (e.etat === 'securite') annoncer('Voiture de sécurité virtuelle', 'ambre', 'Danger sur la piste · le peloton est contenu, aucun dépassement');
+    else if (e.etat === 'vert') annoncer('Drapeau vert', 'vert', 'Piste libre · la course reprend');
   }
 
   function traiter(S, ev) {
@@ -2626,7 +2640,7 @@
           if (e.id !== j.id) {
             { const n = S.locaux.indexOf(e.id); if (co.duo && n >= 1) annoncerRecuperation(e, n, co); }
             // une voiture qui saute près du joueur s'entend et secoue (src/feu-moteur.js : gros chocs)
-            if (e.type === 'explosion' && e.choc) entendreExplosion(S, co, e);
+            if (e.type === 'explosion') entendreExplosion(S, co, e);
             break;
           }
           annoncerRecuperation(e, 0, co);
@@ -6991,7 +7005,8 @@
       texte(box, consigne);
       attr(box, 'data-phase', st.phase);
     } else if (moteurAReparer) {
-      texte(box, S.seance ? 'Rejoignez la station pour réparer' : 'Rentrez au stand pour réparer');
+      const lieu = S.seance ? 'la station' : 'le stand';
+      texte(box, enFeu ? 'En feu · Rejoignez ' + lieu + ' avant l’explosion' : 'Rejoignez ' + lieu + ' pour réparer');
       attr(box, 'data-phase', 'entree');
     }
     style(H['h-sante-barre'], '--f', s01.toFixed(2));

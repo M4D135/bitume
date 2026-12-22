@@ -359,7 +359,67 @@ void budget(){
     std::printf("12 voitures, pluie et impacts, crête %.4f, %.1f µs par bloc de %.2f ms (%.2f %% du temps réel)\n",
                 pic,us,1000.*taille/frequence,us*frequence*1e-4/taille);
 }
+// Explosion et incendie d'une voiture.
+void explosions(){
+    Course course;
+    course.participants=2;
+    auto& p=course.pilotes[0];auto& r=course.pilotes[1];
+    p.regime=9000;p.s=10;p.vitesse=50;r.s=353;r.regime=0;
+    auto cible=[&](bool actif=true){return ecouter(course,0,actif,1,4000,nullptr,true);};
+    // Crête de chaque bloc, en regard d'un témoin qui n'entend rien sauter.
+    Synthese s,temoin;
+    Bloc b{},t{};
+    auto ecartBloc=[&]{
+        const auto c=cible();
+        auto muet=c;muet.explosions={};muet.feu={};
+        s.rendre(b.data(),taille,c);temoin.rendre(t.data(),taille,muet);
+        float e=0;
+        for(unsigned i=0;i<b.size();++i)e=std::max(e,std::abs(b[i]-t[i]));
+        for(float x:b)exiger(std::isfinite(x)&&std::abs(x)<=.46f,"Explosion trop forte");
+        return e;
+    };
+    for(int i=0;i<30;++i)exiger(ecartBloc()==0,"Un son sans explosion ni feu");
+    // À 343 mètres, le son met une seconde : 93 blocs de 512 trames.
+    r.explosions=1;
+    float tot=0,tard=0;
+    for(int i=0;i<90;++i)tot=std::max(tot,ecartBloc());
+    for(int i=0;i<60;++i)tard=std::max(tard,ecartBloc());
+    exiger(tot==0&&tard>.005f,"Retard du son d'une explosion lointaine");
+    for(int i=0;i<340;++i)ecartBloc();
+    exiger(ecartBloc()==0,"Explosion sans fin");
+    // Sa propre voiture : plus fort que tout le reste, et une seule fois.
+    p.explosions=1;p.epave=1;
+    float propre=0;
+    for(int i=0;i<40;++i)propre=std::max(propre,ecartBloc());
+    exiger(propre>.15f&&propre>6*tard,"Explosion de sa voiture trop faible");
+    for(int i=0;i<340;++i)ecartBloc();
+    float moteur=0;
+    for(float x:b)moteur=std::max(moteur,std::abs(x));
+    exiger(ecartBloc()==0&&moteur<.02f,"Moteur d'une épave encore en marche");
+    p.feu=1;
+    float feu=0;
+    for(int i=0;i<90;++i)feu=std::max(feu,ecartBloc());
+    exiger(feu>.004f&&feu<.12f,"Ronflement de l'incendie");
+    p.feu=0;
+    for(int i=0;i<500;++i)ecartBloc();
+    exiger(ecartBloc()==0,"Feu éteint encore audible");
+    // Rien ne rejoue après une pause ni en changeant de voiture écoutée.
+    p.explosions=2;
+    for(int i=0;i<40;++i)s.rendre(b.data(),taille,cible(false));
+    for(float x:b)exiger(x==0,"Explosion pendant la pause");
+    for(int i=0;i<40;++i)temoin.rendre(t.data(),taille,cible(false));
+    exiger(ecartBloc()==0,"Explosion rejouée à la reprise");
+    p.explosions=3;
+    auto c=cible();c.oreille=1;
+    auto muet=c;muet.explosions={};
+    s.rendre(b.data(),taille,c);temoin.rendre(t.data(),taille,muet);
+    exiger(ecart(b,t,0)==0&&ecart(b,t,1)==0,"Ancienne explosion rejouée pour une autre voiture");
+    // Hors de portée, elle est comptée sans être entendue.
+    r.s=1500;r.explosions=2;
+    c=cible();exiger(c.explosions[1].numero==2&&c.explosions[1].gauche==0,"Portée d'une explosion");
+    std::printf("Explosion : crête %.3f sur sa voiture, %.4f à 343 m ; feu %.4f\n",propre,tard,feu);
+}
 }
 int main()try{
-    sousGroupes();passages();surfaces();avertisseurs();echappements();transmission();budget();return 0;
+    sousGroupes();passages();surfaces();avertisseurs();echappements();explosions();transmission();budget();return 0;
 }catch(const std::exception& e){std::fprintf(stderr,"%s\n",e.what());return 1;}

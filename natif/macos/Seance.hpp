@@ -149,7 +149,7 @@ struct Jeu {
             physique.depart(course,piste(),participants,nbTours,pluie);
         }
         if(!sansFin)for(int j=0;j<course.participants;j++)course.pilotes[j].gomme=physique.etats[j].pneus;
-        rendu.traces={};rendu.gerbes.effacer();
+        rendu.traces={};rendu.gerbes.effacer();rendu.feux.effacer();
         tourTV.reset();tourTV.livree=prefs.livree;
         if(!sansFin&&participants==12&&joueurs==1)tourTV.suivre(course,piste(),physique.etats);
         if(enCoupe)coupe.demarrer(course,piste());
@@ -555,6 +555,8 @@ struct Jeu {
             else if(code==5||(code>=18&&code<=20))son.klaxon(code==5?1:code-17,prefs.volume*.05f);
             else if(code==14)physique.haut[0]=true;
             else if(code==12)physique.bas[0]=true;
+            // L'explosion se regarde quelques secondes. Entrée la passe.
+            else if(entree&&!physique.salon.course&&explosionFinale(course,joueurs)){course.fini=true;terminer();}
             return;
         }
         if((phase==Phase::Arrivee||phase==Phase::Pause)&&code==37&&!sansFin){reprise.ouvrir();return;}
@@ -813,6 +815,7 @@ struct Jeu {
             if(record.actif&&(piste().ouvert||physique.chronoParti))fantome.noter(course,course.fini||tour!=course.pilotes[0].tour,course.meilleur!=meilleur);
             if((pasImage++&1)==0||course.fini)reprise.noter(course,pluie);
         }
+        rendu.feux.noter(piste(),course);
         if(course.fini)terminer();
     }
     void miseAJour(bool simulation=false,double cible=0){

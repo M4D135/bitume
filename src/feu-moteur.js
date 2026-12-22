@@ -15,6 +15,9 @@
      des braises (fxSpark) s'échappent du brasier, le feu éclaire la caisse et la piste (lampe orange, comme les
      véhicules en feu d'EMPRISE, urban.js et game.js), et le brasier qui perd la voiture la fait sauter avec
      l'explosion de FERRO (src/ferro/effects.js : boule de feu, onde de choc, fumée, braises, éclair et lumière).
+   - Feu qui dure (David, 22/12 : « si la voiture est trop abimé ou crash trop violent elle doit prendre feu et exploser
+     ou exploser direct ») : sur circuit aussi, un feu que le box n'a pas éteint à temps fait sauter la voiture. Une
+     caisse à bout de fatigue (src/degats.js) s'enflamme comme après une casse franche.
    - Gros chocs (David, 29/11 : « lors de gros crash aussi ça doit péter bruler etc ») : la casse franche d'une voiture,
      quelle qu'elle soit et dans tous les modes (src/degats.js, 30 m/s), met le feu ; plus le choc est violent, plus
      le feu est grand, et le plus violent fait sauter la voiture. Une fois pris, tout feu gagne hors du box, même à l’arrêt. Sur circuit,
@@ -32,7 +35,8 @@
     feuInitial: .06,        // la petite flamme du début
     feuCroit: 1 / 22, feuLent: .45,   // par seconde, gaz au-delà de mi ; pied levé, le feu grandit moins vite
     perte: .45,             // part de la puissance perdue en plein brasier
-    brasier: 15,            // secondes de plein brasier avant que la voiture soit perdue
+    brasier: 15,            // secondes de plein brasier avant que la voiture soit perdue, sur la Route sans fin
+    brasierCircuit: 8,      // sur circuit, où le box revient à chaque tour, avant que la voiture saute
     arrivee: 1.2,           // au box : les mécaniciens arrivent avec leurs extincteurs
     eteindre: 2.2,          // secondes de poudre pour étouffer un plein brasier
     poudre: .8,             // la poudre continue un instant après la dernière flamme
@@ -88,8 +92,9 @@
   const sante = e => Math.min(e.integriteMoteur ?? 1, e.feu > 0 ?
     borne((1 - P.perte*Math.min(1,e.feu)) * (1 - (e.brasier || 0)/P.brasier), 0, 1) : 1);
   const puissance = e => Math.max(P.secours, sante(e));
+  // Un pas de feu. Rend vrai quand le brasier a trop duré : la voiture saute.
   function bruler(e, dt, gaz=0, sansFin=false) {
-    if (!(e?.feu > 0) || !(dt > 0)) return;
+    if (!(e?.feu > 0) || !(dt > 0)) return false;
     e.chauffe = 1;
     e.feu = Math.min(1, e.feu + dt * P.feuCroit * (gaz >= P.mi ? 1 : P.feuLent));
     if (e.feu >= 1) {
@@ -97,6 +102,11 @@
       e.brasier = Math.min(limite, (e.brasier || 0) + dt);
     }
     e.integriteMoteur = sante(e);
+    return e.brasier >= (sansFin ? P.brasier : P.brasierCircuit);
+  }
+  // Voiture neuve après une explosion qui ne la perd pas (arcade, chrono, en ligne) : plus de feu, moteur entier.
+  function renaitre(e) {
+    e.feu = e.brasier = e.chauffe = 0; e.feuChoc = false; e.integriteMoteur = 1;
   }
   function reparer(e) {
     if (e.integriteMoteur !== undefined) e.integriteMoteur=1;
@@ -356,6 +366,6 @@
     return l.length;
   }
 
-  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
+  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, renaitre, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
     eclair, lumieresExplosions, pousserAnneaux, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION, ANNEAU };
 })(globalThis.BITUME = globalThis.BITUME || {});

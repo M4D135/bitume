@@ -226,6 +226,25 @@ test('la garde du rendu voit naître la scène au premier abandon fatal', () => 
   assert.equal(a({ voitures: [{ abandon: true, causeAbandon: 'explosion' }] }), true, 'une épave explosive suffit');
   assert.equal(a({ voitures: [] }), false);
 });
+test('le drapeau jaune de sa propre épave laisse « Explosion · abandon » à l\'écran', () => {
+  const S = seance(), duo = seance({ locaux: [0, 1] }), captures = [];
+  duo.course.voitures[1].joueur = true;
+  const annoncer = seance => new Function('session', 'message', 'sousMessage', `
+    ${extraire('ecransEnPiste')}
+    ${extraire('annoncerDrapeau')}
+    return annoncerDrapeau;
+  `)(seance, (t, ton, court, qui) => captures.push([t, ton, qui]), (t, qui) => captures.push([t, qui]));
+  const jaune = { etat: 'jaune', id: 0 };
+  annoncer(S)(jaune, S.course, undefined);
+  assert.deepEqual(captures.splice(0), [['Drapeau jaune', 'ambre', undefined], ['Vous êtes en danger · allure ralentie, aucun dépassement', undefined]]);
+  S.course.voitures[0].causeAbandon = duo.course.voitures[0].causeAbandon = 'explosion';
+  for (const etat of ['jaune', 'securite', 'vert']) annoncer(S)({ etat, id: 0 }, S.course, undefined);
+  assert.deepEqual(captures.splice(0), [], 'seul en piste : son annonce reste');
+  duo.course.voitures[0].nom = 'Joueur 1';
+  annoncer(duo)(jaune, duo.course, undefined);
+  assert.deepEqual(captures.splice(0), [['Drapeau jaune', 'ambre', 1], ['Joueur 1 est en danger · allure ralentie, aucun dépassement', 1]], 'écran partagé : l\'autre pilote voit le drapeau');
+});
+
 test('le branchement X3 est dans la production de jeu.js', () => {
   assert.match(jeu, /case 'abandon': annoncerAbandon\(S, e\); break;/, 'la course traite l\'abandon');
   assert.match(jeu, /case 'abandon': if \(e\.cause === 'explosion'\) creerScenePilotePiste\(S\); break;/, 'la démo fait naître la scène');

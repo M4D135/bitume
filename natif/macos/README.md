@@ -46,7 +46,7 @@ Les menus utilisent toute la fenêtre du 4:3 au 16:9. En dehors de cet intervall
 
 Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le circuit puis les conditions. La touche **D** lance directement la configuration courante. Sur les boucles, choisir un, deux, trois ou cinq tours. La Corniche se dispute de point à point. En course locale, la perte du focus met le jeu en pause.
 
-- **Course** réunit le joueur et onze concurrents. Le menu de pause permet de demander les gommes du prochain arrêt. Entrer dans la voie des stands et s’immobiliser au box pour effectuer le service.
+- **Course** réunit le joueur et onze concurrents. Le menu de pause permet de demander les gommes du prochain arrêt. Entrer dans la voie des stands et s’immobiliser au box pour effectuer le service. Une voiture trop abîmée prend feu : il faut rejoindre le stand, ou la station de la Route sans fin, avant qu’elle explose. Un choc très violent la fait exploser tout de suite. L’explosion met fin à la course du pilote ; en Arcade, en chrono et en ligne, la voiture revient en piste à neuf. **Entrée** passe l’explosion et ouvre les résultats.
 - **Championnat** propose Europe, Monde et Intégral. La sauvegarde contient les manches validées et le classement. Quitter une manche en pause conserve la progression antérieure. L’abandon classé valide la manche.
 - **Chrono** enregistre le meilleur tour de la série à l’arrivée sur le Mac. Les records sont séparés par tracé, météo, intensité de pluie et niveau de réalisme. Le fantôme ne participe ni aux collisions ni au classement. Une météo variable ou modifiée exclut la série des records personnels. Les bancs et captures ne lisent ni n’écrivent les records.
 - **Route sans fin** utilise la génération continue, le trafic à double sens, un départ lancé et des contrôles tous les 1 500 m. Chaque contrôle ajoute du temps. La monoplace utilise le moteur PhysX p65 des circuits. Chaque station est annoncée avec sa distance et son côté. Prenez la voie signalée, alignez la voiture sur le box et freinez jusqu’à l’arrêt. Attendez la fin du service avant de repartir. L’ordinateur roule sans consommer pendant les bancs automatiques. Le record de distance p65 est séparé du précédent.
@@ -69,7 +69,7 @@ Choisir le mode sur le ruban supérieur, ouvrir **Solo** pour sélectionner le c
 | Klaxon en course | G ou 1, 2, 3 pour le timbre | A |
 | Changer de caméra | V, puis F2 à F4 pour les autres pilotes | X |
 | Pluie ou sec | M | Y |
-| Pause et reprise | P | Menu |
+| Pause et reprise (la course se suspend aussi quand le jeu passe à l’arrière-plan) | P | Menu |
 | Pause puis retour | Échap | B |
 | Redémarrer la course | R | Depuis la pause |
 | Revoir les 30 dernières secondes, en pause ou à l’arrivée | L, puis espace, ← et → | X (en pause/arrivée), puis A/Menu, ← et →, X, B |

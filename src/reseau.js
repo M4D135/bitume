@@ -156,7 +156,7 @@
       const e=co.voitures[id].etat,st=e.stands;
       if (!(e.feu>0) && e.integriteMoteur===undefined) return null;
       return [e.feu||0,e.integriteMoteur??1,e.brasier||0,e.chauffe||0,Number(!!e.feuChoc),
-        st?.feuAvant||0,st?.finFeu??null,Number(!!st?.poudre)];
+        st?.feuAvant||0,st?.finFeu??null,Number(!!st?.poudre),e.explosions||0];
     });
   }
   function lireMoteurs(paquet,co,recus) {
@@ -165,12 +165,12 @@
     const unite=x=>Number.isFinite(x) && x>=0 && x<=1;
     for (let i=0;i<lignes.length;i++) {
       const id=paquet.voitures[i][0],a=lignes[i];
-      if (!recus.includes(id) || !Array.isArray(a) || a.length!==8) continue;
-      const [feu,integriteMoteur,brasier,chauffe,choc,avant,fin,poudre]=a;
+      if (!recus.includes(id) || !Array.isArray(a) || a.length!==9) continue;
+      const [feu,integriteMoteur,brasier,chauffe,choc,avant,fin,poudre,explosions]=a;
       if (![feu,integriteMoteur,chauffe,avant].every(unite) || !Number.isFinite(brasier) || brasier<0 || brasier>15 ||
-          !(choc===0 || choc===1) || !(poudre===0 || poudre===1) || !(fin===null || Number.isFinite(fin) && fin>=0 && fin<=120)) continue;
+          !(choc===0 || choc===1) || !(poudre===0 || poudre===1) || !Number.isSafeInteger(explosions) || explosions<0 || !(fin===null || Number.isFinite(fin) && fin>=0 && fin<=120)) continue;
       const e=co.voitures[id].etat;
-      Object.assign(e,{feu,integriteMoteur,brasier,chauffe,feuChoc:!!choc});
+      Object.assign(e,{feu,integriteMoteur,brasier,chauffe,feuChoc:!!choc,explosions});
       if (e.stands?.phase==='service') Object.assign(e.stands,{feuAvant:avant,finFeu:fin,poudre});
     }
   }

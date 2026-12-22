@@ -19,7 +19,7 @@
 namespace bitume {
 using Horloge=std::chrono::steady_clock;
 using ui::Page;
-static constexpr auto version="BITUME Windows x64 0.2.16 (13)";
+static constexpr auto version="BITUME Windows x64 0.2.17 (14)";
 static maj::Version versionInstallee(){
     const std::string_view s=version;
     const auto par=s.rfind('('),ferm=s.rfind(')');
@@ -109,10 +109,12 @@ struct Options {
     // macOS. --temps (s de pilote automatique), --abscisse et --decalage (m),
     // --lacet (cap relatif à la piste, degrés, positif à droite), --vitesse
     // (km/h), --serie (images successives à 1/60 s), --sec ou --pluie,
-    // --moment, --saison, --circuit, --vue.
+    // --moment, --saison, --circuit, --vue, --feu (1 à 4, voir embraser) et
+    // --depuis (secondes écoulées depuis le début du feu ou l'explosion).
     fs::path capture;
     float abscisse=-1,decalage=0,lacet=0,vitesse=0,temps=0,eau=1;
-    int serie=0,moment=-1,saison=-1;
+    float depuis=0;
+    int serie=0,moment=-1,saison=-1,feu=0;
     int mesure=0,piste=0,joueurs=1,plan=0,mode=0;
     bool modeInstaller=false;
     HANDLE installer=nullptr,majPrete=nullptr;
@@ -130,6 +132,8 @@ struct Options {
             if(arg==L"--vitesse")vitesse=reel(0,400);
             if(arg==L"--temps")temps=reel(0,2400);
             if(arg==L"--serie")serie=nombre(0,240);
+            if(arg==L"--feu")feu=nombre(0,4);
+            if(arg==L"--depuis")depuis=reel(0,60);
             if(arg==L"--sec")eau=0;
             if(arg==L"--pluie")eau=reel(0,1);
             if(arg==L"--moment")moment=nombre(0,4);
@@ -582,11 +586,12 @@ struct Jeu {
                     r.traces.noter(pistes[ui.circuit],c,glisse,ui.pluie);
                     r.gerbes.noter(pistes[ui.circuit],r.decor.abords,c,ui.pluie,niveauGerbes(ui.profilImage()),0,
                                    tombeNeige(int(r.teinteArbre.w),ui.saison));
+                    r.feux.noter(pistes[ui.circuit],c);
                 };
                 // Charger le circuit d'une capture avant ses pas de simulation :
                 // circuit() efface les traces de gomme notées pendant --temps.
                 if(cadre&&!route&&decor!=ui.circuit){r.circuit(pistes[ui.circuit]);decor=ui.circuit;}
-                r.traces={};r.gerbes.effacer();reste=0;cadencement.reprendre();
+                r.traces={};r.gerbes.effacer();r.feux.effacer();reste=0;cadencement.reprendre();
                 if(o.validation||o.mesure)sim.pas(course,{},1200,true);
                 if(cadre&&o.temps>0)sim.pas(course,{},int(o.temps*120+.5f),true);
                 // Le tableau d'une capture est celui du joueur, pas de la démonstration.
@@ -613,6 +618,8 @@ struct Jeu {
             const double duree=defile?cadencement.avancer(dt,attente*balayage):dt;
             lecture.avancer(ui,duree);
             if(demo.active&&!o.validation)demo.derouler(scene,duree);
+            if(std::exchange(ui.passerExplosion,false)&&actif&&!sim.salon.course&&explosionFinale(course,ui.joueurs))
+                course.fini=ui.attenteClassement=true;
             if(actif&&!cadre){
                 sim.pluie=ui.pluie;sim.aide=ui.aide;sim.niveau=ui.realisme;sim.manuelle=!ui.boiteAuto;
                 reste+=duree*120;
@@ -638,11 +645,13 @@ struct Jeu {
             int selection=accueil?(ui.page==Page::Accueil||ui.page==Page::Parcours||ui.page==Page::Coupe?0:ui.circuit):
                 route?-1:ui.circuit;
             const auto& piste=selection<0?sim.pisteRoute():pistes.at(selection);
-            if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse)){
+            if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse||o.feu)){
                 cadrer(piste,image);
                 const bool neige=tombeNeige(int(r.teinteArbre.w),ui.saison);
                 if(!image)r.gerbes.amorcerVoiture(piste,r.decor.abords,course,0,ui.pluie,niveauGerbes(ui.profilImage()),neige);
                 else r.gerbes.noter(piste,r.decor.abords,course,ui.pluie,niveauGerbes(ui.profilImage()),0,neige);
+                if(image)r.feux.noter(piste,course);
+                else embraser(r.feux,piste,course,0,o.feu,o.depuis);
             }
             configurer(ui,r);
             std::vector<unsigned char> cle;
@@ -674,6 +683,7 @@ struct Jeu {
                 r.traces.noter(piste,course,sim.sonPiste.derive,ui.pluie);
                 r.gerbes.noter(piste,r.decor.abords,course,ui.pluie,niveauGerbes(ui.profilImage()),0,
                                tombeNeige(int(r.teinteArbre.w),ui.saison));
+                r.feux.noter(piste,course);
             }
             ui.record=chrono.record;
             // Fraction de pas que l'image doit encore à l'écran. Nulle à 60 et 120 Hz.
@@ -704,6 +714,7 @@ struct Jeu {
                     }else if(dt>=Gerbes::pas*.995f){
                         r.gerbes.noter(piste,r.decor.abords,etat,eauR,niveauGerbes(r.profil),0,neige);
                     }
+                    r.feux.noter(piste,etat);
                 }
                 for(int j=0;j<joueurs;j++){
                 Course etat=lecture.course(affichee);
@@ -712,7 +723,8 @@ struct Jeu {
                     p.s=foret?1642.f:std::min(piste.longueur*.39f,650.f);p.d=foret?3.4f:0.f;p.gomme=ui.gomme;
                 }else if(j)std::swap(etat.pilotes[0],etat.pilotes[j]);
                 float l=float(w)/nx,hv=float(h)/ny;
-                r.dessiner(piste,etat,accueil?2:ui.plans[j],float(etat.temps+horloge),lecture.pluie(ui.pluie),j,
+                const int plan=accueil?2:cameraEpave(ui.plans[size_t(j)],etat.pilotes[0]);
+                r.dessiner(piste,etat,plan,float(etat.temps+horloge),lecture.pluie(ui.pluie),j,
                     {(j%nx)*l,(j/nx)*hv,l,hv,0,1},ui.page==Page::Parcours);
                 if(!intervalles.empty()){
                     ++vuesMesurees;

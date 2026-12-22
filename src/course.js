@@ -273,6 +273,34 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     for (const w of course.voitures) if (w.distant) return false;
     return (v.joueur || v.humain) ? ej.joueur === true : ej.ia !== false;
   }
+  // Une voiture saute (David, 22/12/2026 : « si la voiture est trop abimé ou crash trop violent elle doit prendre feu et
+  // exploser ou exploser direct ») : d'un choc de `force` m/s, ou du feu que le box n'a pas éteint à temps (sans force ;
+  // la caisse se disloque alors comme à la casse). Le souffle la soulève. En course, X3 décide : abandon et épave.
+  // Ailleurs (arcade, chrono, en ligne), elle revient en piste comme après une casse, mais neuve : `explosee` le dit au
+  // pas qui suit son retour. Sur la Route sans fin, le feu garde la main (majSansFin). `explosions` compte pour l'autre
+  // machine d'une partie en ligne (src/reseau.js) et pour les versions Mac et Windows.
+  const SOUFFLE = Object.freeze({ montee: 3.6, roulis: 1.6, tangage: .9 });   // m/s, rad/s
+  function exploser(course, v, ev, force) {
+    const e = v.etat, ph = e._physx, choc = force > 0;
+    e.explosions = v.explosionsVues = (e.explosions || 0) + 1;
+    if (!choc) {
+      e.immunite = 0;
+      for (const x of B.conduite.subirChoc(e, B.feuMoteur.PARAMS.chocExplosion)) { x.id = v.id; ev.push(x); }
+    }
+    ev.push(choc ? { type: 'explosion', id: v.id, choc, force } : { type: 'explosion', id: v.id, feu: true });
+    if (ph) {
+      const cote = v.id & 1 ? 1 : -1, w = ph.world.readAngularVelocity(ph.id, [0, 0, 0]);
+      ph.world.impulse(ph.id, [0, ph.mass * SOUFFLE.montee, 0]);
+      for (let i = 0; i < 3; i++) w[i] += ph.forward[i] * SOUFFLE.roulis * cote - ph.right[i] * SOUFFLE.tangage;
+      ph.world.setAngularVelocity(ph.id, w);
+    }
+    if (v.abandon) return;
+    if (ejectionPour(course, v)) {
+      v.abandon = true; v.tAbandon = course.horloge; v.causeAbandon = 'explosion';
+      e.epave = { t0: course.horloge, poussee: 0 };
+      ev.push({ type: 'abandon', id: v.id, cause: 'explosion' });
+    } else if (!course.sansFin) e.explosee = true;
+  }
   // Dégagement de l'épave (partie B de la mission) : après `delai` s — la scène du pilote est finie —
   // les commissaires la poussent hors de la chaussée vers le côté le plus proche : glissement lent,
   // au plus `vitesse` m/s, jusqu'à |d| = largeur/2 + `portee` m, borné par la limite et le rail : la
@@ -1191,6 +1219,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         ev.push({ type: 'elimine', id: v.id, checkpoint: s.checkpoint, cause: 'feu' });
         // et elle saute (explosion de FERRO, débris et fumée : src/jeu.js, src/traces.js) ; l'épave brûle encore
         ev.push({ type: 'explosion', id: v.id });
+        e.explosions = (e.explosions || 0) + 1;
       } else if (s.panne >= PANNE_SECHE.delai) {
         s.elimine = true; s.cause = 'panne'; v.abandon = true;
         ev.push({ type: 'elimine', id: v.id, checkpoint: s.checkpoint, cause: 'panne' });
@@ -1228,11 +1257,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       if (B.obstacles) B.obstacles.avant(course);
     }
     const cmdsIA = course._cmdsIA || (course._cmdsIA = []);   // un objet de commandes par voiture, rempli à chaque pas
+    const sautent = course._sautent || (course._sautent = []);   // voitures que le feu emporte à ce pas
+    sautent.length = 0;
     for (let i = 0; i < V.length; i++) {
       const v = V[i];
       course.sAvant[i] = sLigne(c, v.etat.s);
       // voiture distante : son état vient du réseau, prolongé jusqu'à ce pas (jeu.js, reseau.js)
-      if (v.distant) { if (course.distant) course.distant(v, dt); continue; }
+      if (v.distant) {
+        if (course.distant) course.distant(v, dt);
+        if (v.etat.explosions > (v.explosionsVues || 0)) { v.explosionsVues = v.etat.explosions; ev.push({ type: 'explosion', id: v.id }); }
+        continue;
+      }
       let cmd;
       if (!v.joueur || v.fini) {
         cmd = commandesIA(course, v, cmdsIA[i] || (cmdsIA[i] = {}));
@@ -1271,9 +1306,11 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       // La surchauffe spontanée reste propre à la Route sans fin. Une fois allumé,
       // le feu progresse dans tous les modes jusqu’au véritable service au box.
       if (B.feuMoteur) {
+        if (e.explosee && !e.recuperation) { e.explosee = false; B.degats.reparer(v.degats); B.feuMoteur.renaitre(e); }
         const moteur = course.sansFin && !retenue && (v.joueur || v.humain) && !course.sansFin.essenceLibre;
         if (!v.fini && !v.abandon && service?.phase !== 'service') {
-          if (e.feu > 0) B.feuMoteur.bruler(e,dt,e.gaz || 0,!!v.sansFin);
+          // dans la voie des stands, l'équipe est là : le feu gagne, la voiture ne saute pas
+          if (e.feu > 0) { if (B.feuMoteur.bruler(e,dt,e.gaz || 0,!!v.sansFin) && !v.sansFin && !service && !e.explosee) sautent.push(v); }
           else if (moteur && !e.recuperation) B.feuMoteur.chauffer(e,e.gaz || 0,e.v,dt);
         }
         if ((e.feu > 0 || e.integriteMoteur < 1) && service?.phase !== 'service') {
@@ -1312,22 +1349,17 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     else if (B.contacts) B.contacts.pas(course, ev); else contacts(course, ev);
     for (let k = avant; k < ev.length; k++) if (ev[k].type === 'contact' && course.statsIa) course.statsIa.contacts++;
     if (!course.physique && B.obstacles) B.obstacles.pas(course, ev);
-    // Gros chocs (rail, rival ou obstacle) : la casse met le feu, la plus violente fait sauter la voiture
+    // Gros chocs (rail, rival ou obstacle) : la casse met le feu, la plus violente fait sauter la voiture ; une caisse
+    // à bout de fatigue s'enflamme comme à la casse la plus faible. Le feu qui a trop duré la fait sauter aussi.
     // (src/feu-moteur.js ; l'explosion, les débris et le bruit : src/jeu.js, src/traces.js, src/son.js)
-    if (B.feuMoteur) for (let k = 0, n = ev.length; k < n; k++) {
-      const x = ev[k], w = x.type === 'casse' ? V[x.id] : null;
-      if (w && !w.distant && B.feuMoteur.enflammer(w.etat, x.force)) {
-        ev.push({ type: 'explosion', id: x.id, choc: true, force: x.force });
-        // X3, mission du 10 décembre : en mode course, le choc qui fait sauter la voiture (≥ 36 m/s)
-        // est fatal — le pilote abandonne, l'épave reste sur place et ne passe jamais par replacer.
-        if (!w.abandon && ejectionPour(course, w)) {
-          w.abandon = true;
-          w.tAbandon = course.horloge;
-          w.causeAbandon = 'explosion';
-          w.etat.epave = { t0: course.horloge, poussee: 0 };
-          ev.push({ type: 'abandon', id: x.id, cause: 'explosion' });
-        }
+    if (B.feuMoteur) {
+      for (let k = 0, n = ev.length; k < n; k++) {
+        const x = ev[k], ruine = x.type === 'ruine', w = ruine || x.type === 'casse' ? V[x.id] : null;
+        if (!w || w.distant) continue;
+        if (ruine && w.etat.feu > 0) { x.deja = true; continue; }
+        if (B.feuMoteur.enflammer(w.etat, ruine ? B.feuMoteur.PARAMS.chocFeu : x.force)) exploser(course, w, ev, x.force);
       }
+      for (const v of sautent) if (!v.abandon && !v.etat.explosee) exploser(course, v, ev);
     }
     // X3 : épave abandonnée — après le délai, les commissaires la poussent hors de la chaussée
     // (glissement lent ≤ 1,5 m/s ; sans PhysX le décalage est glissé ici, sous PhysX src/physique.js

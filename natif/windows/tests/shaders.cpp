@@ -23,6 +23,7 @@ constexpr Entree entrees[]={
     {"masqueReflet","vs_5_0"},{"silhouette","vs_5_0"},{"voiture","vs_5_0"},{"matiere","ps_5_0"},
     {"contact","vs_5_0"},{"tache","ps_5_0"},
     {"echappement","vs_5_0"},{"combustion","ps_5_0"},{"gerbe","vs_5_0"},{"embruns","ps_5_0"},
+    {"brasier","vs_5_0"},{"incendie","ps_5_0"},
     {"averse","vs_5_0"},{"goutte","ps_5_0"},{"visiere","vs_5_0"},{"menisque","ps_5_0"},
     {"tableau","vs_5_0"},{"pixel","ps_5_0"},
     {"environnement","vs_5_0"},{"animal","ps_5_0"},{"paysage","ps_5_0"},

@@ -144,6 +144,24 @@
             return p.sortie(W-p.w-24*e,24*e,W,H);
         }));
     }
+    // Moteur trop chaud, voiture abîmée, feu, explosion : ce qui se passe et
+    // ce qu'il reste à faire, en haut de la vue du pilote concerné.
+    std::array<Cartouche,4> alertes;
+    void annoncerFeu(std::vector<Carte>& cartes,const Pilote& p,float W,float H,float e,int j){
+        const auto& t=physique.etats[j];
+        const auto a=alerteFeu(p,t.sante,t.stand==2,sansFin,physique.stands,
+                               !physique.salon.course&&explosionFinale(course,joueurs));
+        if(!a.etat)return;
+        cartes.push_back(cartouche(alertes[j],std::string(a.titre)+a.consigne,W,H,[&]{
+            Peintre p(rendu.gpu,e,600,96);
+            p.cadre(CGRectMake(0,0,600,96),14,a.grave?0x2a0805:0x100c09,.88f);
+            p.cadre(CGRectMake(0,14,6,68),3,a.grave?0xff4326:ocre);
+            p.label(a.titre,28,43,30,a.grave?0xff6a45:ocre,true,false,550);
+            p.label(a.consigne,28,76,20,creme,false,false,550);
+            // Sur la Route sans fin, le tableau de gauche s'étend jusqu'à 633.
+            return p.sortie(std::max((W-p.w)*.5f,sansFin?657*e:0.f),92*e,W,H);
+        }));
+    }
     void vueJoueur(Commande cmd,Texture cible,int j,bool divise){
         int camera=j?plans[j]:plan;
         float W=cible.width,H=cible.height,e=std::min(W/1512.f,H/950.f);
@@ -161,6 +179,7 @@
             }else if(dt>=Gerbes::pas*.995f){
                 rendu.gerbes.noter(decorVue,rendu.decor.abords,etat,eau,niveauPluie(),0,estNeige());
             }
+            rendu.feux.noter(decorVue,etat);
         }
         // Écran de 75 ou 144 Hz : la fraction de pas encore due à cette image.
         if(phase==Phase::Piste&&!reprise.active)prolonger(etat,piste().longueur,piste().ouvert,accu);
@@ -179,7 +198,7 @@
             etat.pilotes[0].s=foret?1642.f:std::min(decorVue.longueur*.39f,650.f);
             etat.pilotes[0].d=foret?3.40f:0.f;
             etat.pilotes[0].gomme=prefs.gommes[0];
-        }
+        }else camera=cameraEpave(camera,etat.pilotes[0]);
         if(demonstration){
             habillerDemo(cartes,W,H,e);
         }else if(calculClassement){
@@ -222,6 +241,9 @@
                 if(participants==12&&joueurs==1)cartes.push_back(tourTV.dessiner(rendu.gpu,W,H));
                 appliquerHUD(cartes,camera,W,H,e,etat,j);
             }
+        }
+        if(phase==Phase::Piste&&!demonstration&&!reprise.active){
+            annoncerFeu(cartes,etat.pilotes[0],W,H,e,j);
         }
         if(phase==Phase::Choix&&page==Accueil&&!demonstration){annoncerMaj(cartes,W,H,e);annoncerDemo(cartes,W,H,e);}
         if((demonstration?!routeDemo():!sansFin&&phase==Phase::Piste)&&physique.feuxAllumes>=0){

@@ -14,14 +14,19 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
     chocRoue: 20,                            // m/s normaux/relatifs : au-delà, une roue peut partir
     chocCasse: 30,                          // m/s normaux au rail / rapprochement rival : casse franche
     roueReparation: 0,                      // remise en piste gérée par conduite.js
-    urgenceAdher: .96                       // plancher rendu après une récupération d'urgence : jamais remise à neuf
+    urgenceAdher: .96,                      // plancher rendu après une récupération d'urgence : jamais remise à neuf
+    // Fatigue (David, 22/12/2026 : « si la voiture est trop abimé ou crash trop violent elle doit prendre feu et exploser
+    // ou exploser direct ») : l'énergie des chocs s'additionne d'un passage au box à l'autre. À celle d'une casse franche,
+    // la caisse est à bout : le moteur prend feu (événement 'ruine', src/course.js). `_fatigue` ne change aucun tour
+    // sans accident : la physique p65, ses records et ses fantômes restent.
+    fatigueSante: .5                        // part de la santé qu'emporte la fatigue pleine
   });
   const P = PARAMS;
 
   // état des dégâts d'une voiture : adhérence et traînée multiplicatrices, roues manquantes, violence max reçue
   const zonesNeuves = () => ({ avant: 0, arriere: 0, gauche: 0, droite: 0, pli: 0 });
   function creer() {
-    return { adher: 1, trainee: 1, chocs: 0, pire: 0, roues: [false, false, false, false], casse: false, teinte: 0, cote: 0, avant: true, zones: zonesNeuves() };
+    return { adher: 1, trainee: 1, chocs: 0, pire: 0, roues: [false, false, false, false], casse: false, teinte: 0, cote: 0, avant: true, zones: zonesNeuves(), _fatigue: 0 };
   }
 
   // un choc de `force` m/s ; `o` = { roue: index 0..3 ou absent, durete: 0..1 } pour orienter la casse
@@ -30,6 +35,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
     if (force < 2 || d.casse) return null;
     d.chocs++;
     d.pire = Math.max(d.pire, force);
+    d._fatigue = Math.min(1, (d._fatigue || 0) + (force / P.chocCasse) ** 2);
     d.adher = Math.max(P.adherMin, d.adher - P.adherPar * force);
     d.trainee = Math.min(P.traineeMax, d.trainee + P.traineePar * force);
     d.teinte = Math.min(1, (1 - d.adher) / (1 - P.adherMin));   // 0 = neuve, 1 = au plus bas de l'adhérence
@@ -61,13 +67,13 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
       d.casse = true;
       for (let i = 0; i < 4; i++) if (!d.roues[i]) { d.roues[i] = true; ev.push({ type: 'roue', roue: i }); }
       ev.push({ type: 'casse', force, cote: d.cote, avant: d.avant });
-    }
+    } else if (d._fatigue >= 1) ev.push({ type: 'ruine', force });
     return ev.length ? ev : null;
   }
 
   // Récupération d'urgence (lot 2) : la caisse redevient conduisible — les roues repoussent, la casse est levée —
   // mais l'état des dégâts reste visible et exploitable : teinte, traînée, nombre de chocs et violence maximale
-  // tiennent. La réparation complète (reparer) appartient aux stands, pas au remplacement sur la piste.
+  // tiennent, la fatigue aussi. La réparation complète (reparer) appartient aux stands, pas au remplacement sur la piste.
   function reparerUrgence(d) {
     d.roues = [false, false, false, false];
     d.casse = false;
@@ -82,7 +88,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
 
   // Réparation complète : celle des stands (lot 4), jamais celle du remplacement sur la piste.
   function reparer(d) {
-    d.adher = 1; d.trainee = 1; d.chocs = 0; d.pire = 0; d.roues = [false, false, false, false]; d.casse = false; d.teinte = 0; d.avant = true; d.cote = 0; d.zones = zonesNeuves();
+    d.adher = 1; d.trainee = 1; d.chocs = 0; d.pire = 0; d.roues = [false, false, false, false]; d.casse = false; d.teinte = 0; d.avant = true; d.cote = 0; d.zones = zonesNeuves(); d._fatigue = 0;
   }
 
   // Lues pour chaque voiture à chaque pas de simulation : une boucle simple, sans fonction de rappel ni tableau
@@ -91,7 +97,7 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
   function rouesPerdues(d) { const r = d.roues; let n = 0; for (let i = 0; i < r.length; i++) if (r[i]) n++; return n; }
 
   // Santé (lot 4) : un seul chiffre, 1 = neuve, 0 = au plus bas des critères. Il se lit dans le MÊME état que les
-  // pénalités et la réparation — adhérence, traînée, roues manquantes — et n'est jamais une simulation parallèle
+  // pénalités et la réparation — adhérence, traînée, roues manquantes, fatigue — et n'est jamais une simulation parallèle
   // montée pour le seul affichage. Le flash rouge d'un impact est autre chose (jeu.js) : la santé, elle, persiste.
   const NOMS_ROUES = B.pneus.NOMS_ROUES;
   function sante(d) {
@@ -100,7 +106,8 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.pneus)requir
     const gT = (d.trainee - 1) / (P.traineeMax - 1);
     const gR = rouesPerdues(d) / 4;
     const gC = d.casse ? 1 : 0;                            // la caisse à redresser pèse à part
-    return Math.max(0, Math.min(1, 1 - (.4 * gA + .2 * gT + .3 * gR + .1 * gC)));
+    // les pénalités de conduite plafonnent vite ; la fatigue fait descendre la jauge à chaque choc jusqu'au feu
+    return Math.max(0, Math.min(1, 1 - (.4 * gA + .2 * gT + .3 * gR + .1 * gC))) * (1 - P.fatigueSante * (d._fatigue || 0));
   }
   // Ce qui est abîmé, en français, pour l'affichage et pour le devis du service.
   function avaries(d, detail = false) {
