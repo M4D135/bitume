@@ -92,6 +92,13 @@ pub fn tombe_neige(climat: i32, saison: i32) -> bool {
     (climat == 2 || saison == 3) && climat != 1 && climat != 3
 }
 
+// Disposition lue par les nuanceurs.
+const _: () = {
+    assert!(size_of::<Sol>() == 48 && size_of::<Semis>() == 64);
+    assert!(size_of::<Plante>() == 32 && size_of::<PigmentsHerbe>() == 64);
+    assert!(size_of::<piste::Point>() == 32 && size_of::<Abri>() == 16);
+};
+
 /// Tirage xorshift à graine fixe.
 struct Hasard(u32);
 impl Hasard {
@@ -566,5 +573,78 @@ impl Monde {
             }
         }
         Ok(faces)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::calcul::{Mac, Windows};
+    use super::piste::Point;
+    use super::*;
+
+    fn droite(n: usize) -> Circuit {
+        let points = (0..n).map(|i| Point {
+            x: 2. * i as f32,
+            demi_largeur: 6.,
+            droit_z: 1.,
+            distance: 2. * i as f32,
+            ..Point::default()
+        });
+        Circuit {
+            nom: "Essai".into(),
+            biome: "foret".into(),
+            longueur: 2. * n as f32,
+            ouvert: true,
+            points: points.collect(),
+            ..Circuit::default()
+        }
+    }
+    #[test]
+    fn les_lots_couvrent_tout_le_monde() {
+        let m = Monde::nouveau::<Mac>(&droite(200), None).unwrap();
+        let (mut sol, mut arbres, mut brins) = (0, 0, 0);
+        for l in &m.lots {
+            assert_eq!((l.debut, l.arbres, l.prairie), (sol, arbres, brins));
+            sol += l.nb;
+            arbres += l.feuilles;
+            brins += l.brins;
+        }
+        assert_eq!(
+            (sol, arbres, brins),
+            (m.sol.len(), m.arbres.len(), m.prairie.len())
+        );
+        assert!(arbres > 100 && brins > 1000);
+        // Aucun tronc sur la chaussée.
+        assert!(m.arbres.iter().all(|a| a.p.0[2].abs() > 9.));
+    }
+    #[test]
+    fn entrees_impossibles_refusees() {
+        for n in 0..3 {
+            for id in ["", "sans-fin"] {
+                let mut c = droite(n);
+                c.id = id.into();
+                c.stations = vec![StationRoute::default()];
+                let mut m = Monde::nouveau::<Windows>(&c, None).unwrap();
+                portiques::installer::<Windows>(&mut m, &c);
+            }
+        }
+        let mut c = droite(9);
+        c.points[4].distance = f32::NAN;
+        assert!(Monde::nouveau::<Mac>(&c, None).is_err());
+        let site = Abords {
+            bandes: vec![BandeHerbe::default()],
+            ..Abords::default()
+        };
+        assert!(Monde::nouveau::<Mac>(&droite(9), Some(&site)).is_err());
+        // Grille annoncée plus grande que ses altitudes.
+        let troue = Abords {
+            nx: 5,
+            nz: 5,
+            pas: 1.,
+            altitudes: vec![0.; 7],
+            ..Abords::default()
+        };
+        assert_eq!(troue.altitude::<Mac>(3.5, 3.5), SANS_SOL);
+        assert!(troue.altitude::<Mac>(f32::NAN, 0.).is_nan());
     }
 }

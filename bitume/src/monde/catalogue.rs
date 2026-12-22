@@ -150,7 +150,7 @@ mod tests {
     fn mesures_de_l_index() {
         assert_eq!(
             mesures("9707.978526851392\t0\t0\t9707.978526851392"),
-            Some((9707.978, false, 0., 9707.978))
+            Some((9707.979, false, 0., 9707.979))
         );
         assert_eq!(
             mesures("6004\t1\t0\t5764\r"),
