@@ -4,7 +4,7 @@ use crate::{
     chocs::{Localisation, Zone},
     degats::{CHOC_ROUE, Degats, Evenement},
 };
-use ferro::dynamics::*;
+use ferro::{dynamics::*, fmath::v8::tanh};
 const M: f64 = 600.;
 const L: f64 = 2.85;
 const A: f64 = L * (1. - 0.44);
@@ -129,7 +129,9 @@ impl Pneus {
         neuf * (1. - perte * u * (0.5 + 0.5 * u)) * (1. - pg * borne01(s.grele) * (1. - n)) * piste
     }
 }
-fn transmis(fx: f64, cap: f64) -> f64 {
+/// Force longitudinale passée au sol par un essieu. Elle suit la demande,
+/// puis sature vers 97 % de l'adhérence.
+pub fn transmis(fx: f64, cap: f64) -> f64 {
     if cap <= 0. {
         return 0.;
     }
@@ -137,9 +139,9 @@ fn transmis(fx: f64, cap: f64) -> f64 {
     let t = if a <= 0.85 {
         a
     } else {
-        0.85 + 0.12 * ((a - 0.85) / 0.12).tanh()
+        0.85 + 0.12 * tanh((a - 0.85) / 0.12)
     };
-    t.copysign(fx) * cap
+    if fx < 0. { -t * cap } else { t * cap }
 }
 fn smooth(v: f64) -> f64 {
     let v = borne01(v);
@@ -390,7 +392,7 @@ impl Etat {
         let alpha_r = -(w - B * r).atan2(ua);
         let xr = alpha_r / 0.095;
         let cr = cr * (1. - (1. - retombee(xr, 0.3, 2.)) * (1. - bd));
-        let fr = (1. - bd) * forme(xr) + bd * (alpha_r / 0.12).tanh();
+        let fr = (1. - bd) * forme(xr) + bd * tanh(alpha_r / 0.12);
         let exponent = 1.3 + (2. - 1.3) * bd.max(env);
         let additional = (M * boost).min((cr * (1. - fr * fr) - (M * motor).max(0.)).max(0.));
         let demand = M * motor + additional - drag_motor - fb * (1. - 0.58);
