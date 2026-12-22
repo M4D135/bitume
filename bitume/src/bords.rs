@@ -451,7 +451,6 @@ impl Circuit<'_> {
                 j += 1;
             }
             if ((j - i) as f64) * self.pas < 300. {
-                // La station qui suit la droite est sautée, comme dans l'original.
                 i = j + 1;
                 continue;
             }
