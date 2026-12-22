@@ -297,7 +297,7 @@ fn poser(pieces: &mut Vec<Piece>, nom: &str, mat: f64, triangles: Vec<Triangle>)
     let gauche = triangles
         .iter()
         .map(|f| {
-            let q = f.map(|p| [p[0], p[1], p[2] * -1.]);
+            let q = f.map(|p| [p[0], p[1], -p[2]]);
             [q[0], q[2], q[1], q[3], q[5], q[4]]
         })
         .collect();

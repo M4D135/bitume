@@ -9,6 +9,8 @@ pub mod poste;
 mod primitives;
 pub mod prise;
 pub mod public;
+#[cfg(test)]
+mod tests;
 pub mod vegetation;
 pub mod voiture;
 

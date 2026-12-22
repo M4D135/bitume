@@ -177,6 +177,8 @@ fn normale_tole([x, y, z]: V) -> Option<V> {
 }
 
 type Cle = [i64; 3];
+/// Bord libre d’une plaque : ses clés, ses deux bouts et son côté.
+type Arete = ([Cle; 2], Sommet, Sommet, f64);
 fn cle(p: V) -> Cle {
     cle_sommet(p, 1e9)
 }
@@ -243,7 +245,7 @@ struct Atelier {
     /// Facettes voisines d’un sommet dans un groupe de lissage.
     voisins: HashMap<(usize, Cle), Vec<usize>>,
     /// Arêtes libres de la plaque, dans l’ordre d’apparition.
-    bord_plaque: Vec<Option<([Cle; 2], Sommet, Sommet, f64)>>,
+    bord_plaque: Vec<Option<Arete>>,
 }
 impl Atelier {
     fn face(&mut self, piece: usize, [a, mut b, mut c]: Face, normale: V, groupe: &str) {

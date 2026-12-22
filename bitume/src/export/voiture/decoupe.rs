@@ -45,11 +45,4 @@ mod tests {
         let [gauche, droite] = couper(&[T], |p| p[0] - 1.);
         assert_eq!((aire(&gauche), aire(&droite)), (1.5, 0.5));
     }
-    #[test]
-    fn cavite_retiree() {
-        let reste = creuser(&[T], &[(0, 1., 1.), (1, -1., 1.)]);
-        assert_eq!(aire(&reste), 1.5);
-        let carre = [[1., -1.], [3., -1.], [3., 3.], [1., 3.]];
-        assert_eq!(aire(&creuser_prisme(&[T], &carre, [0, 1], [-1., 1.])), 1.5);
-    }
 }

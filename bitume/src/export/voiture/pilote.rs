@@ -125,16 +125,8 @@ fn casque(formes: &mut Formes) {
         dest.push([a.0, b.0, d.0, a.1, b.1, d.1]);
     };
     let [mut coque, mut visiere, mut bande, mut joint, mut attaches] = [const { Vec::new() }; 5];
-    let anneaux = NIVEAUX.map(|y| {
-        [(); N].map({
-            let mut k = 0.;
-            move |()| {
-                let s = sommet_casque(y, k, 0.);
-                k += 1.;
-                s
-            }
-        })
-    });
+    let anneaux =
+        NIVEAUX.map(|y| std::array::from_fn::<_, N, _>(|k| sommet_casque(y, k as f64, 0.)));
     for j in 0..NIVEAUX.len() - 1 {
         for k in 0..N {
             let y = NIVEAUX[j];

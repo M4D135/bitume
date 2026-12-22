@@ -174,7 +174,7 @@ pub fn ombrer(sommets: &mut [[f32; 12]], triangles: &[usize]) {
                     for q in lot {
                         let (a, b, c) = (q[0] - p[0], q[1] - p[1], q[2] - p[2]);
                         let d = a * a + b * b + c * c;
-                        if d > PORTEE * PORTEE || d < 1e-8 {
+                        if !(1e-8..=PORTEE * PORTEE).contains(&d) {
                             continue;
                         }
                         let entrant = a * n[0] + b * n[1] + c * n[2];

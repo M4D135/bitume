@@ -2,6 +2,12 @@
 use super::caisse::{S_COQUE, large};
 use crate::export::outils::*;
 
+/// Tour et quart de tour des éclats, arrondis comme dans l’original.
+#[expect(clippy::approx_constant)]
+const TOUR: f64 = 6.28;
+#[expect(clippy::approx_constant)]
+const QUART: f64 = 1.5708;
+
 /// Triangles d’une forme, remis à leur place.
 fn places(f: &Forme) -> Vec<Face> {
     let p = |v: V| [0, 1, 2].map(|k| v[k] * f.taille[k] + f.centre[k]);
@@ -201,9 +207,9 @@ fn semer(peau: &[Face], nombre: usize, graine: u32, [petit, grand]: [f64; 2]) ->
         let e = norme(croix(normale, aide));
         let f = croix(normale, e);
         let t = petit + (grand - petit) * pow(hasard(), 4.);
-        let w = hasard() * 6.28;
+        let w = hasard() * TOUR;
         let q = [0., 1., 2., 3.].map(|k| {
-            let z = w + k * 1.5708;
+            let z = w + k * QUART;
             let m = t * (0.55 + 0.45 * hasard());
             [0, 1, 2].map(|j| o[j] + (e[j] * cos(z) + f[j] * sin(z)) * m)
         });

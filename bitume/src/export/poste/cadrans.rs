@@ -330,7 +330,7 @@ fn disque(t: &mut Vec<Triangle>, f: &Repere, r: f64, h: f64, pas: usize) {
     }
 }
 /// Encre en vrais triangles, légèrement décollée du fond.
-fn trait_(t: &mut Vec<Triangle>, f: &Repere, a: [f64; 2], b: [f64; 2], largeur: f64, z: f64) {
+fn segment(t: &mut Vec<Triangle>, f: &Repere, a: [f64; 2], b: [f64; 2], largeur: f64, z: f64) {
     let (dh, dv) = (b[0] - a[0], b[1] - a[1]);
     let l = hypot2(dh, dv);
     if l == 0. {
@@ -362,7 +362,7 @@ fn texte(
         };
         for chemin in glyphe(c) {
             for s in chemin.windows(2) {
-                trait_(t, f, place(s[0]), place(s[1]), epaisseur, z);
+                segment(t, f, place(s[0]), place(s[1]), epaisseur, z);
             }
         }
     }
@@ -579,7 +579,7 @@ fn encrer(p: &mut Vec<Peau>, c: &Cadran, f: &Repere, r_ext: f64, fond: f64) {
         };
         let encre = if grand && i >= 60 { rouge } else { graduations };
         let (de, vers) = (polaire(r_ext - retrait, a), polaire(r_ext, a));
-        trait_(
+        segment(
             &mut p[encre].triangles,
             f,
             de,
@@ -595,7 +595,7 @@ fn encrer(p: &mut Vec<Peau>, c: &Cadran, f: &Repere, r_ext: f64, fond: f64) {
             let a = |i: usize| -2.36 + 4.72 * 12. / 13. + 4.72 / 13. * i as f64 / 10.;
             let r = r_ext + 0.0013;
             let t = &mut p[rouge].triangles;
-            trait_(
+            segment(
                 t,
                 f,
                 polaire(r, a(i)),
