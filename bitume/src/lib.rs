@@ -46,3 +46,38 @@ pub mod usure;
 
 #[cfg(any(windows, target_os = "macos"))]
 pub use ferro::manettes as manettes_ferro;
+
+// Modules du portage intégral, un lot par agent.
+pub mod bords;
+pub mod canopee;
+pub mod championnat;
+pub mod chaussee;
+pub mod chronometrage;
+pub mod circuit;
+pub mod conditions;
+pub mod course;
+pub mod couverts;
+pub mod decor;
+pub mod echappement;
+pub mod export;
+pub mod faune;
+pub mod feu_moteur;
+pub mod geometrie_piste;
+pub mod gerbes;
+pub mod maillage;
+pub mod meteo;
+pub mod monde;
+pub mod obstacles;
+pub mod pneus_reseau;
+pub mod pots;
+pub mod realisateur;
+pub mod reseau;
+pub mod route_sans_fin;
+pub mod salon;
+pub mod simulation;
+pub mod solides;
+pub mod son_direct;
+pub mod strategie_stands;
+pub mod tour;
+pub mod trafic_civil;
+pub mod virages;
