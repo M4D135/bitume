@@ -41,7 +41,6 @@ fn circuits_generes_valides() {
 fn catalogue_complet() {
     for def in &CATALOGUE {
         let c = fabriquer(def, Maths::HOTE).unwrap();
-        assert_eq!(c.valider(), Vec::<String>::new(), "{}", def.id);
         assert_eq!(
             c.sauts.len(),
             def.sauts.map_or(0, |s| s.nombre),
@@ -90,4 +89,47 @@ fn boucle_courte_sans_panique() {
     c.adoucir_catalogue();
     c.poser_sauts(&ReglagesSaut::JEU);
     assert!(c.sauts.is_empty());
+}
+
+/// Les stations embarquées viennent de Node. Leurs limites ont en plus été resserrées par les bords dangereux.
+#[test]
+fn stations_embarquees() {
+    for (def, piste) in CATALOGUE.iter().zip(&crate::CIRCUITS) {
+        let c = fabriquer(def, Maths::V8).unwrap();
+        assert_eq!(
+            (def.id, c.pas, c.n),
+            (piste.id, piste.pas, piste.nombre_stations())
+        );
+        let colonnes = [
+            &c.x,
+            &c.y,
+            &c.z,
+            &c.cap,
+            &c.courbure,
+            &c.pente,
+            &c.devers,
+            &c.ligne,
+            &c.vitesse,
+        ];
+        for i in 0..c.n {
+            let station = piste.station(i);
+            for (k, colonne) in colonnes.iter().enumerate() {
+                let bits = (station[k].to_bits(), colonne[i].to_bits());
+                assert_eq!(bits.0, bits.1, "{} colonne {k}, station {i}", def.id);
+            }
+            assert!(station[9] <= c.limite_g[i] && station[10] <= c.limite_d[i]);
+            assert_eq!(station[11], f64::from(c.vibreur[i]));
+        }
+    }
+}
+#[test]
+fn circuits_dessines_valides() {
+    for maths in [Maths::V8, Maths::Systeme] {
+        for c in [
+            creer_cimes(false, maths).unwrap(),
+            creer_marseille(313, maths),
+        ] {
+            assert_eq!(c.valider(), Vec::<String>::new(), "{}", c.id);
+        }
+    }
 }
