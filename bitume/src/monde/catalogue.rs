@@ -27,34 +27,54 @@ fn reels<const N: usize, const M: usize>(b: &[u8; M]) -> [f32; N] {
     let (mots, _) = b.as_chunks::<4>();
     std::array::from_fn(|i| mots.get(i).map_or(0., |m| f32::from_le_bytes(*m)))
 }
-/// Extraction d'un nombre à la façon de `std::istream` : le reste de la ligne suit.
-fn nombre<'a>(texte: &mut &'a str) -> Option<&'a str> {
-    let t = texte.trim_start_matches([' ', '\t', '\r', '\u{b}', '\u{c}']);
-    let mut precedent = ' ';
-    let mut exposant = false;
-    let fin = t
-        .find(|c: char| {
-            let bon = c.is_ascii_digit()
-                || (matches!(c, '+' | '-') && matches!(precedent, ' ' | 'e' | 'E'))
-                || (c == '.' && !exposant)
-                || (matches!(c, 'e' | 'E') && !std::mem::replace(&mut exposant, true));
+/// Lecture de `std::istream` : le texte non consommé reste pour le champ suivant.
+struct Champs<'a>(&'a str);
+impl Champs<'_> {
+    fn mot(&mut self, garde: impl FnMut(char) -> bool) -> &str {
+        let blanc = |c: char| c.is_ascii_whitespace() || c == '\u{b}';
+        let t = self.0.trim_start_matches(blanc);
+        let mut garde = garde;
+        let fin = t.find(|c| !garde(c)).unwrap_or(t.len());
+        let mot;
+        (mot, self.0) = t.split_at(fin);
+        mot
+    }
+    /// Comme `strtof`, un débordement ou un nombre trop petit est un échec. Seule l'écriture
+    /// hexadécimale, que l'exporteur ne produit jamais, est refusée ici.
+    fn reel(&mut self) -> Option<f32> {
+        let (mut precedent, mut entiere) = (' ', true);
+        let mot = self.mot(|c| {
+            let bon = match c {
+                '.' => std::mem::take(&mut entiere),
+                '+' | '-' => matches!(precedent, ' ' | 'e' | 'E'),
+                'e' | 'E' => {
+                    entiere = false;
+                    true
+                }
+                _ => c.is_ascii_hexdigit() || matches!(c, 'x' | 'X' | 'p' | 'P'),
+            };
             precedent = c;
-            !bon
-        })
-        .unwrap_or(t.len());
-    let (mot, reste) = t.split_at(fin);
-    *texte = reste;
-    (!mot.is_empty()).then_some(mot)
+            bon
+        });
+        let v: f32 = mot.parse().ok()?;
+        let mantisse = mot.split(['e', 'E']).next()?;
+        let nul = !mantisse.contains(|c| matches!(c, '1'..='9'));
+        (v.is_normal() || nul).then_some(v)
+    }
+    fn booleen(&mut self) -> Option<bool> {
+        let mut premier = true;
+        let mot = self
+            .mot(|c| c.is_ascii_digit() || std::mem::take(&mut premier) && matches!(c, '+' | '-'));
+        match mot.parse::<i64>() {
+            Ok(0) => Some(false),
+            Ok(1) => Some(true),
+            _ => None,
+        }
+    }
 }
-fn mesures(mut reste: &str) -> Option<(f32, bool, f32, f32)> {
-    let reel = |r: &mut &str| nombre(r)?.parse::<f32>().ok().filter(|v| v.is_finite());
-    let longueur = reel(&mut reste)?;
-    let ouvert = match nombre(&mut reste)?.parse::<i32>() {
-        Ok(0) => false,
-        Ok(1) => true,
-        _ => return None,
-    };
-    Some((longueur, ouvert, reel(&mut reste)?, reel(&mut reste)?))
+fn mesures(reste: &str) -> Option<(f32, bool, f32, f32)> {
+    let mut c = Champs(reste);
+    Some((c.reel()?, c.booleen()?, c.reel()?, c.reel()?))
 }
 pub fn catalogue(dossier: &Path) -> Result<Vec<Circuit>, String> {
     let index = std::fs::read(dossier.join("index.txt")).unwrap_or_default();
@@ -136,7 +156,21 @@ mod tests {
             mesures("6004\t1\t0\t5764\r"),
             Some((6004., true, 0., 5764.))
         );
-        for faux in ["", "12", "a 0 0 1", "6004\t2\t0\t1", "6004\t1\t0\t"] {
+        assert_eq!(
+            mesures("5e3 1.5 0x"),
+            None,
+            "le booléen s'arrête au point, puis 0x n'est pas un nombre"
+        );
+        assert_eq!(mesures("5e3 1.5 9.1.2"), Some((5000., true, 0.5, 9.1)));
+        for faux in [
+            "",
+            "12",
+            "a 0 0 1",
+            "6004\t2\t0\t1",
+            "6004\t1\t0\t",
+            "1e99 0 0 1",
+            "6004 0 1e-60 1",
+        ] {
             assert_eq!(mesures(faux), None, "{faux}");
         }
     }
