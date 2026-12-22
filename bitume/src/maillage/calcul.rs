@@ -47,15 +47,11 @@ pub(super) fn entier(v: f32) -> i32 {
     }
     v as i32
 }
-/// `int32_t(std::lround(v))`, avec un `long` de 64 bits. Celui de Windows en a
-/// 32 : même résultat tant que `v` y tient, soit à moins de 10 737 m.
+/// `int32_t(std::lround(v))` avec un `long` de 64 bits, saturé puis tronqué.
+/// Celui de Windows en a 32 : même résultat tant que `v` y tient, soit pour une
+/// place à moins de 10 737 m.
 pub(super) fn arrondi(v: f32) -> i32 {
-    let v = v.round();
-    if cfg!(target_arch = "x86_64") && !(-9223372036854775808. ..9223372036854775808.).contains(&v)
-    {
-        return 0;
-    }
-    v as i64 as i32
+    v.round() as i64 as i32
 }
 
 pub fn prod(a: P, b: P) -> f32 {

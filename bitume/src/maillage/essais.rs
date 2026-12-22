@@ -52,12 +52,12 @@ fn le_nombre_de_fils_ne_change_rien() {
 fn une_miette_disparait_et_le_dit() {
     let (mut s, i) = nappe(1);
     for v in &mut s {
-        v.x *= 0.01;
-        v.z *= 0.01;
+        v.x *= 0.03;
+        v.z *= 0.03;
     }
     let e = alleger(&s, &i, &ETAGES_OMBRE, false, 1, SEMIS);
     assert_eq!((e[0].indices.len(), e[0].disparue), (6, 0.));
-    assert!(e[1].indices.is_empty() && e[1].disparue > 0.0007);
+    assert!(e[1].indices.is_empty() && e[1].disparue > 0.002);
 }
 #[test]
 fn entrees_vides_ou_fausses() {
