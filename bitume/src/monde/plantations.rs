@@ -6,6 +6,10 @@ use ferro_rendu::V4;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
+/// Tour complet, avec l'arrondi à deux décimales de l'original.
+#[allow(clippy::approx_constant)]
+const TOUR: f32 = 6.28;
+
 /// Grille de proximité : pas de tronc dans un virage voisin.
 pub(super) struct Voisinage<'a> {
     points: &'a [Point],
@@ -103,7 +107,7 @@ impl Monde {
                     p.y += talus - 1.;
                 }
             }
-            let angle = hasard.tirer() * 6.28;
+            let angle = hasard.tirer() * TOUR;
             let largeur = C::somme(hasard.tirer(), 0.34, if alpin { 0.38 } else { 0.64 });
             let essence = if alpin { 1. } else { 0. };
             self.arbres.push(Plante {
@@ -128,7 +132,7 @@ impl Monde {
                     },
                     None => b.y += C::somme(-hauteur, 0.25, min((recul - 5.) * 0.11, 1.3)),
                 }
-                let angle = hasard.tirer() * 6.28;
+                let angle = hasard.tirer() * TOUR;
                 let largeur = C::somme(hasard.tirer(), 0.75, 1.17);
                 self.arbres.push(Plante {
                     p: b.avec(hauteur),

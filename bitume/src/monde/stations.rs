@@ -3,6 +3,7 @@ use super::calcul::{Calcul, HAUT, V3, longueur, max, min};
 use super::piste::{Circuit, StationRoute};
 use super::{Lot, Monde, Sol};
 use ferro_rendu::V4;
+use std::f32::consts::FRAC_PI_8;
 use std::marker::PhantomData;
 
 // Pigments et emprises de src/equipe-stands.js, construireDecors.
@@ -80,7 +81,7 @@ impl<'m, C: Calcul> Ouvrage<'m, C> {
         let bas = C::moins(haut, h, hauteur);
         let demi = h * (hauteur * 0.5);
         let rayon_a = |i: i32| {
-            let t = (i % 16) as f32 * 0.392_699_1;
+            let t = (i % 16) as f32 * FRAC_PI_8;
             C::plus(d * t.sin(), a, t.cos()) * rayon
         };
         let mut r = rayon_a(0);
