@@ -1546,6 +1546,37 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0217": {
+    "date": "2026-12-23",
+    "web": "0.2.530",
+    "macos": "0.2.17 (20) arm64",
+    "windows": "0.2.17 (14) x64",
+    "windows_autonome": "0.2.17 (14) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 36191037,
+      "windows_zip": 34404064,
+      "windows_autonome_zip": 68827884
+    },
+    "a_verifier": [
+      "Pause automatique pendant une vraie partie de David",
+      "Écoute de l’explosion sur Mac et PC",
+      "Feu et explosion sur un vrai PC Windows, vus seulement sur le rendu logiciel de GitHub",
+      "Fréquence des feux en course, à l’usage"
+    ],
+    "production": {
+      "commit": "1f6d9a719c289ef3e210d75758baffc4d0e22a86",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/51186672656",
+      "qualification_tentatives": 2,
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/51186677748",
+      "accueil_sha256": "d32914a2cbfd1c0629f1e008e8a17a777029919bead13daa7a4564e6f8f6993f",
+      "web_sha256": "686d6d11e92df13fdbb003d6864b5dcd39857cc6b97759ff59b49f9e8ae45215",
+      "versions_txt_sha256": "be5615b1546bd37dab207c53fca81b9c838c72263ac600c12a3c3cf0ffac9466",
+      "controles_site": "Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, et la vraie mise à jour, lancée sur une copie de la 0.2.15 (18) installée chez David, donne la 0.2.17 (20) avec une signature valide."
+    }
+  },
   "distribution_0215": {
     "date": "2026-12-19",
     "web": "0.2.528",

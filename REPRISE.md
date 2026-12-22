@@ -1,5 +1,14 @@
 # BITUME — reprise courte
 
+## 23 décembre 2026 · 0.2.17 en ligne (web 0.2.530)
+
+- **En ligne** (commit `1f6d9a71`, page `0.2.530`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.17 (20), Windows 0.2.17 (14) et sa version autonome. Accord de David le 22/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51186672656) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51186677748). 398 suites ; le lot 4 est passé au second essai, le décor de Route-des-Cimes ayant pris 154 ms pour 150 au premier.
+- **Mise à jour refusée sur Mac.** Le ZIP macOS 0.2.16-19 en ligne contenait une application restée en 0.2.15 (18), que le jeu refusait à raison. [versions.py](tools/publication/versions.py) sait l’ouvrir ; [deposer.sh](deposer.sh) le fait maintenant avant tout envoi. Ne plus écrire `versions.txt` à la main : passer par `versions.py` puis `publication.py`. Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, et la vraie mise à jour, lancée sur une copie de la 0.2.15 (18) installée chez David, donne la 0.2.17 (20) avec une signature valide.
+- **Pause toute seule.** Sur Mac, chaque programme lancé ailleurs prend le clavier 11 à 41 ms pour un contrôle de sécurité. La course ne se suspend plus qu’après 350 ms d’absence ou un vrai changement d’application ([Presence.hpp](natif/macos/Presence.hpp)) ; même délai sous Windows et dans la page.
+- **Feu et explosion.** Les chocs s’additionnent d’un passage au box à l’autre (`_fatigue`, [degats.js](src/degats.js)). À bout, ou dès 30 m/s, le moteur prend feu ; après 8 s de plein brasier la voiture explose, dès 36 m/s elle explose aussitôt ([course.js](src/course.js), `exploser`). En course : abandon, épave, résultats 5 s plus tard. Arcade, chrono et en ligne : retour en piste à neuf. Rendu commun Mac et Windows dans [Feux.hpp](natif/macos/Feux.hpp) et [Deflagrations.hpp](natif/macos/Deflagrations.hpp). Un tour sans accident reste identique : records et fantômes gardés.
+- **À confirmer par David** : la pause en pleine partie, l’écoute de l’explosion, la fréquence des feux en course. Sous Windows, le feu n’a été vu que sur le rendu logiciel de GitHub, jamais sur un vrai PC.
+- Les applications 0.2.16 ne rejoignent plus les parties de la page 0.2.530 : les trois versions sont publiées ensemble.
+
 ## 19 décembre 2026 · 0.2.16 en ligne (web 0.2.529)
 
 - **En ligne** (commit `1e8a4d76`, page `0.2.529`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.16 (19) et Windows 0.2.16 (13). La mise à jour dans le jeu propose 0.2.16.
