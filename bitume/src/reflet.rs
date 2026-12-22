@@ -1,5 +1,6 @@
 //! Etalement.hpp et MasqueReflet.hpp. Découper le reflet sous le capot,
 //! la cuve et les pneus avant, en gardant la marge lue par le film d'eau.
+use ferro::fmath::v8::log2;
 use ferro_rendu::V4;
 type Place = [f32; 2];
 const CAPOT: [Place; 12] = [
@@ -28,7 +29,14 @@ const CUVE: [Place; 6] = [
 #[unsafe(no_mangle)]
 pub extern "C" fn bitume_filtre_reflet(image: f32) -> f32 {
     let texels = (0.8 * (0.056 + 0.056) / 8. * image).max(1.);
-    1.5 * texels.log2().ceil().exp2() + 4.
+    // texels vaut au moins 1. exp2 d'un entier est exact : poser l'exposant.
+    let niveau = (log2(f64::from(texels)) as f32).ceil() as u32;
+    let puissance = if niveau > 127 {
+        f32::INFINITY
+    } else {
+        f32::from_bits((niveau + 127) << 23)
+    };
+    1.5 * puissance + 4.
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn bitume_marge_reflet(pic: f32, horizon: f32, hauteur: f32, image: f32) -> f32 {
