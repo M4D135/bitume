@@ -171,7 +171,7 @@ impl Site {
 
 enum Evenement {
     Tenir(Box<Releve>, i32),
-    Cadrer([Pose; 12], usize, f32),
+    Cadrer(Box<[Pose; 12]>, usize, f32),
     Glisser(f32, usize),
     Terminee(bool),
 }
@@ -200,8 +200,8 @@ fn evenements(l: &mut Lecteur) -> Result<Vec<Evenement>> {
             }
             2 => {
                 let (participants, aspect) = (l.i32()?, l.f32()?);
-                let mut poses = [Pose::default(); 12];
-                for p in &mut poses {
+                let mut poses = Box::new([Pose::default(); 12]);
+                for p in poses.iter_mut() {
                     [p.s, p.d, p.lacet, p.vitesse, p.hauteur] = l.f32s()?;
                     p.arrive = l.vrai()?;
                 }
@@ -263,7 +263,7 @@ impl Banc {
                         }
                     }
                     Evenement::Cadrer(poses, participants, aspect) => {
-                        let mut poses = *poses;
+                        let mut poses = **poses;
                         poses.swap(0, r.courant().sujet);
                         let q = r.cadrer(&decor.piste, &poses[..*participants], *aspect);
                         o.vecteur(q.oeil)?;
