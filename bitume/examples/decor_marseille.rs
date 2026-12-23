@@ -98,6 +98,21 @@ impl Flux {
             self.num([m.rayon, m.hauteur]);
         }
     }
+    fn anneaux(&mut self) {
+        let mut r = alea(4677);
+        for i in 0..6000 {
+            let anneau: Vec<_> = (0..3 + i % 8)
+                .map(|_| [(r() * 12.).floor(), (r() * 12.).floor() / 2.])
+                .collect();
+            match trianguler(&anneau) {
+                Some(t) => {
+                    self.n(t.len() * 3);
+                    self.suite(t.concat().into_iter().map(|i| i as f64));
+                }
+                None => self.num([-1.]),
+            }
+        }
+    }
     fn fonctions(&mut self, m: &Marseille, c: &Parcours) {
         let mut s = -20.;
         while s < c.longueur + 20. {
@@ -154,10 +169,7 @@ fn sondes(c: &Parcours, nombre: usize) -> Vec<[f64; 2]> {
                 0..3 => [c.x[k] + u * 80., c.z[k] + v * 80.],
                 3 | 4 => [c.x[k] + u * 900., c.z[k] + v * 900.],
                 5 => [u * 5200. - 600., v * 7000. + 1800.],
-                6 => [
-                    (u * 400.).floor() * 12.,
-                    (v * 500.).floor() * 12. + 1800.,
-                ],
+                6 => [(u * 400.).floor() * 12., (v * 500.).floor() * 12. + 1800.],
                 _ => [u * 16000., v * 16000.],
             }
         })
@@ -179,9 +191,7 @@ fn main() {
         .chunks_exact(8)
         .map(|b| f64::from_le_bytes(b.try_into().expect("huit octets")))
         .collect();
-    let mut f = Flux(BufWriter::new(
-        File::create(&arguments[2]).expect("sortie"),
-    ));
+    let mut f = Flux(BufWriter::new(File::create(&arguments[2]).expect("sortie")));
     let complet = Marseille::charger();
     for (rang, l) in entrees.chunks_exact(24).enumerate() {
         let &[
@@ -301,6 +311,9 @@ fn main() {
         }
         if etapes & 16 != 0 {
             f.fonctions(&m, &c);
+        }
+        if etapes & 32 != 0 {
+            f.anneaux();
         }
         if etapes & 2 != 0 {
             let sol = |x, z| terrain.sol(x, z);

@@ -7,10 +7,13 @@ fn releves_embarques() {
     let relief = m.relief.as_ref().expect("relief");
     assert_eq!(relief.h.len(), 471 * 693);
     assert_eq!(batiments().expect("bâti").len(), 4677);
-    // Vingt-six îlots de 240 m au plus, quinze lots chacun ; cinq lots pour les îles.
     assert!(m.formes().all(|f| !f.triangles.is_empty()));
     let frioul = m.frioul.as_ref().expect("îles");
-    assert!(frioul.formes().any(|f| f.nom == "marseille-frioul-if-pierre"));
+    assert!(
+        frioul
+            .formes()
+            .any(|f| f.nom == "marseille-frioul-if-pierre")
+    );
     assert!(frioul.hauteur(-3850., 1800.).is_some());
     assert_eq!(frioul.hauteur(0., 0.), None);
 }
@@ -19,8 +22,8 @@ fn releves_embarques() {
 fn oreilles() {
     let carre = [[0., 0.], [1., 0.], [1., 1.], [0., 1.]];
     assert_eq!(trianguler(&carre), Some(vec![[3, 0, 1], [1, 2, 3]]));
-    let croise = [[0., 0.], [1., 1.], [1., 0.], [0., 1.]];
-    assert_eq!(trianguler(&croise), None);
+    let envers = [carre[3], carre[2], carre[1], carre[0]];
+    assert_eq!(trianguler(&envers), None);
     assert_eq!(trianguler(&carre[..2]), None);
 }
 
@@ -35,7 +38,10 @@ fn sol_sous_la_chaussee_et_hors_de_la_ville() {
     };
     let terrain = m.terrain(&c, &reglages).expect("Marseille");
     for i in (0..c.n).step_by(7) {
-        assert!(terrain.sol(c.x[i], c.z[i]) <= c.y[i] - 0.5, "échantillon {i}");
+        assert!(
+            terrain.sol(c.x[i], c.z[i]) <= c.y[i] - 0.5,
+            "échantillon {i}"
+        );
     }
     // Un point très lointain ou indéfini ne panique pas.
     for p in [1e12, -1e300, f64::NAN, f64::INFINITY] {
@@ -62,7 +68,10 @@ fn autre_circuit_et_tour_du_viaduc() {
     };
     let pose = Marseille::default().poser(&c, &outils).expect("Marseille");
     assert_eq!(pose.marqueurs.len(), 4);
-    assert_eq!(pose.marqueurs[2].p, [NOTRE_DAME[0], NOTRE_DAME[1] + 46., NOTRE_DAME[2]]);
+    assert_eq!(
+        pose.marqueurs[2].p,
+        [NOTRE_DAME[0], NOTRE_DAME[1] + 46., NOTRE_DAME[2]]
+    );
     c.id = "sierra".into();
     assert!(Marseille::default().poser(&c, &outils).is_none());
     assert!(ouvrages(&c).is_empty());

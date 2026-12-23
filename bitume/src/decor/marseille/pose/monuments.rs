@@ -11,13 +11,7 @@ impl Chantier<'_> {
         let sol = self.sol(x, z, y);
         let (co, si) = (cos(LACET), sin(LACET));
         let place = [x, z];
-        let point = |[lx, ly, lz]: V| {
-            [
-                x + co * lx - si * lz,
-                sol + ly,
-                z + si * lx + co * lz,
-            ]
-        };
+        let point = |[lx, ly, lz]: V| [x + co * lx - si * lz, sol + ly, z + si * lx + co * lz];
         let bloc = |p: V, s: V, mat: f64, c: V| {
             Objet::nouveau("box", point(p), s, [0., -LACET, 0.], mat, c)
         };
@@ -73,7 +67,12 @@ impl Chantier<'_> {
                 [0.30, 0.35, 0.33]
             };
             let ly = NEF + f64::from(b) * 5.125 + 2.5625;
-            let assise = bloc([-13., ly, 0.], [10.4, 5.145, 10.4], PIERRE_DE_TAILLE, teinte);
+            let assise = bloc(
+                [-13., ly, 0.],
+                [10.4, 5.145, 10.4],
+                PIERRE_DE_TAILLE,
+                teinte,
+            );
             self.loin(assise, place);
         }
         self.loin(
@@ -247,7 +246,14 @@ impl Chantier<'_> {
                 [0.06, 0.48, 0.66],
             ),
             ("box", 2.0, [3.6, 1.6, 3.6], lacet, PIERRE_DE_TAILLE, SOCLE),
-            ("box", 2.95, [4.1, 0.36, 4.1], lacet, PIERRE_DE_TAILLE, SOCLE),
+            (
+                "box",
+                2.95,
+                [4.1, 0.36, 4.1],
+                lacet,
+                PIERRE_DE_TAILLE,
+                SOCLE,
+            ),
         ] {
             self.loin(
                 Objet::nouveau(forme, [x, y + dy, z], s, [0., r, 0.], mat, c),
@@ -302,11 +308,7 @@ impl Chantier<'_> {
                 [0., lacet + 0.4, 0.],
             ),
         ] {
-            let p = [
-                x + co * lx - si * lz,
-                pied + ly,
-                z + si * lx + co * lz,
-            ];
+            let p = [x + co * lx - si * lz, pied + ly, z + si * lx + co * lz];
             self.loin(Objet::nouveau(forme, p, s, r, 23., MARBRE), place);
         }
         for l in 0..4 {

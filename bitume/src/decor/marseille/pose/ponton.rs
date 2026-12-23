@@ -59,7 +59,13 @@ pub(super) fn travee(
     };
     for x in [-0.365, 0.365] {
         if !lointaine {
-            t.piece("box", POTEAU, [x * w, 0.66 * h, 0.], [0.091 * w, 0.34 * h, d], 0);
+            t.piece(
+                "box",
+                POTEAU,
+                [x * w, 0.66 * h, 0.],
+                [0.091 * w, 0.34 * h, d],
+                0,
+            );
         }
         for z in [-0.395, 0., 0.395] {
             if lointaine && z == 0. {

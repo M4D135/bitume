@@ -35,10 +35,7 @@ impl Chantier<'_> {
         [sel, plancher, marge]: [i32; 3],
         palette: Palette,
     ) {
-        for (i, &[x, z, l, p, h]) in (0..)
-            .zip(emprises)
-            .step_by(if self.leger { 2 } else { 1 })
-        {
+        for (i, &[x, z, l, p, h]) in (0..).zip(emprises).step_by(if self.leger { 2 } else { 1 }) {
             let h = if h > 0. {
                 h
             } else {
@@ -249,12 +246,7 @@ impl Chantier<'_> {
         let place = [x, z];
         let piece = |p: V, s: V, mat: f64, c: V| Objet::nouveau("box", p, s, [0.; 3], mat, c);
         self.loin(
-            piece(
-                [x, y + 9., z],
-                [72., 18., 72.],
-                ENDUIT,
-                [0.15, 0.18, 0.21],
-            ),
+            piece([x, y + 9., z], [72., 18., 72.], ENDUIT, [0.15, 0.18, 0.21]),
             place,
         );
         for face in 0..4 {
@@ -407,13 +399,45 @@ impl Chantier<'_> {
         let (x, z) = (-1222., 226.);
         let y = self.assise(x, z, 22., 9.).map_or(18., |y| y - 2.6);
         for (forme, dx, dy, dz, s, mat, c) in [
-            ("box", 0., 8., 0., [44., 16., 18.], ENDUIT, [0.87, 0.83, 0.74]),
+            (
+                "box",
+                0.,
+                8.,
+                0.,
+                [44., 16., 18.],
+                ENDUIT,
+                [0.87, 0.83, 0.74],
+            ),
             ("bevel", 0., 17., 0., [45., 2.6, 19.], ARDOISE, MANSARDE),
-            ("box", -34., 6.5, 3., [24., 13., 15.], ENDUIT, [0.85, 0.81, 0.72]),
+            (
+                "box",
+                -34.,
+                6.5,
+                3.,
+                [24., 13., 15.],
+                ENDUIT,
+                [0.85, 0.81, 0.72],
+            ),
             ("bevel", -34., 14., 3., [25., 2.2, 16.], ARDOISE, MANSARDE),
-            ("box", 34., 6.5, 3., [24., 13., 15.], ENDUIT, [0.85, 0.81, 0.72]),
+            (
+                "box",
+                34.,
+                6.5,
+                3.,
+                [24., 13., 15.],
+                ENDUIT,
+                [0.85, 0.81, 0.72],
+            ),
             ("bevel", 34., 14., 3., [25., 2.2, 16.], ARDOISE, MANSARDE),
-            ("box", 0., 9.5, -8., [14., 19., 8.], ENDUIT, [0.89, 0.85, 0.76]),
+            (
+                "box",
+                0.,
+                9.5,
+                -8.,
+                [14., 19., 8.],
+                ENDUIT,
+                [0.89, 0.85, 0.76],
+            ),
             ("bevel", 0., 20., -8., [15., 2.6, 9.], ARDOISE, MANSARDE),
             (
                 "box",

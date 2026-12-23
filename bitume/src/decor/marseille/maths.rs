@@ -49,12 +49,7 @@ fn bruit(x: f64, z: f64) -> f64 {
     let sz = fz * fz * (3. - 2. * fz);
     let (ix, iz) = (ix as i64, iz as i64);
     let (jx, jz) = (ix.wrapping_add(1), iz.wrapping_add(1));
-    let (a, b, c, d) = (
-        hache(ix, iz),
-        hache(jx, iz),
-        hache(ix, jz),
-        hache(jx, jz),
-    );
+    let (a, b, c, d) = (hache(ix, iz), hache(jx, iz), hache(ix, jz), hache(jx, jz));
     a * (1. - sx) * (1. - sz) + b * sx * (1. - sz) + c * (1. - sx) * sz + d * sx * sz
 }
 fn octaves(nombre: u32, raison: f64, valeur: impl Fn(f64) -> f64) -> f64 {
@@ -71,9 +66,7 @@ pub(super) fn fbm(x: f64, z: f64, nombre: u32) -> f64 {
     octaves(nombre, 2.03, |f| bruit(x * f, z * f))
 }
 pub(super) fn cretes(x: f64, z: f64, nombre: u32) -> f64 {
-    octaves(nombre, 2.07, |f| {
-        1. - (bruit(x * f, z * f) * 2. - 1.).abs()
-    })
+    octaves(nombre, 2.07, |f| 1. - (bruit(x * f, z * f) * 2. - 1.).abs())
 }
 
 /// Triangle à normale plate ; une face nulle disparaît.

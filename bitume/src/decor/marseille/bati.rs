@@ -389,10 +389,7 @@ impl Emprise {
             let (dx, dz) = (pj[0] - pi[0], pj[1] - pi[1]);
             let l2 = dx * dx + dz * dz;
             let l2 = if l2 == 0. { 1. } else { l2 };
-            let t = max(
-                0.,
-                min(1., ((x - pi[0]) * dx + (z - pi[1]) * dz) / l2),
-            );
+            let t = max(0., min(1., ((x - pi[0]) * dx + (z - pi[1]) * dz) / l2));
             let (ex, ez) = (x - pi[0] - t * dx, z - pi[1] - t * dz);
             d2 = min(d2, ex * ex + ez * ez);
         }

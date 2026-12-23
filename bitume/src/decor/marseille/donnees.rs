@@ -163,8 +163,7 @@ pub(super) fn relief() -> Option<Grille> {
 }
 /// Bâtiments le long du circuit, dans l'ordre de leur numéro.
 pub fn batiments() -> Option<Vec<Batiment>> {
-    Suite::ouvrir(include_bytes!("../../../decors/marseille/bati.bin"))?
-        .plusieurs(Suite::batiment)
+    Suite::ouvrir(include_bytes!("../../../decors/marseille/bati.bin"))?.plusieurs(Suite::batiment)
 }
 pub(super) fn archipel() -> Option<Archipel> {
     let mut s = Suite::ouvrir(include_bytes!("../../../decors/marseille/frioul.bin"))?;

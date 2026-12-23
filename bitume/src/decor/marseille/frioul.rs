@@ -211,10 +211,7 @@ fn nappe(g: &Grille, ti: usize, tj: usize, niveau_mer: f64) -> Option<Nappe> {
     for j in 0..nz {
         for i in 0..nx {
             let (a, b) = (ti + i, tj + j);
-            let haut = max(
-                max(h(a, b), h(a + 1, b)),
-                max(h(a, b + 1), h(a + 1, b + 1)),
-            );
+            let haut = max(max(h(a, b), h(a + 1, b)), max(h(a, b + 1), h(a + 1, b + 1)));
             if haut > niveau_mer + 0.05 {
                 let v00 = (j * colonnes + i) as u32;
                 let v10 = v00 + colonnes as u32;

@@ -167,8 +167,9 @@ impl<'a> Champ<'a> {
         let (mut roche, mut sableuse, mut urbain) = (0., 1., 0.);
         if mesure {
             let mer_a = |r: f64| {
-                ([[r, 0.], [-r, 0.], [0., r], [0., -r]].iter())
-                    .any(|o| matches!(self.mesurer(x + o[0], z + o[1]), Some((h, _)) if h < NIVEAU_MER))
+                ([[r, 0.], [-r, 0.], [0., r], [0., -r]].iter()).any(
+                    |o| matches!(self.mesurer(x + o[0], z + o[1]), Some((h, _)) if h < NIVEAU_MER),
+                )
             };
             if mer_a(16.) {
                 roche = 1.;
@@ -280,8 +281,7 @@ fn cote_mer(x: f64, z: f64, q: &Place, sous_pont: f64, calanque: f64) -> f64 {
     let pharo = lisse(780., 920., s) * (1. - lisse(1180., 1320., s));
     let limite = melange(56., 118., max(sableuse * 0.75, pharo));
     let descente = lisse(26., limite, d);
-    let h_plage =
-        melange(y_route - 0.9, -4.4, descente) + sin(d * 0.05) * 0.3 * (1. - descente);
+    let h_plage = melange(y_route - 0.9, -4.4, descente) + sin(d * 0.05) * 0.3 * (1. - descente);
     let falaise = melange(y_route - 0.9, -5.0, lisse(26., 72. + pharo * 48., d))
         + (calanque * 7.5 - 2.0) * (1. - lisse(55., 115., d)) * lisse(28., 42., d);
     let mut h = melange(falaise, h_plage, sableuse);

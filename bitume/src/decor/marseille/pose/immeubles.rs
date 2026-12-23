@@ -106,7 +106,14 @@ impl Chantier<'_> {
                 let lz = p * 0.5 + 0.08;
                 let wx = x + co * lx + si * lz;
                 let wz = z - si * lx + co * lz;
-                self.fenetre([wx, y, wz], [1.05, 1.45], [1.55, 1.48], lacet, volet, [x, z]);
+                self.fenetre(
+                    [wx, y, wz],
+                    [1.05, 1.45],
+                    [1.55, 1.48],
+                    lacet,
+                    volet,
+                    [x, z],
+                );
             }
         }
     }

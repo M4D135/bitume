@@ -234,10 +234,7 @@ impl Chantier<'_> {
             for k in 0..SEGMENTS {
                 let a = PI * (k as f64 + 0.5) / SEGMENTS as f64;
                 let (co, si) = (cos(a), sin(a));
-                let angles = orienter(
-                    [p.tx * si, co, p.tz * si],
-                    [-p.tx * co, si, -p.tz * co],
-                );
+                let angles = orienter([p.tx * si, co, p.tz * si], [-p.tx * co, si, -p.tz * co]);
                 for cote in [-1., 1.] {
                     let ecart = cote * (demi + 0.06);
                     let long = -r * co;
