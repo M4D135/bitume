@@ -2,7 +2,7 @@
 //! effets mac|windows <entrées>
 use bitume::canopee::{Botanique, ESSENCES, bout, dessiner};
 use bitume::faune::{Danger, Essaim, Faune, InstanceDecor, Piece, Vue, abriter, ailes};
-use bitume::gerbes::{Gerbes, Particule, Voiture, budget, niveau, pose};
+use bitume::gerbes::{Genre, Gerbes, Particule, Voiture, budget, niveau, pose};
 use bitume::monde::calcul::{Calcul, Mac, V3, Windows};
 use bitume::monde::piste::{Circuit, Point};
 use bitume::monde::{Abords, Abri, BandeHerbe};
@@ -216,6 +216,45 @@ fn voiture(e: &mut Entree) -> Voiture {
         civil: e.vrai(),
     }
 }
+/// Particule posée par le banc, pour les états qu'une course n'atteint pas.
+fn poser(e: &mut Entree) -> Particule {
+    let [p, v, vc, axe] = [(); 4].map(|()| e.vecteur());
+    let [
+        sol,
+        age,
+        vie,
+        taille0,
+        taille1,
+        etire,
+        a0,
+        roulis,
+        graine,
+        eau,
+        clarte,
+    ] = e.reels();
+    Particule {
+        p,
+        v,
+        vc,
+        axe,
+        sol,
+        age,
+        vie,
+        taille0,
+        taille1,
+        etire,
+        a0,
+        roulis,
+        graine,
+        eau,
+        clarte,
+        genre: [Genre::Brume, Genre::Filet, Genre::Eclaboussure][usize::from(e.octet())],
+        voiture: e.octet(),
+        avant: e.vrai(),
+        neige: e.vrai(),
+        actif: true,
+    }
+}
 fn vue(e: &mut Entree) -> Vue {
     let (saison, niveau) = (e.relatif(), e.relatif());
     Vue {
@@ -295,6 +334,18 @@ impl<C: Calcul> Banc<C> {
                 }
                 3 => {
                     g.effacer();
+                    etat(o, &g);
+                }
+                6 => {
+                    for _ in 0..e.entier() {
+                        let (goutte, i) = (e.vrai(), e.entier() as usize);
+                        let p = poser(e);
+                        if goutte {
+                            g.gouttes.particules[i] = p;
+                        } else {
+                            g.brumes.particules[i] = p;
+                        }
+                    }
                     etat(o, &g);
                 }
                 _ => {
