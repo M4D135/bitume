@@ -270,11 +270,17 @@ pub fn lots_second_moteur(
     lots.iter().map(copier).collect()
 }
 /// Multiplie les distances de bascule, arrondies au mètre. Un lot repris tel quel par l'image change aussi à l'herbier.
+///
+/// Une case d'arbres ou une fête de saison n'est jamais un lot de l'herbier, même faite des mêmes objets : quand tous
+/// les objets d'un lot lointain sont les arbres d'une seule case, l'original garde deux lots et n'étire que celui de l'image.
 pub(super) fn etirer_bascules(lots: &mut [LotImage], herbier: &mut [LotImage], echelle: f64) {
     if !echelle.is_finite() || echelle <= 0. || echelle == 1. {
         return;
     }
-    let repris: HashSet<_> = lots.iter().map(|l| (&l.objets, &l.loin)).collect();
+    let repris: HashSet<_> = (lots.iter())
+        .filter(|l| l.arbres.is_none() && l.saison.is_none())
+        .map(|l| (&l.objets, &l.loin))
+        .collect();
     let mut partages: Vec<_> = (herbier.iter_mut())
         .filter(|l| repris.contains(&(&l.objets, &l.loin)))
         .collect();
@@ -306,6 +312,34 @@ mod tests {
         assert_eq!(basculer_arbres(Maths::V8, &mut lots, 55.), 1);
         assert_eq!(lots[1].bascule, 55.);
         assert_eq!(basculer_arbres(Maths::V8, &mut lots, f64::NAN), 0);
+    }
+    #[test]
+    fn une_case_d_arbres_n_etire_pas_le_lot_de_l_herbier() {
+        let lointain = LotImage {
+            objets: vec![4, 5],
+            loin: vec![4],
+            bascule: 900.,
+            ..LotImage::default()
+        };
+        let mobilier = LotImage {
+            objets: vec![1, 2],
+            bascule: 520.,
+            ..LotImage::default()
+        };
+        // Les deux arbres du lot lointain forment à eux seuls une case : mêmes objets, autre lot.
+        let case = LotImage {
+            bascule: 80.,
+            arbres: Some(CaseArbres {
+                hauteur: 9.,
+                seuil: 110.,
+            }),
+            ..lointain.clone()
+        };
+        let mut herbier = [mobilier.clone(), lointain];
+        let mut image = [mobilier, case];
+        etirer_bascules(&mut image, &mut herbier, 1.7);
+        assert_eq!([image[0].bascule, image[1].bascule], [884., 136.]);
+        assert_eq!([herbier[0].bascule, herbier[1].bascule], [884., 900.]);
     }
     #[test]
     fn la_glace_ne_garde_que_le_lointain() {

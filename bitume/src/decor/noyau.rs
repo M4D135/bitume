@@ -73,6 +73,9 @@ pub enum Qualite {
 pub struct Options {
     pub qualite: Qualite,
     /// Palier des arbres, sinon celui du décor.
+    ///
+    /// L'original lit ici le palier du décor tel qu'il est écrit : un décor demandé en « ultra » se bâtit au palier
+    /// léger avec des arbres au palier fin. L'appelant le traduit par `qualite: Basse, qualite_arbres: Some(Haute)`.
     pub qualite_arbres: Option<Qualite>,
     /// Bibliothèque de lieux, palettes photographiques et relief plus fin.
     pub organique: bool,

@@ -650,7 +650,7 @@ fn sondes(c: &Parcours) -> Vec<[f64; 2]> {
 }
 
 /// Circuit du catalogue, ou `graine:THÈME:GRAINE:LONGUEUR[:SAUTS]`.
-fn circuit(nom: &str, m: Maths, limites: Option<&str>) -> Parcours {
+fn circuit(nom: &str, m: Maths, limites: Option<&str>, stands: Option<&str>) -> Parcours {
     let mut c = if let Some(libre) = nom.strip_prefix("graine:") {
         let k: Vec<_> = libre.split(':').collect();
         let nombre = k.get(3).map_or(0, |s| s.parse().expect("sauts"));
@@ -676,6 +676,11 @@ fn circuit(nom: &str, m: Maths, limites: Option<&str>) -> Parcours {
     if !c.ouvert && limites.is_none() {
         limiter(&mut c);
     }
+    // Stands passés de l'autre côté (G ou D), ce qu'aucun tracé du jeu ne fait : la voie se prépare de nouveau de ce côté.
+    if let (Some(cote), Some(v)) = (stands, &mut c.stands) {
+        (v.cote, v.d_box) = (if cote == "G" { -1. } else { 1. }, f64::NAN);
+        c.preparer_stands();
+    }
     // Circuit sans limites, comme un tracé venu d'ailleurs : le décor calcule alors les siennes.
     if limites == Some("2") {
         (c.limite_g, c.limite_d) = (Vec::new().into(), Vec::new().into());
@@ -699,7 +704,11 @@ fn options(regles: &HashMap<&str, &str>) -> Options {
         qualite: (regles.get("qualite").filter(|&&q| q != "ultra"))
             .and_then(|q| palier(q))
             .unwrap_or_default(),
-        qualite_arbres: regles.get("vegetationQualite").and_then(|q| palier(q)),
+        // Sans palier d'arbres reconnu, l'original lit le palier du décor tel qu'il est écrit : « ultra » y vaut « high ».
+        qualite_arbres: (regles.get("vegetationQualite"))
+            .filter(|q| ["low", "medium", "high", "ultra"].contains(q))
+            .or(regles.get("qualite"))
+            .and_then(|q| palier(q)),
         organique: oui("organique", false),
         matieres: oui("matieres", true),
         sols_proceduraux: oui("solsProceduraux", false),
@@ -750,7 +759,8 @@ fn main() {
             .collect();
         if !regles.contains_key("garder") {
             let limites = regles.get("sansLimites").copied();
-            circuits.insert(nom, Box::leak(Box::new(circuit(nom, m, limites))));
+            let stands = regles.get("stands").copied();
+            circuits.insert(nom, Box::leak(Box::new(circuit(nom, m, limites, stands))));
             herbiers.remove(nom);
         }
         let c = circuits[nom];
