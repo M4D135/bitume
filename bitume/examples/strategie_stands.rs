@@ -227,6 +227,11 @@ fn circuits(m: Maths) -> Vec<Parcours> {
         voie(c, detachee);
         sans_cote(c);
     });
+    variante("route-des-cimes", &|c| {
+        c.couverts.truncate(1);
+        c.couverts[0].debut = 9000.;
+        c.couverts[0].fin = 9600.;
+    });
     liste
 }
 fn couverts(c: &Parcours) -> Vec<Couvert> {
