@@ -11,9 +11,10 @@ pub mod ovale;
 pub mod paysages;
 
 pub use calcul::{Cadre, angles, base, cadre, hauteur_route};
-pub use nappe::Nappe;
+pub use nappe::{Nappe, PlageSoutenement};
 pub use objet::{
-    Emprise, Lointain, Lot, MaillageSolide, Marqueur, Masque, Mobile, Objet, Solide, Triangle,
+    Emprise, EmpriseStand, Lointain, Lot, MaillageSolide, Marqueur, Masque, Mobile, Objet,
+    PartieArbre, Repere, Solide, Triangle,
 };
 
 /// Échantillon de l'axe le plus proche d'un point. Sans échantillon dans la portée, `i` est absent et `d` infini.

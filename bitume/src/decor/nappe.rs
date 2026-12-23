@@ -4,7 +4,14 @@ use crate::circuit::Maths;
 
 pub(super) const PAS: usize = 13;
 
-#[derive(Clone, Debug, PartialEq)]
+/// Portion d'une rive habillée de pierre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlageSoutenement {
+    pub debut: f64,
+    pub fin: f64,
+    pub cote: f64,
+}
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Nappe {
     pub sommets: Vec<f32>,
     pub indices: Vec<u32>,
@@ -14,10 +21,19 @@ pub struct Nappe {
     pub genre: &'static str,
     /// Pigment interpolé entre les sommets.
     pub teinte_lisse: bool,
+    /// Premier indice de chaque triangle où l'herbe pousse.
+    pub herbe: Vec<u32>,
+    /// Sol physique de chaque triangle : 1 enrobé, 2 vibreur, 3 bas-côté. Vide hors de la route.
+    pub surfaces: Vec<u8>,
+    /// Relief lointain, sans collision.
+    pub horizon: bool,
+    /// Pose des coefficients de saison, sommet par sommet.
+    pub coefficients_saison: Option<Vec<u8>>,
+    pub soutenements: Vec<PlageSoutenement>,
 }
 /// Nappe en construction. Ses bornes gardent les doubles d'origine.
 pub(super) struct Atelier {
-    sommets: Vec<f32>,
+    pub sommets: Vec<f32>,
     pub indices: Vec<u32>,
     min: Vecteur,
     max: Vecteur,
@@ -56,6 +72,7 @@ impl Atelier {
             rayon: m.hypot3(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2.,
             genre,
             teinte_lisse,
+            ..Nappe::default()
         }
     }
 }

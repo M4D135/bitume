@@ -8,7 +8,7 @@ mod tests;
 use crate::circuit::max;
 use crate::export::animaux::bibliotheque::Bibliotheque;
 use crate::export::public::{Lot, Pose};
-pub use ecologie::Ecologie;
+pub use ecologie::{Ecologie, Richesse};
 use ferro::fmath::hypot3;
 pub use formes::{fougere, terreau};
 pub use plantation::sous_bois;

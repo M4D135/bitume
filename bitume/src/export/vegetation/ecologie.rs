@@ -12,6 +12,7 @@ fn socle(biome: &str) -> u32 {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Richesse {
     pub herbe: f64,
+    pub fleurs: f64,
     pub boisement: f64,
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,9 +74,17 @@ impl Ecologie {
         let prairie = ouverture * lisse(0.35, 0.65, poche * 0.83 + fin * 0.17);
         let bois = 0.74 * self.bruit((px - 419.) / 109., (pz + 227.) / 109., 251)
             + 0.26 * self.bruit(rx / 39., rz / 39., 281);
+        let herbe = lisse(0.18, 0.94, prairie);
+        let boisement = ouverture * lisse(0.36, 0.67, bois);
+        let massif = lisse(
+            0.40,
+            0.68,
+            self.bruit((px + 179.) / 34., (pz - 311.) / 34., 307),
+        );
         Richesse {
-            herbe: lisse(0.18, 0.94, prairie),
-            boisement: ouverture * lisse(0.36, 0.67, bois),
+            herbe,
+            fleurs: herbe * massif * (1. - boisement * 0.40),
+            boisement,
         }
     }
 }

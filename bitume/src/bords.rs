@@ -260,7 +260,7 @@ impl Circuit<'_> {
     }
     /// Ligne des stands, passages couverts, ponts et sauts : ni publicité ni danger. Un ouvrage qui traverse la ligne
     /// de départ ne bloque rien, comme dans l'original.
-    fn interdit(&self, s: f64, marge: f64) -> bool {
+    pub(crate) fn interdit(&self, s: f64, marge: f64) -> bool {
         let ld = self.ligne_droite.unwrap_or(Zone {
             debut: -150.,
             fin: 150.,

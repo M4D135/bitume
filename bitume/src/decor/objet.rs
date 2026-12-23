@@ -49,6 +49,45 @@ pub struct Emprise {
     pub s: [f64; 3],
     pub r: [f64; 3],
 }
+/// Repère de conduite : panneau de virage, annonce de saut ou lisse colorée. Une valeur absente vaut NaN.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Repere {
+    /// `freinage`, `chevrons`, `glissiere` ou `saut`.
+    pub genre: &'static str,
+    pub virage: f64,
+    pub s: f64,
+    pub sens: f64,
+    pub metres: f64,
+    pub cote: f64,
+    pub sommet: f64,
+}
+impl Repere {
+    pub(super) fn vide(genre: &'static str) -> Self {
+        const N: f64 = f64::NAN;
+        Self {
+            genre,
+            virage: N,
+            s: N,
+            sens: N,
+            metres: N,
+            cote: N,
+            sommet: N,
+        }
+    }
+}
+/// Mur orienté des stands, pour les obstacles de course.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EmpriseStand {
+    pub angle: f64,
+    pub ymin: f64,
+    pub ymax: f64,
+}
+/// Partie d'arbre moulée par la bibliothèque végétale.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PartieArbre {
+    pub essence: &'static str,
+    pub partie: &'static str,
+}
 
 /// Forme placée, tournée par Rz·Ry·Rx et mise à l'échelle. Un champ absent de l'original vaut `None`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -73,6 +112,26 @@ pub struct Objet {
     pub bois_arbre: Option<bool>,
     pub essence_alpine: Option<&'static str>,
     pub hauteur_arbre: Option<f64>,
+    /// Finesse du dessin : 1 lisse, 2 poteau.
+    pub detail: Option<f64>,
+    /// Faux dans un tunnel : ni soleil ni ciel.
+    pub dehors: Option<bool>,
+    pub surface: Option<&'static str>,
+    pub repere: Option<Repere>,
+    /// Partie d'un panneau de virage.
+    pub symbole_virage: Option<&'static str>,
+    /// Partie d'une annonce de saut.
+    pub symbole_saut: Option<&'static str>,
+    /// Pied d'un poste, coulé dans le sol.
+    pub fondation: bool,
+    pub emprise_stand: Option<EmpriseStand>,
+    pub arbre: Option<PartieArbre>,
+    pub essence_baikal: Option<&'static str>,
+    pub espece_marseille: Option<&'static str>,
+    /// Arbre de ville relevé pour l'export natif : son essence. L'objet n'en donne que le pied, la taille et le cap.
+    pub arbre_ville: Option<&'static str>,
+    /// Emprise au sol d'un maillage, refusée à l'herbe. Une liste vide soustrait l'objet aux masques.
+    pub triangles_masque: Option<Arc<[[[f64; 3]; 3]]>>,
 }
 impl Objet {
     pub fn neuf(

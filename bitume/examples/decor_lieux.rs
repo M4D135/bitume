@@ -327,7 +327,7 @@ impl Entrees {
                 rayon: self.num(),
                 sommets: self.suite().iter().map(|&v| v as f32).collect(),
                 indices: self.suite().iter().map(|&v| v as u32).collect(),
-                teinte_lisse: false,
+                ..Default::default()
             })
             .collect()
     }

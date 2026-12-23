@@ -252,8 +252,8 @@ pub struct Pont {
     pub s: f64,
     pub f: Echantillon,
     pub demi: f64,
-    tx: f64,
-    tz: f64,
+    pub tx: f64,
+    pub tz: f64,
 }
 /// Transition adoucie de 1, avant `a`, à 0 après `b`.
 fn gorge(a: f64, b: f64, d: f64) -> f64 {
