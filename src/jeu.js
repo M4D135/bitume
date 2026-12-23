@@ -1187,6 +1187,15 @@
 
   // ---------------------------------------------------------------- commandes
   const touches = new Set();
+  // Une touche relâchée pendant une courte absence n'a prévenu personne et resterait enfoncée. La dernière appuyée
+  // se répète tant qu'elle est tenue : sans répétition au retour, elle a été relâchée. Une répétition tardive la reprend.
+  // Dans le doute, l'appui sur la commande contraire (gauche et droite, gaz et frein) la rend aussitôt.
+  let dernierAppui = '', repetitions = false, doute = 0;
+  const contraires = (a, b) => [0, 1, 2, 3].some(n => [['gauche', 'droite'], ['droite', 'gauche'], ['gaz', 'frein'], ['frein', 'gaz']]
+    .some(([x, y]) => toucheDe(n, x).includes(a) && toucheDe(n, y).includes(b)));
+  const leverDoute = rendre => { clearTimeout(doute); doute = 0; if (rendre) touches.delete(dernierAppui); };
+  const confirmerTouche = code => { repetitions = true; if (code === dernierAppui) { leverDoute(false); touches.add(code); } };
+  const appuyerTouche = code => { leverDoute(doute && contraires(dernierAppui, code)); touches.add(code); dernierAppui = code; };
   const impulsions = { haut: false, bas: false };
   const pad = { precedent: [], actions: {}, entrees: {}, volant: 0, gaz: 0, frein: 0, derive: false, actif: false, manette: null, deriveEtat: null };
   const pad2 = { precedent: [], actions: {}, entrees: {}, volant: 0, gaz: 0, frein: 0, derive: false, manette: null, deriveEtat: null };   // manette du joueur 2 (écran partagé)
@@ -1345,7 +1354,7 @@
   addEventListener('keydown', e => {
     if (ecran === 'erreur') return;
     const course = enCourse(), lettre = (e.key || '').toLowerCase();
-    if (e.repeat) { if (course) e.preventDefault(); return; }
+    if (e.repeat) { if (course) { e.preventDefault(); confirmerTouche(e.code); } return; }
     // F3 : volet de mesures (FPS, intervalle d'image, CPU, GPU mesuré, draw calls, triangles, voitures)
     if (e.code === 'F3') { B.mesures.afficher(!B.mesures.actif, rendu); e.preventDefault(); return; }
     dernierGeste = performance.now();
@@ -1353,7 +1362,7 @@
     if (ecran === 'demo') { if (!/^(Shift|Control|Alt|AltGraph|Meta|OS|CapsLock|Fn)$/.test(e.key || '')) { e.preventDefault(); activerSon(); sortirDemo(); } return; }
     activerSon();
     if (course && (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) || [0, 1, 2, 3].some(n => ACTIONS.some(a => toucheDe(n, a).includes(e.code))))) e.preventDefault();
-    touches.add(e.code);
+    appuyerTouche(e.code);
     // « Revoir » (lot L7) : en relecture, les touches de course cèdent la main aux commandes de relecture ;
     // V, Échap et P en sortent. La course gelée ne lit plus aucune commande.
     if (session && session.replay) {
@@ -1439,8 +1448,11 @@
     touches.clear(); souris.gaz = souris.frein = souris.derive = false; relacherTactile();
     if (pauseAuto && enCourse()) basculerPause(true);
   };
-  addEventListener('blur', () => { clearTimeout(absence); absence = setTimeout(partir, 350); });
-  addEventListener('focus', () => clearTimeout(absence));
+  addEventListener('blur', () => { clearTimeout(absence); leverDoute(false); absence = setTimeout(partir, 350); });
+  addEventListener('focus', () => {
+    clearTimeout(absence);
+    if (repetitions && touches.has(dernierAppui)) doute = setTimeout(() => leverDoute(true), 700);
+  });
   document.addEventListener('visibilitychange', () => {
     oublierIntervalle();
     if (document.hidden) { arreterManettes(); relacherTactile(); viderStock(); suspendreAnnoncesVirages(); }   // un onglet masqué peut être tué sans autre avis
