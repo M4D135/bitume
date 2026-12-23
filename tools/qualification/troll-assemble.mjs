@@ -124,6 +124,8 @@ function creerFabrique(modules) {
   const fabriquer = vm.runInContext(`(function(course, reglages, son, audio) {
     let session = null, ecran = 'course', dernierGeste = 0, sonActif = false, muet = false;
     const document = {hidden:false};
+    // Doute sur une touche après une absence du clavier : minuterie inerte ici, essayée par absence-clavier.test.mjs.
+    const setTimeout = () => 0, clearTimeout = () => {};
     const B = BITUME, graineCourse = 19, joue = true, scene = null, rendu = null, retro = {};
     const enCourse = () => ecran === 'course', voixVirages = { annuler() {} };
     const changerVue = () => {}, changerVue2 = () => {}, retour = () => {}, couperSon = () => {};

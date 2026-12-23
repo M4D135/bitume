@@ -53,7 +53,7 @@ for (const [nom, avant, apres, attendu] of [
   ['consommation coupée', '      consommerTroll(S, poses);', '      /* consommation retirée pour contrôle négatif */', /exactement une source audio par départ accepté/],
   ['choix J2 remplacé par J1', 'const c = S.enLigne?.troll?.pilotes?.[S.locaux[n]] || choix?.[n];', 'const c = choix?.[0];', /choix du geste conservé par place locale/],
   ['son émis deux fois', "      son.evenement('troll', audio);", "      son.evenement('troll', audio); son.evenement('troll', audio);", /exactement une source audio par départ accepté/],
-  ['répétition clavier acceptée', '    if (e.repeat) { if (course) e.preventDefault(); return; }', '    if (false) { if (course) e.preventDefault(); return; }', /répétition clavier ignorée même après réarmement/],
+  ['répétition clavier acceptée', '    if (e.repeat) { if (course) { e.preventDefault(); confirmerTouche(e.code); } return; }', '    if (false) { if (course) { e.preventDefault(); confirmerTouche(e.code); } return; }', /répétition clavier ignorée même après réarmement/],
   ['phase figée', 'o.gestePhase = clamp(age / DUREES[p.geste], 0, 1);', 'o.gestePhase = 0;', /phase temporelle strictement croissante/],
   ['retour supprimé', 'if (age >= DUREES[p.geste] || p.retourA !== -Infinity && t - p.retourA >= .14)', 'if (false)', /retour terminé à la durée attendue/]
 ]) test('oracle négatif : ' + nom, options, () => {
