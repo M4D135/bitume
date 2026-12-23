@@ -159,10 +159,17 @@ fn alea(graine: u32) -> impl FnMut() -> f64 {
         f64::from(t ^ (t >> 14)) / 4294967296.
     }
 }
+#[rustfmt::skip]
+const LIMITES: [f64; 32] = [
+    -0., -1e-20, 1e-20, 12., -12., 192., -192., 191.99999999999997, -1052., -956., -107., -11., 30., 175., 40., 350., 1260.,
+    -2584., 1176., -860., 4676., -7152., -3664., 944., 3984., -3984., -3680., 1728., 1920., 9e4, -1e7, 1e12,
+];
 fn sondes(c: &Parcours, nombre: usize) -> Vec<[f64; 2]> {
     let mut r = alea(20261223);
-    (0..nombre)
-        .map(|i| {
+    let limites = LIMITES.iter().flat_map(|&x| LIMITES.map(|z| [x, z]));
+    let trace = (0..c.n).step_by(97).map(|i| [c.x[i], c.z[i]]);
+    (limites.chain(trace))
+        .chain((0..nombre).map(|i| {
             let k = (r() * c.n as f64) as usize;
             let (u, v) = (r() - 0.5, r() - 0.5);
             match i % 8 {
@@ -172,7 +179,7 @@ fn sondes(c: &Parcours, nombre: usize) -> Vec<[f64; 2]> {
                 6 => [(u * 400.).floor() * 12., (v * 500.).floor() * 12. + 1800.],
                 _ => [u * 16000., v * 16000.],
             }
-        })
+        }))
         .collect()
 }
 fn qualite(v: f64) -> Option<Qualite> {
