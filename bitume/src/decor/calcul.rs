@@ -14,6 +14,7 @@ impl Maths {
         match self {
             Self::V8 => v8::pow(x, y),
             Self::Systeme if y == 2. => x * x,
+            Self::Systeme if y == 4. => (x * x) * (x * x),
             Self::Systeme => black_box(x).powf(black_box(y)),
         }
     }
