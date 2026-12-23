@@ -913,7 +913,7 @@ fn en_course(
             j.dire(format!("admis {}", bit(ok)));
         }
         "retard" => {
-            let pas = s.retard(co);
+            let pas = s.retard(co).unwrap_or(0);
             j.dire(format!("retard {pas}"));
         }
         "lisser" => s.lisser_pneus(co, n(m, "dt")),
@@ -962,6 +962,8 @@ struct Client {
     l: LiaisonSalon,
     course: Option<Course<'static>>,
     journal: Journal,
+    /// Dernière connexion ouverte : les signaux du numéro 0 la visent.
+    derniere: u32,
 }
 impl Client {
     fn appliquer(&mut self, m: &Valeur) -> Result<(), Exception> {
@@ -972,6 +974,7 @@ impl Client {
             "neuf" => {
                 *l = LiaisonSalon::creer(self.plateforme, &self.revision);
                 self.course = None;
+                self.derniere = 0;
                 self.journal.vus.clear();
             }
             "ouvrir" => {
@@ -1000,8 +1003,12 @@ impl Client {
                     _ => Signal::Perdue,
                 };
                 let fois = n(m, "fois").max(1.) as usize;
+                let numero = match rang(m, "n") {
+                    0 => self.derniere,
+                    n => n as u32,
+                };
                 for _ in 0..fois {
-                    l.signaler(rang(m, "n") as u32, signal);
+                    l.signaler(numero, signal);
                 }
             }
             "actualiser" => {
@@ -1025,7 +1032,10 @@ impl Client {
     fn relever(&mut self) {
         for o in self.l.ordres() {
             match o {
-                hote::Ordre::Ouvrir(n) => self.journal.dire(format!("ouvrir {n}")),
+                hote::Ordre::Ouvrir(n) => {
+                    self.derniere = n;
+                    self.journal.dire(format!("ouvrir {n}"));
+                }
                 hote::Ordre::Fermer(n) => self.journal.dire(format!("fermer {n}")),
                 hote::Ordre::Envoyer(n, t) => {
                     self.journal.dire(format!("vers {n}"));
@@ -1119,6 +1129,7 @@ fn main() {
             plateforme,
             course: None,
             journal: Journal::default(),
+            derniere: 0,
         };
         for m in operations {
             if c.appliquer(&m).is_err() {

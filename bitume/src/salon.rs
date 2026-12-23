@@ -813,9 +813,10 @@ impl Salon {
             _ => true,
         }
     }
-    /// Pas de simulation dus à l'horloge commune, de −24 à 24.
-    pub fn retard(&mut self, course: &Course) -> i32 {
-        self.jeu(course).map_or(0, |(s, r)| s.retard(r, course))
+    /// Pas de simulation dus à l'horloge commune, de −24 à 24. Rien si l'heure de l'hôte est illisible.
+    pub fn retard(&mut self, course: &Course) -> Option<i32> {
+        self.jeu(course)
+            .map_or(Some(0), |(s, r)| s.retard(r, course))
     }
     /// Rapproche les pneus affichés des voitures distantes de leur état reçu.
     pub fn lisser_pneus(&mut self, course: &Course, dt: f64) {

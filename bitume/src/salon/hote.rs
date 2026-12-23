@@ -263,7 +263,7 @@ impl LiaisonSalon {
     pub fn pas(&mut self, course: &Course) -> i32 {
         match (self.etat.course, self.plateforme) {
             (false, _) => 0,
-            (true, Plateforme::Mac) => self.salon.retard(course),
+            (true, Plateforme::Mac) => self.salon.retard(course).unwrap_or(0),
             (true, Plateforme::Windows) => self.retard,
         }
     }
@@ -325,7 +325,13 @@ impl LiaisonSalon {
         if self.mac() {
             self.actualiser_mac(t, date, course)
         } else {
-            self.actualiser_windows(t, date, course)
+            // Un état refusé laisse aussi en place les pas dus de l'image précédente.
+            let avant = std::mem::take(&mut self.retard);
+            let vu = self.actualiser_windows(t, date, course);
+            if vu.is_err() {
+                self.retard = avant;
+            }
+            vu
         }
     }
     fn reconnecter(&mut self, t: f64, reprise: f64, course: Option<&mut Course>) -> bool {
@@ -440,7 +446,6 @@ impl LiaisonSalon {
         date: f64,
         mut course: Option<&mut Course>,
     ) -> Result<bool, Exception> {
-        self.retard = 0;
         if let Some(reprise) = self.reprise {
             let fait = self.reconnecter(t, reprise, course);
             if fait {
@@ -471,19 +476,29 @@ impl LiaisonSalon {
                 };
                 return Ok(true);
             }
-            // Le client refuse un état démesuré.
+            // Le client refuse un état démesuré ou illisible, et garde alors le précédent.
             if vue.rtt.abs() >= 1e9 {
                 return Err(Exception);
             }
+            self.mesurer_retard(vue.course, course)?;
             self.etat = EtatSalon {
                 code: couper(&vue.code, 4).to_string(),
                 ..EtatSalon::from(vue)
             };
-        }
-        if let (true, Some(course)) = (self.etat.course, course) {
-            self.retard = self.salon.retard(course);
+        } else {
+            self.mesurer_retard(self.etat.course, course)?;
         }
         Ok(change)
+    }
+    fn mesurer_retard(
+        &mut self,
+        en_course: bool,
+        course: Option<&mut Course>,
+    ) -> Result<(), Exception> {
+        if let (true, Some(course)) = (en_course, course) {
+            self.retard = self.salon.retard(course).ok_or(Exception)?;
+        }
+        Ok(())
     }
     fn envoyer_windows(&mut self) -> Result<(), Exception> {
         for m in self.salon.sorties() {

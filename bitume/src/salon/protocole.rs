@@ -260,7 +260,11 @@ pub fn meteo(k: &Valeur, i: usize, graine: f64) -> Result<Meteo, Exception> {
         .unwrap_or_else(|| initial(graine, rang_saison));
     if !vrai(reelle) {
         let pluie = type_meteo == Some(TypeMeteo::Pluie);
-        let force = force_pluie(k.champ("forcePluie"))?;
+        let force = if pluie {
+            force_pluie(k.champ("forcePluie"))?
+        } else {
+            None
+        };
         if pluie {
             let force = force.unwrap_or(ForcePluie::Forte);
             (m.pluie, m.pluie_fixe) = (force.pluie(), Some(force.pluie()));

@@ -508,13 +508,14 @@ impl Session {
             }
         }
     }
-    /// Pas dus à l'horloge commune, bornés à 24. Négatif quand cette machine est en avance.
-    pub(super) fn retard(&self, r: &Reseau, course: &Course) -> i32 {
+    /// Pas dus à l'horloge commune, bornés à 24. Négatif quand cette machine est en avance, rien si l'hôte a répondu
+    /// une heure illisible.
+    pub(super) fn retard(&self, r: &Reseau, course: &Course) -> Option<i32> {
         if course.termine {
-            return 0;
+            return Some(0);
         }
         let dus = ((r.horloge() - self.depart.t0) * 0.12 + 1e-6).floor() - course.pas;
-        dus.clamp(if course.pas != 0. { -24. } else { 0. }, 24.) as i32
+        (!dus.is_nan()).then(|| dus.clamp(if course.pas != 0. { -24. } else { 0. }, 24.) as i32)
     }
 }
 fn relais(origine: f64, etat: &Valeur) -> Valeur {
