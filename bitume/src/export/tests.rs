@@ -109,7 +109,7 @@ fn pistes_completes() {
     }
 }
 
-/// Encre et nombre de segments des numéros ; ils se comparent à l’original dans comparer-export-livrees.sh.
+/// Encre et nombre de segments des numéros ; ils se comparent à l’original dans comparer-export-voiture-etendu.sh.
 #[test]
 fn numeros_des_flancs() {
     let segments = |numero: u32, couleur: V| {
