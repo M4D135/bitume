@@ -1,8 +1,8 @@
 BITUME versions 1
-macos 0.2.17 20 BITUME-macOS-Metal-0.2.17-20.zip 36191037 8ff3afaadb155ae066dc5bd49022896fb3ea81809816aa26cb77592697e5b381
-windows 0.2.17 14 BITUME-Windows-x64-0.2.17-14.zip 34404064 f2867a4e51b84cdeb8cf775dfa10cb88c0bbde4aacdc57d9abd1538af8a4de81
-windows-autonome 0.2.17 14 BITUME-Windows-x64-0.2.17-14-autonome.zip 68827884 d5a3380e2e9dcdb566e3ac357e31a9e41902e79f475bcfa224a7c9d1746656ec
-- Voiture trop abîmée ou choc violent : elle prend feu et explose
-- Flammes, fumée, éclair et débris ; le stand éteint le feu à temps
-- Le jeu ne se met plus en pause tout seul en pleine course
-- Mise à jour réparée sur Mac : la 0.2.16 en ligne était refusée
+macos 0.2.18 21 BITUME-macOS-Metal-0.2.18-21.zip 36213894 669cc21e8ac0ecf6557e86f77275be915bc7fd81de1ca64919e622b876b59792
+windows 0.2.18 15 BITUME-Windows-x64-0.2.18-15.zip 34416353 b4526835039ea3dcd4ec90beaa5bfc028c2ee98e5ace262e10ef392a51ca8afc
+windows-autonome 0.2.18 15 BITUME-Windows-x64-0.2.18-15-autonome.zip 68840173 b54c842526baed33019d7c13e9f5c0b27131e5deb5234fe1589ca447e2a3b2ff
+- Soleil bas de face : un voile doré gêne la vue derrière la visière
+- Neige : les flocons se collent à la visière, puis fondent
+- Nouveau réglage « Gêne sur la visière », de 0 à 200 %
+- Arceau fixé au capot ; la santé tombe à zéro quand la voiture explose
