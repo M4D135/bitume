@@ -73,8 +73,12 @@ struct Chantier {
     bati: Batiment,
 }
 impl Chantier {
-    fn neuf(m: Maths, site: Site, genre: &'static str) -> Self {
+    fn neuf(m: Maths, mut site: Site, genre: &'static str) -> Self {
         let case = |v: f64| entier32(arrondi(v * 4.));
+        // `a || 0` : un cap absent ou de −0 vaut 0.
+        if site.a.is_nan() || site.a == 0. {
+            site.a = 0.;
+        }
         Self {
             m,
             site,
