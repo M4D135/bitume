@@ -4,7 +4,7 @@ use bitume::championnat::ancienne_conduite::{Commandes, Trace};
 use bitume::championnat::{Championnat, Client, Course, NOMS, Telemetrie, Valeur};
 use bitume::geometrie_piste::calcul::{Mac, Windows};
 use bitume::geometrie_piste::{Piste, Point};
-use bitume::tour::{Cartouche, Commande, TourTv};
+use bitume::tour::{Cartouche, Commande, Passage, TourTv};
 use std::io::{BufWriter, Error, Read, Result, Write};
 
 struct Lecteur(std::io::BufReader<std::fs::File>);
@@ -420,6 +420,11 @@ impl Banc {
                         s.i32(v)?;
                     }
                     s.texte(&ligne.intervalle)?;
+                }
+                for voiture in 0..12 {
+                    let Passage { boucle, heure } = tv.passage(voiture);
+                    s.i32(boucle)?;
+                    s.f64s(&[heure])?;
                 }
             }
             b'p' => {

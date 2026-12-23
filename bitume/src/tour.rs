@@ -10,9 +10,10 @@ pub use cartouche::{Cartouche, Commande};
 
 /// Dernier passage d'une voiture sur une boucle de chronométrage, une tous les 100 m environ.
 #[derive(Clone, Copy, PartialEq, Debug)]
-struct Passage {
-    boucle: i32,
-    heure: f64,
+pub struct Passage {
+    /// Négatif avant la première mesure.
+    pub boucle: i32,
+    pub heure: f64,
 }
 const AUCUN: Passage = Passage {
     boucle: -1,
@@ -192,6 +193,10 @@ impl TourTv {
     fn case(&self, voiture: usize, boucle: i32) -> usize {
         let memoire = 2 * self.par_tour as usize;
         voiture * memoire + boucle as usize % memoire.max(1)
+    }
+    /// Dernier passage mesuré d'une voiture, à l'heure de course.
+    pub fn passage(&self, voiture: usize) -> Passage {
+        self.voitures.get(voiture).map_or(AUCUN, |v| v.dernier)
     }
     pub fn classement(&self) -> Affiche {
         let titre = if self.ouvert {
