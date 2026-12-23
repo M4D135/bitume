@@ -110,6 +110,16 @@ pub struct Decor<'a> {
     pub enceinte: Option<Zone>,
 }
 
+/// Chaussée d'un côté de l'axe. Seuls les tracés explicites ont une largeur par côté.
+pub(super) fn demi_largeur(c: &Parcours, i: usize, droite: bool) -> f64 {
+    let largeurs = if droite { &c.largeur_d } else { &c.largeur_g };
+    match largeurs.get(i) {
+        Some(&largeur) => largeur,
+        None if c.largeur.is_nan() || c.largeur == 0. => 5.,
+        None => c.largeur / 2.,
+    }
+}
+
 /// Bornes, en cases, d'une ligne de la grille et rang de sa case d'abscisse nulle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ligne {
@@ -240,12 +250,7 @@ impl Grille {
                     if dd < r2 && dd < f64::from(*d) {
                         *d = dd as f32;
                         let droite = -sa * dx + ca * dz >= 0.;
-                        let bord = if droite {
-                            c.largeur_d[s]
-                        } else {
-                            c.largeur_g[s]
-                        };
-                        self.bords[k] = bord as f32;
+                        self.bords[k] = demi_largeur(c, s, droite) as f32;
                     }
                 }
             }

@@ -386,12 +386,7 @@ impl Chantier<'_> {
             let b = bande.filter(|_| essai < 300).unwrap_or(hab.d);
             let i = (debut + self.alea.tirer() * (fin - debut)).floor() as usize;
             let cote = self.alea.cote();
-            let bord = if cote > 0. {
-                c.largeur_d[i]
-            } else {
-                c.largeur_g[i]
-            };
-            let dist = bord + mix(b[0], b[1], pow(self.alea.tirer(), 1.6));
+            let dist = demi_largeur(c, i, cote > 0.) + mix(b[0], b[1], pow(self.alea.tirer(), 1.6));
             let x = c.x[i] - sin(c.cap[i]) * cote * dist;
             let z = c.z[i] + cos(c.cap[i]) * cote * dist;
             let Some(k) = g.case(x, z) else {
