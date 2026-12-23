@@ -492,7 +492,9 @@ impl Banc {
     fn circuler(&mut self, a: &[f64]) {
         let (c, trafic) = self.trafic.as_mut().expect("trafic");
         let p = &c.parcours;
-        let [temps, nv, ne, mode, cx, cz, rayon] = a[..7].try_into().expect("circulation");
+        let [temps, nv, ne, mode, dx, dz, rayon] = a[..7].try_into().expect("circulation");
+        let [px, _, pz] = p.point(a[7], a[8], 0.);
+        let (cx, cz) = (px + dx, pz + dz);
         let (voitures, evites) = a[7..].split_at(3 * nv as usize);
         let mut joueurs = Vec::new();
         let mut poses = Vec::new();
