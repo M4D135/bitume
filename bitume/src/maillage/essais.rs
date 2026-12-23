@@ -69,6 +69,13 @@ fn entrees_vides_ou_fausses() {
     }
 }
 #[test]
+fn un_indice_en_trop_est_ignore() {
+    let (s, mut i) = nappe(3);
+    let attendu = alleger(&s, &i, &ETAGES_VOITURE, true, 1, SEMIS);
+    i.push(9999);
+    assert_eq!(alleger(&s, &i, &ETAGES_VOITURE, true, 1, SEMIS), attendu);
+}
+#[test]
 fn la_file_rend_le_moindre_cout() {
     let mut t = Tas::default();
     for k in 0..200u32 {

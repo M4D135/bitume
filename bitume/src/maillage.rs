@@ -95,7 +95,13 @@ pub fn alleger(
     semis: f32,
 ) -> Vec<EtageAllege> {
     let mut sortie = vec![EtageAllege::default(); etages.len()];
-    if indices.iter().any(|&i| i as usize >= sommets.len()) {
+    // Les indices en trop après le dernier triangle ne sont jamais lus.
+    let (triangles, _) = indices.as_chunks::<3>();
+    if triangles
+        .as_flattened()
+        .iter()
+        .any(|&i| i as usize >= sommets.len())
+    {
         return sortie;
     }
     let modele = Pieces::new(sommets, indices);
