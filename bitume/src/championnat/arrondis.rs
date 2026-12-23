@@ -24,10 +24,10 @@ impl Client for Mac {
                 cosinus: f32,
             }
             unsafe extern "C" {
-                fn __sincosf_stret(x: f32) -> Paire;
+                // Fonction pure de la bibliothèque du système, déclarée comme dans son_direct.
+                safe fn __sincosf_stret(x: f32) -> Paire;
             }
-            // Fonction pure de la bibliothèque du système, déclarée dans math.h.
-            let p = unsafe { __sincosf_stret(x) };
+            let p = __sincosf_stret(x);
             (p.sinus, p.cosinus)
         }
         #[cfg(not(target_os = "macos"))]
