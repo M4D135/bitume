@@ -152,17 +152,21 @@ fn regrouper(nom: &str, peaux: impl Iterator<Item = Peau>) -> Vec<Lot> {
 fn peindre(l: &Lot, livree: &Livree) -> V {
     let [r, v, b] = l.couleur;
     let laque = (16. ..18.).contains(&l.mat);
-    let c = if l.seconde || laque && r > 0.5 && v > 0.5 && b > 0.4 {
+    let vive = laque && r > 0.3 && v < 0.12 && b < 0.12;
+    let seconde = l.seconde || !vive && laque && r > 0.5 && v > 0.5 && b > 0.4;
+    let c = if seconde {
         livree.seconde
-    } else if laque && r > 0.3 && v < 0.12 && b < 0.12 {
+    } else if vive {
         livree.couleur
     } else {
         return l.couleur;
     };
+    // Une livrée toute noire garde un maximum de 1.
     let m = max(max(c[0], c[1]), c[2]);
+    let m = if m == 0. { 1. } else { m };
     let gain = if l.mat == 17.25 {
         0.46
-    } else if c == livree.seconde && l.nom.starts_with("poste-coque-") {
+    } else if seconde && l.nom.starts_with("poste-coque-") {
         0.91 * r / 0.42
     } else {
         0.76

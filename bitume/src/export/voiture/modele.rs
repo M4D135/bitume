@@ -166,26 +166,71 @@ impl Montage<'_> {
     fn derniere(&mut self) -> Option<&mut Piece> {
         self.pieces.last_mut()
     }
-    /// Numéro 1 sur chaque flanc des pontons : deux segments droits penchés.
-    fn numeroter(&mut self) {
+    /// Numéro sur chaque flanc des pontons : segments droits, les montants penchés.
+    fn numeroter(&mut self, j: &Joueur) {
         const PENCHE: f64 = 0.21;
         const H: f64 = 0.15;
+        const L: f64 = H * 0.5;
+        const T: f64 = H * 0.15;
+        // Centre et taille des segments a à g ; les montants suivent la pente.
+        const SEGMENTS: [([f64; 4], bool); 7] = [
+            ([0., H / 2., L + T, T], false),
+            ([L / 2., H / 4., T, H / 2. + T], true),
+            ([L / 2., -H / 4., T, H / 2. + T], true),
+            ([0., -H / 2., L + T, T], false),
+            ([-L / 2., -H / 4., T, H / 2. + T], true),
+            ([-L / 2., H / 4., T, H / 2. + T], true),
+            ([0., 0., L + T, T], false),
+        ];
+        const CHIFFRES: [&[usize]; 10] = [
+            &[0, 1, 2, 3, 4, 5],
+            &[1, 2],
+            &[0, 1, 3, 4, 6],
+            &[0, 1, 2, 3, 6],
+            &[1, 2, 5, 6],
+            &[0, 2, 3, 5, 6],
+            &[0, 2, 3, 4, 5, 6],
+            &[0, 1, 2],
+            &[0, 1, 2, 3, 4, 5, 6],
+            &[0, 1, 2, 3, 5, 6],
+        ];
+        if j.numero == 0 {
+            return;
+        }
+        // Encre blanche sur une caisse sombre, noire sinon.
+        let clarte = |c: V| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        let contraste = (clarte(BLANC) + 0.05) / (clarte(j.livree.couleur) + 0.05);
+        let encre = if contraste >= 3. { BLANC } else { NOIR };
+        // Deux chiffres au plus, les premiers.
+        let mut texte = j.numero;
+        while texte > 99 {
+            texte /= 10;
+        }
+        let chiffres = [texte / 10, texte % 10];
+        let chiffres = &chiffres[usize::from(texte < 10)..];
         for k in [-1., 1.] {
             let (o, ex, ey) = ([-0.62, 0.262, k * 0.72], [k, 0., 0.], [0., 1., 0.]);
-            let (l, t) = (H * 0.5, H * 0.15);
             let nz = croix(ex, ey);
             let eyp = norme(plus(ey, fois(ex, tan(PENCHE))));
-            let axes = [croix(eyp, nz), eyp, nz];
-            for y in [H / 4., -H / 4.] {
-                let dx = l / 2. + y * tan(PENCHE);
-                let c = plus(plus(o, fois(ex, dx)), fois(ey, y));
-                let c = [
-                    c[0],
-                    c[1],
-                    k * (caisse::large(caisse::flanc_ponton(c[0], c[1])) + 0.004),
-                ];
-                let r = angles(&produit(&self.m, &axes));
-                self.placer("box".into(), c, [t, H / 2. + t, 0.003], MAT, BLANC, r);
+            for (i, &chiffre) in chiffres.iter().enumerate() {
+                let rang = i as f64 - (chiffres.len() - 1) as f64 / 2.;
+                for &s in CHIFFRES[chiffre as usize] {
+                    let ([x, y, sx, sy], vertical) = SEGMENTS[s];
+                    let dx = x + rang * (L + H * 0.24) + y * tan(PENCHE);
+                    let c = plus(plus(o, fois(ex, dx)), fois(ey, y));
+                    let c = [
+                        c[0],
+                        c[1],
+                        k * (caisse::large(caisse::flanc_ponton(c[0], c[1])) + 0.004),
+                    ];
+                    let axes = if vertical {
+                        [croix(eyp, nz), eyp, nz]
+                    } else {
+                        [ex, ey, nz]
+                    };
+                    let r = angles(&produit(&self.m, &axes));
+                    self.placer("box".into(), c, [sx, sy, 0.003], MAT, encre, r);
+                }
             }
         }
     }
@@ -329,7 +374,7 @@ pub(super) fn corps(formes: &Formes, j: &Joueur, m: [V; 3]) -> Result<Vec<Piece>
     ] {
         b.poser(nom, mat, couleur, Arriere)?;
     }
-    b.numeroter();
+    b.numeroter(j);
     for (nom, mat, couleur) in [
         ("bloc-moteur", 0., [0.165, 0.16, 0.15]),
         ("robe-brides", 1.375, [0.24, 0.225, 0.20]),

@@ -49,7 +49,7 @@ pub fn exporter(mut publier: impl FnMut(&str, &[u8]) -> Result<(), String>) -> R
         ("cockpit.bin", assemblage::Vue::Cockpit),
     ] {
         let mut sommets = assemblage::assembler(&modele, vue)?;
-        assemblage::abriter_voiture(&mut sommets);
+        assemblage::abriter_voiture(&mut sommets)?;
         publier(nom, &assemblage::octets(&sommets))?;
     }
     publier("index.txt", index.as_bytes())

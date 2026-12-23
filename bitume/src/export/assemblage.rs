@@ -264,13 +264,14 @@ fn verifier_glaces(sommets: &[Sommet]) -> Result<(), String> {
 }
 
 /// Les pièces mobiles n’abritent ni ne reçoivent rien de la caisse ; une roue s’abrite elle-même.
-pub fn abriter_voiture(sommets: &mut [Sommet]) {
+pub fn abriter_voiture(sommets: &mut [Sommet]) -> Result<(), String> {
     let roue = |g: f64| (1. ..5.).contains(&g);
     let mobile = |g: f64| [5., 6., 10., 11., 12.].contains(&g.floor());
-    abriter(sommets, |g| !roue(g) && !mobile(g), |g| !mobile(g), 0.55);
+    abriter(sommets, |g| !roue(g) && !mobile(g), |g| !mobile(g), 0.55)?;
     for id in [1., 2., 3., 4.] {
-        abriter(sommets, |g| g.floor() == id, |g| g.floor() == id, 0.3);
+        abriter(sommets, |g| g.floor() == id, |g| g.floor() == id, 0.3)?;
     }
+    Ok(())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

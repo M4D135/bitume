@@ -69,7 +69,7 @@ fn dalle(y: f32, haut: f32, groupe: f32) -> [Sommet; 6] {
 fn abri_sous_un_toit() {
     let calculer = |toit: f32, groupe: f32| {
         let mut sommets = [dalle(0., 1., 0.), dalle(toit, -1., groupe)].concat();
-        abriter(&mut sommets, |g| g == 0., |_| true, 0.5);
+        abriter(&mut sommets, |g| g == 0., |_| true, 0.5).unwrap();
         sommets
     };
     let (pres, loin, hors) = (
@@ -83,9 +83,11 @@ fn abri_sous_un_toit() {
     assert_eq!(calculer(0.05, 5.)[6][9], 1.);
     let mut vitre = [dalle(0., 1., 0.), dalle(0.05, -1., 0.)].concat();
     vitre[6..].iter_mut().for_each(|s| s[9] = 0.4);
-    abriter(&mut vitre, |_| true, |_| true, 0.5);
+    abriter(&mut vitre, |_| true, |_| true, 0.5).unwrap();
     assert_eq!((vitre[0][9], vitre[6][9]), (1., 0.4));
-    abriter(&mut [], |_| true, |_| true, 0.5);
+    abriter(&mut [], |_| true, |_| true, 0.5).unwrap();
+    // Un receveur sans aucun écran arrête l’original.
+    assert!(abriter(&mut dalle(0., 1., 0.), |_| true, |_| false, 0.5).is_err());
 }
 
 #[test]
@@ -104,5 +106,36 @@ fn pistes_completes() {
         let n = u32::from_le_bytes(p.axe[..4].try_into().unwrap()) as usize;
         assert_eq!((p.axe.len(), p.ia.len()), (4 + 32 * n, 8 * n));
         assert_eq!(p.index.split('\t').count(), 7);
+    }
+}
+
+/// Encre et nombre de segments des numéros ; ils se comparent à l’original dans comparer-export-livrees.sh.
+#[test]
+fn numeros_des_flancs() {
+    let segments = |numero: u32, couleur: V| {
+        let mut j = super::joueur();
+        j.numero = numero;
+        j.livree.couleur = couleur;
+        let m = voiture::modeler(&j).unwrap();
+        let boites = m
+            .joueur
+            .iter()
+            .filter(|p| p.forme == "box" && p.s[2] == 0.003);
+        boites.map(|p| p.couleur[0]).collect::<Vec<_>>()
+    };
+    assert!(segments(0, [0.1; 3]).is_empty());
+    assert_eq!(segments(1, [0.1; 3]), [0.95; 4]);
+    // Seuls les deux premiers chiffres se posent, en noir sur une caisse claire.
+    assert_eq!(segments(907, [0.9; 3]), [0.03; 24]);
+}
+/// Une caisse noire et deux teintes égales gardent une peinture finie.
+#[test]
+fn livrees_limites() {
+    for teinte in [[0.; 3], [0.86, 0.10, 0.08]] {
+        let mut j = super::joueur();
+        (j.livree.couleur, j.livree.seconde) = (teinte, teinte);
+        let m = voiture::modeler(&j).unwrap();
+        let mut pieces = m.joueur.iter().chain(&m.cockpit);
+        assert!(pieces.all(|p| p.couleur.iter().all(|v| v.is_finite())));
     }
 }

@@ -254,13 +254,13 @@ fn part(arbre: &Arbre, directions: &[V], point: &mut Point, n: V, portee: f64) -
 }
 
 /// `recoit` et `cache` : groupes qui portent le résultat, et qui font écran. Les vitres laissent passer le ciel ;
-/// au-delà de `portee` mètres une pièce ne compte plus.
+/// au-delà de `portee` mètres une pièce ne compte plus. Sans aucun écran, l’original s’arrête : c’est une erreur.
 pub fn abriter(
     sommets: &mut [Sommet],
     recoit: impl Fn(f64) -> bool,
     cache: impl Fn(f64) -> bool,
     portee: f64,
-) {
+) -> Result<(), String> {
     let trois = |s: &Sommet, i: usize| [s[i], s[i + 1], s[i + 2]].map(f64::from);
     let mut ecrans = Vec::new();
     let mut rangs: HashMap<[u32; 7], usize> = HashMap::new();
@@ -299,7 +299,10 @@ pub fn abriter(
         }
     }
     if points.is_empty() {
-        return;
+        return Ok(());
+    }
+    if ecrans.is_empty() {
+        return Err("Abri sans aucun écran".into());
     }
     let arbre = Arbre::nouveau(&ecrans);
     let directions = spirale();
@@ -326,4 +329,5 @@ pub fn abriter(
             sommets[i][9] = abri;
         }
     }
+    Ok(())
 }
