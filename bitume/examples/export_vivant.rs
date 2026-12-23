@@ -414,7 +414,7 @@ fn circuit(
     let graine = e.u() as u32;
     let ecologie = Ecologie::nouvelle(graine, &e.texte());
     let variantes = e.liste(|e| (e.texte(), e.u() as u32));
-    let niveau_inonde = e.f();
+    let [niveau_inonde, niveau_lagune] = e.v();
     let plantes: Vec<_> = (e.nombres().chunks_exact(2))
         .map(|t| [t[0], t[1]])
         .collect();
@@ -559,7 +559,7 @@ fn circuit(
     let decor = Decor {
         eau: Some(niveau_inonde),
         lagon: decor.lagon.map(|l| Lagon {
-            niveau: niveau_inonde,
+            niveau: niveau_lagune,
             ..l
         }),
         arbres: &plantes,
