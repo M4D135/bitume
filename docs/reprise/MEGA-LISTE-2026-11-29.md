@@ -1,5 +1,17 @@
 # BITUME — grande liste des demandes de David
 
+## 23 décembre 2026 · prochaine version, macOS 0.2.18 et Windows 0.2.18 : préparée, non publiée
+
+David garde ces corrections pour la prochaine version (« Prochaine version », puis « go continue »).
+
+| Demande | État |
+|---|---|
+| « neige […] faut que ça dérange quand meme un peu, reflets solei en été ou couché lever soleil etc faut que ça soit un handicap un peu genre » (19/12) | En vue cockpit, Mac et Windows : face au soleil bas, un voile doré mange environ un cinquième du contraste de la route, plus faible en plein jour, nul à l’ombre, sous un tunnel, dos au soleil et la nuit ; il ne clignote pas entre les arbres. Les flocons se collent à la visière et fondent ; à grande vitesse la neige vient en traits. Réglage « Gêne sur la visière », de 0 à 200 % ([Visiere.hpp](../../natif/macos/Visiere.hpp), [Piste.metal](../../natif/macos/Piste.metal)). La page Web garde sa propre visière, avec la neige, sans le soleil |
+| Jambes de l’arceau arrêtées net sur le capot (19/12) | Les quatre jambes traversent la peau du capot par une platine boulonnée qui en suit la courbure ([voiture.js](../../src/voiture.js), `platine`), sur les trois versions |
+| Suite de « le jeu se met en pause tout seul » (22/12) | Page Web : une touche relâchée pendant une absence du clavier de moins de 350 ms ne reste plus enfoncée ([absence-clavier.test.mjs](../../verifications/absence-clavier.test.mjs)) |
+| Suite de « doit prendre feu et exploser » (22/12) | La jauge de santé arrive à zéro quand la voiture explose sur circuit ; elle montrait encore un quart. La puissance garde sa loi |
+| Relevé le 19/12 : « Sous la pluie » dans la démonstration Web alors qu’il neige | « Sous la neige », comme sur Mac et Windows |
+
 ## 22 décembre 2026 · Web 0.2.530, macOS 0.2.17 et Windows 0.2.17 : mise à jour refusée, pause seule, voiture qui explose
 
 | Demande | État |

@@ -881,7 +881,29 @@
     // Garniture latérale : le soleil y glisse à gauche de l'appuie-tête.
     forme('robe-garniture', C.lisser(deuxFaces(pan([[992, 455, 5.98], [996, 440, 6.0], [1000, 425, 6.02], [1005, 412, 6.04]].map(alImage), [[999, 455, 5.98], [1002, 440, 6.0], [1006, 425, 6.02], [1010, 412.5, 6.04]].map(alImage), 2)), 50));
     const demi = [[.104, .83], [.099, .91], [.089, .965], [.069, 1.010], [.038, 1.036]], cintre = [...demi.map(([z, y]) => [.08 - .06 * (y - .83), y, -z]), [.068, 1.044, 0], ...demi.slice().reverse().map(([z, y]) => [.08 - .06 * (y - .83), y, z])];
-    forme('robe-arceau', C.tube(cintre, .0175, { cotes: 14, pas: 4 }).concat(...[-1, 1].map(k => C.tube([[.068, .985, k * .080], [-.10, .915, k * .092], [-.28, .835, k * .104]], .0085, { cotes: 10, pas: 3 }))));
+    // Les quatre jambes traversent la peau du capot par une platine boulonnée qui en suit la courbure : les deux jambes
+    // arrière s'arrêtaient net à sa surface (David, 19/12).
+    const dessusCapot = (g => (x, z) => hautCoque(g, x, z))(C.profil(S_MOTEUR_ROBE));
+    const platine = (dehors, dedans, demiLong, demiLarge) => {
+      let u = 0, w = 1;
+      const en = t => dehors.map((c, i) => c + (dedans[i] - c) * t);
+      for (let i = 0; i < 30; i++) { const m = (u + w) / 2, q = en(m); if (q[1] > dessusCapot(q[0], q[2])) u = m; else w = m; }
+      const p = en(u), dx = dedans[0] - dehors[0], dz = dedans[2] - dehors[2], l = Math.hypot(dx, dz), ex = dx / l, ez = dz / l, tour = 24;
+      const pose = (a, b, h) => { const x = p[0] + a * ex - b * ez, z = p[2] + a * ez + b * ex; return [x, dessusCapot(x, z) + h, z]; };
+      const anneaux = [[1, -.004], [1, .0022], [.90, .0040], [.04, .0044]].map(([e, h]) =>
+        Array.from({ length: tour }, (_, i) => pose(demiLong * e * Math.cos(2 * Math.PI * i / tour), demiLarge * e * Math.sin(2 * Math.PI * i / tour), h)));
+      const f = [];
+      for (let k = 0; k < anneaux.length - 1; k++) for (let i = 0; i < tour; i++) {
+        const j = (i + 1) % tour, [bas, haut] = [anneaux[k], anneaux[k + 1]];
+        f.push([bas[i], haut[i], bas[j]], [bas[j], haut[i], haut[j]]);
+      }
+      const vis = [-1, 1].flatMap(c => C.tube([pose(c * demiLong * .74, 0, 0), pose(c * demiLong * .74, 0, .0050)], .0036, { cotes: 8, pas: 1 }));
+      return C.lisser(f, 38).concat(vis);
+    };
+    const jambes = [-1, 1].map(k => [[.068, .985, k * .080], [-.10, .915, k * .092], [-.28, .835, k * .104], [-.36, .7994, k * .1093]]);
+    forme('robe-arceau', C.tube(cintre, .0175, { cotes: 14, pas: 4 }).concat(...jambes.map(j => C.tube(j, .0085, { cotes: 10, pas: 3 })),
+      ...jambes.map(j => platine(j[1], j[3], .038, .021)),
+      ...[-1, 1].map(k => platine([.0752, .91, k * .099], [.08, .83, k * .104], .034, .030))));
     // Train avant de la maquette : bras noirs polis, épais comme un pouce, pris dans la coque par de vraies rotules, et fond de
     // roue fermé par son tambour. Le triangle du modèle de course, plus fin, n'est pas posé sur la voiture d'exposition.
     {

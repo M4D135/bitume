@@ -90,6 +90,11 @@ for(const [nom,tampons] of Object.entries(cases)){
   for(const [i,t] of tampons.entries())if(t)
     assert.match(programmes.get(nom),new RegExp('StructuredBuffer<'+t+'> \\w+ : register\\(t'+(8+i)+'\\)'),nom);
 }
+// Le voile du soleil lit la carte d'ombre depuis ses sommets : Rendu.hpp y lie
+// la texture t1 et Direct3D.hpp le filtre s4, tous deux aussi pour les sommets.
+assert.match(programmes.get('visiere'),/Texture2D<float> ombres : register\(t1\)/);
+assert.match(source.split('inline float soleilAuCasque(')[1].split('\n}')[0],/ombres\.SampleCmpLevelZero\(sOmbre,/);
+assert.match(source,/SamplerComparisonState sOmbre : register\(s4\)/);
 assert.match(source,/uint programme,baseInstance,baseSommet,reserveLot;/);
 assert.match(source,/float4 matieres\[47\]/);
 assert.match(source,/nointerpolation uint espece/);

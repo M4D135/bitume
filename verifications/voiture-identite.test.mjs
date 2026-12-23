@@ -49,7 +49,11 @@ const ici = path.dirname(fileURLToPath(import.meta.url)), src = path.join(ici, '
 // 132 groupes sur 134 changent par configuration. Pour les 408 414 objets, seules
 // les positions, rotations et tailles changent. Effectifs, teintes, matières, roues,
 // fantôme et glaces restent identiques. Témoin calculé sur Node 24.18.0 arm64.
-const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0522.json');
+// 0.2.533. Les jambes arrière de l'arceau descendent sous la peau du capot et les quatre pieds
+// reçoivent une platine : le maillage robe-arceau s'allonge. Comparaison objet par objet avec la
+// 0.2.530 (e922085b) : seules sa position et sa taille changent, 1 218 poses par configuration ;
+// tous les autres objets restent identiques. 124 groupes sur 134 changent. Référence 0.2.522 conservée.
+const FIXTURE = path.join(ici, 'fixtures', 'voiture-identite-0533.json');
 const figer = process.env.BITUME_FIGER === '1';
 
 function charger(fichiers) {

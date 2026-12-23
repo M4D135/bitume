@@ -222,7 +222,7 @@ struct Jeu {
           case Reglages:return {{"Niveaux de réalisme",niveau[p.niveau]},{"Boîte",p.boite?"Manuelle":"Automatique"},
             {"Aide au volant",p.aide<0?"Profil":p.aide==2?"Forte":p.aide==1?"Légère":"Aucune"},
             {"Champ du cockpit",texte("%d°",p.champ)},{"Secousses",texte("%d %%",p.secousses*5)},
-            {"Gouttes sur la visière",texte("%d %%",p.gouttes)},
+            {"Gêne sur la visière",texte("%d %%",p.gouttes)},
             {"Sensibilité de direction",texte("%d %%",p.sensibilite*10)},{"Fantôme du chrono",p.ghost?"Visible":"Masqué"},retour};
           case SonPage:return {{"Volume général",texte("%d %%",p.volume*5)},
               {"Moteurs",texte("%d %%",p.moteurs*5)},{"Effets",texte("%d %%",p.effets*5)},

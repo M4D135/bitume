@@ -134,4 +134,19 @@ verifier('en ligne : l’autre machine voit la voiture sauter une fois', () => {
   assert.equal(de(passer(chezB, .5), vue, 'explosion').length, 0, 'le même saut ne se rejoue pas');
 });
 
+verifier('la jauge arrive à zéro quand la voiture saute, sans toucher à la puissance', () => {
+  const e = { feu: 1, brasier: 0 }, puissances = [];
+  let avant = 1, saute = false;
+  for (let k = 0; k < 120 * 9 && !saute; k++) {
+    saute = F.bruler(e, 1 / 120, 1, false); puissances.push(F.puissance(e));
+    const j = F.jauge(e); assert.ok(j <= avant + 1e-12 && j <= F.sante(e), 'la jauge remonte'); avant = j;
+  }
+  assert.ok(saute && Math.round(100 * avant) === 0, `jauge à ${avant} au moment du saut`);
+  const loi = (1 - P.perte) * (1 - e.brasier / P.brasier);
+  assert.ok(Math.abs(Math.min(...puissances) - loi) < 1e-9 && loi > P.secours, 'la puissance garde sa loi');
+  // Route sans fin : quinze secondes, la jauge suit la loi d'origine ; moteur froid ou éteint : rien ne change.
+  const r = { feu: 1, brasier: 7.5 }; assert.equal(F.jauge(r, true), F.sante(r)); assert.ok(F.jauge(r, true) > F.jauge(r));
+  assert.equal(F.jauge({ feu: 0, integriteMoteur: .4 }), .4); assert.equal(F.jauge({}), 1);
+});
+
 console.log(n + ' contrôles : voiture trop abîmée, feu et explosion');

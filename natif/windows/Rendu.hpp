@@ -2,6 +2,7 @@
 #include "Mesures.hpp"
 #include "Indices.hpp"
 #include "Rayons.hpp"
+#include "Visiere.hpp"
 #include "Ombrage.hpp"
 #include "Traces.hpp"
 #include "Feux.hpp"
@@ -460,6 +461,7 @@ struct Rendu : Direct3D,Projection {
         auto r=orientation(c,course.pilotes[0]);
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
         parametrer(vue,taa);
+        vue.decalage.z=course.pilotes[0].s; // repère du voile de soleil dans la visière
         if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
             if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
@@ -802,7 +804,16 @@ struct Rendu : Direct3D,Projection {
                 if(meteo>0&&v.gazon.w>0){
                     index(indicesPluie);
                     passe("averse","goutte",2,1);ctx->DrawIndexed(6*(nombreGouttes*(2+profil.pluie)/4),0,0);
-                    if(plan==0&&gouttes>0){passe("visiere","menisque",3,1);ctx->DrawIndexed(6*152*4,0,0);}
+                }
+                if(plan==0&&gouttes>0){
+                    const bool chargee=meteo>0&&v.gazon.w>0,soleilDeFace=eblouissement(v)>.01f;
+                    if(chargee||soleilDeFace){
+                        // Le voile du soleil lit la carte d'ombre depuis ses sommets.
+                        index(indicesPluie);passe("visiere","menisque",3,1);textureSommet(1,ombre);
+                        if(soleilDeFace)ctx->DrawIndexed(6,6*rangVoile,0);
+                        if(chargee)ctx->DrawIndexed(6*152*4,0,0);
+                        textureSommet(1,{});
+                    }
                 }
             }
             if(miroir){

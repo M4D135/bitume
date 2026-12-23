@@ -410,7 +410,7 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  assert.equal(V.FORMES['jante-simple'].tri.length,384);
  // 0.2.522. La découpe de la coque et son jonc suivent le passage des mains.
  // Le pilote, le dossier et les harnais épousent la cuve courte.
- const attendu={complet:[170,130057],moyen:[95,41269],simple:[44,21669+384]};
+ const attendu={complet:[170,131265],moyen:[95,42477],simple:[44,21669+384]};
  assert.equal(V.FORMES['robe-bulle'].tri.length,960);
  assert.equal(V.FORMES['robe-jonc-bulle'].tri.length,1376);
  for(const detail of ['complet','moyen','simple']){
@@ -442,7 +442,8 @@ test('comptes de triangles verrouillés de la carrosserie des maquettes',()=>{
  // Les deux postures perdent 120 triangles chacune. Le dossier et le
  // harnais en perdent 320, la peau avec son joint en perd 283.
  assert.equal(secondePosture,8924-120);
- assert.equal(total-secondePosture-384,706221-120-320-283,'reste du registre');
+ // Les platines et le prolongement des jambes de l'arceau en ajoutent 1 208.
+ assert.equal(total-secondePosture-384,706221-120-320-283+1208,'reste du registre');
 });
 
 test('lointain et épave de la carrosserie des maquettes : mêmes peintures aux trois niveaux',()=>{

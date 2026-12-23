@@ -99,6 +99,7 @@ struct Direct3D {
                 i==5?D3D11_FILTER_MIN_MAG_MIP_POINT:D3D11_FILTER_MIN_MAG_MIP_LINEAR;
             verifierHR(gpu->CreateSamplerState(&d,&filtres[i]),"Filtrage");
             ctx->PSSetSamplers(i,1,filtres[i].GetAddressOf());
+            if(i==4)ctx->VSSetSamplers(4,1,filtres[4].GetAddressOf()); // carte d'ombre lue par la visière
         }
         for(int i=0;i<4;i++){
             D3D11_BUFFER_DESC d{};d.Usage=D3D11_USAGE_DYNAMIC;d.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
@@ -248,6 +249,7 @@ struct Direct3D {
         ctx->GenerateMips(s.vue.Get());return s;
     }
     void texture(UINT i,const Surface& s){ctx->PSSetShaderResources(i,1,s.vue.GetAddressOf());}
+    void textureSommet(UINT i,const Surface& s){ctx->VSSetShaderResources(i,1,s.vue.GetAddressOf());}
     void vider(){
         ID3D11ShaderResourceView* rien[7]={};ctx->PSSetShaderResources(0,7,rien);
         ctx->OMSetRenderTargets(0,nullptr,nullptr);

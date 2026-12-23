@@ -1751,37 +1751,86 @@ fragment half4 incendie(Foyer f [[stage_in]],constant Vue& v [[buffer(0)]],textu
     lueur*=1.f-saturate(dist*(1.f/1400.f));
     return half4(half3(lueur+matiere*alpha),half(saturate(alpha)));
 }
+// Précipitations en flocons : glace, ou hiver ailleurs qu'au désert et sur le littoral.
+inline bool flocons(constant Vue& v){return (v.cimes.w==2.f||v.climat.z==3.f)&&v.cimes.w!=1.f&&v.cimes.w!=3.f;}
 vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;
     float2 uv=coin[id%6];
     float3 p=(float3(alea(i*3),alea(i*3+1),alea(i*3+2))-.5f)*28.f;
-    bool neige=(v.cimes.w==2.f||v.climat.z==3.f)&&v.cimes.w!=1.f&&v.cimes.w!=3.f;
+    bool neige=flocons(v);
     float3 vitesse=float3(2*v.climat.y,neige?-3.2f:-24.f,-.8*v.climat.y);
     p=fract((p-v.oeil.xyz+vitesse*v.temps.z)/28.f+.5f)*28.f-14.f;
     if(neige)p.xz+=.15f*sin(float2(2.1,2.7)*v.temps.z+float(i));
     float distance=length(p);
     float calibre=alea(i+176023u);
-    float largeur=(neige?.023f:.002f+.00048f*distance)*(.78f+.52f*calibre);
+    float largeur=(neige?.029f:.002f+.00048f*distance)*(.78f+.52f*calibre);
     float3 q=v.oeil.xyz+p+v.droit.xyz*((uv.x-.5f)*largeur);
-    float3 trace=(vitesse-v.axe.xyz*v.axe.w)*(neige?.0014f:.0046f);
-    if(neige)trace+=v.haut.xyz*.023f;
+    // À grande vitesse les flocons viennent au pilote en longs traits.
+    float3 trace=(vitesse-v.axe.xyz*v.axe.w)*(neige?.0042f:.0046f);
+    if(neige)trace+=v.haut.xyz*.029f;
     q+=(uv.y-.5f)*trace;
     float4 clip=projet(q,v);
     float incidence=saturate(dot(p,v.soleil.xyz)/max(.001f,distance));
-    return {clip,q,0,uv,float4(smoothstep(.57f,3.f,distance)*(1.f-smoothstep(8.f,14.f,distance)),neige?1.f:0.f,calibre,puissance8(incidence))};
+    float proche=neige?smoothstep(.45f,1.7f,distance):smoothstep(.57f,3.f,distance);
+    return {clip,q,0,uv,float4(proche*(1.f-smoothstep(8.f,14.f,distance)),neige?1.f:0.f,calibre,puissance8(incidence))};
 }
 fragment half4 goutte(Trace f [[stage_in]],constant Vue& v [[buffer(0)]]){
     float2 q=2.f*f.uv-1.f;
     float alpha=f.teinte.y>.5f?1.f-smoothstep(.13f,1.f,dot(q,q)):.65f*(1.f-abs(q.x))*(1.f-abs(q.y));
     float3 couleur=mix(float3(.296,.339,.497),float3(.858,.842,.812),v.climat.x);
-    couleur+=float3(.346f,.217f,.083f)*f.teinte.w*v.climat.x;
+    couleur+=float3(.346f,.217f,.083f)*f.teinte.w*v.climat.x*(1.f-.65f*f.teinte.y);
     alpha*=.63f+.551f*f.teinte.z+.24f*f.teinte.w;
     return half4(half3(couleur),half(alpha*f.teinte.x*v.temps.w*v.gazon.w));
 }
 // Perles sur la visière. Un petit quadrilatère par goutte, avant les
 // instruments, sans recopie de la scène Retina ni texture plein écran.
-struct Perle {float4 pos [[position]];float2 uv;float lumiere;float force;};
-vertex Perle visiere(uint id [[vertex_id]], constant Vue& v [[buffer(0)]]){
+struct Perle {float4 pos [[position]];float2 uv;float lumiere;float force;float genre;float graine;};
+// Part du soleil que reçoit le casque, moyenne du dernier tiers de seconde de
+// trajet : une rangée d'arbres ne doit pas faire clignoter l'image. Les points
+// lus sont fixés à la route, un tous les 50 cm (decalage.z : mètres depuis le
+// départ) ; d'une image à l'autre, seul leur poids change. Lire 1,2 m vers le
+// soleil, au-delà du casque qui s'ombre lui-même.
+inline float soleilAuCasque(constant Vue& v,depth2d<float> ombres){
+    float part=1.f;
+    if(v.effets.x>=.5f){
+        float3 centre=v.oeil.xyz+1.2f*v.soleil.xyz,ex=normalize(v.ombreX.xyz),ey=normalize(v.ombreY.xyz);
+        float trajet=clamp(.33f*abs(v.axe.w),4.f,31.f),borne=floor(2.f*v.decalage.z);
+        float total=.0001f;
+        part=0.f;
+        for(uint i=0u;i<64u;i++){
+            float recul=v.decalage.z-.5f*borne+.5f*float(i),x=recul/trajet;
+            float poids=max(0.f,x-x*x);
+            uint n=2u*(uint(borne)+4096u-i);
+            float3 p=centre-recul*v.axe.xyz+(3.f*alea(n)-1.5f)*ex+alea(n+1u)*ey;
+            float3 q=repereOmbre(p,v);
+            part+=poids*ombres.sample_compare(comparaison,q.xy*float2(.5f,-.5f)+.5f,q.z-.0008f);
+            total+=poids;
+        }
+        part/=total;
+    }
+    return part;
+}
+// Voile du soleil, vu du casque : un rectangle centré sur l'astre, mesuré en
+// demi-hauteurs d'image. Même calcul que Visiere.hpp, qui évite la passe sinon.
+inline Perle voileSoleil(float2 uv,constant Vue& v,depth2d<float> ombres){
+    float3 s=v.soleil.xyz;
+    float z=dot(v.axe.xyz,s);
+    float2 centre=float2(dot(v.droit.xyz,s)*v.droit.w,dot(v.haut.xyz,s)*v.haut.w)/max(.05f,z);
+    float force=v.climat.x*v.gazon.w*v.pluieOptions.x*(1.f-.85f*v.temps.w)*
+                (1.f-(v.climat.z==1.f?.15f:.72f)*saturate((v.climat.w-.214f)/.706f))*smoothstep(.25f,.55f,z);
+    if(force>0.f)force*=soleilAuCasque(v,ombres);
+    // Plus haut ou plus à côté que l'image, il éclaire le bord de la visière.
+    float bord=1.45f/max(1.45f,length(float2(centre.x*v.temps.x/v.temps.y,centre.y)));
+    centre*=bord;
+    force*=bord;
+    float2 q=uv*(force>.004f?2.2f:0.f);
+    // En montagne, la crête du panorama cache le soleil bas : lueur sans disque.
+    float cache=v.cimes.w>=4.f?1.f-smoothstep(.22f,.30f,s.y):0.f;
+    Perle p={float4(centre+q*float2(v.temps.y/v.temps.x,1.f),0,1),q,smoothstep(.25f,.82f,v.climat.w),force,1.f,cache};
+    return p;
+}
+vertex Perle visiere(uint id [[vertex_id]], constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
+    if(id/6u==608u)return voileSoleil(2.f*coin[id%6u]-1.f,v,ombres);
     uint i=id/6*41u+37u;
     float age=v.temps.z*(.33f+.52f*alea(i)) + alea(i+1);
     uint graine=i+uint(floor(age))*7349u;
@@ -1805,12 +1854,45 @@ vertex Perle visiere(uint id [[vertex_id]], constant Vue& v [[buffer(0)]]){
     float3 rayonVue=normalize(v.axe.xyz+p.x*v.droit.xyz/v.droit.w+p.y*v.haut.xyz/v.haut.w);
     float faceSoleil=pow(saturate(dot(rayonVue,v.soleil.xyz)),10.f);
     float lumiere=.22f+.78f*faceSoleil;
-    return {float4(p+uv*r,0,1),uv,lumiere*v.climat.x,opacite*v.temps.w*v.gazon.w*v.pluieOptions.x};
+    float genre=0.f;
+    if(flocons(v)){
+        // Le flocon s'écrase sur la visière, s'y colle, glisse un peu et fond.
+        // Lancée, la voiture en ramasse trois fois plus.
+        genre=2.f;
+        rayon=(.0075f+.031f*taille*taille+.023f*carre(carre(taille*taille)))*smoothstep(0.f,.035f,vie)*(1.f-.38f*vie);
+        r=float2(v.temps.y/v.temps.x,1.f+.45f*vent*vie)*rayon;
+        opacite=smoothstep(0.f,.035f,vie)*(1.f-smoothstep(.42f,1.f,vie))*
+                (.34f+.66f*smoothstep(.10f,.80f,length(p)))*(alea(graine+5)<.33f+.67f*vent?1.f:0.f);
+        lumiere=.80f+.20f*faceSoleil;
+    }
+    return {float4(p+uv*r,0,1),uv,lumiere*v.climat.x,opacite*v.temps.w*v.gazon.w*v.pluieOptions.x,genre,6.2831853f*taille};
+}
+// Soleil bas de face : il mange le contraste autour de lui, avec quelques rayons
+// inégaux, comme sur un écran usé. graine : 1 quand une crête cache l'astre.
+inline half4 lueurSoleil(Perle f){
+    float2 p=f.uv;
+    float d=dot(p,p),r=sqrt(d),t=atan2(p.y,p.x),nu=1.f-f.graine;
+    float voile=.44f*nu*exp2(-26.f*d)+.66f/(1.f+3.1f*(d+.3f*f.graine));
+    float rayons=.55f*pow(abs(cos(3.f*t+.7f)),14.f)+.40f*pow(abs(cos(2.f*t-.4f)),22.f);
+    voile+=.17f*nu*rayons*smoothstep(.02f,.12f,r)/(1.f+5.f*d);
+    voile*=1.f-smoothstep(1.2f,2.18f,r);
+    float3 teinte=mix(mix(float3(1.f,.70f,.40f),float3(1.f,.93f,.80f),f.lumiere),float3(1.f,.96f,.86f),nu*exp2(-9.f*d));
+    return half4(half3(teinte),half(min(.93f,voile*f.force)));
+}
+// Flocon écrasé tout près de l'œil : tache floue, de travers, un peu bosselée.
+inline half4 floconColle(Perle f){
+    float2 p=f.uv;
+    float t=atan2(p.y,p.x)+3.7f*f.graine;
+    float bosses=1.05f+.10f*sin(2.f*t)+.07f*sin(3.f*t+2.1f*f.graine)+.04f*sin(5.f*t-1.3f*f.graine);
+    float corps=1.f-smoothstep(.02f,.98f,dot(p,p)*bosses*bosses);
+    return half4(half3(mix(float3(.21f,.23f,.28f),float3(.93f,.94f,.96f),f.lumiere)),half(min(.80f,.74f*corps*f.force)));
 }
 fragment half4 menisque(Perle f [[stage_in]]){
     // Goutte contre l'œil : elle renverse le paysage (route en haut, ciel en
     // bas), assombrit un ciel clair et éclaircit un pneu noir. Pas de tache
     // blanche opaque (refusée), mais assez dense pour gêner un peu.
+    if(est(f.genre,1.f))return lueurSoleil(f);
+    if(est(f.genre,2.f))return floconColle(f);
     float2 p=f.uv;
     float d=dot(p,p);
     float contour=smoothstep(.18f,.92f,d);

@@ -345,6 +345,44 @@ int main(int argc,char** argv){
         }
         j.course=initial;j.plan=plan;j.prefs.info=info;j.prefs.champ=champ;j.pluie=pluie;
     }
+    {
+        // Visière du pilote, réglage à 100 % contre réglage à zéro. Le soleil bas voile la route quand on lui fait
+        // face, sans l'effacer ; la neige se colle. Rien dos au soleil, ni la nuit, ni en changeant de caméra.
+        const auto initial=j.course;const auto prefs=j.prefs;
+        const int plan=j.plan;const float pluie=j.pluie;
+        j.prefs.info=0;j.prefs.champ=58;j.course.participants=1;
+        auto& nous=j.course.pilotes[0];
+        constexpr NSUInteger h=420,octets=w*h*4;
+        auto pixels=[r.gpu newBufferWithLength:2*octets options:MTLResourceStorageModeShared];
+        verifier(pixels!=nil,"Lecture de la visière");
+        struct Gene {double ecart,part,contraste;};
+        auto gene=[&](int camera,int moment,int saison,float meteo,float lacet){
+            j.plan=camera;j.prefs.moment=moment;j.prefs.saison=saison;j.pluie=meteo;
+            nous.s=0;nous.d=0;nous.lacet=lacet;nous.vitesse=55;nous.echappement={};
+            for(int i=0;i<2;i++){j.prefs.gouttes=100*i;lireBande(pixels,NSUInteger(i)*octets,0,h);}
+            const auto* q=static_cast<const uint8_t*>(pixels.contents);
+            double somme=0,change=0,m[2]={},c[2]={};size_t n=0;
+            // Moitié basse de la bande : la route au loin et l'horizon, au milieu de l'image.
+            for(NSUInteger y=h/2;y<h;y++)for(NSUInteger x=w/4;x<3*w/4;x++){
+                const NSUInteger k=4*(y*w+x)+1;const double u=q[k],b=q[octets+k];
+                somme+=std::abs(b-u);change+=std::abs(b-u)>6;m[0]+=u;m[1]+=b;c[0]+=u*u;c[1]+=b*b;++n;
+            }
+            const double t=double(n);
+            auto ecartType=[&](int i){return std::sqrt(std::max(0.,c[i]/t-m[i]*m[i]/(t*t)));};
+            return Gene{somme/t,change/t,ecartType(1)/std::max(1e-6,ecartType(0))};
+        };
+        constexpr float demiTour=3.14159265f;
+        const Gene soir=gene(0,1,1,0,0),aube=gene(0,0,1,0,0),dos=gene(0,1,1,0,demiTour),nuit=gene(0,3,1,0,0),
+            dehors=gene(1,1,1,0,0),neige=gene(0,2,3,1,0),jour=gene(0,2,1,0,0);
+        std::printf("Visière : crépuscule %.1f (contraste %.2f), aube %.1f, plein jour %.1f, neige %.1f sur %.0f %% de l'image\n",
+            soir.ecart,soir.contraste,aube.ecart,jour.ecart,neige.ecart,100*neige.part);
+        verifier(soir.ecart>8&&soir.contraste<.87,"Le soleil bas de face doit gêner");
+        verifier(soir.contraste>.45,"La route doit rester lisible face au soleil");
+        verifier(aube.ecart>.2&&jour.ecart>.2&&jour.ecart<.6*soir.ecart,"Aube ou plein jour d'été mal dosés");
+        verifier(dos.ecart==0&&nuit.ecart==0&&dehors.ecart==0,"Voile sans soleil de face, ou hors du casque");
+        verifier(neige.part>.02&&neige.part<.45,"Neige sur la visière");
+        j.course=initial;j.prefs=prefs;j.plan=plan;j.pluie=pluie;
+    }
     p.selectionnerProfil(4);p.glaces=1;p.aa=3;
     j.joueurs=2;j.plans[1]=0;j.commencer();avancer();
     auto premier=r.glaces[0].temps;

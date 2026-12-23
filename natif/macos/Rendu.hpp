@@ -78,6 +78,7 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 #include "Traces.hpp"
 #include "Feux.hpp"
 #include "Rayons.hpp"
+#include "Visiere.hpp"
 #include "Ombrage.hpp"
 #include "MasqueReflet.hpp"
 #include "Reflet.hpp"
@@ -544,6 +545,7 @@ struct Rendu {
         auto r=orientation(c,course.pilotes[0]);
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
         parametrer(vue,taa);
+        vue.decalage.z=course.pilotes[0].s; // repère du voile de soleil dans la visière
         if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
             if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
@@ -982,10 +984,15 @@ struct Rendu {
                 if(meteo>0&&v.gazon.w>0){
                     [enc setRenderPipelineState:pluie];
                     [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*(23970*(2+detailPluie)*(2+profil.pluie)/16)];
-                    if(plan==0&&gouttes>0){
+                }
+                if(plan==0&&gouttes>0){
+                    const bool chargee=meteo>0&&v.gazon.w>0,soleilDeFace=eblouissement(v)>.01f;
+                    if(chargee||soleilDeFace){
                         [enc setRenderPipelineState:visiere];[enc setDepthStencilState:toujours];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*152*(2+detailPluie)];
+                        [enc setVertexTexture:ombre atIndex:1];
                     }
+                    if(soleilDeFace)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:6*rangVoile vertexCount:6];
+                    if(chargee)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6*152*(2+detailPluie)];
                 }
                 if(!composerImage){
                     [enc setRenderPipelineState:hud];[enc setDepthStencilState:toujours];

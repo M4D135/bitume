@@ -220,7 +220,7 @@
       table[k+21]=st?phases.indexOf(st.phase):0;
       table[k+22]=v.position;
       table[k+23]=ph.groundCount;
-      table[k+24]=B.degats.sante(e.degats)*B.feuMoteur.sante(e);
+      table[k+24]=B.degats.sante(e.degats)*B.feuMoteur.jauge(e,!!v.sansFin);
       table[k+25]=e.carburant??-1;
       table[k+26]=st?.phase==='service'?Math.max(0,st.duree-st.t):0;
       for (let a=0;a<4;a++) {

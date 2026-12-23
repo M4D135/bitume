@@ -210,7 +210,8 @@ void course(const Circuit& c,float pluie,int participants,int tours) {
 int main(int argc,char** argv) try {
     verifier(argc==2,"course-native DOSSIER_RESSOURCES");
     const fs::path dossier=argv[1];
-    maillage(dossier,"voiture",140547);
+    // 140 547 triangles, plus 1 208 pour les platines et les jambes de l'arceau (0.2.18).
+    maillage(dossier,"voiture",141755);
     maillage(dossier,"cockpit",141794);
     audio();
     commandes();

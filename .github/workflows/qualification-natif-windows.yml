@@ -106,6 +106,16 @@ jobs:
                     '--vitesse', $vitesse, '--feu', $feu, '--depuis', $depuis,
                     '--sec', '--moment', '2', '--muet', '--logiciel') 'Capture.txt'
           }
+      # Ce qui gêne derrière la visière : soleil bas de face, puis de dos, et neige à 200 km/h.
+      - name: Visière hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          foreach ($vue in @('soir 1 1 0 0', 'dos 1 1 0 180', 'neige 2 3 1 0')) {
+            $nom, $moment, $saison, $pluie, $lacet = $vue.Split(' ')
+            Jouer @('--capture', "visiere-$nom.png", '--circuit', '4', '--abscisse', '0', '--lacet', $lacet, '--vue', '0',
+                    '--vitesse', '200', '--moment', $moment, '--saison', $saison, '--pluie', $pluie,
+                    '--muet', '--logiciel') 'Capture.txt'
+          }
       # La seconde archive ajoute node.exe au même dossier, pour les PC sans
       # WebView2 : le jeu doit alors lui confier la simulation.
       - name: Variante autonome hors écran

@@ -92,6 +92,10 @@
   const sante = e => Math.min(e.integriteMoteur ?? 1, e.feu > 0 ?
     borne((1 - P.perte*Math.min(1,e.feu)) * (1 - (e.brasier || 0)/P.brasier), 0, 1) : 1);
   const puissance = e => Math.max(P.secours, sante(e));
+  // Ce que montrent les jauges. Sur circuit la voiture saute après brasierCircuit secondes : la jauge arrive à zéro
+  // avec elle. La puissance garde la loi de `sante`, partagée par les séances en ligne.
+  const jauge = (e, sansFin = false) => e.feu > 0 && !sansFin ? Math.min(sante(e),
+    borne((1 - P.perte*Math.min(1,e.feu)) * (1 - (e.brasier || 0)/P.brasierCircuit), 0, 1)) : sante(e);
   // Un pas de feu. Rend vrai quand le brasier a trop duré : la voiture saute.
   function bruler(e, dt, gaz=0, sansFin=false) {
     if (!(e?.feu > 0) || !(dt > 0)) return false;
@@ -366,6 +370,6 @@
     return l.length;
   }
 
-  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, renaitre, puissance, sante, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
+  B.feuMoteur = { PARAMS, chauffer, eteindre, enflammer, bruler, reparer, renaitre, puissance, sante, jauge, fumee, noire, foyers, creer, dessiner, lumieres, exploser, dessinerExplosions,
     eclair, lumieresExplosions, pousserAnneaux, FOYERS_MONOPLACE, LANGUES, BRAISES, OBJETS_PAR_VOITURE, LAMPE, EXPLOSION, ANNEAU };
 })(globalThis.BITUME = globalThis.BITUME || {});

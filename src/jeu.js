@@ -6881,7 +6881,7 @@
     if (demo && S.planVu) {
       const p = S.planVu;
       const legende = p.nature ? p.label : p.motif === 'freinage' ? 'Freinage · ' + p.label
-        : p.motif === 'pluie' ? 'Sous la pluie · ' + j.nom : LIBELLES_PLAN[p.vue] + ' · ' + j.nom;
+        : p.motif === 'pluie' ? (precipitationsNeige(S) > 0 ? 'Sous la neige · ' : 'Sous la pluie · ') + j.nom : LIBELLES_PLAN[p.vue] + ' · ' + j.nom;
       texte($('demo-plan'), CATALOGUE[S.i].nom + ' · ' + legende);
     }
     texte(H['h-pos'], chronoMode ? '–' : String(j.position)); texte(H['h-sur'], chronoMode ? '' : '/' + nb);
@@ -6981,9 +6981,9 @@
 
     // Santé (lot 4) : la jauge vient du même état que les pénalités et la réparation (B.degats.sante), jamais d'un
     // compteur monté pour le seul affichage. Le stand y ajoute son fil : voie, service avec le temps restant, sortie.
-    // Un moteur en feu l'entame aussi (B.feuMoteur.sante : puissance perdue, puis brasier jusqu'à la voiture perdue).
+    // Un moteur en feu l'entame aussi (B.feuMoteur.jauge : puissance perdue, puis zéro quand la voiture saute).
     const av = et.degats, st = et.stands, enFeu = et.feu > 0 && !!B.feuMoteur;
-    const s01 = B.degats.sante(av) * (B.feuMoteur ? B.feuMoteur.sante(et) : 1);
+    const s01 = B.degats.sante(av) * (B.feuMoteur ? B.feuMoteur.jauge(et, !!j.sansFin) : 1);
     texte(H['h-sante'], enFeu ? 'En feu · ' + Math.round(s01 * 100) + ' %' : s01 > .999 ? 'Neuve' : Math.round(s01 * 100) + ' %');
     H['h-carburant'].hidden = et.carburant == null;
     if (et.carburant != null) texte(H['h-carburant'], 'Essence ' + Math.ceil(et.carburant) + ' L');

@@ -94,7 +94,7 @@ struct OptionsMenu {
             choix("Pluie extérieure",a.pluie,{"Profil","Légère","Moyenne","Dense"},-1);
             choix("Intensité de la pluie 3D",p.pluvio,{"50 %","75 %","100 %"});
             choix("Image des rétroviseurs",a.glaces,{"Profil","Simple","Éco","Réelle","Pleine"},-1);
-            f.conseil="Pour les gouttes sur la visière, ouvrez Pilotage.";
+            f.conseil="Pour la pluie, la neige et le soleil sur la visière, ouvrez Pilotage.";
         }else if(page==ImagePage&&section==3){
             choix("Ombres",p.ombres,{"1024 px","2048 px","3072 px"});
             choix("Rétroviseurs",p.retro,{"50 %","75 %","100 %"});

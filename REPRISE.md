@@ -1,5 +1,15 @@
 # BITUME — reprise courte
 
+## 23 décembre 2026 · 0.2.18 préparée, non publiée (web 0.2.533)
+
+- **État.** Branche locale `claude/lot-0218`, ni poussée ni publiée : David a gardé ces corrections pour la prochaine version. macOS 0.2.18 (21), Windows 0.2.18 (15), page `0.2.533`. Les trois partent ensemble, car la révision du jeu en ligne change. Publier demande son accord.
+- **Gêne derrière la visière**, vue cockpit, Mac et Windows (demande du 19/12). Soleil de face : voile au ras de l’horizon, léger en haut de la visière en plein jour, un peu plus marqué l’été, simple lueur quand une montagne cache l’astre, nul à l’ombre, dans un tunnel, dos au soleil et la nuit. L’ombre est lue en points fixés à la route sur le dernier tiers de seconde : entre les arbres, le voile varie en douceur au lieu de clignoter. Neige : les flocons se collent et fondent, ceux qui tombent s’allongent avec la vitesse. Réglage **Gêne sur la visière**, 0 à 200 %, qui remplace **Gouttes sur la visière** ([Visiere.hpp](natif/macos/Visiere.hpp), [Piste.metal](natif/macos/Piste.metal), `voileSoleil`, `lueurSoleil`, `floconColle`). Contrôle par l’image dans [graphismes.mm](natif/macos/tests/graphismes.mm).
+- **Arceau.** Ses quatre jambes traversent le capot par une platine qui en suit la courbure ([voiture.js](src/voiture.js), `platine`).
+- **Page Web.** Une touche relâchée pendant une absence du clavier de moins de 350 ms ne reste plus enfoncée. Limite connue : avec plusieurs touches tenues, une plus ancienne relâchée pendant l’absence peut rester enfoncée, le navigateur ne donne pas l’état du clavier.
+- **Santé.** La jauge arrive à zéro quand la voiture explose sur circuit ([feu-moteur.js](src/feu-moteur.js), `jauge`) ; la puissance garde sa loi.
+- **Démonstration du Web.** « Sous la neige » quand il neige, comme sur les versions natives.
+- **Contrôles du 23/12.** Mac : compilation, `verifier.sh` et les 14 essais d’intégration, réussis. Windows : compilation croisée et essais réussis ; la compilation FXC et les images « Visière hors écran » restent à faire sur GitHub. Web : 1 680 essais ; `decor`, `decor-allocation`, `nappes-decor` et `marseille-lieux` ne dépassent que leur chronomètre, sur un Mac chargé, et aucun ne charge un fichier modifié ici. Empreinte de la voiture renouvelée ([voiture-identite.test.mjs](verifications/voiture-identite.test.mjs)) : seul `robe-arceau` change. Voile du soleil : 0,49 ms en 3024 × 1964, 0,16 ms en 1080p, et 0,35 niveau sur 255 au plus d’une image à l’autre sous les arbres.
+
 ## 23 décembre 2026 · 0.2.17 en ligne (web 0.2.530)
 
 - **En ligne** (commit `1f6d9a71`, page `0.2.530`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.17 (20), Windows 0.2.17 (14) et sa version autonome. Accord de David le 22/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51186672656) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51186677748). 398 suites ; le lot 4 est passé au second essai, le décor de Route-des-Cimes ayant pris 154 ms pour 150 au premier.
@@ -41,7 +51,7 @@
 - **Ouverture sous Windows.** Le titre et « Chargement du jeu » s’affichent dès le lancement ; le tout premier prend jusqu’à dix secondes, le temps que WebView2 crée son profil. Ouvert depuis l’archive, le programme dit de la décompresser.
 - **Qualification Windows sans PC.** [qualification-natif-windows.yml](.github/workflows/qualification-natif-windows.yml) construit le jeu sur Windows Server 2025, compile les 38 shaders par FXC, passe les essais et rend menus, démonstration et circuits sur le rendu logiciel. Essais à part sur la même machine : paquet marqué comme téléchargé dans un dossier accentué, clics de souris, fermeture à l’accueil et en pleine démonstration. **Reste à faire sur un vrai PC :** 60 i/s en Max sous la pluie, écoute du son, manettes, cadence sur 245 s. Dernière mesure, build 9 : 59,98 i/s, 3 intervalles de plus de 25 ms en 90 s.
 - Les applications 0.2.13 ne rejoignent plus les parties de la page 0.2.528 : les trois versions sont publiées ensemble.
-- **Relevé, non corrigé.** En hiver, hors littoral, la démonstration du Web annonce « Sous la pluie » alors qu’il neige (`src/jeu.js`, légende des plans). Les versions natives disent « Sous la neige ». Corriger ce texte change la révision du jeu en ligne : à faire avec la prochaine version des trois.
+- **Relevé, non corrigé.** En hiver, hors littoral, la démonstration du Web annonce « Sous la pluie » alors qu’il neige (`src/jeu.js`, légende des plans). Les versions natives disent « Sous la neige ». Corrigé dans la 0.2.18.
 
 ## 18 décembre 2026 · Accueil commun et premier paquet Windows
 

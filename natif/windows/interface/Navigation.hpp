@@ -374,7 +374,7 @@ struct Navigation {
                     entier("Halo lumineux",halo,{"Non","Oui"});
                     entier("Pluie extérieure",pluvio,{"Légère","Moyenne","Dense"});
                     entier("Rétroviseurs",glaces,{"Simples","15 Hz","30 Hz","Pleine cadence"});
-                    v.push_back({"Gouttes sur la visière",fmt("%d %%",gouttes),{},gouttes/5,40,[this](int i){gouttes=5*i;}});
+                    v.push_back({"Gêne sur la visière",fmt("%d %%",gouttes),{},gouttes/5,40,[this](int i){gouttes=5*i;}});
                 }else if(sectionImage==3){
                     entier("Grain auto",materiaux,{"256 px","512 px","1024 px"});
                     entier("Filtrage anisotrope",anisotropie,{"1×","2×","4×","8×","16×"});
