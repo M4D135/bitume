@@ -487,9 +487,10 @@ fn circuit(
         stands: &stands,
     };
     let mut autre = c.clone();
-    for theme in ["foret", "pacifique"] {
-        autre.theme = theme.into();
-        let ecologie = Ecologie::nouvelle(c.graine.unwrap(), theme);
+    let propre = c.graine.unwrap();
+    for (theme, graine) in [("foret", propre), ("pacifique", propre), ("foret", 14)] {
+        (autre.theme, autre.graine) = (theme.into(), Some(graine));
+        let ecologie = Ecologie::nouvelle(graine, theme);
         o.bosquets(&vegetation::sous_bois(&autre, &ecologie));
     }
     autre.theme.clone_from(&c.theme);
@@ -541,8 +542,20 @@ fn circuit(
         let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
         o.brut(faune.len(), faune.iter().map(|&v| [v]));
     }
-    // Le même circuit inondé, planté d'arbres et sans enceinte ni raccord de paysages.
+    if let Some(raccord) = &mut c.raccord {
+        // Paysages décalés, dont l'un franchit l'arrivée.
+        for (_, zone) in &mut raccord.troncons_themes {
+            for s in [&mut zone.debut, &mut zone.fin] {
+                *s = (*s + c.longueur * 0.3) % c.longueur;
+            }
+        }
+        let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
+        o.brut(faune.len(), faune.iter().map(|&v| [v]));
+    }
+    // Le même circuit inondé, planté d'arbres et sans enceinte ni raccord de paysages, ramené sur une maille de 2 m.
     (c.id, c.theme, c.graine, c.raccord) = ("x".into(), "pacifique".into(), graine_circuit, None);
+    let maille = |t: &[f64]| -> Vec<f64> { t.iter().map(|v| (v / 2.).floor() * 2.).collect() };
+    (c.x, c.z) = (maille(&c.x).into(), maille(&c.z).into());
     let decor = Decor {
         eau: Some(niveau_inonde),
         lagon: decor.lagon.map(|l| Lagon {
