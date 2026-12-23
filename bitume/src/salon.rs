@@ -415,11 +415,7 @@ impl Coeur {
             let meme = self.troll_de.iter().any(|(id, t)| *id == de && *t == troll);
             poser(&mut self.troll_de, de, troll);
             let valides = pneus.is_some();
-            // Un pilote de moins garde les mêmes premiers pneus : l'original n'y voit aucun changement.
-            let memes = pneus
-                .as_ref()
-                .zip(ancien.as_ref())
-                .is_some_and(|(p, a)| p.iter().zip(0..).all(|(p, i)| a.get(i) == Some(p)));
+            let memes = pneus.is_some() && pneus == ancien;
             if let Some(p) = pneus {
                 poser(&mut self.pneus_de, de, p);
             }
