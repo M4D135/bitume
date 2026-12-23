@@ -4,9 +4,14 @@ use std::path::Path;
 
 /// Tableau de `N` octets par élément, précédé de son compte quand `entete` est vrai.
 fn flux<const N: usize>(nom: &Path, entete: bool) -> Result<Vec<[u8; N]>, String> {
-    let brut = std::fs::read(nom).unwrap_or_default();
+    // La taille est jugée avant de charger le fichier.
+    let taille = std::fs::metadata(nom).map_or(0, |m| m.len());
+    let brut = match taille {
+        5..200_000_000 => std::fs::read(nom).unwrap_or_default(),
+        _ => vec![],
+    };
     let taille = brut.len();
-    if taille <= 4 || taille >= 200_000_000 {
+    if taille <= 4 {
         return Err(format!(
             "Fichier absent ou taille incorrecte {}",
             nom.display()

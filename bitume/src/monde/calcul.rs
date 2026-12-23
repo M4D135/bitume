@@ -131,6 +131,22 @@ pub type Natif = Mac;
 #[cfg(not(target_os = "macos"))]
 pub type Natif = Windows;
 
+/// Mantisses de l'estimation, selon les neuf bits lus moins 128.
+const ESTIMATIONS: [u8; 384] = {
+    let mut table = [0; 384];
+    let mut i = 0;
+    while i < table.len() {
+        let lu = i as u32 + 128;
+        let a = if lu < 256 { 2 * lu + 1 } else { 2 * (lu | 1) };
+        let mut b = 512u32;
+        while a * (b + 1) * (b + 1) < 1 << 28 {
+            b += 1;
+        }
+        table[i] = b.div_ceil(2) as u8; // le bit de tête, implicite, tombe
+        i += 1;
+    }
+    table
+};
 /// Estimation de `1 / sqrt(x)` sur huit bits, celle de l'instruction `frsqrte`.
 fn estimation(x: f32) -> f32 {
     let bits = x.to_bits();
@@ -156,17 +172,12 @@ fn estimation(x: f32) -> f32 {
         fraction = (fraction << 1) & 0x7f_ffff;
     }
     // Mantisse sur neuf bits dans [128, 512[, selon la parité de l'exposant.
-    let mut a = if exposant & 1 == 0 {
+    let lu = if exposant & 1 == 0 {
         256 | (fraction >> 15)
     } else {
         128 | (fraction >> 16)
     };
-    a = if a < 256 { 2 * a + 1 } else { 2 * (a | 1) };
-    let mut b = 512u32;
-    while a * (b + 1) * (b + 1) < 1 << 28 {
-        b += 1;
-    }
-    let mantisse = (b.div_ceil(2)) & 0xff;
+    let mantisse = u32::from(ESTIMATIONS[lu as usize - 128]);
     f32::from_bits(((380 - exposant) as u32 / 2) << 23 | mantisse << 15)
 }
 /// `frsqrts` : `(3 - a * b) / 2` en un seul arrondi.

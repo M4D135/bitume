@@ -269,10 +269,53 @@ impl Sortie {
             let v = V3::new(x, r.entre::<C>(-1., 1.) * x, r.entre::<C>(-1., 1.) * x);
             self.vecteur(C::normaliser(v));
         }
+        self.relief::<C>(&mut r);
         let p = PosteCamera::default();
         self.vecteur(p.oeil);
         self.vecteur(p.cible);
         self.reels(&[p.angle, p.s, p.sol]);
+    }
+    fn relief<C: Calcul>(&mut self, r: &mut Tirage) {
+        let abri = |debut, fin, galerie| Abri {
+            debut,
+            fin,
+            demi_largeur: 7.,
+            galerie,
+        };
+        let mut a = Abords {
+            nx: 5,
+            nz: 4,
+            x0: -3.,
+            z0: 2.,
+            pas: 2.,
+            abris: vec![abri(8., 16., 0.), abri(20., 24., 1.), abri(32., 40., 2.)],
+            ..Abords::default()
+        };
+        for _ in 0..200 {
+            let mut altitude = |_| {
+                if !r.mot().is_multiple_of(9) {
+                    r.entre::<C>(-50., 50.)
+                } else if r.mot() & 256 != 0 {
+                    -90000.
+                } else {
+                    -90001.
+                }
+            };
+            a.altitudes = (0..20).map(&mut altitude).collect();
+            for x in -1..=33 {
+                for z in -1..=25 {
+                    let (x, z) = (-3. + x as f32 * 0.25, 2. + z as f32 * 0.25);
+                    self.reels(&[a.altitude::<C>(x, z)]);
+                }
+            }
+        }
+        for s in 0..48 {
+            let s = s as f32;
+            for marge in [0., 2., 6.] {
+                self.octets(&[a.stands(s, marge).into(), a.couvert(s, marge).into()]);
+                self.reels(&[a.dehors(s, marge)]);
+            }
+        }
     }
     fn catalogue(&mut self, dossier: &str) {
         match catalogue(dossier.as_ref()) {
