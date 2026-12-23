@@ -503,20 +503,24 @@ impl Flot {
             ]);
         }
     }
-    /// Une vue qui parcourt le tour, puis deux vues qui sautent ; l'horloge avance à chaque lot préparé.
+    /// Une vue qui parcourt le tour, deux vues qui sautent, puis deux vues immobiles jusqu'à vider la file.
+    /// L'horloge avance à chaque lot préparé.
     fn flux(&mut self, c: &Parcours, lots: &[LotImage], flux: &mut Flux) {
         self.texte("flux");
         let horloge = Cell::new(0.);
         let mut appels = Vec::new();
-        let vue = |s: u32| {
-            let e = c.echantillon(f64::from(s));
+        let vue = |s: f64| {
+            let e = c.echantillon(s);
             [e.x, e.y + 2., e.z]
         };
-        for k in 0..160 {
+        for k in 0..400 {
+            let s = f64::from(k);
             let vues = if k < 100 {
-                vec![vue(k * 9)]
+                vec![vue(s * 9.)]
+            } else if k < 160 {
+                vec![vue(s * 53.), vue(s * 131. + 400.)]
             } else {
-                vec![vue(k * 53), vue(k * 131 + 400)]
+                vec![vue(137.), vue(c.longueur / 2.)]
             };
             if k == 130 {
                 flux.reinitialiser();
