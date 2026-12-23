@@ -25,12 +25,15 @@ mod themes;
 mod tunnels;
 
 pub use amenagement::{Architecture, Enceinte, Gradins, PlaceStands};
-pub use arbres::SourceFeuilles;
-pub use axe::{Index, Sonde};
+pub use arbres::{CASE_ARBRES, SourceFeuilles};
+pub use axe::{Index, Sonde, limites};
 pub use bords::{limiter, planifier as planifier_bords};
 pub use flux::Flux;
 pub use herbier::{Herbier, Surface as SurfaceHerbe, TriangleHerbe};
-pub use image::{CaseArbres, LotImage, REFERENCE_BASCULE, basculer_arbres, lots_second_moteur};
+pub use image::{
+    ARBRES_EPARS, BASCULE_ARBRES, CaseArbres, LotImage, PIXELS_BASCULE, REFERENCE_BASCULE,
+    basculer_arbres, lots_second_moteur,
+};
 pub use mobilier::{Portique, Rail};
 pub use obstacles::{Contour, Obstacle};
 pub use soleil::{Course, Lieu};

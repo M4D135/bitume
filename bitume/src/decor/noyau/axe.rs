@@ -3,7 +3,7 @@ use super::super::Proche;
 use crate::circuit::{Parcours, arrondi, max, min};
 
 /// Limites tenues par le circuit ou, à défaut, glissières rapprochées à l'intérieur des virages serrés.
-pub(super) fn limites(c: &Parcours) -> [Vec<f64>; 2] {
+pub fn limites(c: &Parcours) -> [Vec<f64>; 2] {
     if !c.limite_g.is_empty() && !c.limite_d.is_empty() {
         return [c.limite_g.to_vec(), c.limite_d.to_vec()];
     }
