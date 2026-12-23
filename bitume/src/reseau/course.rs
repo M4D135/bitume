@@ -159,7 +159,7 @@ pub struct Stand {
     /// Heure de course du début de la phase, pour une voiture distante.
     pub origine: Option<f64>,
     /// Dernier niveau annoncé par la machine qui conduit.
-    pub carburant_confirme: f64,
+    pub carburant_confirme: Option<f64>,
 }
 impl Stand {
     pub fn neuf(phase: Phase) -> Self {
@@ -178,7 +178,7 @@ impl Stand {
             fin_feu: None,
             poudre: false,
             origine: None,
-            carburant_confirme: f64::NAN,
+            carburant_confirme: None,
         }
     }
 }

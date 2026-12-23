@@ -235,7 +235,7 @@ fn voiture(v: &Voiture) -> [(&'static str, String); 5] {
             option(s.fin_feu),
             bit(s.poudre),
             option(s.origine),
-            absent(s.carburant_confirme),
+            option(s.carburant_confirme),
         ]
         .join(" ")
     });
