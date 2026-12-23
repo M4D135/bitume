@@ -217,7 +217,7 @@ impl LiaisonSalon {
         self.fermer(course.as_deref_mut());
         let code = code.to_ascii_uppercase();
         let lettre = |c: u8| c.is_ascii_uppercase() && c != b'I' && c != b'O';
-        if !code.is_empty() && !(code.len() == 4 && code.bytes().all(lettre)) {
+        if !matches!(code.len(), 0 | 4) || !code.bytes().all(lettre) {
             self.etat.message = "Code de quatre lettres attendu".into();
             return;
         }
@@ -533,5 +533,57 @@ impl From<Vue> for EtatSalon {
             moment: v.moment as i32,
             pluie: v.pluie as f32,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn image(l: &mut LiaisonSalon, t: f64) -> Vec<Ordre> {
+        l.actualiser(t, 0., None).unwrap();
+        l.ordres()
+    }
+    #[test]
+    fn code_refuse_sans_connexion() {
+        for code in ["abc", "ABCI", "ab1d", "é1"] {
+            let mut l = LiaisonSalon::creer(Plateforme::Mac, "r");
+            l.ouvrir("Zoé", code, 1, None);
+            assert!(l.ordres().is_empty() && !l.etat.ouvert, "{code}");
+            assert_eq!(l.etat.message, "Code de quatre lettres attendu");
+        }
+    }
+    #[test]
+    fn invite_perdu_revient_trois_fois() {
+        for plateforme in [Plateforme::Mac, Plateforme::Windows] {
+            let mut l = LiaisonSalon::creer(plateforme, "r");
+            l.ouvrir("Zoé", "abcd", 1, None);
+            assert_eq!(l.ordres(), [Ordre::Ouvrir(1)]);
+            let mut t = 1000.;
+            for n in 1..=3 {
+                l.signaler(n, Signal::Perdue);
+                assert_eq!(image(&mut l, t), [Ordre::Fermer(n)]);
+                t += f64::from(500 << (n - 1));
+                assert!(image(&mut l, t - 1.).is_empty());
+                assert_eq!(image(&mut l, t), [Ordre::Ouvrir(n + 1)]);
+            }
+            l.signaler(4, Signal::Perdue);
+            image(&mut l, t);
+            assert!(!l.etat.ouvert);
+            assert_eq!(l.etat.message, "Liaison interrompue");
+        }
+    }
+    #[test]
+    fn createur_salue_le_relais() {
+        let mut l = LiaisonSalon::creer(Plateforme::Windows, "r");
+        l.ouvrir("Zoé", "", 2, None);
+        l.ordres();
+        assert!(image(&mut l, 0.).is_empty());
+        l.signaler(1, Signal::Ouverte);
+        let attendu = r#"{"t":"creer","nom":"Zoé","joueurs":2}"#;
+        assert_eq!(
+            image(&mut l, 16.),
+            [Ordre::Envoyer(1, Trame::Texte(attendu.into()))]
+        );
     }
 }

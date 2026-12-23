@@ -103,7 +103,10 @@ pub fn avancer(horloge: f64, e: &mut Etat) {
     }
     let fraction = max(0., min(st.t / st.duree, DEBRANCHEMENT) - BRANCHEMENT);
     let niveau = avant + fraction * st.duree * DEBIT;
-    e.carburant = Some(max(st.carburant_confirme.unwrap_or(0.), min(RESERVOIR, niveau)));
+    e.carburant = Some(max(
+        st.carburant_confirme.unwrap_or(0.),
+        min(RESERVOIR, niveau),
+    ));
 }
 
 fn lire_moteurs(paquet: &Valeur, lignes: &[Valeur], voitures: &mut [Voiture], recus: &[usize]) {

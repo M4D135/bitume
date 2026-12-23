@@ -439,7 +439,7 @@ fn paquet(p: Option<&Paquet>) -> String {
     p.map_or("-".into(), |p| {
         let mut t = vec![bits(p.t)];
         t.extend(p.voitures.iter().map(|v| {
-            let mouvement = v.mouvement.map_or("-".into(), |m| tous(m));
+            let mouvement = v.mouvement.map_or("-".into(), tous);
             format!("{} {} {mouvement}", v.id, tous(v.cinematique.valeurs()))
         }));
         t.join(" | ")
@@ -782,7 +782,7 @@ impl Banc {
                     n(m, "dt"),
                     &CIRCUITS[rang(m, "circuit")] as &dyn Piste,
                 );
-                let p = p.map_or("-".into(), |m| tous(m));
+                let p = p.map_or("-".into(), tous);
                 j.dire(format!("prolonge {} {p}", tous(c.valeurs())));
             }
             "ctxCreer" => {
