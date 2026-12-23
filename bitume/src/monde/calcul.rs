@@ -327,6 +327,14 @@ mod tests {
             assert_eq!(vrai.to_bits(), pas_inverse(a, b).to_bits());
         }
     }
+    /// Un angle où la fonction double du système et les deux fonctions simples se séparent.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    fn sinus_et_cosinus_reunis() {
+        let x = f32::from_bits(0x39dda4c5);
+        assert_ne!(Mac::sinus_cosinus(x), Windows::sinus_cosinus(x));
+        assert_eq!(Windows::sinus_cosinus(x).0, x.sin());
+    }
     #[test]
     fn negatifs_selon_la_plateforme() {
         assert_eq!(Mac::entier(-3.), 0);
