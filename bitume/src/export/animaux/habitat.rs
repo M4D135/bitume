@@ -1,6 +1,6 @@
 //! Grille de quatre mètres le long du tracé : distances, relief, eau, obstacles et zones interdites aux animaux.
 use super::especes::Habitat;
-use super::formes::borner;
+use super::formes::{borner, carre};
 use crate::circuit::{Ouvrage, Parcours, Zone, arrondi, max, min};
 use crate::couverts;
 use ferro::fmath::{
@@ -115,8 +115,15 @@ pub(super) fn demi_largeur(c: &Parcours, i: usize, droite: bool) -> f64 {
     let largeurs = if droite { &c.largeur_d } else { &c.largeur_g };
     match largeurs.get(i) {
         Some(&largeur) => largeur,
-        None if c.largeur.is_nan() || c.largeur == 0. => 5.,
-        None => c.largeur / 2.,
+        None => demi_piste(c),
+    }
+}
+/// Demi-largeur générale, 5 m à défaut.
+fn demi_piste(c: &Parcours) -> f64 {
+    if c.largeur.is_nan() || c.largeur == 0. {
+        5.
+    } else {
+        c.largeur / 2.
     }
 }
 
@@ -199,7 +206,7 @@ impl Grille {
             total += (l.fin - l.premier).max(0);
         }
         let n = total as usize;
-        let demi = (c.largeur / 2.) as f32;
+        let demi = demi_piste(c) as f32;
         Self {
             x0,
             z0,
@@ -267,21 +274,34 @@ impl Grille {
             if limite <= D_MIN + DEMI_CASE {
                 continue;
             }
-            self.disque([c.x[s], c.z[s]], limite, DEGAGEMENT, false);
+            let (cx, cz) = (c.x[s], c.z[s]);
+            let (ci, cj) = self.place(cx, cz);
+            let r = (limite / CASE).ceil() as i32;
+            for j in (cj - r).max(0)..=(self.nz - 1).min(cj + r) {
+                let ligne = self.lignes[j as usize];
+                for i in ligne.premier.max(ci - r)..=(ligne.fin - 1).min(ci + r) {
+                    let [x, z] = self.milieu(i, j);
+                    if carre(x - cx) + carre(z - cz) < limite * limite {
+                        self.interdit[rang(ligne, i)] |= DEGAGEMENT;
+                    }
+                }
+            }
         }
     }
-    /// Marque les cases d'un disque, bord compris ou non.
-    fn disque(&mut self, [cx, cz]: [f64; 2], rayon: f64, marque: u8, bord: bool) {
+    /// Marque les cases d'un disque, bord compris. Comme l'original, un disque plus large que le corridor déborde sur
+    /// les cases rangées avant et après la ligne.
+    fn disque(&mut self, [cx, cz]: [f64; 2], rayon: f64, marque: u8) {
         let (ci, cj) = self.place(cx, cz);
         let r = (rayon / CASE).ceil() as i32;
         for j in (cj - r).max(0)..=(self.nz - 1).min(cj + r) {
             let ligne = self.lignes[j as usize];
-            for i in ligne.premier.max(ci - r)..=(ligne.fin - 1).min(ci + r) {
+            for i in (ci - r).max(0)..=(self.nx - 1).min(ci + r) {
                 let [x, z] = self.milieu(i, j);
                 let (dx, dz) = (x - cx, z - cz);
-                let d2 = dx * dx + dz * dz;
-                if d2 < rayon * rayon || bord && d2 == rayon * rayon {
-                    self.interdit[rang(ligne, i)] |= marque;
+                if dx * dx + dz * dz <= rayon * rayon
+                    && let Some(case) = self.interdit.get_mut(rang(ligne, i))
+                {
+                    *case |= marque;
                 }
             }
         }
@@ -435,7 +455,7 @@ impl Grille {
                 } else {
                     i.rem_euclid(n)
                 } as usize;
-                self.disque([c.x[i], c.z[i]], rayon, marque, true);
+                self.disque([c.x[i], c.z[i]], rayon, marque);
                 s += 8.;
             }
         };

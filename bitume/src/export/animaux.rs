@@ -23,8 +23,8 @@ use ferro::fmath::{
 use formes::{Rang, TAU, Triangle, V3};
 use habitat::{Decor, Grille};
 use peuplement::{Appui, Peuplement, Trajet};
-pub use poses::Bestiaire;
-use poses::{Cle, Modele, Robe};
+use poses::Modele;
+pub use poses::{Bestiaire, Cle, Robe};
 use std::collections::HashMap;
 use std::f64::consts::SQRT_2;
 

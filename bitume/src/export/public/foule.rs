@@ -1,7 +1,7 @@
 //! Public de l'archive : six corps partagés entre les circuits, une pose par spectateur, groupées par tuiles de 12 m.
 use super::maillages::{DEUX_OS, Maillages, Sommet, partie};
-use super::{Lot, Pose, Spectateur, V3};
-use crate::circuit::max;
+use super::{Lot, Pose, Spectateur, Terrain, V3};
+use crate::circuit::{Parcours, max};
 use crate::export::animaux::bibliotheque::{Bibliotheque, Plage};
 
 use ferro::fmath::{
@@ -102,6 +102,22 @@ impl Corps {
             }
             b.ajouter("corps", &sommets, &indices)
         })
+    }
+    /// Place et range le public d'un circuit. Sans tribune, l'archive n'a personne, pas même aux glissières.
+    pub fn peupler(
+        &mut self,
+        b: &mut Bibliotheque,
+        c: &Parcours,
+        terrain: &Terrain,
+        lots: &mut Vec<Lot>,
+        poses: &mut Vec<Pose>,
+    ) -> usize {
+        if terrain.tribunes.is_empty() {
+            return 0;
+        }
+        let foule = super::creer(c, terrain);
+        self.grouper(b, &foule, lots, poses);
+        foule.len()
     }
     /// Trois lots par tuile, du plus lointain au plus proche, sur les mêmes poses.
     pub fn grouper(

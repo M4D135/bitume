@@ -70,6 +70,7 @@ pub struct Tribune {
     pub couvert: bool,
 }
 /// Ce que le décor donne au public.
+#[derive(Clone, Copy)]
 pub struct Terrain<'a> {
     pub sol: &'a dyn Fn(f64, f64) -> f64,
     pub solides: &'a [Solide],

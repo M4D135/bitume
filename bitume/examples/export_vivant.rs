@@ -5,10 +5,10 @@ use bitume::bords::{self, TypeDanger};
 use bitume::circuit::{CATALOGUE, Colonne, Maths, Ouvrage, Parcours, Zone, fabriquer};
 use bitume::couverts::{Couvert, Genre};
 use bitume::export::animaux::bibliotheque::Bibliotheque;
-use bitume::export::animaux::especes::Saison;
+use bitume::export::animaux::especes::{Corps as Morphologie, ESPECES, Pelage, Robes, Saison};
 use bitume::export::animaux::habitat::{Decor, Grille, Lagon, Maillage, Obstacle, Sol};
 use bitume::export::animaux::peuplement::{Peuplement, Trajet};
-use bitume::export::animaux::{self, Bestiaire, formes::Triangle, sommets};
+use bitume::export::animaux::{self, Bestiaire, Cle, Robe, formes::Triangle, sommets};
 use bitume::export::public::{
     self, Collision, Corps, Lot, Pose, Solide, Spectateur, Terrain, Tribune, maillages::Maillages,
 };
@@ -184,6 +184,85 @@ impl Sortie {
     }
 }
 
+/// Chaque espèce avec toutes ses robes, ses cornes, ses postures et ses niveaux.
+fn bestiaire(o: &mut Sortie, bete: &Bestiaire) {
+    const ARTICULATIONS: [[f64; 7]; 4] = [
+        [-0.87, 0.29, -0.35, 0., 0.14, 0.12, 0.17],
+        [0., 0., 0., 0.25, 0.05, 0.66, 0.],
+        [0.79, -0.1, 0.2, 0.5, 0.05, 0.66, -0.17],
+        [-0.3, 0.05, 0.01, 0.8125, 0.14, 0.12, 0.05],
+    ];
+    let presences = |l: &[Saison]| Saison::TOUTES.map(|s| l.contains(&s).into());
+    o.u([ESPECES.len()]);
+    for e in &ESPECES {
+        o.t(e.cle);
+        let h = e.habitat;
+        for v in [e.taille, e.effectif, [e.echelle, e.fuite], e.altitude] {
+            o.f(v);
+        }
+        for v in [h.d, h.ny, h.eau, h.arbres, [h.rayon, h.espace]] {
+            o.f(v);
+        }
+        o.u([h.etroit.into(), e.cornes_deux_sexes.into()]);
+        o.u(presences(e.saisons));
+        o.f(e.jeunes.map_or([0.; 2], |j| [j.part, j.echelle]));
+        o.u(e.jeunes.map_or([0; 4], |j| presences(j.saisons)));
+        o.f(e.male.map_or([0.; 2], |m| [m.part, m.echelle]));
+        let sans_bois = e.male.and_then(|m| m.sans_bois_au);
+        o.u([(Saison::TOUTES.iter())
+            .position(|&s| Some(s) == sans_bois)
+            .unwrap_or(4)]);
+        let robes: Vec<_> = match e.robes {
+            Robes::Pelages(l) => {
+                let male = (e.male.and_then(|m| m.cou)).map(|cou| Pelage { cou, ..l[0] });
+                (l.iter().chain(e.hiver.unwrap_or(&[])).copied())
+                    .chain(e.jeunes.and_then(|j| j.pelage))
+                    .chain(male)
+                    .map(Robe::Pelage)
+                    .collect()
+            }
+            Robes::Plumages(l) => l.iter().copied().map(Robe::Plumage).collect(),
+            Robes::Baleine(r) => vec![Robe::Baleine(r)],
+        };
+        let vols: &[bool] = match e.corps {
+            Morphologie::Oiseau("autruche") => &[false],
+            Morphologie::Oiseau("rapace" | "milan") => &[true],
+            Morphologie::Oiseau(_) => &[true, false],
+            _ => &[false],
+        };
+        for robe in &robes {
+            // Un jeune n'a pas de cornes, donc pas de couleur pour elles.
+            let cornu = matches!(robe, Robe::Pelage(p) if p.cornes != [0.; 3]);
+            for &vol in vols {
+                for cornes in 0..if cornu { 3 } else { 1 } {
+                    for lod in 1..=3 {
+                        for [cou, regard, queue, battement, diedre, bat, caudale] in ARTICULATIONS {
+                            let cle = Cle {
+                                cou,
+                                regard,
+                                queue,
+                                battement,
+                                diedre,
+                                bat,
+                                caudale,
+                            };
+                            let pieces = bete.poser(e, lod, cornes, vol, cle, robe);
+                            o.u([pieces.len()]);
+                            for p in pieces {
+                                o.t(&bete.formes.0[p.forme].nom);
+                                for v in [p.p, p.s, p.r, p.couleur] {
+                                    o.f(v);
+                                }
+                                o.f([p.matiere]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Resserre les limites le long des bords dangereux, comme la fonction `circuit` du client natif.
 fn limiter(c: &mut Parcours) {
     let zones = |t: &[Ouvrage]| -> Vec<_> {
@@ -312,6 +391,7 @@ fn main() {
             }
         }
     }
+    bestiaire(&mut o, &bete);
     let mut corps = Corps::nouveaux(maillages);
     let mut bibliotheque = Bibliotheque::default();
     for _ in 0..e.u() {
@@ -488,32 +568,89 @@ fn circuit(
     };
     let mut autre = c.clone();
     let propre = c.graine.unwrap();
-    for (theme, graine) in [("foret", propre), ("pacifique", propre), ("foret", 14)] {
+    for (theme, graine) in [
+        ("foret", propre),
+        ("pacifique", propre),
+        ("foret", 14),
+        ("pacifique", 0),
+        ("foret", u32::MAX),
+    ] {
         (autre.theme, autre.graine) = (theme.into(), Some(graine));
         let ecologie = Ecologie::nouvelle(graine, theme);
         o.bosquets(&vegetation::sous_bois(&autre, &ecologie));
     }
-    autre.theme.clone_from(&c.theme);
+    (autre.graine, autre.ouvert, autre.largeur) = (Some(14), !c.ouvert, c.largeur * 0.7);
+    o.bosquets(&vegetation::sous_bois(
+        &autre,
+        &Ecologie::nouvelle(14, "foret"),
+    ));
+    autre = c.clone();
     let rang = CATALOGUE.iter().position(|d| d.id == id).unwrap() as u32;
     for graine in [0, 7, u32::MAX - rang] {
         autre.graine = Some(graine);
         o.foule(&public::creer(&autre, &terrain));
     }
-    let foule = public::creer(&c, &terrain);
-    let n = foule.len();
-    o.foule(&foule);
+    autre.graine = Some(7);
+    let reduites: Vec<_> = (tribunes.iter())
+        .map(|t| Tribune {
+            couvert: !t.couvert,
+            marches: t.marches - 0.5,
+            longueur: t.longueur * 0.6,
+            ..*t
+        })
+        .collect();
+    o.foule(&public::creer(
+        &autre,
+        &Terrain {
+            enceinte: None,
+            tribunes: &reduites,
+            ..terrain
+        },
+    ));
+    o.foule(&public::creer(
+        &autre,
+        &Terrain {
+            tribunes: &[],
+            stands: &[],
+            ..terrain
+        },
+    ));
+    autre = c.clone();
+    autre.partition = if c.partition == "ovale-des-forges" {
+        "autre"
+    } else {
+        "ovale-des-forges"
+    };
+    let semes: Vec<_> = (solides.iter().enumerate())
+        .map(|(k, s)| Solide {
+            collision: match k % 3 {
+                0 => Collision::Toit,
+                1 => Collision::Autre,
+                _ => s.collision,
+            },
+            ..*s
+        })
+        .collect();
+    o.foule(&public::creer(
+        &autre,
+        &Terrain {
+            solides: &semes,
+            ..terrain
+        },
+    ));
+    (autre.partition, autre.ouvert) = (c.partition, !c.ouvert);
+    let releve = |x, z| sol(x, z) + 1.5;
+    o.foule(&public::creer(
+        &autre,
+        &Terrain {
+            sol: &releve,
+            ..terrain
+        },
+    ));
+    o.foule(&public::creer(&c, &terrain));
     let (mut lots, mut poses) = (Vec::new(), Vec::new());
-    corps.grouper(
-        b,
-        if tribunes.is_empty() { &[] } else { &foule },
-        &mut lots,
-        &mut poses,
-    );
-    o.u([
-        if tribunes.is_empty() { 0 } else { n },
-        lots.len(),
-        poses.len(),
-    ]);
+    let n = corps.peupler(b, &c, &terrain, &mut lots, &mut poses);
+    o.u([n, lots.len(), poses.len()]);
     for Lot {
         centre: [x, y, z],
         rayon,
@@ -550,6 +687,26 @@ fn circuit(
             }
         }
         let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
+        o.brut(faune.len(), faune.iter().map(|&v| [v]));
+    }
+    // Circuit ouvert, chaussée sans largeur et stands plus profonds que le corridor ; puis sans arrivée connue.
+    let mut nu = c.clone();
+    (nu.id, nu.raccord, nu.ouvert, nu.largeur) = ("x".into(), None, true, 0.);
+    (nu.largeur_g, nu.largeur_d) = (Vec::new().into(), Vec::new().into());
+    if let Some(s) = &mut nu.stands {
+        s.d_fond = 300.;
+    }
+    for (theme, graine, depart, arrivee) in [
+        ("montagne", (1 << 31) + rang, 200., c.longueur * 0.6),
+        ("desert", 5, 0., f64::NAN),
+    ] {
+        (nu.theme, nu.graine) = (theme.into(), Some(graine));
+        (nu.depart, nu.arrivee) = (depart, arrivee);
+        let grille = Grille::nouvelle(&nu, &decor);
+        if theme == "montagne" {
+            o.grille(&grille);
+        }
+        let faune = animaux::fabriquer(&nu, &decor, &grille, bete, b, |etat| o.etat(etat));
         o.brut(faune.len(), faune.iter().map(|&v| [v]));
     }
     // Le même circuit inondé, planté d'arbres et sans enceinte ni raccord de paysages, ramené sur une maille de 2 m.
