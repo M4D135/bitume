@@ -301,18 +301,19 @@ impl Fond {
     }
 }
 
-/// Même réglage que `_mm_setcsr(_mm_getcsr() | 0x8040)` du client Windows.
+/// Même réglage que `_mm_setcsr(_mm_getcsr() | 0x8040)` du client Windows,
+/// posé sur le fil audio seulement.
 #[cfg(target_arch = "x86_64")]
-fn denormalises_a_zero() {
+fn denormalises_a_zero(oui: bool) {
     let mut etat = 0u32;
     unsafe {
         std::arch::asm!("stmxcsr [{}]", in(reg) &mut etat, options(nostack));
-        etat |= 0x8040;
+        etat = etat & !0x8040 | if oui { 0x8040 } else { 0 };
         std::arch::asm!("ldmxcsr [{}]", in(reg) &etat, options(nostack));
     }
 }
 #[cfg(not(target_arch = "x86_64"))]
-fn denormalises_a_zero() {
+fn denormalises_a_zero(_: bool) {
     panic!("réglage propre à x86-64");
 }
 
@@ -345,9 +346,6 @@ fn jouer<P: Plateforme>(mut e: Entree, zero: bool) {
     let klaxons = Klaxons::default();
     let mut claquements = Claquements::default();
     let mut equilibre = Equilibre::default();
-    if zero {
-        denormalises_a_zero();
-    }
     let mut derniere = Consigne::default();
     let mut fond = Fond {
         graine: 0x1234567,
@@ -356,6 +354,9 @@ fn jouer<P: Plateforme>(mut e: Entree, zero: bool) {
     let mut duree = Duration::ZERO;
     loop {
         let ordre = e.octet();
+        if zero {
+            denormalises_a_zero(b"SRLDMA".contains(&ordre));
+        }
         match ordre {
             b'T' => {
                 for d in banques.pavillons.sons.iter().chain(&banques.timbres.sons) {
