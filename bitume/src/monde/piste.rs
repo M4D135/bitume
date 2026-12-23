@@ -96,6 +96,18 @@ impl Circuit {
             C::somme(-(s / self.longueur).floor(), self.longueur, s)
         }
     }
+    /// Écart signé le plus court entre deux abscisses.
+    pub fn ecart(&self, mut ds: f32) -> f32 {
+        if !self.ouvert {
+            if ds > self.longueur * 0.5 {
+                ds -= self.longueur;
+            }
+            if ds < -self.longueur * 0.5 {
+                ds += self.longueur;
+            }
+        }
+        ds
+    }
     /// Point de l'axe interpolé à l'abscisse `s`. Une piste vide rend un point nul.
     pub fn position<C: Calcul>(&self, s: f32) -> Point {
         let n = self.points.len();

@@ -97,6 +97,11 @@ pub trait Calcul: Copy {
     fn entier(x: f32) -> u32;
     /// `powf(x, 2)`.
     fn carre(x: f32) -> f32;
+    /// `simd_dot` et `simd_normalize` sur quatre composantes.
+    fn produit_scalaire4(a: V4, b: V4) -> f32;
+    fn normaliser4(v: V4) -> V4;
+    /// `sinf` et `cosf` du même angle, calculés au même endroit.
+    fn sinus_cosinus(x: f32) -> (f32, f32);
 
     /// `base + v * k`.
     fn plus(base: V3, v: V3, k: f32) -> V3 {
@@ -116,6 +121,25 @@ pub trait Calcul: Copy {
             Self::somme(a.z, b.x, -(a.x * b.z)),
             Self::somme(a.x, b.y, -(a.y * b.x)),
         )
+    }
+}
+
+/// Deux appels distincts. Sans cette barrière, LLVM peut les réunir en un seul, une autre
+/// fonction de la bibliothèque du système.
+pub fn sinus_puis_cosinus(x: f32) -> (f32, f32) {
+    (x.sin(), std::hint::black_box(x).cos())
+}
+#[cfg(target_os = "macos")]
+mod systeme {
+    #[repr(C)]
+    pub struct SinusCosinus {
+        pub sinus: f32,
+        pub cosinus: f32,
+    }
+    unsafe extern "C" {
+        /// Clang la substitue à `sinf` et `cosf` d'un même angle. Ses derniers bits diffèrent.
+        #[link_name = "__sincosf_stret"]
+        pub safe fn sinus_cosinus(x: f32) -> SinusCosinus;
     }
 }
 
@@ -225,6 +249,22 @@ impl Calcul for Mac {
     fn carre(x: f32) -> f32 {
         x * x
     }
+    fn produit_scalaire4(V4(a): V4, V4(b): V4) -> f32 {
+        (a[0] * b[0] + a[2] * b[2]) + (a[1] * b[1] + a[3] * b[3])
+    }
+    fn normaliser4(v: V4) -> V4 {
+        let r = racine_inverse(Self::produit_scalaire4(v, v));
+        V4(v.0.map(|x| x * r))
+    }
+    fn sinus_cosinus(x: f32) -> (f32, f32) {
+        #[cfg(target_os = "macos")]
+        {
+            let r = systeme::sinus_cosinus(x);
+            (r.sinus, r.cosinus)
+        }
+        #[cfg(not(target_os = "macos"))]
+        sinus_puis_cosinus(x)
+    }
 }
 impl Calcul for Windows {
     fn somme(a: f32, b: f32, c: f32) -> f32 {
@@ -250,6 +290,16 @@ impl Calcul for Windows {
     // Pour cette cible, clang garde l'appel à la bibliothèque au lieu d'une multiplication.
     fn carre(x: f32) -> f32 {
         x.powf(std::hint::black_box(2.))
+    }
+    fn produit_scalaire4(V4(a): V4, V4(b): V4) -> f32 {
+        a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+    }
+    fn normaliser4(v: V4) -> V4 {
+        let l = Self::produit_scalaire4(v, v).sqrt();
+        V4(v.0.map(|x| x / l))
+    }
+    fn sinus_cosinus(x: f32) -> (f32, f32) {
+        sinus_puis_cosinus(x)
     }
 }
 
