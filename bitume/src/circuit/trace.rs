@@ -142,6 +142,10 @@ fn arrondir(m: Maths, points: &[[f64; 2]], r: &mut Alea) -> Option<Vec<Segment>>
 fn echantillonner(m: Maths, segments: &[Segment]) -> (Vec<f64>, Vec<f64>) {
     let brut = segments.iter().fold(0., |l, s| l + s.longueur);
     let n = arrondi(brut / PAS) as usize;
+    // Longueur visée infinie : l'original en tire des tableaux vides et rejette le tracé.
+    if n == 0 {
+        return Default::default();
+    }
     let f = n as f64 * PAS / brut;
     let (mut seg, mut debut) = (0, 0.);
     let k: Vec<f64> = (0..n)
@@ -238,8 +242,8 @@ fn bras_trop_proches(x: &[f64], z: &[f64], seuil: f64) -> bool {
         let Some((cx, cz)) = case(j) else {
             continue;
         };
-        for a in cx - 1..=cx + 1 {
-            for b in cz - 1..=cz + 1 {
+        for a in cx.saturating_sub(1)..=cx.saturating_add(1) {
+            for b in cz.saturating_sub(1)..=cz.saturating_add(1) {
                 // La borne basse protège la jonction entre la fin et le départ.
                 let proches = cases.get(&(a, b)).into_iter().flatten().rev();
                 for &p in proches.take_while(|&&p| p + n - ECART >= j) {
@@ -315,7 +319,10 @@ pub fn choisir_tunnel(courbure: &[f64], long: usize) -> Option<usize> {
 
 pub(super) fn generer(graine: u32, options: &Options, m: Maths) -> Result<Parcours, Erreur> {
     let theme = options.theme.filter(|t| !t.is_empty()).unwrap_or("foret");
-    let vise = options.longueur.filter(|&l| l != 0.).unwrap_or(4500.);
+    let vise = options
+        .longueur
+        .filter(|&l| l != 0. && !l.is_nan())
+        .unwrap_or(4500.);
     for essai in 0..400 {
         let mut r = Alea::nouveau(graine, essai, 0.);
         let mut echelle = vise / (2. * PI) * 1.02;

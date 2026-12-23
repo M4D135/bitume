@@ -26,6 +26,7 @@ fn options(v: &[f64]) -> Options {
         vif: v[4].is_finite().then_some(v[4]),
         interieur: v[5] as u8,
         ouverture: v[6].is_finite().then_some([v[6], v[7], v[8]]),
+        node: false,
     }
 }
 fn ecrire(v: &mut Vec<f64>, triangles: &[Triangle]) {

@@ -9,6 +9,7 @@ publish.workspace = true
 ferro = { path = "../ferro", features = ["manettes"] }
 ferro-nuanceurs = { path = "../nuanceurs" }
 ferro-rendu = { path = "../rendu" }
+miniz_oxide = "0.9"
 [lib]
 crate-type = ["rlib", "staticlib"]
 
