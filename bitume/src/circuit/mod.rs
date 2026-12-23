@@ -1,9 +1,9 @@
 //! Fabrication des circuits du catalogue, traduite de `src/circuit.js`, `circuit-raccords.js`, `route-des-cimes.js`
 //! et `marseille.js`.
 //!
-//! [`fabriquer`] rend un circuit prêt pour la course, comme la fonction `circuit` du client natif : tracé, relief
-//! adouci, sauts. [`creer`], [`creer_depuis_trace`] et [`Parcours::preparer_parcours`] en sont les étapes. Un nombre
-//! que l'original laisse indéfini vaut NaN ; une colonne absente est vide.
+//! [`fabriquer`] suit la fonction `circuit` du client natif, sauf ses limites le long des bords dangereux : tracé,
+//! relief adouci, sauts. [`creer`], [`creer_depuis_trace`] et [`Parcours::preparer_parcours`] en sont les étapes.
+//! Un nombre que l'original laisse indéfini vaut NaN ; une colonne absente est vide.
 mod anneaux;
 mod catalogue;
 mod cimes;
@@ -343,7 +343,8 @@ pub fn creer(graine: u32, options: &Options, maths: Maths) -> Result<Parcours, E
     }
 }
 
-/// Circuit du catalogue tel que la course le reçoit : créé, relief adouci, sauts posés.
+/// Circuit du catalogue : créé, relief adouci, sauts posés. Le client resserre ensuite les limites d'une boucle le long
+/// de ses bords dangereux (`bords.limites`) ; cette étape n'est pas faite ici.
 pub fn fabriquer(def: &Definition, maths: Maths) -> Result<Parcours, Erreur> {
     let mut c = if !def.troncons.is_empty() {
         raccords::creer(def, maths)?

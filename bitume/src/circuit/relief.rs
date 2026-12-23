@@ -281,7 +281,8 @@ impl Parcours {
             max(max(p, crete[i] - k), k - creux[i])
         });
         // Ailleurs, la pente du constructeur reste au bit près.
-        for i in 0..n {
+        let pentes = if self.pente.is_empty() { 0 } else { n };
+        for i in 0..pentes {
             let (a, b) = self.voisins(i);
             if modifie[a] || modifie[i] || modifie[b] {
                 self.refaire_pente(i, ds);

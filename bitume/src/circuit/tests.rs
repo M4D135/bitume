@@ -90,6 +90,21 @@ fn boucle_courte_sans_panique() {
     c.poser_sauts(&ReglagesSaut::JEU);
     assert!(c.sauts.is_empty());
 }
+#[test]
+fn valeurs_limites_sans_panique() {
+    let vise = |l| Options {
+        longueur: Some(l),
+        ..Default::default()
+    };
+    for maths in [Maths::V8, Maths::Systeme] {
+        assert!(creer(1, &vise(f64::INFINITY), maths).is_err());
+        assert!(creer(1, &vise(f64::NAN), maths).is_ok_and(|c| c.longueur > 4000.));
+    }
+    let mut c = creer(271, &vise(5000.), Maths::HOTE).unwrap();
+    c.pente = Colonne::default();
+    c.adoucir_catalogue();
+    assert!(c.relief_adouci.is_some_and(|a| a.touches > 0) && c.pente.is_empty());
+}
 
 /// Les stations embarquées viennent de Node. Leurs limites ont en plus été resserrées par les bords dangereux.
 #[test]
