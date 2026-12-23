@@ -1,8 +1,8 @@
 # BITUME — grande liste des demandes de David
 
-## 23 décembre 2026 · prochaine version, macOS 0.2.18 et Windows 0.2.18 : préparée, non publiée
+## 23 décembre 2026 · Web 0.2.533, macOS 0.2.18 et Windows 0.2.18 : en ligne
 
-David garde ces corrections pour la prochaine version (« Prochaine version », puis « go continue »).
+Corrections gardées pour cette version (« Prochaine version », puis « go continue »), publiées le 23/12 avec l’accord de David (« Publier »).
 
 | Demande | État |
 |---|---|

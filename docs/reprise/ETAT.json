@@ -1546,6 +1546,38 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0218": {
+    "date": "2026-12-23",
+    "web": "0.2.533",
+    "macos": "0.2.18 (21) arm64",
+    "windows": "0.2.18 (15) x64",
+    "windows_autonome": "0.2.18 (15) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 36213894,
+      "windows_zip": 34416353,
+      "windows_autonome_zip": 68840173
+    },
+    "a_verifier": [
+      "Gêne du soleil bas et de la neige derrière la visière, en jouant",
+      "Visière sur un vrai PC Windows, vue seulement sur le rendu logiciel de GitHub",
+      "Pause automatique pendant une vraie partie de David",
+      "Écoute de l’explosion sur Mac et PC",
+      "Fréquence des feux en course, à l’usage"
+    ],
+    "production": {
+      "commit": "14d6ccc003bee7249dd8fda42c81f32774502135",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/51412118152",
+      "qualification_tentatives": 1,
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/51408604794",
+      "accueil_sha256": "b209ad2e594e5b9bdf89762d5206c772fdb6ac6a74e973e7bec54827e7883c36",
+      "web_sha256": "5fb861af4df33f1b61c7afe016204e81e255853decd5e857b94d9cb7f5ff71b8",
+      "versions_txt_sha256": "f131fdc97621f741716c764af9394ef44b9a3d7ee13fa1051c733f051d44bcae",
+      "controles_site": "Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.15 (18) installée chez David, donne la 0.2.18 (21) avec une signature valide."
+    }
+  },
   "distribution_0217": {
     "date": "2026-12-23",
     "web": "0.2.530",
