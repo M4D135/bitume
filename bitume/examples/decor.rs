@@ -462,9 +462,12 @@ impl Flot {
                 let s = index.sonder(x, z, 120.);
                 let q = index.interroger(x, z, 45.);
                 let (a, b) = (index.dans_rayon(x, z, 70.), index.dans_rayon(x, z, 9.3));
-                [s.d, s.y, q.d, a.d, b.d]
+                // Un rayon égal à la distance trouvée, puis à peine plus court.
+                let juste = index.dans_rayon(x, z, s.d);
+                let court = index.dans_rayon(x, z, s.d - 4e-8);
+                [s.d, s.y, q.d, a.d, b.d, juste.d, court.d]
                     .into_iter()
-                    .chain([s.i, q.i, a.i, b.i].map(rang))
+                    .chain([s.i, q.i, a.i, b.i, juste.i, court.i].map(rang))
             })
             .collect();
         self.num(releve);
@@ -647,7 +650,7 @@ fn sondes(c: &Parcours) -> Vec<[f64; 2]> {
 }
 
 /// Circuit du catalogue, ou `graine:THÈME:GRAINE:LONGUEUR[:SAUTS]`.
-fn circuit(nom: &str, m: Maths, limites: bool) -> Parcours {
+fn circuit(nom: &str, m: Maths, limites: Option<&str>) -> Parcours {
     let mut c = if let Some(libre) = nom.strip_prefix("graine:") {
         let k: Vec<_> = libre.split(':').collect();
         let nombre = k.get(3).map_or(0, |s| s.parse().expect("sauts"));
@@ -670,8 +673,12 @@ fn circuit(nom: &str, m: Maths, limites: bool) -> Parcours {
         fabriquer(def.expect("circuit du catalogue"), m)
     }
     .expect("circuit");
-    if !c.ouvert && limites {
+    if !c.ouvert && limites.is_none() {
         limiter(&mut c);
+    }
+    // Circuit sans limites, comme un tracé venu d'ailleurs : le décor calcule alors les siennes.
+    if limites == Some("2") {
+        (c.limite_g, c.limite_d) = (Vec::new().into(), Vec::new().into());
     }
     if c.stands.is_some() {
         c.preparer_stands();
@@ -742,7 +749,7 @@ fn main() {
             .map(|r| r.split_once('=').expect("clé=valeur"))
             .collect();
         if !regles.contains_key("garder") {
-            let limites = !regles.contains_key("sansLimites");
+            let limites = regles.get("sansLimites").copied();
             circuits.insert(nom, Box::leak(Box::new(circuit(nom, m, limites))));
             herbiers.remove(nom);
         }
