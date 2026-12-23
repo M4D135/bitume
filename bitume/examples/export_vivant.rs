@@ -414,6 +414,10 @@ fn circuit(
     let graine = e.u() as u32;
     let ecologie = Ecologie::nouvelle(graine, &e.texte());
     let variantes = e.liste(|e| (e.texte(), e.u() as u32));
+    let niveau_inonde = e.f();
+    let plantes: Vec<_> = (e.nombres().chunks_exact(2))
+        .map(|t| [t[0], t[1]])
+        .collect();
     let [sols, eaux, habitats] = std::array::from_fn(|_| e.reponses());
     let sol = |x, z| sols.a(x, z);
     let niveau = |x, z| eaux.a(x, z);
@@ -524,6 +528,7 @@ fn circuit(
     }
     poses.iter().for_each(|p| o.pose(p));
 
+    let graine_circuit = c.graine;
     let grille = Grille::nouvelle(&c, &decor);
     o.grille(&grille);
     let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
@@ -536,6 +541,22 @@ fn circuit(
         let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
         o.brut(faune.len(), faune.iter().map(|&v| [v]));
     }
+    // Le même circuit inondé, planté d'arbres et sans enceinte ni raccord de paysages.
+    (c.id, c.theme, c.graine, c.raccord) = ("x".into(), "pacifique".into(), graine_circuit, None);
+    let decor = Decor {
+        eau: Some(niveau_inonde),
+        lagon: decor.lagon.map(|l| Lagon {
+            niveau: niveau_inonde,
+            ..l
+        }),
+        arbres: &plantes,
+        enceinte: None,
+        ..decor
+    };
+    let grille = Grille::nouvelle(&c, &decor);
+    o.grille(&grille);
+    let faune = animaux::fabriquer(&c, &decor, &grille, bete, b, |etat| o.etat(etat));
+    o.brut(faune.len(), faune.iter().map(|&v| [v]));
     let nouvelles = &b.formes[connues.0..];
     o.u([nouvelles.len()]);
     for (nom, plage) in nouvelles {
