@@ -100,9 +100,10 @@ const _: () = {
 };
 
 /// Tirage xorshift à graine fixe.
-struct Hasard(u32);
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Hasard(pub u32);
 impl Hasard {
-    fn tirer(&mut self) -> f32 {
+    pub fn tirer(&mut self) -> f32 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 17;
         self.0 ^= self.0 << 5;
