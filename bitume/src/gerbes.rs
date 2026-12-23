@@ -411,7 +411,8 @@ impl<C: Calcul> Gerbes<C> {
     fn emettre_brume(&mut self, o: &Source) {
         let (f, w, vel) = (&o.cadre, o.eau, o.vel);
         let vit = borner((o.voiture.vitesse - SEUIL_BRUME) / 55., 0., 1.);
-        if vit <= 0. {
+        // Comme `vitB>0.f` : une vitesse qui n'est pas un nombre ne tire rien.
+        if vit <= 0. || vit.is_nan() {
             return;
         }
         let debit = C::somme(2.75 * w, vit, 0.45) * o.part;
@@ -966,6 +967,26 @@ mod tests {
             g.extraire(&mut grains, 2., oeil, &vue, 1, 0, niveau, |_, _, _| true);
             assert!(!grains.is_empty() && grains.len() <= b.max_total);
         }
+    }
+    /// Une vitesse qui n'est pas un nombre ne pose rien. Comme dans l'original, seul le tirage des
+    /// éclaboussures avance : celui de la brume est gardé par `vitB>0.f`.
+    fn tirage_sans_vitesse<C: Calcul>() -> u32 {
+        let perdue = [Voiture {
+            s: 800.,
+            vitesse: f32::NAN,
+            ..Voiture::default()
+        }];
+        let (c, a) = (droite(), Abords::default());
+        let mut g = Gerbes::<C>::default();
+        g.noter(&c, &a, &perdue, 1., 1., 3, 0, false);
+        g.noter(&c, &a, &perdue, 1. + 1. / 30., 1., 3, 0, false);
+        assert!(g.vide());
+        g.tirage()
+    }
+    #[test]
+    fn vitesse_illisible() {
+        assert_eq!(tirage_sans_vitesse::<Mac>(), 0x1b15_86fd);
+        assert_eq!(tirage_sans_vitesse::<Windows>(), 0x1b15_86fd);
     }
     #[test]
     fn entrees_vides() {
