@@ -1,7 +1,7 @@
 //! Banc du lot web-poste-mains-roues : suspension, pneus et gouttes, en f64 petit-boutiste.
 //! GRAINE choisit les surfaces tirées ; les cas fixes reproduisent les tests d'origine.
-use bitume::export::poste::{gouttes, pneus, suspension};
 use bitume::export::poste::gouttes::{Options, Surface};
+use bitume::export::poste::{gouttes, pneus, suspension};
 use ferro::Random;
 use ferro::fmath::v8::{cos, sin};
 use std::f64::consts::PI;
@@ -15,7 +15,8 @@ struct Flux {
 impl Flux {
     fn d(&mut self, v: f64) {
         if v.is_nan() {
-            self.b.extend_from_slice(&0x7ff8000000000000u64.to_le_bytes());
+            self.b
+                .extend_from_slice(&0x7ff8000000000000u64.to_le_bytes());
         } else {
             self.b.extend_from_slice(&v.to_le_bytes());
         }
@@ -77,13 +78,7 @@ fn unite(a: V) -> V {
     let l = ferro::fmath::hypot3(a[0], a[1], a[2]);
     a.map(|v| v / l)
 }
-fn plan(
-    nom: &str,
-    groupe: &str,
-    origine: V,
-    u: V,
-    v: V,
-) -> Surface {
+fn plan(nom: &str, groupe: &str, origine: V, u: V, v: V) -> Surface {
     let a = origine;
     let b = std::array::from_fn(|k| a[k] + u[k]);
     let c = std::array::from_fn(|k| b[k] + v[k]);
@@ -131,9 +126,21 @@ fn surfaces_graine(graine: u32) -> Vec<Surface> {
             2 => ("chrome", "metal"),
             _ => ("flanc", "coque"),
         };
-        let origine = [-0.4 + 0.2 * alea.unit(), 0.5 + 0.1 * alea.unit(), -0.3 + 0.2 * alea.unit()];
-        let u = [0.05 * alea.unit() - 0.025, 0.03 * alea.unit() - 0.015, 0.3 + 0.1 * alea.unit()];
-        let v = [0.3 + 0.1 * alea.unit(), 0.03 * alea.unit() - 0.015, 0.05 * alea.unit() - 0.025];
+        let origine = [
+            -0.4 + 0.2 * alea.unit(),
+            0.5 + 0.1 * alea.unit(),
+            -0.3 + 0.2 * alea.unit(),
+        ];
+        let u = [
+            0.05 * alea.unit() - 0.025,
+            0.03 * alea.unit() - 0.015,
+            0.3 + 0.1 * alea.unit(),
+        ];
+        let v = [
+            0.3 + 0.1 * alea.unit(),
+            0.03 * alea.unit() - 0.015,
+            0.05 * alea.unit() - 0.025,
+        ];
         surfaces.push(plan(nom, groupe, origine, u, v));
     }
     surfaces.push(cylindre(32));
@@ -192,7 +199,15 @@ fn main() {
         flux.peau(&p.nom, &p.triangles, p.mat, p.couleur, &p.groupe);
     }
     let oeil = [-0.61, 0.779, 0.];
-    let plan_defaut = || plan("capot", "coque", [0.1, 0.6, -0.15], [0., 0., 0.3], [0.3, 0., 0.]);
+    let plan_defaut = || {
+        plan(
+            "capot",
+            "coque",
+            [0.1, 0.6, -0.15],
+            [0., 0., 0.3],
+            [0.3, 0., 0.],
+        )
+    };
     let cas_flux = |options: Options, flux: &mut Flux| {
         let pieces = gouttes::creer(options);
         flux.u(pieces.len() as u32);
@@ -202,7 +217,13 @@ fn main() {
     };
     cas_flux(
         Options {
-            surfaces: vec![plan("capot", "coque", [0.1, 0.6, -0.15], [0., -0.10, 0.28], [0.3, 0., 0.])],
+            surfaces: vec![plan(
+                "capot",
+                "coque",
+                [0.1, 0.6, -0.15],
+                [0., -0.10, 0.28],
+                [0.3, 0., 0.],
+            )],
             densite: Some(4000.),
             graine: Some(19.),
             oeil: Some(oeil),
@@ -223,7 +244,13 @@ fn main() {
     );
     cas_flux(
         Options {
-            surfaces: vec![plan("capot", "coque", [0.1, 0.55, -0.25], [0., 0., 0.5], [0.5, 0.1, 0.])],
+            surfaces: vec![plan(
+                "capot",
+                "coque",
+                [0.1, 0.55, -0.25],
+                [0., 0., 0.5],
+                [0.5, 0.1, 0.],
+            )],
             densite: Some(2500.),
             graine: Some(17.),
             oeil: Some(oeil),
@@ -234,7 +261,13 @@ fn main() {
     );
     cas_flux(
         Options {
-            surfaces: vec![plan("pneu-plan", "coque", [0.1, 0.6, -0.15], [0., 0., 0.3], [0.3, 0., 0.])],
+            surfaces: vec![plan(
+                "pneu-plan",
+                "coque",
+                [0.1, 0.6, -0.15],
+                [0., 0., 0.3],
+                [0.3, 0., 0.],
+            )],
             densite: Some(5000.),
             graine: Some(31.),
             oeil: Some(oeil),
@@ -282,8 +315,20 @@ fn main() {
     cas_flux(
         Options {
             surfaces: vec![
-                plan("capot", "coque-g", [0.1, 0.6, -0.15], [0., 0., 0.3], [0.3, 0., 0.]),
-                plan("capot", "coque-d", [0.1, 0.6, 0.3], [0., 0., 0.3], [0.3, 0., 0.]),
+                plan(
+                    "capot",
+                    "coque-g",
+                    [0.1, 0.6, -0.15],
+                    [0., 0., 0.3],
+                    [0.3, 0., 0.],
+                ),
+                plan(
+                    "capot",
+                    "coque-d",
+                    [0.1, 0.6, 0.3],
+                    [0., 0., 0.3],
+                    [0.3, 0., 0.],
+                ),
             ],
             densite: Some(1000.),
             graine: Some(5.),
@@ -317,7 +362,11 @@ fn main() {
     cas_flux(
         Options {
             surfaces: vec![
-                Surface { nom: None, groupe: None, tri: Vec::new() },
+                Surface {
+                    nom: None,
+                    groupe: None,
+                    tri: Vec::new(),
+                },
                 invalide,
             ],
             densite: Some(10000.),
@@ -423,7 +472,13 @@ fn main() {
     for oeil2 in [[2.4, 0.779, 0.], [-20., 0.779, 0.]] {
         cas_flux(
             Options {
-                surfaces: vec![plan("capot", "coque", [3., 0.6, -0.2], [0., 0., 0.4], [0.4, 0., 0.])],
+                surfaces: vec![plan(
+                    "capot",
+                    "coque",
+                    [3., 0.6, -0.2],
+                    [0., 0., 0.4],
+                    [0.4, 0., 0.],
+                )],
                 densite: Some(1000.),
                 graine: Some(83.),
                 oeil: Some(oeil2),
@@ -449,6 +504,20 @@ fn main() {
             graine: Some(83.),
             oeil: Some(oeil),
             niveau: Some(6.),
+            ..Default::default()
+        },
+        &mut flux,
+    );
+    let mut sans_nom = plan_defaut();
+    sans_nom.nom = None;
+    sans_nom.groupe = None;
+    cas_flux(
+        Options {
+            surfaces: vec![sans_nom],
+            densite: Some(1000.),
+            graine: Some(11.),
+            oeil: Some(oeil),
+            niveau: Some(12.),
             ..Default::default()
         },
         &mut flux,

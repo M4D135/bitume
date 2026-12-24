@@ -42,7 +42,14 @@ struct Repere {
 fn repere(a: V, b: V) -> Repere {
     let d = moins(b, a);
     let t = unite(d);
-    let u = unite(croix(t, if t[1].abs() < 0.9 { [0., 1., 0.] } else { [1., 0., 0.] }));
+    let u = unite(croix(
+        t,
+        if t[1].abs() < 0.9 {
+            [0., 1., 0.]
+        } else {
+            [1., 0., 0.]
+        },
+    ));
     Repere {
         t,
         u,
@@ -63,12 +70,7 @@ fn tour(
     facettes: bool,
 ) -> Vec<Triangle> {
     let mut tri = Vec::new();
-    let Repere {
-        t,
-        u,
-        v,
-        longueur,
-    } = repere(a, b);
+    let Repere { t, u, v, longueur } = repere(a, b);
     let anneaux: Vec<Vec<Anneau>> = profil
         .iter()
         .enumerate()
@@ -82,10 +84,7 @@ fn tour(
                     let q = TAU * j as f64 / cotes as f64;
                     let (co, si) = (cos(q), sin(q));
                     Anneau {
-                        p: plus(
-                            centre,
-                            plus(fois(u, r * co), fois(v, r * aplati * si)),
-                        ),
+                        p: plus(centre, plus(fois(u, r * co), fois(v, r * aplati * si))),
                         n: unite(plus(
                             plus(fois(u, co), fois(v, si / aplati)),
                             fois(t, -pente),
@@ -148,13 +147,19 @@ fn boule(c: V, r: f64, cotes: usize, latitudes: usize) -> Vec<Triangle> {
     };
     for i in 0..latitudes {
         for j in 0..cotes {
-            let (a, b, c1, d) = (point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1));
+            let (a, b, c1, d) = (
+                point(i, j),
+                point(i + 1, j),
+                point(i + 1, j + 1),
+                point(i, j + 1),
+            );
             face(&mut tri, a.p, b.p, c1.p, a.n, b.n, c1.n);
             face(&mut tri, a.p, c1.p, d.p, a.n, c1.n, d.n);
         }
     }
     tri
 }
+#[allow(clippy::too_many_arguments)]
 fn bague(
     c: V,
     axe: V,
@@ -175,14 +180,24 @@ fn bague(
         let w = debut + arc * (j as f64 + 1.) / cotes as f64;
         for z in [-h, h] {
             let n = fois(t, signe(z));
-            let (a, b, d, e) = (point(q, r0, z), point(w, r0, z), point(w, r1, z), point(q, r1, z));
+            let (a, b, d, e) = (
+                point(q, r0, z),
+                point(w, r0, z),
+                point(w, r1, z),
+                point(q, r1, z),
+            );
             plan(&mut tri, a, b, d, n);
             plan(&mut tri, a, d, e, n);
         }
         for r in [r0, r1] {
             let sens = if r == r0 { -1. } else { 1. };
             let (n, m) = (fois(radial(q), sens), fois(radial(w), sens));
-            let (a, b, d, e) = (point(q, r, -h), point(w, r, -h), point(w, r, h), point(q, r, h));
+            let (a, b, d, e) = (
+                point(q, r, -h),
+                point(w, r, -h),
+                point(w, r, h),
+                point(q, r, h),
+            );
             face(&mut tri, a, b, d, n, m, m);
             face(&mut tri, a, d, e, n, m, n);
         }
@@ -190,7 +205,12 @@ fn bague(
     if arc < TAU - 1e-8 {
         for (q, sens) in [(debut, -1.), (debut + arc, 1.)] {
             let n = fois(plus(fois(u, -sin(q)), fois(v, cos(q))), sens);
-            let (a, b, d, e) = (point(q, r0, -h), point(q, r1, -h), point(q, r1, h), point(q, r0, h));
+            let (a, b, d, e) = (
+                point(q, r0, -h),
+                point(q, r1, -h),
+                point(q, r1, h),
+                point(q, r0, h),
+            );
             plan(&mut tri, a, b, d, n);
             plan(&mut tri, a, d, e, n);
         }
@@ -204,12 +224,7 @@ struct AnneauRessort {
 }
 fn ressort(a: V, b: V, de: f64, fin: f64) -> Vec<Triangle> {
     let mut tri = Vec::new();
-    let Repere {
-        t,
-        u,
-        v,
-        longueur,
-    } = repere(a, b);
+    let Repere { t, u, v, longueur } = repere(a, b);
     let (spires, pas, cotes, rayon, fil) = (8., 56usize, 5usize, 0.023, 0.0025);
     let anneaux: Vec<AnneauRessort> = (0..=pas)
         .map(|i| {
@@ -284,15 +299,17 @@ fn collier(c: V, axe: V) -> Vec<Triangle> {
                     fois(t, 0.010 * sin(p)),
                 ),
             ),
-            n: unite(plus(
-                fois(radial, cos(p) / 0.006),
-                fois(t, sin(p) / 0.010),
-            )),
+            n: unite(plus(fois(radial, cos(p) / 0.006), fois(t, sin(p) / 0.010))),
         }
     };
     for i in 0..16 {
         for j in 0..6 {
-            let (a, b, c1, d) = (point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1));
+            let (a, b, c1, d) = (
+                point(i, j),
+                point(i + 1, j),
+                point(i + 1, j + 1),
+                point(i, j + 1),
+            );
             face(&mut tri, a.p, b.p, c1.p, a.n, b.n, c1.n);
             face(&mut tri, a.p, c1.p, d.p, a.n, c1.n, d.n);
         }
@@ -312,12 +329,7 @@ fn profile(
     sections: &[[f64; 3]],
 ) -> Vec<Triangle> {
     let mut tri = Vec::new();
-    let Repere {
-        t,
-        u,
-        v,
-        longueur,
-    } = repere(a, b);
+    let Repere { t, u, v, longueur } = repere(a, b);
     let cotes = 16;
     let anneaux: Vec<AnneauProfile> = sections
         .iter()
@@ -337,8 +349,8 @@ fn profile(
                         let x = largeur * (co + 0.20 * (co * co - 1.));
                         let y = hauteur * si * (0.70 + 0.30 * co) / 0.754247233266;
                         let dx = -largeur * si * (1. + 0.40 * co);
-                        let dy = hauteur * (co * (0.70 + 0.30 * co) - 0.30 * si * si)
-                            / 0.754247233266;
+                        let dy =
+                            hauteur * (co * (0.70 + 0.30 * co) - 0.30 * si * si) / 0.754247233266;
                         let radial = plus(fois(u, x), fois(v, y));
                         let dq = plus(fois(u, dx * e), fois(v, dy * e));
                         let ds = plus(
@@ -389,9 +401,7 @@ fn profile(
 fn platine(c: V, s: V) -> Vec<Triangle> {
     let p: Vec<V> = (0..8)
         .map(|i| {
-            std::array::from_fn(|k| {
-                c[k] + (if (i >> k) & 1 == 1 { 1. } else { -1. }) * s[k] / 2.
-            })
+            std::array::from_fn(|k| c[k] + (if (i >> k) & 1 == 1 { 1. } else { -1. }) * s[k] / 2.)
         })
         .collect();
     let mut tri = Vec::new();
@@ -502,7 +512,14 @@ impl Atelier {
         };
         self.ajouter(
             nom,
-            tour(plus(p, fois(n, -ep / 2.)), plus(p, fois(n, ep / 2.)), profil, 6, 1., true),
+            tour(
+                plus(p, fois(n, -ep / 2.)),
+                plus(p, fois(n, ep / 2.)),
+                profil,
+                6,
+                1.,
+                true,
+            ),
             1.125,
             ACIER,
         );
@@ -511,16 +528,37 @@ impl Atelier {
         let n = unite(axe);
         let mut tri = platine(plus(p, [0., -0.011, -0.009]), [0.034, 0.022, 0.010]);
         for s in [-1., 1.] {
-            tri.extend(bague(plus(p, fois(n, s * 0.009)), n, 0.0045, rayon, 0.004, 6, 0., TAU));
+            tri.extend(bague(
+                plus(p, fois(n, s * 0.009)),
+                n,
+                0.0045,
+                rayon,
+                0.004,
+                6,
+                0.,
+                TAU,
+            ));
         }
         self.ajouter(nom, tri, 1.125, FONTE);
         self.ajouter(
             &format!("{nom}-axe"),
-            tube(plus(p, fois(n, -0.016)), plus(p, fois(n, 0.016)), 0.004, 8, 1.),
+            tube(
+                plus(p, fois(n, -0.016)),
+                plus(p, fois(n, 0.016)),
+                0.004,
+                8,
+                1.,
+            ),
             1.25,
             POLI,
         );
-        self.ecrou(&format!("{nom}-ecrou"), plus(p, fois(n, 0.018)), n, 0.007, 0.004);
+        self.ecrou(
+            &format!("{nom}-ecrou"),
+            plus(p, fois(n, 0.018)),
+            n,
+            0.007,
+            0.004,
+        );
     }
 }
 pub fn creer() -> Vec<Peau> {
@@ -528,58 +566,86 @@ pub fn creer() -> Vec<Peau> {
         pieces: Vec::new(),
         profils_gauches: HashMap::new(),
     };
-    const BRAS: [(&str, V, V, f64, f64, f64, Option<f64>); 3] = [
-        (
-            "bras-haut",
-            [1.35, 0.400481246969, 0.653305927761],
-            [1.55, 0.397703652613, 0.392857774648],
-            0.018,
-            0.013,
-            0.0146,
-            Some(0.008),
-        ),
-        (
-            "bras-bas",
-            [1.29, 0.402040632204, 0.657697146262],
-            [1.05, 0.418383433026, 0.385849593467],
-            0.019,
-            0.0125,
-            0.0045,
-            None,
-        ),
-        (
-            "troisieme-bras",
-            [1.29, 0.357659935658, 0.599814490798],
-            [1.04, 0.391981194683, 0.415843601389],
-            0.013,
-            0.0063,
-            0.0012,
-            None,
-        ),
+    struct Bras {
+        nom: &'static str,
+        a: V,
+        b: V,
+        largeur: f64,
+        hauteur: f64,
+        dessous: f64,
+        dessous_gauche: Option<f64>,
+    }
+    const BRAS: [Bras; 3] = [
+        Bras {
+            nom: "bras-haut",
+            a: [1.35, 0.400481246969, 0.653305927761],
+            b: [1.55, 0.397703652613, 0.392857774648],
+            largeur: 0.018,
+            hauteur: 0.013,
+            dessous: 0.0146,
+            dessous_gauche: Some(0.008),
+        },
+        Bras {
+            nom: "bras-bas",
+            a: [1.29, 0.402040632204, 0.657697146262],
+            b: [1.05, 0.418383433026, 0.385849593467],
+            largeur: 0.019,
+            hauteur: 0.0125,
+            dessous: 0.0045,
+            dessous_gauche: None,
+        },
+        Bras {
+            nom: "troisieme-bras",
+            a: [1.29, 0.357659935658, 0.599814490798],
+            b: [1.04, 0.391981194683, 0.415843601389],
+            largeur: 0.013,
+            hauteur: 0.0063,
+            dessous: 0.0012,
+            dessous_gauche: None,
+        },
     ];
-    for (nom, a, b, largeur, hauteur, dessous, dessous_gauche) in BRAS {
+    for bras in BRAS {
+        let (nom, a, b, largeur, hauteur, dessous, dessous_gauche) = (
+            bras.nom,
+            bras.a,
+            bras.b,
+            bras.largeur,
+            bras.hauteur,
+            bras.dessous,
+            bras.dessous_gauche,
+        );
         let dedans = entre(a, b, (0.15 - a[2]) / (b[2] - a[2]));
-        let dehors: &[[f64; 3]] = &[[0., 0.35, 0.], [0.07, 0.40, 0.], [0.19, 1., 1.], [1., 1., 1.]];
+        let dehors: &[[f64; 3]] = &[
+            [0., 0.35, 0.],
+            [0.07, 0.40, 0.],
+            [0.19, 1., 1.],
+            [1., 1., 1.],
+        ];
         let interieur: &[[f64; 3]] = &[[0., 1., 1.], [1., 0.55, 0.]];
         at.defaut(nom, profile(a, b, largeur, hauteur, dessous, dehors));
         at.defaut(
             &format!("{nom}-prolongement"),
             profile(b, dedans, largeur, hauteur, dessous, interieur),
         );
-        if let Some(dg) = dessous_gauche {
-            if dg != dessous {
-                at.profils_gauches.insert(
-                    format!("suspension-droite-{nom}"),
-                    profile(a, b, largeur, hauteur, dg, dehors),
-                );
-                at.profils_gauches.insert(
-                    format!("suspension-droite-{nom}-prolongement"),
-                    profile(b, dedans, largeur, hauteur, dg, interieur),
-                );
-            }
+        if let Some(dg) = dessous_gauche
+            && dg != dessous
+        {
+            at.profils_gauches.insert(
+                format!("suspension-droite-{nom}"),
+                profile(a, b, largeur, hauteur, dg, dehors),
+            );
+            at.profils_gauches.insert(
+                format!("suspension-droite-{nom}-prolongement"),
+                profile(b, dedans, largeur, hauteur, dg, interieur),
+            );
         }
         let direction = unite(moins(b, a));
-        at.ajouter(&format!("{nom}-rotule"), boule(a, 0.0105, 10, 5), 1.25, ACIER);
+        at.ajouter(
+            &format!("{nom}-rotule"),
+            boule(a, 0.0105, 10, 5),
+            1.25,
+            ACIER,
+        );
         at.ecrou(
             &format!("{nom}-contre-ecrou"),
             plus(a, fois(direction, 0.027)),
@@ -595,17 +661,23 @@ pub fn creer() -> Vec<Peau> {
     let mut porte = tour(
         bas,
         sommet,
-        &[[0., 0.013], [0.20, 0.018], [0.44, 0.020], [0.80, 0.014], [1., 0.012]],
+        &[
+            [0., 0.013],
+            [0.20, 0.018],
+            [0.44, 0.020],
+            [0.80, 0.014],
+            [1., 0.012],
+        ],
         12,
         0.78,
         false,
     );
-    porte.extend(tube(sommet, BRAS[0].1, 0.011, 12, 1.));
-    porte.extend(tube([1.316, 0.355, 0.675], BRAS[2].1, 0.011, 10, 1.));
+    porte.extend(tube(sommet, BRAS[0].a, 0.011, 12, 1.));
+    porte.extend(tube([1.316, 0.355, 0.675], BRAS[2].a, 0.011, 10, 1.));
     at.ajouter("porte-moyeu", porte, 1.125, FONTE);
     at.ajouter(
         "collier-porte-moyeu",
-        collier(sommet, moins(BRAS[1].2, BRAS[1].1)),
+        collier(sommet, moins(BRAS[1].b, BRAS[1].a)),
         1.125,
         FONTE,
     );
@@ -614,7 +686,14 @@ pub fn creer() -> Vec<Peau> {
         tour(
             moyeu,
             [1.35, 0.29, 0.85],
-            &[[0., 0.026], [0.18, 0.026], [0.25, 0.020], [0.75, 0.020], [0.80, 0.014], [1., 0.014]],
+            &[
+                [0., 0.026],
+                [0.18, 0.026],
+                [0.25, 0.020],
+                [0.75, 0.020],
+                [0.80, 0.014],
+                [1., 0.014],
+            ],
             12,
             1.,
             false,
@@ -626,22 +705,58 @@ pub fn creer() -> Vec<Peau> {
         ("avant", [1.63, 0.245, 0.15]),
         ("arriere", [0.91, 0.235, 0.15]),
     ] {
-        at.defaut(&format!("triangle-inferieur-{nom}"), tube(bas, p, 0.0065, 10, 0.9));
-        at.chape(&format!("triangle-inferieur-{nom}-ancrage"), p, [1., 0., 0.], 0.013);
+        at.defaut(
+            &format!("triangle-inferieur-{nom}"),
+            tube(bas, p, 0.0065, 10, 0.9),
+        );
+        at.chape(
+            &format!("triangle-inferieur-{nom}-ancrage"),
+            p,
+            [1., 0., 0.],
+            0.013,
+        );
     }
     at.ajouter("rotule-inferieure", boule(bas, 0.012, 10, 5), 1.25, ACIER);
     let roue = [1.35, 0.29, 0.755];
     let z = [0., 0., 1.];
     let mut disque = Vec::new();
     for dz in [-0.0055, 0.0055] {
-        disque.extend(bague(plus(roue, [0., 0., dz]), z, 0.068, 0.162, 0.0035, 24, 0., TAU));
+        disque.extend(bague(
+            plus(roue, [0., 0., dz]),
+            z,
+            0.068,
+            0.162,
+            0.0035,
+            24,
+            0.,
+            TAU,
+        ));
     }
     for j in 0..16 {
-        disque.extend(bague(roue, z, 0.081, 0.158, 0.0075, 1, j as f64 * TAU / 16., 0.034));
+        disque.extend(bague(
+            roue,
+            z,
+            0.081,
+            0.158,
+            0.0075,
+            1,
+            j as f64 * TAU / 16.,
+            0.034,
+        ));
     }
     at.ajouter("disque", disque, 1.125, [0.27, 0.285, 0.30]);
-    at.ajouter("bol-disque", bague([1.35, 0.29, 0.738], z, 0.019, 0.070, 0.025, 16, 0., TAU), 1.125, FONTE);
-    at.ajouter("roulement", bague([1.35, 0.29, 0.784], z, 0.014, 0.039, 0.035, 12, 0., TAU), 1.125, ACIER);
+    at.ajouter(
+        "bol-disque",
+        bague([1.35, 0.29, 0.738], z, 0.019, 0.070, 0.025, 16, 0., TAU),
+        1.125,
+        FONTE,
+    );
+    at.ajouter(
+        "roulement",
+        bague([1.35, 0.29, 0.784], z, 0.014, 0.039, 0.035, 12, 0., TAU),
+        1.125,
+        ACIER,
+    );
     for j in 0..6 {
         let q = TAU * j as f64 / 6.;
         at.ecrou(
@@ -654,12 +769,27 @@ pub fn creer() -> Vec<Peau> {
     }
     let mut etrier = Vec::new();
     for dz in [-0.024, 0.024] {
-        etrier.extend(bague(plus(roue, [0., 0., dz]), z, 0.124, 0.179, 0.018, 6, -0.39, 0.78));
+        etrier.extend(bague(
+            plus(roue, [0., 0., dz]),
+            z,
+            0.124,
+            0.179,
+            0.018,
+            6,
+            -0.39,
+            0.78,
+        ));
     }
     etrier.extend(bague(roue, z, 0.165, 0.183, 0.052, 6, -0.39, 0.78));
     at.ajouter("etrier", etrier, 1.125, [0.093, 0.099, 0.107]);
     let mut support = tube([1.22, 0.246, 0.719], [1.35, 0.25, 0.684], 0.010, 8, 1.);
-    support.extend(tube([1.22, 0.334, 0.719], [1.325, 0.335, 0.680], 0.010, 8, 1.));
+    support.extend(tube(
+        [1.22, 0.334, 0.719],
+        [1.325, 0.335, 0.680],
+        0.010,
+        8,
+        1.,
+    ));
     at.ajouter("support-etrier", support, 1.125, FONTE);
     for dy in [-0.041, 0.041] {
         at.ajouter(
@@ -679,8 +809,18 @@ pub fn creer() -> Vec<Peau> {
     let pied = [1.34, 0.265, 0.630];
     let tete = [1.58, 0.480, 0.175];
     let axe = unite(moins(tete, pied));
-    at.ajouter("amortisseur-support-bas", tube(pied, [1.35, 0.265, 0.685], 0.0105, 12, 1.), 1.125, FONTE);
-    at.ajouter("amortisseur-support-haut", tube(tete, [1.58, 0.480, 0.15], 0.0105, 12, 1.), 1.125, FONTE);
+    at.ajouter(
+        "amortisseur-support-bas",
+        tube(pied, [1.35, 0.265, 0.685], 0.0105, 12, 1.),
+        1.125,
+        FONTE,
+    );
+    at.ajouter(
+        "amortisseur-support-haut",
+        tube(tete, [1.58, 0.480, 0.15], 0.0105, 12, 1.),
+        1.125,
+        FONTE,
+    );
     at.chape("amortisseur-oeil-bas", pied, [1., 0., 0.], 0.014);
     at.chape("amortisseur-oeil-haut", tete, [1., 0., 0.], 0.014);
     at.ajouter(
@@ -696,16 +836,55 @@ pub fn creer() -> Vec<Peau> {
         1.125,
         [0.39, 0.415, 0.44],
     );
-    at.ajouter("amortisseur-tige", tube(entre(pied, tete, 0.025), entre(pied, tete, 0.38), 0.005, 16, 1.), 1.25, POLI);
-    at.ajouter("amortisseur-joint", bague(entre(pied, tete, 0.338), axe, 0.0048, 0.011, 0.005, 8, 0., TAU), 7.25, [0.012, 0.012, 0.013]);
+    at.ajouter(
+        "amortisseur-tige",
+        tube(
+            entre(pied, tete, 0.025),
+            entre(pied, tete, 0.38),
+            0.005,
+            16,
+            1.,
+        ),
+        1.25,
+        POLI,
+    );
+    at.ajouter(
+        "amortisseur-joint",
+        bague(
+            entre(pied, tete, 0.338),
+            axe,
+            0.0048,
+            0.011,
+            0.005,
+            8,
+            0.,
+            TAU,
+        ),
+        7.25,
+        [0.012, 0.012, 0.013],
+    );
     for (nom, s) in [("basse", 0.38), ("haute", 0.86)] {
-        at.ajouter(&format!("coupelle-{nom}"), bague(entre(pied, tete, s), axe, 0.005, 0.027, 0.005, 8, 0., TAU), 1.125, FONTE);
+        at.ajouter(
+            &format!("coupelle-{nom}"),
+            bague(entre(pied, tete, s), axe, 0.005, 0.027, 0.005, 8, 0., TAU),
+            1.125,
+            FONTE,
+        );
     }
     at.defaut("ressort", ressort(pied, tete, 0.38, 0.86));
     for j in 0..4 {
         at.ajouter(
             &format!("reglage-amortisseur-{j}"),
-            bague(entre(pied, tete, 0.367 + j as f64 * 0.009), axe, 0.0128, 0.0145, 0.0015, 6, 0., TAU),
+            bague(
+                entre(pied, tete, 0.367 + j as f64 * 0.009),
+                axe,
+                0.0128,
+                0.0145,
+                0.0015,
+                6,
+                0.,
+                TAU,
+            ),
             1.125,
             ACIER,
         );
@@ -713,19 +892,52 @@ pub fn creer() -> Vec<Peau> {
     let cremaillere = [1.02, 0.315, 0.15];
     let direction = [1.205, 0.315, 0.663];
     at.defaut("direction", tube(cremaillere, direction, 0.0055, 12, 1.));
-    at.ajouter("levier-direction", tube(direction, [1.335, 0.315, 0.681], 0.010, 12, 1.), 1.125, FONTE);
-    at.ajouter("direction-rotule", boule(direction, 0.011, 10, 5), 1.25, ACIER);
+    at.ajouter(
+        "levier-direction",
+        tube(direction, [1.335, 0.315, 0.681], 0.010, 12, 1.),
+        1.125,
+        FONTE,
+    );
+    at.ajouter(
+        "direction-rotule",
+        boule(direction, 0.011, 10, 5),
+        1.25,
+        ACIER,
+    );
     at.chape("direction-raccord", cremaillere, [0., 1., 0.], 0.011);
-    at.ecrou("direction-reglage", entre(cremaillere, direction, 0.88), moins(direction, cremaillere), 0.008, 0.008);
+    at.ecrou(
+        "direction-reglage",
+        entre(cremaillere, direction, 0.88),
+        moins(direction, cremaillere),
+        0.008,
+        0.008,
+    );
     let frein: [V; 4] = [
         [1.58, 0.480, 0.15],
         [1.36, 0.445, 0.30],
         [1.10, 0.344, 0.59],
         [1.207, 0.331, 0.714],
     ];
-    at.ajouter("conduite-frein", durite(&frein), 7.25, [0.007, 0.008, 0.009]);
-    at.ecrou("raccord-frein-coque", frein[0], moins(frein[1], frein[0]), 0.0055, 0.007);
-    at.ecrou("raccord-frein-etrier", frein[3], moins(frein[3], frein[2]), 0.0055, 0.007);
+    at.ajouter(
+        "conduite-frein",
+        durite(&frein),
+        7.25,
+        [0.007, 0.008, 0.009],
+    );
+    at.ecrou(
+        "raccord-frein-coque",
+        frein[0],
+        moins(frein[1], frein[0]),
+        0.0055,
+        0.007,
+    );
+    at.ecrou(
+        "raccord-frein-etrier",
+        frein[3],
+        moins(frein[3], frein[2]),
+        0.0055,
+        0.007,
+    );
     let miroir = |p: V| [p[0], p[1], -p[2]];
     let droite = std::mem::take(&mut at.pieces);
     at.pieces.extend(droite.iter().cloned());
@@ -740,7 +952,14 @@ pub fn creer() -> Vec<Peau> {
             triangles: source
                 .into_iter()
                 .map(|t| {
-                    [miroir(t[0]), miroir(t[2]), miroir(t[1]), miroir(t[3]), miroir(t[5]), miroir(t[4])]
+                    [
+                        miroir(t[0]),
+                        miroir(t[2]),
+                        miroir(t[1]),
+                        miroir(t[3]),
+                        miroir(t[5]),
+                        miroir(t[4]),
+                    ]
                 })
                 .collect(),
             mat: p.mat,

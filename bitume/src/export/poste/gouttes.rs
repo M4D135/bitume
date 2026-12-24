@@ -94,19 +94,17 @@ fn graine_uint32(graine: Option<f64>) -> u32 {
     }
 }
 fn profil(surface: &Surface) -> (f64, bool) {
-    let nom = surface
-        .nom
-        .as_deref()
-        .unwrap_or("")
-        .to_lowercase();
+    let nom = surface.nom.as_deref().unwrap_or("").to_lowercase();
     if ["pneu", "gomme", "caoutchouc", "slick", "roulement"]
         .iter()
         .any(|m| nom.contains(m))
     {
         (0.28, false)
-    } else if ["chrome", "metal", "métal", "jante", "visserie", "retro", "rétro", "jonc", "tube"]
-        .iter()
-        .any(|m| nom.contains(m))
+    } else if [
+        "chrome", "metal", "métal", "jante", "visserie", "retro", "rétro", "jonc", "tube",
+    ]
+    .iter()
+    .any(|m| nom.contains(m))
     {
         (0.18, false)
     } else if ["capot", "coque", "flanc", "carros", "ponton"]
@@ -124,7 +122,14 @@ fn tangente(n: V, direction: V) -> V {
     if hypot3(t[0], t[1], t[2]) > 1e-8 {
         unite(t)
     } else {
-        unite(croix(n, if n[2].abs() < 0.9 { [0., 0., 1.] } else { [1., 0., 0.] }))
+        unite(croix(
+            n,
+            if n[2].abs() < 0.9 {
+                [0., 0., 1.]
+            } else {
+                [1., 0., 0.]
+            },
+        ))
     }
 }
 struct AnneauPerle {
@@ -141,7 +146,20 @@ fn perle(p: V, n: V, rayon: f64, detail: usize, angle: f64, etroit: f64) -> Vec<
     let mut points: Vec<V> = Vec::new();
     let mut normales: Vec<V> = Vec::new();
     let mut tri: Vec<Triangle> = Vec::new();
-    fn sommet(points: &mut Vec<V>, normales: &mut Vec<V>, p: V, t: V, s: V, n: V, a: f64, b: f64, h: f64, u: f64, v: f64) -> usize {
+    #[allow(clippy::too_many_arguments)]
+    fn sommet(
+        points: &mut Vec<V>,
+        normales: &mut Vec<V>,
+        p: V,
+        t: V,
+        s: V,
+        n: V,
+        a: f64,
+        b: f64,
+        h: f64,
+        u: f64,
+        v: f64,
+    ) -> usize {
         let z = h * max(0., 1. - u * u - v * v);
         points.push(std::array::from_fn(|i| {
             p[i] + t[i] * a * u + s[i] * b * v + n[i] * z
@@ -151,7 +169,20 @@ fn perle(p: V, n: V, rayon: f64, detail: usize, angle: f64, etroit: f64) -> Vec<
         })));
         points.len() - 1
     }
-    fn anneau(points: &mut Vec<V>, normales: &mut Vec<V>, p: V, t: V, s: V, n: V, a: f64, b: f64, h: f64, compte: usize, r: f64) -> AnneauPerle {
+    #[allow(clippy::too_many_arguments)]
+    fn anneau(
+        points: &mut Vec<V>,
+        normales: &mut Vec<V>,
+        p: V,
+        t: V,
+        s: V,
+        n: V,
+        a: f64,
+        b: f64,
+        h: f64,
+        compte: usize,
+        r: f64,
+    ) -> AnneauPerle {
         let debut = points.len();
         for c in &CERCLES[&compte] {
             sommet(points, normales, p, t, s, n, a, b, h, r * c[0], r * c[1]);
@@ -159,9 +190,22 @@ fn perle(p: V, n: V, rayon: f64, detail: usize, angle: f64, etroit: f64) -> Vec<
         AnneauPerle { debut, compte }
     }
     fn face(tri: &mut Vec<Triangle>, points: &[V], normales: &[V], a: usize, b: usize, c: usize) {
-        tri.push([points[a], points[b], points[c], normales[a], normales[b], normales[c]]);
+        tri.push([
+            points[a],
+            points[b],
+            points[c],
+            normales[a],
+            normales[b],
+            normales[c],
+        ]);
     }
-    fn relier(tri: &mut Vec<Triangle>, points: &[V], normales: &[V], exterieur: &AnneauPerle, interieur: &AnneauPerle) {
+    fn relier(
+        tri: &mut Vec<Triangle>,
+        points: &[V],
+        normales: &[V],
+        exterieur: &AnneauPerle,
+        interieur: &AnneauPerle,
+    ) {
         let m = interieur.compte;
         let (o, q) = (exterieur.debut, interieur.debut);
         for j in 0..m {
@@ -179,7 +223,19 @@ fn perle(p: V, n: V, rayon: f64, detail: usize, angle: f64, etroit: f64) -> Vec<
             }
         }
     }
-    let mut coeur = anneau(&mut points, &mut normales, p, t, s, n, a, b, h, if detail == 32 { 8 } else { 6 }, 1.);
+    let mut coeur = anneau(
+        &mut points,
+        &mut normales,
+        p,
+        t,
+        s,
+        n,
+        a,
+        b,
+        h,
+        if detail == 32 { 8 } else { 6 },
+        1.,
+    );
     if detail > 6 {
         let milieu = anneau(
             &mut points,
@@ -274,7 +330,8 @@ fn coulure(
     let mut faces: Vec<[usize; 3]> = Vec::new();
     let sommet = |u: f64, v: f64, points: &mut Vec<V>| -> bool {
         let enveloppe = max(0., 4. * u * (1. - u)).sqrt();
-        let largeur = rayon * enveloppe * (0.73 + 0.24 * cos(6. * PI * u + 0.3)) * (0.88 + 0.12 * u);
+        let largeur =
+            rayon * enveloppe * (0.73 + 0.24 * cos(6. * PI * u + 0.3)) * (0.88 + 0.12 * u);
         let base = std::array::from_fn(|i| p[i] + t[i] * (u - 0.5) * longueur + s[i] * largeur * v);
         match sur_surface(base, n, supports, candidats) {
             Some(pose) => {
@@ -322,7 +379,16 @@ fn coulure(
     Some(
         faces
             .into_iter()
-            .map(|[a, b, c]| [points[a], points[b], points[c], normales[a], normales[b], normales[c]])
+            .map(|[a, b, c]| {
+                [
+                    points[a],
+                    points[b],
+                    points[c],
+                    normales[a],
+                    normales[b],
+                    normales[c],
+                ]
+            })
             .collect(),
     )
 }
@@ -343,7 +409,8 @@ fn eclat(tri: &[Triangle], p: V, n: V, rayon: f64, longueur: f64, oeil: V) -> Ve
         let x = dot(sub(q, p), t);
         let y = dot(sub(q, p), s);
         for f in tri {
-            let uv: [[f64; 2]; 3] = std::array::from_fn(|i| [dot(sub(f[i], p), t), dot(sub(f[i], p), s)]);
+            let uv: [[f64; 2]; 3] =
+                std::array::from_fn(|i| [dot(sub(f[i], p), t), dot(sub(f[i], p), s)]);
             let (ax, ay) = (uv[1][0] - uv[0][0], uv[1][1] - uv[0][1]);
             let (bx, by) = (uv[2][0] - uv[0][0], uv[2][1] - uv[0][1]);
             let det = ax * by - ay * bx;
@@ -405,7 +472,11 @@ fn distance2(a: &Pose, b: &Pose) -> f64 {
     let (aa, bb, uv, uw, vw) = (dot(u, u), dot(v, v), dot(u, v), dot(u, w), dot(v, w));
     let (mut s, mut t) = (0., 0.);
     if aa <= 1e-20 {
-        t = if bb <= 1e-20 { 0. } else { max(0., min(1., vw / bb)) };
+        t = if bb <= 1e-20 {
+            0.
+        } else {
+            max(0., min(1., vw / bb))
+        };
     } else if bb <= 1e-20 {
         s = max(0., min(1., -uw / aa));
     } else {
@@ -501,16 +572,19 @@ pub fn creer(options: Options) -> Vec<Piece> {
                 fin: aire,
             });
             par_surface[si].push(idx);
-            for i in 0..3 {
-                bornes[si].0 = min(bornes[si].0, t[i][1]);
-                bornes[si].1 = max(bornes[si].1, t[i][1]);
+            for v in t.iter().take(3) {
+                bornes[si].0 = min(bornes[si].0, v[1]);
+                bornes[si].1 = max(bornes[si].1, v[1]);
             }
         }
     }
     if candidats.is_empty() {
         return Vec::new();
     }
-    let essais = min(if visibles { 160000. } else { 20000. }, (aire * densite).ceil());
+    let essais = min(
+        if visibles { 160000. } else { 20000. },
+        (aire * densite).ceil(),
+    );
     let mut cellules: HashMap<i32, usize> = HashMap::new();
     let mut poses: Vec<Pose> = Vec::new();
     let mut sorties: Vec<Piece> = Vec::new();
@@ -558,7 +632,9 @@ pub fn creer(options: Options) -> Vec<Piece> {
         if n[1] < 0. || !fini3(p) || alea.unit() >= exposition {
             continue;
         }
-        if visibles && dot(n, sub(oeil, p)) < 0.06 * hypot3(oeil[0] - p[0], oeil[1] - p[1], oeil[2] - p[2]) {
+        if visibles
+            && dot(n, sub(oeil, p)) < 0.06 * hypot3(oeil[0] - p[0], oeil[1] - p[1], oeil[2] - p[2])
+        {
             continue;
         }
         let rayon = echelle * (0.0005 + 0.0015 * pow(alea.unit(), 2.8));

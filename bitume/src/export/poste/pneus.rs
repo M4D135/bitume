@@ -99,9 +99,13 @@ fn grain(tri: &mut Vec<Triangle>, centre: V, axes: &[V; 3], tailles: [f64; 3]) {
             for c in 4..6 {
                 let face = croix(sous(points[b], points[a]), sous(points[c], points[a]));
                 if produit(face, sous(points[a], centre)) > 0. {
-                    ajouter(tri, points[a], points[b], points[c], normes[a], normes[b], normes[c]);
+                    ajouter(
+                        tri, points[a], points[b], points[c], normes[a], normes[b], normes[c],
+                    );
                 } else {
-                    ajouter(tri, points[a], points[c], points[b], normes[a], normes[c], normes[b]);
+                    ajouter(
+                        tri, points[a], points[c], points[b], normes[a], normes[c], normes[b],
+                    );
                 }
             }
         }
@@ -146,7 +150,12 @@ fn coupe_gomme() -> Vec<Profil> {
                 pente = -0.00042 * 6. * t * (1. - t) * signe(z - s) / 0.00095;
             }
         }
-        p.push((z, couronne(z) - creux, Some("corps"), Some([1., 0.36 * z + pente])));
+        p.push((
+            z,
+            couronne(z) - creux,
+            Some("corps"),
+            Some([1., 0.36 * z + pente]),
+        ));
     }
     p.extend([
         (0.1, couronne(0.1), Some("corps"), Some([1., 0.036])),
@@ -172,9 +181,8 @@ fn coupe_gomme() -> Vec<Profil> {
     ]);
     p
 }
-fn lot<'a>(lots: &'a [(&'static str, Vec<Triangle>)], role: &str) -> Vec<Triangle> {
-    lots
-        .iter()
+fn lot(lots: &[(&'static str, Vec<Triangle>)], role: &str) -> Vec<Triangle> {
+    lots.iter()
         .find(|l| l.0 == role)
         .map(|l| l.1.clone())
         .unwrap_or_default()
@@ -243,7 +251,12 @@ pub fn creer() -> Vec<Peau> {
             72,
         );
         piece("jante", lot(&jante, "corps"), 1.125, ALUMINIUM);
-        piece("rebords-polis", lot(&jante, "rebords-polis"), 1.25, [0.66, 0.69, 0.72]);
+        piece(
+            "rebords-polis",
+            lot(&jante, "rebords-polis"),
+            1.25,
+            [0.66, 0.69, 0.72],
+        );
         let voile = revolution(
             &[
                 (-0.063, 0.042, None, None),
@@ -259,7 +272,12 @@ pub fn creer() -> Vec<Peau> {
             ],
             72,
         );
-        piece("voile-profond", lot(&voile, "corps"), 1.125, [0.36, 0.38, 0.40]);
+        piece(
+            "voile-profond",
+            lot(&voile, "corps"),
+            1.125,
+            [0.36, 0.38, 0.40],
+        );
         let moyeu = revolution(
             &[
                 (-0.065, 0.024, None, None),
@@ -282,7 +300,12 @@ pub fn creer() -> Vec<Peau> {
             ],
             48,
         );
-        piece("rondelle", lot(&rondelle, "corps"), 1.25, [0.52, 0.55, 0.58]);
+        piece(
+            "rondelle",
+            lot(&rondelle, "corps"),
+            1.25,
+            [0.52, 0.55, 0.58],
+        );
         let ecrou = revolution(
             &[
                 (0.052, 0., None, None),
@@ -294,7 +317,12 @@ pub fn creer() -> Vec<Peau> {
             ],
             6,
         );
-        piece("ecrou-central", lot(&ecrou, "corps"), 1.125, [0.42, 0.44, 0.46]);
+        piece(
+            "ecrou-central",
+            lot(&ecrou, "corps"),
+            1.125,
+            [0.42, 0.44, 0.46],
+        );
         let support = |z: f64, a: f64| -> f64 {
             let mut r = 0.;
             for i in 0..coupe.len() {
@@ -303,7 +331,11 @@ pub fn creer() -> Vec<Peau> {
                 if z < min(u.0, v.0) || z > max(u.0, v.0) {
                     continue;
                 }
-                let t = if u.0 == v.0 { 0. } else { (z - u.0) / (v.0 - u.0) };
+                let t = if u.0 == v.0 {
+                    0.
+                } else {
+                    (z - u.0) / (v.0 - u.0)
+                };
                 r = max(r, u.1 + t * (v.1 - u.1));
             }
             let angle = a % (TAU / TOUR as f64) - PI / TOUR as f64;
@@ -315,7 +347,10 @@ pub fn creer() -> Vec<Peau> {
             let z = (if fraction(i, sel + 1) < 0.5 { -1. } else { 1. })
                 * (0.030 + 0.061 * fraction(i, sel + 2));
             let mut r = support(z, a);
-            if [-0.052, 0.006, 0.054].iter().any(|&s| (z - s).abs() < 0.003) {
+            if [-0.052, 0.006, 0.054]
+                .iter()
+                .any(|&s| (z - s).abs() < 0.003)
+            {
                 continue;
             }
             let relief = min(0.00065, (0.29 - r) * 0.75);
@@ -346,14 +381,23 @@ pub fn creer() -> Vec<Peau> {
             let n = [
                 cos(a) * 0.72,
                 sin(a) * 0.72,
-                if interieur { 0.6939740629 } else { -0.6939740629 },
+                if interieur {
+                    0.6939740629
+                } else {
+                    -0.6939740629
+                },
             ];
             let normal = norme(n);
             let t = [-sin(a), cos(a), 0.];
             let l = croix(normal, t);
             let centre = [r * cos(a), r * sin(a), z];
             let longueur = 0.0028 + 0.0022 * fraction(i, sel + 9);
-            grain(&mut peluches, centre, &[t, l, normal], [longueur, 0.0009, 0.0006]);
+            grain(
+                &mut peluches,
+                centre,
+                &[t, l, normal],
+                [longueur, 0.0009, 0.0006],
+            );
         }
         piece("grains-usure", grains, 7.25, GOMME);
         piece("peluches-epaule", peluches, 7.25, GOMME);
