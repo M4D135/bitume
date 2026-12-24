@@ -1026,6 +1026,170 @@ fn aile_avant(formes: &mut Formes) {
     formes.poser("robe-avant-derives", &derives);
 }
 
+/// `Math.hypot` de V8 à deux arguments : échelle par le plus grand, puis `sqrt(a² + b²)`.
+fn hypot2_v8(x: f64, y: f64) -> f64 {
+    if x.is_infinite() || y.is_infinite() {
+        return f64::INFINITY;
+    }
+    if x.is_nan() || y.is_nan() {
+        return f64::NAN;
+    }
+    let mx = x.abs().max(y.abs());
+    let (a, b) = (x.abs() / mx, y.abs() / mx);
+    mx * (a * a + b * b).sqrt()
+}
+fn braquages(d: f64) -> [f64; 2] {
+    if d.abs() < 1e-5 {
+        return [d, d];
+    }
+    let r = 2.70 / tan(d.abs());
+    let interieur = atan(2.70 / (r - 0.85));
+    let exterieur = atan(2.70 / (r + 0.85));
+    if d > 0. {
+        [exterieur, interieur]
+    } else {
+        [-interieur, -exterieur]
+    }
+}
+/// `C.lisser` de l'original, fidèle au bit près : `longueur` est `Math.hypot`, `unitaire` divise.
+fn lisser_v8(faces: &[Face], vif: f64) -> Vec<Triangle> {
+    let seuil = cos(vif * PI / 180.);
+    let cle = |p: V| p.map(|x| arrondi(x * 1e6) as i64);
+    let mut garde: Vec<Face> = Vec::new();
+    let mut normales_face: Vec<V> = Vec::new();
+    let mut aires: Vec<f64> = Vec::new();
+    let mut par_sommet: std::collections::HashMap<[i64; 3], Vec<usize>> =
+        std::collections::HashMap::new();
+    for f in faces {
+        let c = croix(sous(f[1], f[0]), sous(f[2], f[0]));
+        let a = longueur(c);
+        if a.is_nan() || a <= 1e-14 {
+            continue;
+        }
+        let i = garde.len();
+        garde.push(*f);
+        normales_face.push(c.map(|v| v * (1. / a)));
+        aires.push(a);
+        for p in f {
+            par_sommet.entry(cle(*p)).or_default().push(i);
+        }
+    }
+    garde
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            let nf = normales_face[i];
+            let normales = f.map(|p| {
+                let mut s: V = [0.; 3];
+                if let Some(liste) = par_sommet.get(&cle(p)) {
+                    for j in liste {
+                        if scal(normales_face[*j], nf) >= seuil {
+                            s = plus(s, normales_face[*j].map(|v| v * aires[*j]));
+                        }
+                    }
+                }
+                let l = longueur(s);
+                let l = if l == 0. || l.is_nan() { 1. } else { l };
+                s.map(|v| v / l)
+            });
+            [f[0], f[1], f[2], normales[0], normales[1], normales[2]]
+        })
+        .collect()
+}
+
+/// Dégagement des pneus avant sur le panneau clair du caisson : sommets sortis du volume
+/// de la roue, faces recoupées en quatre tant qu’un milieu reste dans la gomme.
+pub(crate) fn raffiner_caisson_claire(formes: &mut Formes) {
+    let f = formes
+        .0
+        .get("bitume-robe-caisson-claire")
+        .expect("robe-caisson-claire absente")
+        .clone();
+    let mut mailles: Vec<Face> = f
+        .triangles
+        .iter()
+        .map(|t| [t[0], t[1], t[2]].map(|p| [0, 1, 2].map(|k| p[k] * f.taille[k] + f.centre[k])))
+        .collect();
+    let etats: Vec<(&super::modele::Roue, f64, f64)> = [0, 1]
+        .iter()
+        .flat_map(|&i| {
+            [0., 0.075, -0.085].into_iter().flat_map(move |c| {
+                [-0.38, 0., 0.38]
+                    .into_iter()
+                    .map(move |d| (&super::modele::ROUES[i], c, braquages(d)[i]))
+            })
+        })
+        .collect();
+    let dedans = |p: V, marge: f64| {
+        etats.iter().any(|(w, c, a)| {
+            let (dx, dz) = (p[0] - w.x, p[2] - w.z);
+            let (co, si) = (cos(*a), sin(*a));
+            hypot2_v8(dx * co + dz * si, p[1] - (w.r + c)) < w.r + marge
+                && (-dx * si + dz * co).abs() < w.l / 2. + marge
+        })
+    };
+    let mut touche = false;
+    for passe in 0..9 {
+        let mut suite = Vec::new();
+        let mut coupe = false;
+        for face in &mailles {
+            let mut points = [face[0], face[1], face[2]];
+            for p in &mut points {
+                let mut v = *p;
+                for _tour in 0..3 {
+                    for (w, c, a) in &etats {
+                        let (dx, dz) = (v[0] - w.x, v[2] - w.z);
+                        let (co, si) = (cos(*a), sin(*a));
+                        let x = dx * co + dz * si;
+                        let y = v[1] - (w.r + c);
+                        let rad = hypot2_v8(x, y);
+                        let (r, l) = (w.r + 0.008, w.l / 2. + 0.008);
+                        let z = -dx * si + dz * co;
+                        if rad >= r || z.abs() >= l {
+                            continue;
+                        }
+                        touche = true;
+                        let k = r / max(rad, 1e-6);
+                        v = [
+                            w.x + x * k * co - z * si,
+                            w.r + c + y * k,
+                            w.z + x * k * si + z * co,
+                        ];
+                    }
+                }
+                *p = v;
+            }
+            let (a, bq, cq) = (points[0], points[1], points[2]);
+            let mi = |u: V, v: V| [0, 1, 2].map(|k| (u[k] + v[k]) / 2.);
+            let (ab, bc, ca) = (mi(a, bq), mi(bq, cq), mi(cq, a));
+            let g = [0, 1, 2].map(|k| (a[k] + bq[k] + cq[k]) / 3.);
+            let long = max(
+                hypot3(a[0] - bq[0], a[1] - bq[1], a[2] - bq[2]),
+                max(
+                    hypot3(bq[0] - cq[0], bq[1] - cq[1], bq[2] - cq[2]),
+                    hypot3(cq[0] - a[0], cq[1] - a[1], cq[2] - a[2]),
+                ),
+            );
+            if passe < 8 && long > 0.02 && [ab, bc, ca, g].iter().any(|&p| dedans(p, 0.002)) {
+                suite.push([a, ab, ca]);
+                suite.push([ab, bq, bc]);
+                suite.push([ca, bc, cq]);
+                suite.push([ab, bc, ca]);
+                coupe = true;
+            } else {
+                suite.push([a, bq, cq]);
+            }
+        }
+        mailles = suite;
+        if !coupe {
+            break;
+        }
+    }
+    if touche {
+        formes.poser("robe-caisson-claire", &lisser_v8(&mailles, 50.));
+    }
+}
+
 pub(crate) fn batir(formes: &mut Formes) {
     conduits(formes);
     caisson(formes);

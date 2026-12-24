@@ -190,7 +190,7 @@ fn casque(formes: &mut Formes) {
 }
 
 // ------------------------------------------------------------------ posture
-/// `Math.hypot` de V8 : pour les valeurs sous 1024, `sqrt(x² + y²)` (branche fdlibm).
+/// `Math.hypot` de V8 à deux arguments : échelle par le plus grand, puis `sqrt(a² + b²)`.
 fn hypot_v8(x: f64, y: f64) -> f64 {
     if x.is_infinite() || y.is_infinite() {
         return f64::INFINITY;
@@ -198,22 +198,12 @@ fn hypot_v8(x: f64, y: f64) -> f64 {
     if x.is_nan() || y.is_nan() {
         return f64::NAN;
     }
-    if x == 0. {
-        return y.abs();
+    let mx = x.abs().max(y.abs());
+    if mx == 0. {
+        return 0.;
     }
-    if y == 0. {
-        return x.abs();
-    }
-    if x.abs().max(y.abs()) < 1024. {
-        return (x * x + y * y).sqrt();
-    }
-    let (mx, mn) = if y.abs() > x.abs() {
-        (y.abs(), x.abs())
-    } else {
-        (x.abs(), y.abs())
-    };
-    let r = mn / mx;
-    (1. + r * r).sqrt() * mx
+    let (a, b) = (x.abs() / mx, y.abs() / mx);
+    mx * (a * a + b * b).sqrt()
 }
 
 /// Assise de la coque longue, dont la coque courte et le siège dérivent.

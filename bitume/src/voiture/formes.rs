@@ -729,6 +729,7 @@ static TABLE: LazyLock<Vec<(String, Forme)>> = LazyLock::new(|| {
     let peau = pontons(&mut formes);
     bande(&mut formes, &peau);
     caisse::caisson(&mut formes);
+    caisse::raffiner_caisson_claire(&mut formes);
     goutte(&mut formes);
     caisse::coque(&mut formes);
     caisse::appuie_tete(&mut formes);
