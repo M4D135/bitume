@@ -82,7 +82,8 @@ class Archive {
       const offset=48*i;
       [...o.p,...o.s,...(o.r||[0,0,0])].forEach((v,j)=>reel(poses,offset+4*j,v));
       entier(poses,offset+36,pigment(...o.color,o.mat||0));
-      reel(poses,offset+40,o.emissive?1:0);
+      // 4 : ampoule de Noël, dont l'éclat varie dans Piste.metal.
+      reel(poses,offset+40,o.clignote?4:o.emissive?1:0);
       reel(poses,offset+44,o.outdoor===false?1:0);
     });
     const tunnels=Buffer.alloc(abris.length*16);
@@ -646,13 +647,15 @@ function exporter(k){
   palettes(k,decor,archive.n);
   if(urbain)ecrireBati(c,decor,R,urbain);
   couloir(k,c,decor,urbain?.retires);
+  fetes.ecrire(k,c,decor);
 }
+const fetes=require('./fetes.cjs')({B,Archive,terrainDessine,R:ctx.FRender.shared.geometry(false)});
 if(require.main===module){
   assert(destination,'node decor.cjs <dossier Resources>');
   fs.mkdirSync(destination,{recursive:true});
   for(const k of catalogue)exporter(k);
   bibliotheque.ecrire('formes');
-}else module.exports={catalogue,circuit,paysage,sousBois,pigment,garrigue,couloir,B,
+}else module.exports={catalogue,circuit,paysage,fetes,sousBois,pigment,garrigue,couloir,B,
   // Régénère la seule archive du bâti (node bati.cjs <dossier Resources>).
   ecrireBati(){
     assert(destination,'node bati.cjs <dossier Resources>');

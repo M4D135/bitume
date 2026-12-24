@@ -130,7 +130,7 @@ struct Ramure {
     Ramure(const Plante& t,V oeil){
         const bool balise=t.d.w>=3;
         const float genre=balise?t.d.w-3:t.d.w,graine=balise?t.d.x*.75487766f:t.d.z;
-        essence=genre==2?3:genre==1?2:t.d.x>3.141593f;
+        essence=genre==2?3:genre==1||genre==sapinDeNoel?2:t.d.x>3.141593f;
         inverse=graine-std::floor(graine)<.5f;
         versX=t.p.x-oeil.x;versZ=t.p.z-oeil.z;
         distance=std::hypot(versX,versZ);

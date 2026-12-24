@@ -6,6 +6,7 @@
 #include "Ombrage.hpp"
 #include "Traces.hpp"
 #include "Feux.hpp"
+#include "Feuilles.hpp"
 #include "Maillage.hpp"
 #include "MasqueReflet.hpp"
 #include "Modeles.hpp"
@@ -145,12 +146,15 @@ struct Rendu : Direct3D,Projection {
     int echantillons=1,livree=0;
     Geometrie commun,terrain;
     Decor decor;
+    std::array<Decor,4> fetes; // décors de fête, une archive par saison
+    std::array<Geometrie,4> formesFetes;
+    std::array<TableauGPU,4> posesFetes;
     // Bâti de Marseille : même archive et même décodage que sous Metal.
     Bati bati;
     TableauGPU batiSommets,batiIndices,batiFiches;
     struct ChargeBati {uint32_t triangles[5]{},lots[5]{};} chargeBati;
     UINT indicesCommuns=0;
-    TableauGPU insectes,poses,sol,gazon,pigments,animaux,spray,flammes,incendies,marques;
+    TableauGPU insectes,poses,sol,gazon,pigments,animaux,spray,mortes,flammes,incendies,marques;
     std::array<TableauGPU,4> palettes;
     std::vector<std::pair<float,size_t>> ordreArbres;
     std::vector<Plante> arbres,rangee;
@@ -165,6 +169,7 @@ struct Rendu : Direct3D,Projection {
     TableauGPU indicesPluie;
     Traces traces;
     Gerbes gerbes;
+    std::array<Feuilles,4> feuillesMortes; // une fenêtre par joueur
     Feux feux;
     struct Perspective {
         V4 oeil,axe,droit,haut,projection;
@@ -307,7 +312,17 @@ struct Rendu : Direct3D,Projection {
     }
     void circuit(const Circuit& c,const Monde* route=nullptr){
         decor={};glaces={};traces={};gerbes.effacer();feux.effacer();
+        for(auto& f:feuillesMortes)f.effacer();
         if(!route)decor.charger(dossier/(c.id+".btd"),indicesCommuns);
+        for(int s=0;s<4;++s){
+            fetes[s]={};formesFetes[s]={};posesFetes[s]={};
+            const auto fete=dossier/(c.id+suffixeFete(s));
+            if(route||!decor.nombreIndices||!fs::exists(fete))continue;
+            fetes[s].charger(fete,UINT32_MAX);
+            decor.feter(fetes[s]);
+            formesFetes[s]={charger(fetes[s].sommets),charger(fetes[s].indices,true)};
+            posesFetes[s]=charger(fetes[s].poses);
+        }
         limiteReflet.preparer(decor);
         bati={};
         if(const auto fichier=dossier/(c.id+".bati");!route&&fs::exists(fichier)){
@@ -405,6 +420,15 @@ struct Rendu : Direct3D,Projection {
             ctx->DrawIndexedInstanced(l.nombre,n,l.premier,0,0);
         };
         float focale=v.temps.y*.5f*v.haut.w;
+        if(const auto& fete=fetes[size_t(saison)];fete.nombreIndices){
+            // Guirlandes, fanions et bonshommes de neige de la saison.
+            auto sobre=profil;sobre.faune=0;
+            sommet(9,posesFetes[size_t(saison)]);formesFetes[size_t(saison)].lier(*this);
+            fete.afficher(visible,[&](const Tuile& l,uint32_t origine,uint32_t n){
+                lot(4,origine);ctx->DrawIndexedInstanced(l.nombre,n,l.premier,0,0);
+            },occ,miroir,sobre,v.oeil.xyz,focale);
+            sommet(9,poses);
+        }
         decor.afficher(visible,dessiner,occ,miroir,profil,v.oeil.xyz,focale);
         if(!profil.faune)return;
         auto& f=decor.faune;
@@ -791,6 +815,18 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 mesures.marquer(Mesures::Eau);
+                {
+                    // Feuilles de l'automne : ni sable ni neige, et moins sous les conifères.
+                    auto& tapis=feuillesMortes[size_t(std::clamp(joueur,0,3))];
+                    const float climat=teinteArbre.w,densite=saison!=2||climat==1||climat==2?0.f:climat>2?.45f:1.f;
+                    const int niveau=std::clamp(profil.detail,0,3);
+                    tapis.noter(c,decor.abords,course,temps,v.temps.w,2.2f*v.climat.y,niveau,densite,climat==0);
+                    std::array<GrainEau,Feuilles::maxTotal> grains;
+                    if(const size_t n=tapis.extraire(grains,temps,v.oeil.xyz,niveau,visible)){
+                        actualiser(mortes,grains.data(),UINT(n));sommet(8,mortes);
+                        lot();passe("feuilleMorte","limbe",2,1);ctx->DrawInstanced(6,UINT(n),0,0);
+                    }
+                }
                 if(plan!=2&&!gerbes.vide()){
                     std::array<GrainEau,Gerbes::maxTotal> grains;
                     const size_t n=gerbes.extraire(grains,float(course.temps),v.oeil.xyz,r,plan,vu,

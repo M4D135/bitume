@@ -127,6 +127,8 @@ if (( tests )); then
   "$dossier/miseajour"
   xcrun clang++ $hote ../macos/tests/gerbes.cpp -o "$dossier/gerbes"
   "$dossier/gerbes"
+  xcrun clang++ $hote ../macos/tests/feuilles.cpp -o "$dossier/feuilles"
+  "$dossier/feuilles"
   xcrun clang++ $hote ../macos/tests/feux.cpp -o "$dossier/feux"
   "$dossier/feux"
   xcrun clang++ $hote ../macos/tests/presence.cpp -o "$dossier/presence"
@@ -143,6 +145,7 @@ if (( tests )); then
   done
   "$cxx" $console ../macos/tests/miseajour.cpp -o "$dossier/test-miseajour.exe" -lole32 -luuid
   "$cxx" $console ../macos/tests/gerbes.cpp -o "$dossier/test-gerbes.exe"
+  "$cxx" $console ../macos/tests/feuilles.cpp -o "$dossier/test-feuilles.exe"
   "$cxx" $console ../macos/tests/feux.cpp -o "$dossier/test-feux.exe"
   "$cxx" $console ../macos/tests/presence.cpp -o "$dossier/test-presence.exe"
   "$cxx" $console ../macos/tests/manette-commune.cpp -o "$dossier/test-manette-commune.exe"

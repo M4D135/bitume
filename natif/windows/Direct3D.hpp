@@ -69,9 +69,9 @@ struct Direct3D {
             verifierHR(hr,nom.c_str());
         };
         for(auto n:{"piste","fond","arbre","herbe","masqueReflet","voiture","silhouette","voitureExterne","silhouetteExterne","environnement","batiment","empreinte","contact",
-                    "echappement","gerbe","brasier","averse","visiere","ecranMetal","tableau"})creer(n,true);
+                    "echappement","gerbe","feuilleMorte","brasier","averse","visiere","ecranMetal","tableau"})creer(n,true);
         for(auto n:{"sol","ciel","masque","feuilles","brin","matiere","paysage","facade","animal","caoutchouc","tache",
-                    "combustion","embruns","incendie","goutte","menisque","vitrineMetal","compositionMetal","pixel","profondeurMS"})creer(n,false);
+                    "combustion","embruns","limbe","incendie","goutte","menisque","vitrineMetal","compositionMetal","pixel","profondeurMS"})creer(n,false);
         for(int i=0;i<3;i++){
             D3D11_RASTERIZER_DESC d{};d.FillMode=D3D11_FILL_SOLID;d.CullMode=i?D3D11_CULL_BACK:D3D11_CULL_NONE;
             d.FrontCounterClockwise=i==1;d.DepthClipEnable=TRUE;d.MultisampleEnable=TRUE;d.ScissorEnable=TRUE;

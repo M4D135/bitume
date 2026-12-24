@@ -50,7 +50,7 @@ for(const {nom,profil} of etapes){
 // qui ne produisent que de la profondeur. SV_Position reste en pixels en PS.
 const passes={
   fond:['ciel'],piste:['sol'],arbre:['masque','feuilles'],herbe:['brin'],
-  voiture:['matiere'],voitureExterne:['matiere'],contact:['tache'],echappement:['combustion'],gerbe:['embruns'],brasier:['incendie'],
+  voiture:['matiere'],voitureExterne:['matiere'],contact:['tache'],echappement:['combustion'],gerbe:['embruns'],feuilleMorte:['limbe'],brasier:['incendie'],
   averse:['goutte'],visiere:['menisque'],tableau:['pixel'],environnement:['animal','paysage'],batiment:['facade'],
   empreinte:['caoutchouc'],ecranMetal:['compositionMetal','vitrineMetal','profondeurMS']
 };
@@ -84,7 +84,7 @@ const cases={
   arbre:['Plante'],piste:['Sol'],voiture:['Sommet'],silhouette:['float4'],masqueReflet:['float4'],
   voitureExterne:['Sommet'],silhouetteExterne:['float4'],
   environnement:['TerrainSommet','PieceSite','uint'],batiment:['BatiSommet','Immeuble'],herbe:['Semis','uint4'],
-  echappement:['SortieGaz'],gerbe:['GrainEau'],brasier:['GrainFeu'],empreinte:['Empreinte']
+  echappement:['SortieGaz'],gerbe:['GrainEau'],feuilleMorte:['GrainEau'],brasier:['GrainFeu'],empreinte:['Empreinte']
 };
 for(const [nom,tampons] of Object.entries(cases)){
   for(const [i,t] of tampons.entries())if(t)

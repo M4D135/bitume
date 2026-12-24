@@ -30,6 +30,11 @@ for(const f of index)for(const e of ['bin','ia','rails','btd','faune','saisons',
  if((e!=='saisons'&&e!=='bati')||fs.existsSync(path.join(src,nom)))noms.push(nom);
 }
 for(const f of ['circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-fin-seance','pont'])noms.push('route/'+f+'.js');
+// Décors de fête (natif/macos/fetes.cjs) : une archive par saison concernée.
+for(const f of index)for(const s of ['ete','hiver']){
+ const nom=f+'-'+s+'.btd';
+ if(fs.existsSync(path.join(src,nom)))noms.push(nom);
+}
 // Le geste de boîte du shader déplace le gant droit d'après son marquage. Un
 // export antérieur laisserait la main sur la jante et la manche partir seule.
 {

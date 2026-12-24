@@ -136,6 +136,14 @@ struct Monde {
             }
             return true;
         };
+        // Les tirages restent les mêmes : seule la plante gênante n'est pas gardée.
+        auto planter=[&](const Plante& t){
+            if(site)for(const auto& r:site->reserves){
+                const float marge=r.z+.24f*std::min(t.p.w*t.d.y,12.f),x=t.p.x-r.x,z=t.p.z-r.y;
+                if(x*x+z*z<marge*marge)return;
+            }
+            arbres.push_back(t);
+        };
         auto sommet=[&](size_t k){
             size_t i=k%n,g=i?i-1:c.ouvert?0:n-1,d=i+1<n?i+1:c.ouvert?i:0;
             return repere(points[i],axe(points[d])-axe(points[g]));
@@ -246,7 +254,7 @@ struct Monde {
                             if(fabsf(sol-p.y)>42)continue;
                             p.y=sol-.70f;
                         }else p.y+=(dist<16?(dist-5)*.11f:1.28f-.17f*(dist-16))-1;
-                        arbres.push_back({vec(p,h),{rand()*6.28f,(alpin?.38f:.64f)+rand()*.34f,rand(),alpin?1.f:0.f}});
+                        planter({vec(p,h),{rand()*6.28f,(alpin?.38f:.64f)+rand()*.34f,rand(),alpin?1.f:0.f}});
                         // Un sous-bois irrégulier entre le rail et les fûts, et une seconde
                         // strate plus haute dans les trouées derrière les premiers feuillus.
                         for(int k=0;k<3;++k){
@@ -260,7 +268,7 @@ struct Monde {
                                 if(fabsf(sol-b.y)>42)continue;
                                 b.y=sol-hauteur*.22f;
                             }else b.y+=std::min((recul-5)*.11f,1.3f)-hauteur*.25f;
-                            arbres.push_back({vec(b,hauteur),{rand()*6.28f,1.17f+rand()*.75f,rand(),2}});
+                            planter({vec(b,hauteur),{rand()*6.28f,1.17f+rand()*.75f,rand(),2}});
                         }
                     }
                 }

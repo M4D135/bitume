@@ -474,6 +474,12 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     Plante t=donnees[inst];
     bool balise=t.d.w>=3.f;
     float genre=balise?t.d.w-3.f:t.d.w;
+    // Sapin de Noël (Monde.hpp, sapinDeNoel) : planté pour l'hiver seulement.
+    bool noel=genre==1.25f;
+    if(noel){
+        if(v.climat.z!=3.f)return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0)};
+        genre=1.f;
+    }
     uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
     float nuance=balise?fract(t.d.x*.75487766f):t.d.z;
     float2 uv=float2(float(id/2u)*.25f,float(id&1u));
@@ -501,7 +507,7 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     // Conifère (1) ou pin (.5, Marseille) : vert en toute saison.
     float persistant=genre>0.f&&genre<1.5f?1.f:0.f;
     return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(persistant,nuance),
-            balise?float2(t.p.w,t.d.z):float2(0)};
+            noel?float2(-1.f,0.f):balise?float2(t.p.w,t.d.z):float2(0)};
 }
 inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
 // La base des obstacles de l’allée reprend la largeur du tronc de collision.
@@ -549,8 +555,13 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
         float roux=saturate(.035f+.87f*k*k+.35f*(dessin.r-dessin.g));
         teinte=mix(teinte,float3(.322,.091,.012),roux*(buisson?.42f:1.f));
     }
-    if(!persistant&&v.climat.z==0.f)
-        teinte=mix(teinte,float3(.84,.59,.63),smoothstep(.72f,.95f,.6f*k+.4f*grain.r));
+    if(!persistant&&v.climat.z==0.f&&(buisson||v.cimes.w!=3.f)){
+        // Printemps : un feuillu sur trois et un buisson sur deux en fleur,
+        // chacun d'une seule couleur, avec des feuilles entre les bouquets.
+        float seuil=buisson?.50f:.66f,ton=(k-seuil)/(1.f-seuil);
+        float3 fleur=ton<.36f?float3(.93,.88,.82):ton<.70f?float3(.91,.45,.57):buisson?float3(.95,.68,.05):float3(.83,.27,.48);
+        teinte=mix(teinte,fleur,step(seuil,k)*smoothstep(.34f,.60f,grain.r+.16f*f.uv.y));
+    }
     if(v.climat.z==3.f&&v.cimes.w!=3.f)
         teinte=mix(float3(.060,.078,.073),float3(.78,.84,.91),smoothstep(.33f,.71f,.65f*lumi+.17f*grain.g+.20f*f.uv.y));
     float3 base=mix(dessin*dessin*.60f,teinte*lumi*(.66f+4.4f*lumi),feuille);
@@ -580,7 +591,14 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float3 ciel=diffus(v)*haut;
     float direct=mix(ombre,incidence*.46f,.28f*feuille)*(.28f+.72f*incidence);
     float transmission=puissance4(puissance4(soleil))*feuille*(.18f+.53f*ombre);
-    float3 c=film(base*(.79f+.42f*grain.r)*(ciel+source(v)*(direct+.55f*transmission)));
+    float3 lumiere=ciel+source(v)*(direct+.55f*transmission);
+    // Les ampoules d'un sapin de Noël éclairent ses branches dès la pénombre.
+    if(f.marque.x<0.f){
+        float rang=5.2f*(1.f-sqrt(saturate(1.f-(f.uv.y-.17f)/.77f)))+.5f*f.uv.x;
+        float proche=smoothstep(.05f,.45f,abs(fract(rang)-.5f));
+        lumiere+=float3(1.5f,.80f,.34f)*(proche*smoothstep(.08f,.20f,f.uv.y)*(1.f-v.climat.x*smoothstep(.02f,.35f,v.climat.w)));
+    }
+    float3 c=film(base*(.79f+.42f*grain.r)*lumiere);
     if(v.effets.z>.5f){
         float lobe=1.f/(1.f+127.f*(1.f-soleil));
         c+=v.climat.x*float3(1,.659,.32)*lobe*(.13f+.45f*lobe)*(.16f+ombre+.34f*transmission);
@@ -615,7 +633,33 @@ vertex Lame herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& 
     uint local=inst;
     // En route continue, le décalage ramène la fenêtre à son origine absolue.
     inst+=uint(t.db.w);
-    uint j=id/3u+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);
+    // Printemps : par nappes d'une dizaine de mètres, cinq brins voisins
+    // deviennent les cinq pétales d'une même fleur. Automne : deux brins
+    // deviennent les deux moitiés d'une feuille morte couchée dans l'herbe.
+    uint lame=id/3u,petale=0u,espece=0u;
+    float eclosion=0.f;
+    if(v.climat.z==2.f&&v.oeil.w!=2.f&&v.cimes.w!=1.f&&v.cimes.w!=2.f){
+        uint feuille=lame/2u,cle=(feuille+inst*121u)*3u+577u;
+        float2 q=t.a.w>0.f?t.p.xz:float2(float(inst&16383u)*.83f,7.f);
+        float nappe=sin(.071f*q.x+1.7f*sin(.043f*q.y))*sin(.067f*q.y+1.9f*sin(.037f*q.x));
+        float part=(.22f+.46f*smoothstep(-.4f,.6f,nappe))*(v.cimes.w>2.f?.35f:1.f);
+        if(alea(cle)<part){
+            espece=min(3u,uint(4.f*alea(cle+1u)));
+            petale=lame&1u;lame-=petale;eclosion=2.f;
+        }
+    }
+    if(v.climat.z==0.f&&v.oeil.w!=2.f&&lame<230u){
+        uint touffe=lame/5u,cle=(touffe+inst*47u)*5u+911u;
+        float2 q=t.a.w>0.f?t.p.xz:float2(float(inst&16383u)*.83f,7.f);
+        float nappe=sin(.093f*q.x+1.7f*sin(.057f*q.y))*sin(.081f*q.y+1.9f*sin(.049f*q.x));
+        if(alea(cle)<.07f+.42f*smoothstep(-.15f,.75f,nappe)){
+            // Une couleur domine chaque nappe, un quart des fleurs s'en écarte.
+            float ton=.5f+.5f*sin(.031f*q.x+2.1f*sin(.023f*q.y)+1.f);
+            espece=min(4u,uint(5.f*(alea(cle+1u)<.26f?alea(cle+2u):ton)));
+            petale=lame-5u*touffe;lame=5u*touffe;eclosion=1.f;
+        }
+    }
+    uint j=lame+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);
     float3 d=t.d.xyz+u*t.db.xyz;
     float3 p=t.p.xyz+d*(t.p.w+z*4.3f)+u*t.a.xyz;
     float3 pigment=v.gazon.xyz;
@@ -638,16 +682,54 @@ vertex Lame herbe(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& 
     float h=.058f+.197f*r;
     float3 b=float3(.5f-u,0,.5f-z);
     bool sommet=id%3==2;
-    p+=sommet?(float3(0,h,0)+b*.42f*h):b*(id%3==0?.034f:-.034f)*facteur;
-    p.y-=.019f;
-    return {projet(p,v),p,float2(sommet?1.f:0.f,r),half3(pigment)};
+    float2 uv=float2(sommet?1.f:0.f,r);
+    if(eclosion>1.f){
+        constexpr float3 mortes[4]={float3(.52,.13,.022),float3(.70,.31,.040),float3(.36,.085,.026),float3(.60,.40,.070)};
+        float angle=6.283f*r;
+        float3 axe=float3(cos(angle),.5f*(u-.5f),sin(angle)),cote=float3(-axe.z,1.5f*(z-.5f),axe.x);
+        float taille=(.050f+.034f*fract(7.f*r))*(1.f+.022f*min(90.f,distance(v.oeil.xyz,p)))*facteur;
+        uint pointe=id%3u;
+        p.y+=.030f+.040f*fract(13.f*r);
+        p+=pointe==1u?((petale==0u?.50f:-.50f)*taille)*cote-(.22f*taille)*axe:((pointe==0u?1.f:-1.f)*taille)*axe;
+        pigment=mortes[espece]*((petale==0u?1.f:.80f)*(1.f-.35f*v.temps.w));
+        uv=float2(1.f,-1.f);
+    }else if(eclosion>0.f){
+        // Corolle penchée vers l'œil, un peu plus large au loin pour rester
+        // une touche de couleur au lieu de clignoter sous le pixel.
+        constexpr float3 petales[5]={float3(.86,.035,.018),float3(.90,.88,.80),float3(.93,.66,.022),
+                                     float3(.27,.13,.74),float3(.90,.23,.45)};
+        float3 vue=normalize(v.oeil.xyz-p);
+        float3 axe=normalize(float3(vue.x*.62f+b.x*.5f,.78f,vue.z*.62f+b.z*.5f));
+        float3 cote=normalize(cross(axe,float3(.31f,.12f,.94f))),haut=cross(cote,axe);
+        float angle=1.2566f*float(petale)+6.283f*r+(id%3==0?-.50f:.50f);
+        float rayon=(.034f+.024f*z)*(1.f+.030f*min(90.f,distance(v.oeil.xyz,p)))*facteur;
+        p.y+=.075f+.55f*h;
+        if(!sommet)p+=rayon*(cos(angle)*cote+sin(angle)*haut);
+        pigment=petales[espece]*(sommet?.62f:1.f);
+        uv=float2(1.f,-1.f); // teinte franche, sans le blond des brins
+    }else{
+        p+=sommet?(float3(0,h,0)+b*.42f*h):b*(id%3==0?.034f:-.034f)*facteur;
+        p.y-=.019f;
+    }
+    return {projet(p,v),p,uv,half3(pigment)};
+}
+inline void phares(thread float3& base,thread float3& soleil,float d,float3 vue,constant Vue& v){
+    if(v.climat.x<1.f&&v.oeil.w==0.f){
+        float portee=1.f-smoothstep(8.f,112.f,d);
+        float halo=smoothstep(.72f,.98f,-dot(vue,v.axe.xyz))*portee;
+        soleil+=float3(1.48f,1.24f,.89f)*halo*(1.f-v.climat.x);
+        base+=float3(.091f,.081f,.067f)*halo*(1.f-v.climat.x);
+    }
 }
 fragment half4 brin(Lame f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
     float d=distance(f.p,v.oeil.xyz),e=eclat(f.p,v,ombres,.00076f);
     // Le tiers inférieur pèse davantage dans le triangle. Après enfouissement
     // de 19 mm, cette rampe conserve en moyenne la radiance du sol sous les brins.
     float fibre=.30f+saturate(f.uv.x)+.46f*f.uv.y;
-    float3 c=float3(f.pigment)*fibre*(diffus(v)+source(v)*(saturate(v.soleil.y)*e));
+    // La nuit, l'herbe reçoit les phares comme le sol qui la porte.
+    float3 pigment=float3(f.pigment),soleil=source(v)*(saturate(v.soleil.y)*e);
+    phares(pigment,soleil,d,(v.oeil.xyz-f.p)/max(d,.01f),v);
+    float3 c=pigment*fibre*(diffus(v)+soleil);
     // Les pointes laissent passer davantage de lumière que les bases.
     // L’effet culmine sur les fibres vues à contre-jour et se confond
     // progressivement avec le sol avant la réduction de largeur à 42 m.
@@ -1605,6 +1687,52 @@ fragment half4 embruns(Embrun f [[stage_in]],texture2d<float> bruit [[texture(0)
     }
     return half4(half3(teinte),half(saturate(alpha)));
 }
+// Feuilles mortes (Feuilles.hpp) : un limbe denté par instance, qui tourne sur
+// sa nervure en vol et reste à plat au sol.
+struct Limbe {
+    float4 pos [[position]];
+    float3 p;
+    float3 n;
+    float2 uv;
+    float4 param [[flat]];
+};
+vertex Limbe feuilleMorte(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
+                          constant GrainEau* grains [[buffer(1)]]){
+    constant GrainEau& g=grains[inst];
+    float2 uv=coin[id%6u]*2.f-1.f;
+    float3 a=g.axe.xyz,cote=normalize(cross(a,float3(.0137f,1.f,.0091f))),haut=cross(cote,a);
+    float c=cos(g.forme.w),s=sin(g.forme.w);
+    float3 b=cote*c+haut*s,n=haut*c-cote*s;
+    // Au loin, garder un demi-pixel de large et baisser l'opacité d'autant.
+    float pixel=distance(g.p.xyz,v.oeil.xyz)/max(1.f,v.temps.y*.5f*v.haut.w);
+    float large=max(g.p.w,.6f*pixel);
+    float3 p=g.p.xyz+a*(uv.x*max(g.axe.w,large))+b*(uv.y*large);
+    return {projet(p,v),p,n,uv,float4(g.teinte.x*g.p.w/large,g.teinte.y,g.teinte.z,g.forme.z)};
+}
+fragment half4 limbe(Limbe f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
+    float2 q=f.uv;
+    float dents=abs(fract(5.f*q.x+f.param.w)-.5f);
+    float demi=(1.f-q.x*q.x)*(.92f-.26f*q.x)*(.82f+.36f*dents);
+    float bord=demi-abs(q.y),flou=max(.02f,fwidth(bord));
+    // Pétiole à l'arrière du limbe.
+    float tige=q.x<-.70f?.09f-abs(q.y):-1.f;
+    float alpha=saturate(max(bord,tige)/flou+.5f)*f.param.x;
+    if(alpha<.02f)discard_fragment();
+    float3 delta=v.oeil.xyz-f.p;
+    float d=length(delta);
+    float3 vue=delta/max(d,.01f),n=normalize(f.n);
+    if(dot(n,vue)<0.f)n=-n;
+    float ton=4.f*f.param.y,grade=fract(ton);
+    float3 base=ton<1.f?float3(.50,.12,.020):ton<2.f?float3(.70,.30,.038):ton<3.f?float3(.34,.080,.024):float3(.62,.41,.070);
+    base*=.72f+.50f*grade;
+    base*=1.f-.30f*(1.f-smoothstep(.02f,.10f,abs(q.y)))-.34f*f.param.z;
+    float3 soleil=source(v)*eclat(f.p,v,ombres,.00076f);
+    phares(base,soleil,d,vue,v);
+    // Une feuille sèche laisse passer une part du soleil par l'autre face.
+    float face=dot(n,v.soleil.xyz);
+    float3 c=base*(diffus(v)*(.72f+.28f*n.y)+soleil*(saturate(face)+.42f*saturate(-face)));
+    return half4(half3(voile(film(c),d,v)),half(alpha));
+}
 // Feu, fumée et explosions (Feux.hpp). Couleur prémultipliée : la flamme
 // ajoute sa lumière, la fumée couvre ce qu'elle a derrière elle.
 struct GrainFeu {float4 p,axe,forme,teinte;};
@@ -1970,10 +2098,25 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
         if(type>=5u&&type<=7u){
             uint t=x&255u,os=x>>8u;
             float k=fract(dot(o.p.xz,float2(.1073f,.1457f)));
+            // L'été, manches courtes et shorts : le bras et la jambe prennent la
+            // peau du visage. L'hiver, un bonnet cache les cheveux. Les membres
+            // n'ont qu'un os par sommet : la hauteur donne le coude et le genou.
+            float tenue=fract(dot(o.p.xz,float2(.3719f,.7351f)));
+            bool ete=v.climat.z==1.f,assise=o.teinte.w>18.06f;
+            if(ete){
+                bool bras=os==2u||os==3u||os==18u||os==19u,jambe=os==4u||os==5u||os==16u||os==17u;
+                bool genou=assise?(p.y<-.09f||p.z>.33f):p.y<.56f;
+                if(t==1u&&bras&&(assise?p.y+.963f:p.y)<1.31f&&tenue<.82f)t=0u;
+                if(t==2u&&jambe&&genou&&fract(7.f*tenue)<.60f)t=0u;
+            }
+            bool bonnet=v.climat.z==3.f&&t>3u&&tenue<.66f;
             if(t==0u)teinte.xyz=mix(float3(.138,.067,.039),float3(.71,.406,.244),k);
             else if(t==2u)teinte.xyz=mix(float3(.024,.033,.051),float3(.132,.118,.089),k);
             else if(t==3u)teinte.xyz=float3(.034,.031,.029);
             else if(t!=1u)teinte.xyz=mix(float3(.024,.018,.012),float3(.135,.071,.028),k);
+            if(bonnet)teinte.xyz=.05f+.55f*saturate(float3(sin(41.f*tenue),sin(41.f*tenue+2.1f),sin(41.f*tenue+4.2f)));
+            else if(ete&&t==1u)teinte.xyz=min(1.45f*teinte.xyz+.05f,.85f);
+            else if(ete&&t==2u)teinte.xyz=mix(teinte.xyz,float3(.34,.29,.20),.65f*fract(5.f*tenue));
             // Un angle par spectateur et par bras. Le geste est identique
             // sur ses deux maillages, sa silhouette d'ombre et son reflet.
             float humeur=fract(dot(o.p.xz,float2(.6137f,.3912f)));
@@ -2004,9 +2147,17 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
             // TEINTE de public.js. L'indice de pose assise a servi au pivot.
             teinte.w=t==1u?35.f:t==2u?34.f:t==3u?37.f:0.f;
         }
+        flags=o.p.w;
+        if(est(flags,5.f)){
+            // Ampoule de Noël : éclat lent, décalé d'une ampoule à l'autre. Loin,
+            // elle garde un pixel au lieu de scintiller par intermittence.
+            float phase=fract(dot(o.p.xyz,float3(.731f,.517f,.377f)));
+            teinte.xyz*=(.34f+.66f*smoothstep(-.45f,.35f,sin(6.283f*phase+(.8f+.7f*phase)*v.temps.z)))*mix(.36f,1.f,v.climat.x);
+            p*=clamp(distance(v.oeil.xyz,o.p.xyz)*.0135f,1.f,4.f);
+            flags=2.f;
+        }
         p=o.p.xyz+o.a.xyz*p.x+o.b.xyz*p.y+o.c.xyz*p.z;
         n=o.a.xyz*(o.a.w*n.x)+o.b.xyz*(o.b.w*n.y)+o.c.xyz*(o.c.w*n.z);
-        flags=o.p.w;
     }
     return {projet(p,v),p,n,float2(float(type),flags),teinte};
 }
@@ -2021,14 +2172,6 @@ inline half4 vivant(Trace f,constant Vue& v,float3 base,float3 soleil,float3 vue
     float bord=1.f-saturate(dot(n,vue));
     c+=soleil*(.012f+.024f*v.temps.w)*(bord*bord*bord)*saturate(dot(n,v.soleil.xyz));
     return half4(half3(voile(film(c),d,v)),1);
-}
-inline void phares(thread float3& base,thread float3& soleil,float d,float3 vue,constant Vue& v){
-    if(v.climat.x<1.f&&v.oeil.w==0.f){
-        float portee=1.f-smoothstep(8.f,112.f,d);
-        float halo=smoothstep(.72f,.98f,-dot(vue,v.axe.xyz))*portee;
-        soleil+=float3(1.48f,1.24f,.89f)*halo*(1.f-v.climat.x);
-        base+=float3(.091f,.081f,.067f)*halo*(1.f-v.climat.x);
-    }
 }
 // Le fondu tramé ne concerne que les animaux. La passe de terrain opaque
 // conserve le rejet anticipé des fragments occultés, même sous la pluie.

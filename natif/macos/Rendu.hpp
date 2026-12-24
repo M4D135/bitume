@@ -77,6 +77,7 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 }
 #include "Traces.hpp"
 #include "Feux.hpp"
+#include "Feuilles.hpp"
 #include "Rayons.hpp"
 #include "Visiere.hpp"
 #include "Ombrage.hpp"
@@ -114,14 +115,15 @@ public:
 struct Rendu {
     Traces traces;
     Gerbes gerbes;
+    std::array<Feuilles,4> feuillesMortes; // une fenêtre par joueur
     Feux feux;
-    std::array<Tampon,3> tamponsGerbes{},tamponsFeux{};
+    std::array<Tampon,3> tamponsGerbes{},tamponsFeux{},tamponsFeuilles{};
     bool masquerVoiture=false;
     id<MTLDevice> gpu;
     id<MTLCommandQueue> file;
     id<MTLLibrary> lib;
     Programme ciel,route,arbres,herbe,autoOpaque,verre,contact,pluie,hud;
-    Programme embruns,empreinte,visiere,flammes,flammesSimples,incendie,incendieSimple;
+    Programme embruns,limbe,empreinte,visiere,flammes,flammesSimples,incendie,incendieSimple;
     std::array<V4,4> embouchures{};
     Programme decorPrincipal,decorSimple,decorOmbres,animal,animalSimple;
     // Bâti de Marseille : sa propre archive, ses sommets et ses fiches.
@@ -132,6 +134,7 @@ struct Rendu {
     struct ChargeBati {uint32_t triangles[5]{},lots[5]{};} chargeBati;
     fs::path ressourcesDecor;
     Decor formes,decor;
+    std::array<Decor,4> fetes; // décors de fête, une archive par saison
     LimiteReflet limiteReflet;
     Ombrage ombrage;
     MasqueReflet masque;
@@ -336,6 +339,7 @@ struct Rendu {
         visiere=programme(@"visiere",@"menisque",n,1);
         empreinte=programme(@"empreinte",@"caoutchouc",n,1);
         embruns=programme(@"gerbe",@"embruns",n,1);
+        limbe=programme(@"feuilleMorte",@"limbe",n,1);
         incendie=programme(@"brasier",@"incendie",n,2);
         flammes=programme(@"echappement",@"combustion",n,1);
         hud=programme(@"tableau",@"pixel",n,2);
@@ -409,6 +413,11 @@ struct Rendu {
                                options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
             verifier(b!=nil,"Tampon des gerbes Metal indisponible");
         }
+        for(auto& b:tamponsFeuilles){
+            b=[gpu newBufferWithLength:4*Feuilles::maxTotal*sizeof(GrainEau)
+                               options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+            verifier(b!=nil,"Tampon des feuilles Metal indisponible");
+        }
         // Une tranche par joueur et par vue : route, reflet et deux glaces.
         for(auto& b:tamponsFeux){
             b=[gpu newBufferWithLength:16*Feux::maxTotal*sizeof(GrainFeu)
@@ -437,8 +446,16 @@ struct Rendu {
     }
     void chargerCircuit(const Circuit& c){
         decor={};historique={};glaces={};gerbes.effacer();feux.effacer();
+        for(auto& f:feuillesMortes)f.effacer();
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
+        for(int s=0;s<4;++s){
+            fetes[s]={};
+            const auto fete=ressourcesDecor/(c.id+suffixeFete(s));
+            if(!decor.nombreIndices||!fs::exists(fete))continue;
+            fetes[s].charger(gpu,fete,UINT32_MAX);
+            decor.feter(fetes[s]);
+        }
         limiteReflet.preparer(decor);
         chargerBati(ressourcesDecor/(c.id+".bati"));
         Monde monde(c,decor.nombreIndices?&decor.abords:nullptr);
@@ -777,6 +794,10 @@ struct Rendu {
             if(decor.nombreIndices){
                 [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
                 [enc setRenderPipelineState:occ?decorOmbres:principal?decorPrincipal:decorSimple];
+                if(const auto& fete=fetes[size_t(saison)];fete.nombreIndices){
+                    auto sobre=profil;sobre.faune=0;
+                    fete.afficher(enc,fete,visible,occ,miroir,2,sobre);
+                }
                 decor.afficher(enc,formes,visible,occ,miroir,saison,profil,v.temps.z,v.oeil.xyz,
                                v.temps.y*.5f*v.haut.w,v.temps.w,1.f-v.climat.x,occ?nil:principal?animal:animalSimple);
             }
@@ -965,6 +986,22 @@ struct Rendu {
                         [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:voiture.opaques
                            indexType:voiture.type indexBuffer:voiture.indices indexBufferOffset:0];
                         [enc setCullMode:MTLCullModeNone];
+                    }
+                }
+                {
+                    // Feuilles de l'automne : ni sable ni neige, et moins sous les conifères.
+                    auto& mortes=feuillesMortes[size_t(std::clamp(joueur,0,3))];
+                    const float climat=teinteArbre.w,densite=saison!=2||climat==1||climat==2?0.f:climat>2?.45f:1.f;
+                    const int niveau=std::clamp(profil.detail,0,3);
+                    mortes.noter(c,decor.abords,course,temps,v.temps.w,2.2f*v.climat.y,niveau,densite,climat==0);
+                    std::array<GrainEau,Feuilles::maxTotal> grains;
+                    if(const size_t n=mortes.extraire(grains,temps,v.oeil.xyz,niveau,visible)){
+                        const size_t tranche=size_t(std::clamp(joueur,0,3))*Feuilles::maxTotal*sizeof(GrainEau);
+                        auto& tampon=tamponsFeuilles[numeroImage%tamponsFeuilles.size()];
+                        std::memcpy(static_cast<char*>(tampon.contents)+tranche,grains.data(),n*sizeof(GrainEau));
+                        [enc setRenderPipelineState:limbe];
+                        [enc setVertexBuffer:tampon offset:tranche atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
                     }
                 }
                 if(plan!=2&&!gerbes.vide()){

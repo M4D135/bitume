@@ -53,6 +53,8 @@ struct Decor {
             verifier(brut.length>=sizeof(EnteteDecor),"Décor illisible "+nom.string());
             EnteteDecor h;
             std::memcpy(&h,brut.bytes,sizeof h);
+            // Un décor de fête porte ses propres formes.
+            if(indicesCommuns==UINT32_MAX)indicesCommuns=h.indices;
             uint64_t grille=uint64_t(h.nx)*h.nz;
             verifier(h.cle==0x42445432,"Décor ancien. Relancer compiler.zsh sans --sans-export.");
             verifier(h.sommets&&h.indices&&h.indices%3==0&&grille<100000000&&
@@ -160,7 +162,7 @@ struct Decor {
             abords.nx=h.nx;abords.nz=h.nz;abords.x0=h.x;abords.z0=h.z;abords.pas=h.pas;
             verifier(p==static_cast<const uint8_t*>(brut.bytes)+brut.length,"Données de décor incomplètes");
             faune.charger(fs::path(nom).replace_extension(".faune"),indicesCommuns);
-            if(nom.stem()!="baikal"&&nom.stem()!="sierra")faune.peupler(abords);
+            if(h.nx&&nom.stem()!="baikal"&&nom.stem()!="sierra")faune.peupler(abords);
             palettes=nil;pasPalette=0;
             auto couleurs=fs::path(nom).replace_extension(".saisons");
             if(fs::exists(couleurs)){
@@ -186,6 +188,17 @@ struct Decor {
                     verifier(palettes!=nil,"Allocation des palettes impossible");
                 }
             }
+        }
+    }
+    // Joindre le décor de fête d'une saison (fetes.cjs) : clairières à garder
+    // dans le sous-bois, et sapins de Noël traités comme les autres arbres.
+    void feter(const Decor& fete){
+        for(const auto& a:fete.abords.abris)abords.reserves.push_back(simd_float3{a.debut,a.fin,a.demiLargeur});
+        for(auto t:fete.allee){
+            const float graine=t.d.x*.75487766f;
+            t.d.z=graine-std::floor(graine);
+            t.d.w=sapinDeNoel;
+            allee.push_back(t);
         }
     }
     template<typename Visible> void afficher(id<MTLRenderCommandEncoder> enc,const Decor& formes,
