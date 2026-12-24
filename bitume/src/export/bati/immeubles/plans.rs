@@ -1,8 +1,8 @@
 //! Style, toiture et niveaux d'un immeuble, tirés de sa graine et de ce que la BD TOPO en dit.
 use super::geometrie::{cadre, retrait};
 use super::{
-    ACROTERE, CHEMIN, COURONNEMENT, FRUIT, FRUIT_MAX, Immeuble, MONTEE_MAX, P3, PARAPET, PENTE, Stats, Toiture,
-    appareil, vrai,
+    ACROTERE, CHEMIN, COURONNEMENT, FRUIT, FRUIT_MAX, Immeuble, MONTEE_MAX, P3, PARAPET, PENTE,
+    Stats, Toiture, appareil, vrai,
 };
 use crate::circuit::{arrondi, max, min};
 use crate::decor::marseille::trianguler;
@@ -175,13 +175,16 @@ pub(super) fn styler(im: &mut Immeuble) {
     im.commerce = style != Style::Hangar
         && (im.f.usage == 'C'
             || (secteur == 0 && style != Style::Residence)
-            || (matches!(style, Style::Filants | Style::Village | Style::Trois) && im.alea.tirer() < 0.18));
+            || (matches!(style, Style::Filants | Style::Village | Style::Trois)
+                && im.alea.tirer() < 0.18));
     // Une rue trop en pente enterrerait une vitrine sur deux.
     if im.denivele > 1.8 {
         im.commerce = false;
     }
     if im.f.genre.is_some() {
-        im.commerce = !im.f.monument && !im.f.rue.is_empty() && matches!(style, Style::Rapport | Style::Pierre);
+        im.commerce = !im.f.monument
+            && !im.f.rue.is_empty()
+            && matches!(style, Style::Rapport | Style::Pierre);
     }
     im.balcons = im.alea.tirer() < balcons;
     im.enduit = if im.f.genre == Some(Style::Pierre) {
@@ -244,7 +247,11 @@ pub(super) fn couvrir(im: &mut Immeuble, stats: &mut Stats) -> Result<(), String
         if coiffe.is_some() || im.f.dome {
             // Flèche de pierre ou coupole : le mur s'arrête à sa naissance.
             let rayon = (im.aire / PI).sqrt();
-            im.montee = if im.f.dome { 1.05 * rayon } else { coiffe.unwrap_or(f64::NAN) };
+            im.montee = if im.f.dome {
+                1.05 * rayon
+            } else {
+                coiffe.unwrap_or(f64::NAN)
+            };
             if im.f.dome {
                 im.rive = sommet - im.montee;
                 im.crete = im.rive;
@@ -253,7 +260,8 @@ pub(super) fn couvrir(im: &mut Immeuble, stats: &mut Stats) -> Result<(), String
         } else {
             let fort = im.baie == appareil::FORT;
             let contour = im.fruit.as_deref().unwrap_or(&im.p);
-            let q = retrait(contour, if fort { PARAPET } else { ACROTERE }).or_else(|| retrait(contour, ACROTERE));
+            let q = retrait(contour, if fort { PARAPET } else { ACROTERE })
+                .or_else(|| retrait(contour, ACROTERE));
             poser_anneau(im, q);
             im.dessus = if im.q.is_some() {
                 sommet - if fort { CHEMIN } else { 0.5 }
@@ -355,6 +363,10 @@ pub(super) fn etager(im: &mut Immeuble) {
     }
     n = if im.ouvrage { 0. } else { min(n, 15.) };
     im.niveaux = n;
-    im.rdc = if vrai(n) { rdc } else { max(1.4, min(utile, 6.)) };
+    im.rdc = if vrai(n) {
+        rdc
+    } else {
+        max(1.4, min(utile, 6.))
+    };
     im.etage = if vrai(n) { reste / n } else { im.etage0 };
 }

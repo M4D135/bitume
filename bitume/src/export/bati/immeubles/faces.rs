@@ -129,7 +129,9 @@ impl Faces {
         // Deux saillies horizontales d'immeubles différents peuvent tomber à la même cote au centimètre. La seconde
         // venue s'efface plutôt que de partager le plan de la première.
         if anneau == anneau::DETAIL && n[1].abs() > 0.99 {
-            let borne = |k: usize, f: fn(f64, f64) -> f64, depart: f64| points.iter().fold(depart, |m, p| f(m, p[k]));
+            let borne = |k: usize, f: fn(f64, f64) -> f64, depart: f64| {
+                points.iter().fold(depart, |m, p| f(m, p[k]))
+            };
             let y = arrondi(a[1] * 50.) as i64;
             let boite = [
                 borne(0, min, f64::INFINITY) - 0.03,
@@ -139,7 +141,11 @@ impl Faces {
             ];
             for cote in [y - 1, y, y + 1] {
                 for (o, autre) in self.plats.get(&cote).into_iter().flatten() {
-                    if *autre != im.indice && o[0] < boite[1] && boite[0] < o[1] && o[2] < boite[3] && boite[2] < o[3]
+                    if *autre != im.indice
+                        && o[0] < boite[1]
+                        && boite[0] < o[1]
+                        && o[2] < boite[3]
+                        && boite[2] < o[3]
                     {
                         return None;
                     }
@@ -148,7 +154,12 @@ impl Faces {
             self.plats.entry(y).or_default().push((boite, im.indice));
         }
         let case = case.unwrap_or_else(|| {
-            let cases = |pas: f64| [(im.cx / CASE / pas).floor() as i64, (im.cz / CASE / pas).floor() as i64];
+            let cases = |pas: f64| {
+                [
+                    (im.cx / CASE / pas).floor() as i64,
+                    (im.cz / CASE / pas).floor() as i64,
+                ]
+            };
             if im.lointain {
                 let [i, j] = cases(3.);
                 Case::Lointaine(i, j)
@@ -224,7 +235,12 @@ impl Faces {
             [0, 3, 2, 1].map(|i| coin(tour[i], y1)).to_vec(),
             genre,
             0.,
-            vec![[0., 0.], [0., 2. * demi_v], [2. * demi_u, 2. * demi_v], [2. * demi_u, 0.]],
+            vec![
+                [0., 0.],
+                [0., 2. * demi_v],
+                [2. * demi_u, 2. * demi_v],
+                [2. * demi_u, 0.],
+            ],
             anneau,
         );
     }

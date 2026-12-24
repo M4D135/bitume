@@ -59,7 +59,8 @@ impl Emprise {
             .collect();
         let (x, z) = (f.x / 100., f.z / 100.);
         Self {
-            rayon: (points.iter()).fold(f64::NEG_INFINITY, |r, p| max(r, hypot2(p[0] - x, p[1] - z))),
+            rayon: (points.iter())
+                .fold(f64::NEG_INFINITY, |r, p| max(r, hypot2(p[0] - x, p[1] - z))),
             points,
             crete: f.y1.map_or(f64::NAN, |y| y / 100.),
             x,
@@ -75,7 +76,10 @@ impl Emprise {
         for i in 0..n {
             let ([ax, az], [bx, bz]) = (self.points[i], self.points[(i + n - 1) % n]);
             let (dx, dz) = (bx - ax, bz - az);
-            let k = max(0., min(1., ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+            let k = max(
+                0.,
+                min(1., ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)),
+            );
             if hypot2(x - ax - k * dx, z - az - k * dz) < 1.8 {
                 return true;
             }
@@ -110,7 +114,11 @@ pub fn trier(c: &Parcours, decor: &Decor, complement: &[Fiche]) -> Ville {
                 o.p[2],
                 o.s[1] + 0.5,
                 cap,
-                if cypres { 0.16 } else { min(0.98, o.s[0] / o.s[1]) },
+                if cypres {
+                    0.16
+                } else {
+                    min(0.98, o.s[0] / o.s[1])
+                },
                 (o.p[0] * 0.731 + o.p[2] * 0.377).abs() % 1.,
                 if cypres {
                     1.
@@ -136,7 +144,8 @@ pub fn trier(c: &Parcours, decor: &Decor, complement: &[Fiche]) -> Ville {
     }
     // Aucun arbre dans un mur, sous la terrasse d'un fort ni dans un immeuble.
     let emprises: Vec<_> = complement.iter().map(Emprise::nouvelle).collect();
-    v.arbres.retain(|a| !emprises.iter().any(|e| e.gene([a[0], a[1], a[2]])));
+    v.arbres
+        .retain(|a| !emprises.iter().any(|e| e.gene([a[0], a[1], a[2]])));
     v
 }
 
@@ -161,15 +170,24 @@ impl TerrainDessine {
                 let mut p = [0.; 9];
                 for (k, &i) in coins.iter().enumerate() {
                     for a in 0..3 {
-                        p[3 * k + a] = s.get(13 * i as usize + a).copied().map_or(f64::NAN, f64::from);
+                        p[3 * k + a] = s
+                            .get(13 * i as usize + a)
+                            .copied()
+                            .map_or(f64::NAN, f64::from);
                     }
                 }
                 if ((p[5] - p[8]) * (p[0] - p[6]) + (p[6] - p[3]) * (p[2] - p[8])).abs() < 1e-6 {
                     continue;
                 }
                 let case = |v: f64| (v / CASE).floor() as i64;
-                let (x0, x1) = (case(min(min(p[0], p[3]), p[6])), case(max(max(p[0], p[3]), p[6])));
-                let (z0, z1) = (case(min(min(p[2], p[5]), p[8])), case(max(max(p[2], p[5]), p[8])));
+                let (x0, x1) = (
+                    case(min(min(p[0], p[3]), p[6])),
+                    case(max(max(p[0], p[3]), p[6])),
+                );
+                let (z0, z1) = (
+                    case(min(min(p[2], p[5]), p[8])),
+                    case(max(max(p[2], p[5]), p[8])),
+                );
                 let rang = t.triangles.len() as u32;
                 t.triangles.push(p);
                 for x in x0..=x1 {

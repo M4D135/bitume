@@ -45,7 +45,11 @@ impl Fiche {
             (false, _) => 24.25,
         };
         let matiere_mur = if im.style == Style::Pierre || im.ouvrage {
-            if im.baie == appareil::LISSE && im.ouvrage { 22.375 } else { 23.125 }
+            if im.baie == appareil::LISSE && im.ouvrage {
+                22.375
+            } else {
+                23.125
+            }
         } else if matches!(im.style, Style::Residence | Style::Hangar) {
             22.375
         } else {
@@ -85,7 +89,12 @@ impl Fiche {
     pub fn repere(o: &Objet, rang: usize) -> Self {
         let haut = o.s[1].abs();
         Self {
-            pigments: [pigment(o.couleur, if o.mat.is_nan() { 0. } else { o.mat }), 0, 0, 0],
+            pigments: [
+                pigment(o.couleur, if o.mat.is_nan() { 0. } else { o.mat }),
+                0,
+                0,
+                0,
+            ],
             cotes: [o.p[1] - haut / 2., haut, 0., 0., 0., 0.],
             style: STYLE_REPERE,
             graine: hacher(&Reference::Numero(rang as u32)),
@@ -113,7 +122,12 @@ struct Lot {
 }
 /// Contenu de l'archive avant compression. Les lots et les fiches d'abord : le lecteur connaît les centres avant les
 /// sommets.
-pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &mut Stats) -> Result<Vec<u8>, String> {
+pub(super) fn ecrire(
+    faces: &Faces,
+    fiches: &[Fiche],
+    arbres: &[Arbre],
+    stats: &mut Stats,
+) -> Result<Vec<u8>, String> {
     let mut lots: Vec<Lot> = Vec::new();
     let mut colonnes: [Vec<u16>; 7] = Default::default();
     let mut normales: Vec<u32> = Vec::new();
@@ -143,7 +157,8 @@ pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &
                 if fin == debut {
                     return Err("Face trop grande pour un lot".into());
                 }
-                let centre: [f64; 3] = std::array::from_fn(|k| arrondi((bas[k] + haut[k]) * 50.) / 100.);
+                let centre: [f64; 3] =
+                    std::array::from_fn(|k| arrondi((bas[k] + haut[k]) * 50.) / 100.);
                 let mut rangs: HashMap<([u16; 7], usize, u32, u32), u16> = HashMap::new();
                 let premier = indices.len();
                 let origine = normales.len();
@@ -182,7 +197,8 @@ pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &
                 if rangs.len() > 65536 {
                     return Err("Trop de sommets dans un lot".into());
                 }
-                let portee: [f64; 3] = std::array::from_fn(|k| max(haut[k] - centre[k], centre[k] - bas[k]));
+                let portee: [f64; 3] =
+                    std::array::from_fn(|k| max(haut[k] - centre[k], centre[k] - bas[k]));
                 lots.push(Lot {
                     centre,
                     rayon: hypot3(portee[0], portee[1], portee[2]) + 0.01,
@@ -199,7 +215,9 @@ pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &
         }
     }
     let (nombre, total) = (normales.len(), indices.len());
-    let mut o = Vec::with_capacity(32 + 36 * lots.len() + 48 * fiches.len() + 32 * arbres.len() + 18 * nombre + 2 * total);
+    let mut o = Vec::with_capacity(
+        32 + 36 * lots.len() + 48 * fiches.len() + 32 * arbres.len() + 18 * nombre + 2 * total,
+    );
     let entier = |o: &mut Vec<u8>, v: u32| o.extend(v.to_le_bytes());
     let reel = |o: &mut Vec<u8>, v: f64| o.extend((v as f32).to_le_bytes());
     for v in [nombre, total, lots.len(), fiches.len(), arbres.len()] {
@@ -207,7 +225,16 @@ pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &
             return Err("Archive du bâti trop grande".into());
         }
     }
-    for v in [SIGNATURE, nombre as u32, total as u32, lots.len() as u32, fiches.len() as u32, arbres.len() as u32, 0, 0] {
+    for v in [
+        SIGNATURE,
+        nombre as u32,
+        total as u32,
+        lots.len() as u32,
+        fiches.len() as u32,
+        arbres.len() as u32,
+        0,
+        0,
+    ] {
         entier(&mut o, v);
     }
     for l in &lots {
@@ -245,6 +272,7 @@ pub(super) fn ecrire(faces: &Faces, fiches: &[Fiche], arbres: &[Arbre], stats: &
     o.extend(normales.iter().flat_map(|v| v.to_le_bytes()));
     ecarts(&mut indices);
     o.extend(indices.iter().flat_map(|v| v.to_le_bytes()));
-    (stats.sommets, stats.lots, stats.arbres, stats.brut) = (nombre, lots.len(), arbres.len(), o.len());
+    (stats.sommets, stats.lots, stats.arbres, stats.brut) =
+        (nombre, lots.len(), arbres.len(), o.len());
     Ok(o)
 }

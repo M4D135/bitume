@@ -77,12 +77,21 @@ pub(super) fn retrait(p: &[P2], d: f64) -> Option<Vec<P2>> {
     // plan du mur d'en face.
     let loin = |q: P2, a: P2, b: P2| {
         let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
-        let t = max(0., min(1., ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / (dx * dx + dz * dz)));
+        let t = max(
+            0.,
+            min(
+                1.,
+                ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / (dx * dx + dz * dz),
+            ),
+        );
         hypot2(q[0] - a[0] - t * dx, q[1] - a[1] - t * dz)
     };
     for i in 0..n {
         let s = q[i];
-        let m = [(s[0] + q[(i + 1) % n][0]) / 2., (s[1] + q[(i + 1) % n][1]) / 2.];
+        let m = [
+            (s[0] + q[(i + 1) % n][0]) / 2.,
+            (s[1] + q[(i + 1) % n][1]) / 2.,
+        ];
         if !dedans(p, s[0], s[1]) {
             return None;
         }

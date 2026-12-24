@@ -17,7 +17,9 @@ pub fn mesurer(c: &Parcours, decor: &Decor, retires: Option<&HashSet<u32>>) -> (
     };
     let cotes = [-1., 1.];
     let bord = cotes.map(|cote| -> Vec<f64> {
-        (0..n).map(|i| c.largeur_a(i as f64 * c.pas, cote)).collect()
+        (0..n)
+            .map(|i| c.largeur_a(i as f64 * c.pas, cote))
+            .collect()
     });
     let mut libre = [0, 1].map(|j| -> Vec<f64> {
         (0..n)

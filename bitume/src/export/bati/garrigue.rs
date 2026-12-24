@@ -53,7 +53,14 @@ impl Garrigue {
         }
     }
     /// Teinte d'un sommet en (x, z), de normale verticale `ny` ; vrai en plus là où la garrigue pousse.
-    pub fn teindre(&self, x: f64, z: f64, ny: f64, [r, g, b]: [f64; 3], accotement: bool) -> ([f64; 3], bool) {
+    pub fn teindre(
+        &self,
+        x: f64,
+        z: f64,
+        ny: f64,
+        [r, g, b]: [f64; 3],
+        accotement: bool,
+    ) -> ([f64; 3], bool) {
         // Part végétale de la teinte : le jaune-vert de l'herbe. Le sable, la roche et les rues n'en ont pas.
         let clair = max(r, g);
         let vif = (min(r, g) - b) / clair;
@@ -70,7 +77,9 @@ impl Garrigue {
         let mineral = if accotement {
             0.
         } else {
-            lisse(0.26, 0.40, min(min(r, g), b)) * (1. - lisse(0.36, 0.46, (r - b) / clair)) * (1. - vert)
+            lisse(0.26, 0.40, min(min(r, g), b))
+                * (1. - lisse(0.36, 0.46, (r - b) / clair))
+                * (1. - vert)
         };
         vert *= 1. - 0.72 * arrose;
         if vert <= 0. && mineral <= 0. {

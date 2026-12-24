@@ -5,6 +5,7 @@
 //! et le journal de l'original va dans DOSSIER/journal.txt.
 //!   --garder-palettes   relit et contrôle les palettes déjà écrites au lieu de les refaire ;
 //!   --bati              refait ensuite le seul bâti de Marseille, comme `node bati.cjs` ;
+//!   --formes=F          écrit dans F les formes du moteur que le décor emploie ;
 //!   --civils            écrit seulement compacte.bin et break.bin.
 //! Pour le banc de la compression seule : export_bati --compresser NIVEAU chromium|glissant ENTREE SORTIE
 use bitume::circuit::CATALOGUE;
@@ -17,20 +18,33 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let [mode, niveau, hachage, entree, sortie] = &arguments[..]
         && mode == "--compresser"
     {
-        let hachage = if hachage == "glissant" { Hachage::Glissant } else { Hachage::Chromium };
-        fs::write(sortie, deflater_comme(&fs::read(entree)?, niveau.parse()?, hachage))?;
+        let hachage = if hachage == "glissant" {
+            Hachage::Glissant
+        } else {
+            Hachage::Chromium
+        };
+        fs::write(
+            sortie,
+            deflater_comme(&fs::read(entree)?, niveau.parse()?, hachage),
+        )?;
         return Ok(());
     }
     let Some((dossier, reste)) = arguments.split_first() else {
-        return Err("export_bati DOSSIER [--garder-palettes] [--bati] [--civils] [CIRCUIT…]".into());
+        return Err(
+            "export_bati DOSSIER [--garder-palettes] [--bati] [--civils] [CIRCUIT…]".into(),
+        );
     };
     let dossier = PathBuf::from(dossier);
     fs::create_dir_all(&dossier)?;
     let option = |nom: &str| reste.iter().any(|a| a == nom);
     if option("--civils") {
-        for (nom, octets, triangles) in civils::exporter()? {
-            fs::write(dossier.join(nom), octets)?;
-            println!("{} {triangles} triangles", nom.trim_end_matches(".bin"));
+        for c in civils::exporter()? {
+            fs::write(dossier.join(c.nom), c.octets)?;
+            println!(
+                "{} {} triangles",
+                c.nom.trim_end_matches(".bin"),
+                c.triangles
+            );
         }
         return Ok(());
     }
@@ -65,7 +79,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     if option("--bati") {
         let garde = dossier.join("marseille.bati");
         for suffixe in ["", ".brut"] {
-            let (de, vers) = (format!("marseille.bati{suffixe}"), format!("marseille.bati.exporter{suffixe}"));
+            let (de, vers) = (
+                format!("marseille.bati{suffixe}"),
+                format!("marseille.bati.exporter{suffixe}"),
+            );
             if garde.with_file_name(&de).exists() {
                 fs::rename(dossier.join(de), dossier.join(vers))?;
             }
@@ -73,5 +90,25 @@ fn main() -> Result<(), Box<dyn Error>> {
         publier(export.bati_seul()?)?;
     }
     fs::write(dossier.join("journal.txt"), journal)?;
+    if let Some(sortie) = reste.iter().find_map(|a| a.strip_prefix("--formes=")) {
+        // Sommets de chaque forme dans l'ordre de ses triangles : position et normale en simple précision.
+        let moteur = export.moteur();
+        let noms = moteur.noms();
+        let mut flux = (noms.len() as u32).to_le_bytes().to_vec();
+        for nom in noms {
+            let triangles = moteur.lire(nom).unwrap_or_default();
+            flux.extend((nom.len() as u32).to_le_bytes());
+            flux.extend(nom.as_bytes());
+            flux.extend((triangles.len() as u32 * 18).to_le_bytes());
+            for t in triangles {
+                for k in 0..3 {
+                    for v in t[k].into_iter().chain(t[k + 3]) {
+                        flux.extend((v as f32).to_le_bytes());
+                    }
+                }
+            }
+        }
+        fs::write(sortie, flux)?;
+    }
     Ok(())
 }

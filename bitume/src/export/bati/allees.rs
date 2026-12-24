@@ -69,7 +69,10 @@ pub fn relever(decor: &Decor) -> Result<(HashSet<u32>, Vec<Pose>), String> {
         let (Some(tronc), Some(_), Some(couronne)) = (a.tronc, a.bande, a.couronne) else {
             return Err("Arbre de bord incomplet".into());
         };
-        let (tronc, couronne) = (&decor.objets[tronc as usize], &decor.objets[couronne as usize]);
+        let (tronc, couronne) = (
+            &decor.objets[tronc as usize],
+            &decor.objets[couronne as usize],
+        );
         let hauteur = tronc.s[1] / 0.84;
         let y = tronc.p[1] - tronc.s[1] / 2.;
         let essence = tronc.arbre.map(|p| p.essence);

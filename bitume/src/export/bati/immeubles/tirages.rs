@@ -71,10 +71,8 @@ fn bits(x: f64) -> u32 {
 }
 /// Trois devantures sur cinq déroulent un store.
 pub(super) fn store_pose(im: &Immeuble, k: u32, mur: f64) -> bool {
-    let cle = im.graine
-        ^ k.wrapping_mul(0x9e37_79b1)
-        ^ 0x85eb_ca6b
-        ^ bits(mur).wrapping_mul(0xc2b2_ae35);
+    let cle =
+        im.graine ^ k.wrapping_mul(0x9e37_79b1) ^ 0x85eb_ca6b ^ bits(mur).wrapping_mul(0xc2b2_ae35);
     entier(cle.wrapping_add(17)) & 255 < 154
 }
 /// Travée de la porte et du garage d'un mur.
@@ -92,7 +90,8 @@ pub(super) struct Entrees {
 pub(super) fn entrees(im: &Immeuble, l: f64, decalage: u32) -> Entrees {
     let v = travees(im, l);
     let tirage = entier(im.graine ^ bits(v.mur).wrapping_mul(0x27d4_eb2f));
-    let porte = ((f64::from(tirage & 255) * v.nombre / 256.).floor() + f64::from(decalage)) % v.nombre;
+    let porte =
+        ((f64::from(tirage & 255) * v.nombre / 256.).floor() + f64::from(decalage)) % v.nombre;
     let garagiste = matches!(
         im.style,
         Style::Villa | Style::Village | Style::Residence | Style::Hangar

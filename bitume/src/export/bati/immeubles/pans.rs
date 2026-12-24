@@ -123,7 +123,9 @@ pub(super) fn decouper(immeubles: &[Immeuble], i: usize, j: usize) -> Vec<Pan> {
                 rangs.push(Vec::new());
             }
             let pans = &mut rangs[k];
-            let suite = pans.last().is_some_and(|p| p.cle == cle && !(ta - p.t1 > 0.01));
+            let suite = pans
+                .last()
+                .is_some_and(|p| p.cle == cle && !(ta - p.t1 > 0.01));
             if !suite {
                 pans.push(Pan {
                     cle: cle.clone(),
@@ -153,7 +155,11 @@ struct Seuil {
 /// Le rez-de-chaussée est à la médiane du sol devant l'immeuble : dans une rue en pente, une porte tirée au hasard
 /// flottait ou s'enterrait. L'entrée glisse d'une travée à l'autre jusqu'à trouver son sol ; un mur qui n'en a aucun
 /// garde ses seules fenêtres.
-pub(super) fn poser_portes(im: &mut Immeuble, terrain: &dyn Fn(f64, f64) -> Option<f64>, stats: &mut PortesPosees) {
+pub(super) fn poser_portes(
+    im: &mut Immeuble,
+    terrain: &dyn Fn(f64, f64) -> Option<f64>,
+    stats: &mut PortesPosees,
+) {
     let sol = im.sol;
     let ecart_au = |e: &Seuil, t: f64, demi: f64| {
         let mut pire = 0.;
@@ -194,15 +200,20 @@ pub(super) fn poser_portes(im: &mut Immeuble, terrain: &dyn Fn(f64, f64) -> Opti
     let bonne_porte = |e: &Seuil, v: &Entrees| {
         v.possible && ecart_au(e, milieu(v, v.porte), min(0.65, 0.5 * (v.v.pas - 0.5))) <= SEUIL
     };
-    let bon_garage =
-        |e: &Seuil, v: &Entrees| ecart_au(e, milieu(v, v.garage), min(1.25, 0.5 * (v.v.pas - 0.4))) <= SEUIL;
+    let bon_garage = |e: &Seuil, v: &Entrees| {
+        ecart_au(e, milieu(v, v.garage), min(1.25, 0.5 * (v.v.pas - 0.4))) <= SEUIL
+    };
     let mut commerce = im.commerce;
     let vitrines = |commerce: bool| commerce && vrai(im.niveaux) && im.rdc >= 2.9;
     if vitrines(commerce) {
         let mut pieds = Vec::new();
         for &i in &rues {
             let (e, v) = (seuil(i), travees(im, im.aretes[i].l));
-            let n = if v.utile >= 1.1 { devantures(v.nombre) } else { 0. };
+            let n = if v.utile >= 1.1 {
+                devantures(v.nombre)
+            } else {
+                0.
+            };
             let pas = v.utile / n;
             let mut k = 0.;
             while k < n {

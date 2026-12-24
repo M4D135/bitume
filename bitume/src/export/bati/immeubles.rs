@@ -2,13 +2,13 @@
 //!
 //! Chaque immeuble reçoit des murs à coordonnées de façade, un toit à croupes, à deux pans ou plat à acrotère, et
 //! le premier rang sur rue ses saillies. Format, disposition des travées et constantes : `natif/macos/DECOR.md`.
-// Une comparaison niée garde le sort que l'original fait aux NaN.
-#![allow(clippy::neg_cmp_op_on_partial_ord)]
 mod archive;
 mod faces;
 mod geometrie;
 mod pans;
 mod plans;
+#[cfg(test)]
+mod tests;
 mod tirages;
 mod volumes;
 
@@ -253,7 +253,9 @@ impl Immeuble {
         p[0] * r.travers[0] + p[1] * r.travers[1] - r.milieu
     }
     fn deux_pans(&self) -> Option<&Cadre> {
-        self.cadre.as_ref().filter(|_| self.toiture == Toiture::DeuxPans)
+        self.cadre
+            .as_ref()
+            .filter(|_| self.toiture == Toiture::DeuxPans)
     }
     /// Hauteur du mur à la verticale d'un point du contour.
     fn haut(&self, p: P2) -> f64 {
@@ -293,7 +295,11 @@ impl Chantier<'_> {
         };
         let (dx, dz) = (x - c.x[i], z - c.z[i]);
         let (co, si) = (cos(c.cap[i]), sin(c.cap[i]));
-        c.emprise_stands(i as f64 * c.pas + dx * co + dz * si, -dx * si + dz * co, rayon)
+        c.emprise_stands(
+            i as f64 * c.pas + dx * co + dz * si,
+            -dx * si + dz * co,
+            rayon,
+        )
     }
     /// Pied d'un immeuble. La BD TOPO donne la médiane du terrain sous l'emprise : sur une pente, la façade vue de
     /// la piste flotterait. Le rez-de-chaussée se cale sur le terrain dessiné à 50 cm devant les murs tournés vers
@@ -327,8 +333,10 @@ impl Chantier<'_> {
             while k < n {
                 let t = (k + 0.5) / n * e.l;
                 k += 1.;
-                let Some(y) = self.terrain(e.a[0] + e.u[0] * t + 0.5 * e.n[0], e.a[1] + e.u[1] * t + 0.5 * e.n[1])
-                else {
+                let Some(y) = self.terrain(
+                    e.a[0] + e.u[0] * t + 0.5 * e.n[0],
+                    e.a[1] + e.u[1] * t + 0.5 * e.n[1],
+                ) else {
                     continue;
                 };
                 bas = min(bas, y);
@@ -355,7 +363,11 @@ impl Chantier<'_> {
             // plus haut de son emprise.
             let y0 = f.y0.unwrap_or(f64::NAN);
             im.porte = y0 > f.sol[2];
-            im.base = if im.porte { y0 / 100. } else { min(y0 / 100., bas - 0.6) };
+            im.base = if im.porte {
+                y0 / 100.
+            } else {
+                min(y0 / 100., bas - 0.6)
+            };
             im.sol = if im.porte {
                 im.base
             } else {
@@ -367,7 +379,11 @@ impl Chantier<'_> {
             return;
         }
         im.sol = if total > 0. { quantile(0.5) } else { releve[1] };
-        im.denivele = if total > 0. { quantile(0.95) - quantile(0.05) } else { 0. };
+        im.denivele = if total > 0. {
+            quantile(0.95) - quantile(0.05)
+        } else {
+            0.
+        };
         im.h = max(min(3., f.hauteur / 100.), sommet - im.sol);
         im.base = bas - 0.6;
     }
@@ -375,8 +391,15 @@ impl Chantier<'_> {
     fn relever(&mut self) -> Result<Vec<Immeuble>, String> {
         let emprises = batiments().ok_or("Emprises du bâti de Marseille absentes")?;
         let complement = self.e.complement;
-        let remplaces: HashSet<u32> = complement.iter().filter_map(|f| f.remplace).filter(|&r| r != 0).collect();
-        let fiches = emprises.iter().map(Fiche::from).chain(complement.iter().cloned());
+        let remplaces: HashSet<u32> = complement
+            .iter()
+            .filter_map(|f| f.remplace)
+            .filter(|&r| r != 0)
+            .collect();
+        let fiches = emprises
+            .iter()
+            .map(Fiche::from)
+            .chain(complement.iter().cloned());
         let mut immeubles: Vec<Immeuble> = Vec::new();
         for f in fiches {
             // La base tient deux corps du fort Ganteaume pour des bâtiments ordinaires.
@@ -396,7 +419,11 @@ impl Chantier<'_> {
                 let n = max(1., (hypot2(b[0] - a[0], b[1] - a[1]) / 2.).ceil());
                 let mut k = 0.;
                 while k < n && !reserve {
-                    reserve = self.dans_reserve(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, 0.5);
+                    reserve = self.dans_reserve(
+                        a[0] + (b[0] - a[0]) * k / n,
+                        a[1] + (b[1] - a[1]) * k / n,
+                        0.5,
+                    );
                     k += 1.;
                 }
             }
@@ -497,8 +524,14 @@ impl Chantier<'_> {
         const PAS: f64 = 12.;
         let cases = |e: &Arete| {
             let case = |v: f64| (v / PAS).floor() as i64;
-            let (x0, x1) = (case(min(e.a[0], e.b[0]) - 0.3), case(max(e.a[0], e.b[0]) + 0.3));
-            let (z0, z1) = (case(min(e.a[1], e.b[1]) - 0.3), case(max(e.a[1], e.b[1]) + 0.3));
+            let (x0, x1) = (
+                case(min(e.a[0], e.b[0]) - 0.3),
+                case(max(e.a[0], e.b[0]) + 0.3),
+            );
+            let (z0, z1) = (
+                case(min(e.a[1], e.b[1]) - 0.3),
+                case(max(e.a[1], e.b[1]) + 0.3),
+            );
             (x0..=x1).flat_map(move |x| (z0..=z1).map(move |z| (x, z)))
         };
         let mut grille: HashMap<(i64, i64), Vec<(usize, usize)>> = HashMap::new();
@@ -532,11 +565,18 @@ impl Chantier<'_> {
                         }
                         let ecart = |t: f64| {
                             let k = (t - ta) / (tb - ta);
-                            let (x, z) = (o.a[0] + (o.b[0] - o.a[0]) * k, o.a[1] + (o.b[1] - o.a[1]) * k);
+                            let (x, z) = (
+                                o.a[0] + (o.b[0] - o.a[0]) * k,
+                                o.a[1] + (o.b[1] - o.a[1]) * k,
+                            );
                             ((x - e.a[0]) * e.n[0] + (z - e.a[1]) * e.n[1]).abs()
                         };
                         // Les emprises de la rive d'en face sont simplifiées à 35 cm près.
-                        let jeu = if im.f.genre.is_some() && autre.f.genre.is_some() { 0.30 } else { 0.15 };
+                        let jeu = if im.f.genre.is_some() && autre.f.genre.is_some() {
+                            0.30
+                        } else {
+                            0.15
+                        };
                         if ecart(t0) > jeu || ecart(t1) > jeu {
                             continue;
                         }

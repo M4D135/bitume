@@ -30,9 +30,8 @@ fn feuillage() -> Vec<Triangle> {
         for i in 0..COTES {
             let u = i as f64 * PI * 2. / COTES as f64;
             let v = f64::from(j) * PI / 4.;
-            let rayon = 0.5
-                * pow(sin(v), 0.88)
-                * (0.79 + 0.16 * cos(u * 3.) + 0.055 * sin(u * 5. + 0.7));
+            let rayon =
+                0.5 * pow(sin(v), 0.88) * (0.79 + 0.16 * cos(u * 3.) + 0.055 * sin(u * 5. + 0.7));
             let angle = u + 0.045 * sin(u * 2. + 1.);
             points.push([
                 cos(angle) * rayon + 0.024 * cos(v),
@@ -126,7 +125,11 @@ fn coin() -> Vec<Triangle> {
         [-0.5, -0.5, 0.5],
     ];
     let (e, f) = ([-0.5, 0.5, -0.5], [-0.5, 0.5, 0.5]);
-    let pente = [std::f64::consts::FRAC_1_SQRT_2, std::f64::consts::FRAC_1_SQRT_2, 0.];
+    let pente = [
+        std::f64::consts::FRAC_1_SQRT_2,
+        std::f64::consts::FRAC_1_SQRT_2,
+        0.,
+    ];
     let mut t = Vec::new();
     for (points, n) in [
         ([a, b, c], [0., -1., 0.]),
@@ -179,5 +182,11 @@ impl Formes {
     }
     pub fn lire(&self, nom: &str) -> Option<&[Triangle]> {
         self.0.get(nom).map(Vec::as_slice)
+    }
+    /// Noms des formes, dans l'ordre alphabétique.
+    pub fn noms(&self) -> Vec<&str> {
+        let mut noms: Vec<&str> = self.0.keys().map(String::as_str).collect();
+        noms.sort_unstable();
+        noms
     }
 }

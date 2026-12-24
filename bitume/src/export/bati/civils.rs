@@ -18,8 +18,15 @@ const CENTRE: [f64; 3] = [0., 0.76, 0.];
 /// Les vitres, pièce 1, viennent en dernier.
 const ORDRE: [usize; 6] = [0, 2, 3, 4, 5, 1];
 
-/// Nom et contenu des deux fichiers, puis leur nombre de triangles.
-pub fn exporter() -> Result<[(&'static str, Vec<u8>, usize); 2], String> {
+/// Fichier d'une carrosserie : douze réels par sommet.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Carrosserie {
+    pub nom: &'static str,
+    pub octets: Vec<u8>,
+    pub triangles: usize,
+}
+/// La compacte, puis le break.
+pub fn exporter() -> Result<[Carrosserie; 2], String> {
     let mut fichiers = Vec::new();
     for (nom, familial) in [("compacte.bin", false), ("break.bin", true)] {
         let pieces = modele(familial);
@@ -56,8 +63,18 @@ pub fn exporter() -> Result<[(&'static str, Vec<u8>, usize); 2], String> {
             }
         }
         abriter(&mut sommets, |_| true, |_| true, 0.7)?;
-        let octets = sommets.iter().flatten().flat_map(|v| v.to_le_bytes()).collect();
-        fichiers.push((nom, octets, sommets.len() / 3));
+        let octets = sommets
+            .iter()
+            .flatten()
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
+        fichiers.push(Carrosserie {
+            nom,
+            octets,
+            triangles: sommets.len() / 3,
+        });
     }
-    fichiers.try_into().map_err(|_| "Deux carrosseries attendues".into())
+    fichiers
+        .try_into()
+        .map_err(|_| "Deux carrosseries attendues".into())
 }

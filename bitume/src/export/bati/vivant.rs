@@ -67,7 +67,9 @@ pub fn public(
 /// Contenu du fichier `.faune` avant compression ; les formes des animaux rejoignent la bibliothèque.
 pub fn faune(c: &Parcours, decor: &Decor, bete: &Bestiaire, b: &mut Bibliotheque) -> Vec<u8> {
     let grille = decor.terrain.grille();
-    let hauteurs: Vec<f64> = grille.map_or(Vec::new(), |g| g.hauteurs.iter().map(|&h| h.into()).collect());
+    let hauteurs: Vec<f64> = grille.map_or(Vec::new(), |g| {
+        g.hauteurs.iter().map(|&h| h.into()).collect()
+    });
     let sol = |x, z| decor.terrain.sol(x, z);
     let lagon = decor.terrain.lagon.as_ref();
     let eau = |x, z| lagon.map_or(f64::NAN, |l| l.niveau_eau_a(x, z));

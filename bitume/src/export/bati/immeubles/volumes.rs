@@ -52,8 +52,14 @@ impl Quartier {
             let borne = |k: usize, f: fn(f64, f64) -> f64, depart: f64| {
                 (im.p.iter().fold(depart, |m, p| f(m, p[k])) / MAILLE).floor()
             };
-            let (x0, x1) = (borne(0, min, f64::INFINITY), borne(0, max, f64::NEG_INFINITY));
-            let (z0, z1) = (borne(1, min, f64::INFINITY), borne(1, max, f64::NEG_INFINITY));
+            let (x0, x1) = (
+                borne(0, min, f64::INFINITY),
+                borne(0, max, f64::NEG_INFINITY),
+            );
+            let (z0, z1) = (
+                borne(1, min, f64::INFINITY),
+                borne(1, max, f64::NEG_INFINITY),
+            );
             if !(x0 <= x1 && z0 <= z1) {
                 continue;
             }
@@ -65,7 +71,10 @@ impl Quartier {
         }
         Self {
             cases,
-            emprises: immeubles.iter().map(|im| (im.p.clone(), im.sol + im.h)).collect(),
+            emprises: immeubles
+                .iter()
+                .map(|im| (im.p.clone(), im.sol + im.h))
+                .collect(),
         }
     }
     /// Code du vis-à-vis d'un mur, vu du point d'abscisse `t` à la hauteur `y` : le toit qui lui cache le plus de
@@ -91,7 +100,9 @@ impl Quartier {
         let Some(vu) = vu else {
             return 0;
         };
-        let ecart = |k: usize| (log(vu[0] / VISAVIS[k][0])).abs() + 1.5 * (min(1.8, vu[1]) - VISAVIS[k][1]).abs();
+        let ecart = |k: usize| {
+            (log(vu[0] / VISAVIS[k][0])).abs() + 1.5 * (min(1.8, vu[1]) - VISAVIS[k][1]).abs()
+        };
         let mut code = 1;
         for k in 2..8 {
             if ecart(k) < ecart(code) {
@@ -108,7 +119,8 @@ fn s3(p: P2, y: f64) -> P3 {
 /// Centre de gravité des sommets d'un anneau.
 fn centre(p: &[P2]) -> P2 {
     let n = p.len() as f64;
-    p.iter().fold([0., 0.], |s, q| [s[0] + q[0] / n, s[1] + q[1] / n])
+    p.iter()
+        .fold([0., 0.], |s, q| [s[0] + q[0] / n, s[1] + q[1] / n])
 }
 
 /// Point d'un mur : à l'aplomb de l'emprise, ou rentré du fruit du rempart.
@@ -165,7 +177,8 @@ struct Ouvrier<'a> {
 }
 impl Ouvrier<'_> {
     fn saillie(&mut self, points: Vec<P3>, genre: u32, l: f64, uv: Vec<P2>, anneau: usize) {
-        self.faces.saillie(self.porteur, points, genre, l, uv, anneau);
+        self.faces
+            .saillie(self.porteur, points, genre, l, uv, anneau);
     }
     fn murs(&mut self, quartier: &Quartier, stats: &mut Stats) {
         let im = self.im;
@@ -185,10 +198,13 @@ impl Ouvrier<'_> {
                 // Pignon dégagé : au-dessus du premier plancher qui passe le toit du voisin, le mur reprend des
                 // baies. Il reste aveugle en dessous, et entièrement s'il ne dépasse que d'un étage et demi.
                 let mut coupe = None;
-                let montre = (pan.colonnes.iter()).fold(f64::INFINITY, |m, k| min(m, min(k.ua - k.la, k.ub - k.lb)));
+                let montre = (pan.colonnes.iter())
+                    .fold(f64::INFINITY, |m, k| min(m, min(k.ua - k.la, k.ub - k.lb)));
                 if !pan.contre.is_empty() && vrai(im.niveaux) && montre > 1.6 * im.etage {
-                    let toit = (pan.colonnes.iter()).fold(f64::NEG_INFINITY, |m, k| max(max(m, k.la), k.lb));
-                    let cime = (pan.colonnes.iter()).fold(f64::INFINITY, |m, k| min(min(m, k.ua), k.ub));
+                    let toit = (pan.colonnes.iter())
+                        .fold(f64::NEG_INFINITY, |m, k| max(max(m, k.la), k.lb));
+                    let cime =
+                        (pan.colonnes.iter()).fold(f64::INFINITY, |m, k| min(min(m, k.ua), k.ub));
                     let k = max(0., ((toit + 0.4 - sol - im.rdc) / im.etage).ceil());
                     let y = sol + im.rdc + k * im.etage;
                     if k < im.niveaux && cime - y > 0.8 * im.etage {
@@ -210,7 +226,11 @@ impl Ouvrier<'_> {
                     let nature = if !pan.contre.is_empty() || im.ouvrage {
                         drapeau::AVEUGLE
                     } else if e.rue && e.libre {
-                        if e.sans_porte { drapeau::SANS_PORTE } else { drapeau::RUE }
+                        if e.sans_porte {
+                            drapeau::SANS_PORTE
+                        } else {
+                            drapeau::RUE
+                        }
                     } else {
                         0
                     };
@@ -218,13 +238,28 @@ impl Ouvrier<'_> {
                     let mut mur = |points: &[P2], drapeaux: u32| {
                         let sommets = points.iter().map(|&[t, y]| sur_mur(im, i, t, y)).collect();
                         let uv = points.iter().map(|&[t, y]| [t - t0, y - sol]).collect();
-                        (self.faces).poser(anneau::VOLUMES, self.porteur, sommets, partie::MUR, drapeaux, l, uv, None);
+                        (self.faces).poser(
+                            anneau::VOLUMES,
+                            self.porteur,
+                            sommets,
+                            partie::MUR,
+                            drapeaux,
+                            l,
+                            uv,
+                            None,
+                        );
                     };
                     if da > 0.02 && db > 0.02 {
                         match coupe {
                             Some(c) => {
-                                mur(&[[ta, la], [ta, c], [tb, c], [tb, lb]], drapeaux & !drapeau::EGOUT);
-                                mur(&[[ta, c], [ta, ua], [tb, ub], [tb, c]], drapeaux & !drapeau::NATURE);
+                                mur(
+                                    &[[ta, la], [ta, c], [tb, c], [tb, lb]],
+                                    drapeaux & !drapeau::EGOUT,
+                                );
+                                mur(
+                                    &[[ta, c], [ta, ua], [tb, ub], [tb, c]],
+                                    drapeaux & !drapeau::NATURE,
+                                );
                             }
                             None => mur(&[[ta, la], [ta, ua], [tb, ub], [tb, lb]], drapeaux),
                         }
@@ -259,7 +294,11 @@ impl Ouvrier<'_> {
             for i in 0..n {
                 let l = im.aretes[i].l;
                 self.saillie(
-                    vec![s3(p[i], base), s3(p[(i + 1) % n], base), s3(g, base - culot)],
+                    vec![
+                        s3(p[i], base),
+                        s3(p[(i + 1) % n], base),
+                        s3(g, base - culot),
+                    ],
                     saillie::COIFFE,
                     l,
                     vec![[0., 0.], [l, 0.], [0., -culot]],
@@ -305,7 +344,8 @@ impl Ouvrier<'_> {
             for i in 0..np {
                 let (j, l) = ((i + 1) % np, im.aretes[i].l);
                 let q = [bas[i], haut[i], haut[j], bas[j]];
-                let uv: [P2; 4] = std::array::from_fn(|m| [if m < 2 { 0. } else { l }, q[m][1] - sol]);
+                let uv: [P2; 4] =
+                    std::array::from_fn(|m| [if m < 2 { 0. } else { l }, q[m][1] - sol]);
                 if k == n - 1 {
                     let (points, uv) = (vec![bas[i], haut[i], bas[j]], vec![uv[0], uv[1], uv[3]]);
                     self.saillie(points, saillie::COIFFE, l, uv, anneau::VOLUMES);
@@ -331,12 +371,25 @@ impl Ouvrier<'_> {
             let coins = [q[t[0]], q[t[2]], q[t[1]]];
             let sommets = coins.map(|s| s3(s, im.dessus)).to_vec();
             let uv = coins.map(relatif).to_vec();
-            (self.faces).poser(anneau::VOLUMES, self.porteur, sommets, partie::PLAT, 0, 0., uv, None);
+            (self.faces).poser(
+                anneau::VOLUMES,
+                self.porteur,
+                sommets,
+                partie::PLAT,
+                0,
+                0.,
+                uv,
+                None,
+            );
         }
         if im.q.is_none() {
             return;
         }
-        let genre = if im.ouvrage { saillie::COIFFE } else { saillie::ACROTERE };
+        let genre = if im.ouvrage {
+            saillie::COIFFE
+        } else {
+            saillie::ACROTERE
+        };
         for i in 0..np {
             let (j, e) = ((i + 1) % np, &im.aretes[i]);
             if e.vide {
@@ -344,7 +397,12 @@ impl Ouvrier<'_> {
             }
             // Couvertine, puis face intérieure de l'acrotère, en retrait de 28 cm.
             self.saillie(
-                vec![s3(f[i], im.crete), s3(q[i], im.crete), s3(q[j], im.crete), s3(f[j], im.crete)],
+                vec![
+                    s3(f[i], im.crete),
+                    s3(q[i], im.crete),
+                    s3(q[j], im.crete),
+                    s3(f[j], im.crete),
+                ],
                 genre,
                 e.l,
                 vec![[0., 0.], [0., ACROTERE], [e.l, ACROTERE], [e.l, 0.]],
@@ -352,7 +410,12 @@ impl Ouvrier<'_> {
             );
             let haut = im.crete - im.dessus;
             self.saillie(
-                vec![s3(q[i], im.dessus), s3(q[j], im.dessus), s3(q[j], im.crete), s3(q[i], im.crete)],
+                vec![
+                    s3(q[i], im.dessus),
+                    s3(q[j], im.dessus),
+                    s3(q[j], im.crete),
+                    s3(q[i], im.crete),
+                ],
                 genre,
                 e.l,
                 vec![[0., 0.], [e.l, 0.], [e.l, haut], [0., haut]],
@@ -362,7 +425,11 @@ impl Ouvrier<'_> {
         if !(im.aire > 180.) || im.ouvrage || tri.is_empty() {
             return;
         }
-        let Some(long) = im.aretes.iter().reduce(|a, e| if e.l > a.l { e } else { a }) else {
+        let Some(long) = im
+            .aretes
+            .iter()
+            .reduce(|a, e| if e.l > a.l { e } else { a })
+        else {
             return;
         };
         let (mut k, mut poses) = (0, 0);
@@ -375,14 +442,17 @@ impl Ouvrier<'_> {
             let Some(t) = tri.get(rang) else {
                 continue;
             };
-            let milieu: P2 =
-                std::array::from_fn(|j| (q[t[0]][j] * w[0] + q[t[1]][j] * w[1] + q[t[2]][j] * w[2]) / somme);
-            let v = [-long.u[1], long.u[0]];
-            let dans = [[-1., -1.], [-1., 1.], [1., 1.], [1., -1.]].iter().all(|[a, b]| {
-                let x = milieu[0] + (long.u[0] * a * du + v[0] * b * dv) * 1.3;
-                let z = milieu[1] + (long.u[1] * a * du + v[1] * b * dv) * 1.3;
-                dedans(q, x, z)
+            let milieu: P2 = std::array::from_fn(|j| {
+                (q[t[0]][j] * w[0] + q[t[1]][j] * w[1] + q[t[2]][j] * w[2]) / somme
             });
+            let v = [-long.u[1], long.u[0]];
+            let dans = [[-1., -1.], [-1., 1.], [1., 1.], [1., -1.]]
+                .iter()
+                .all(|[a, b]| {
+                    let x = milieu[0] + (long.u[0] * a * du + v[0] * b * dv) * 1.3;
+                    let z = milieu[1] + (long.u[1] * a * du + v[1] * b * dv) * 1.3;
+                    dedans(q, x, z)
+                });
             if !dans {
                 continue;
             }
@@ -415,11 +485,21 @@ impl Ouvrier<'_> {
             (self.faces).poser(
                 anneau::VOLUMES,
                 self.porteur,
-                vec![s3(p[i], rive), s3(q[i], haut), s3(q[j], haut), s3(p[j], rive)],
+                vec![
+                    s3(p[i], rive),
+                    s3(q[i], haut),
+                    s3(q[j], haut),
+                    s3(p[j], rive),
+                ],
                 partie::TUILES,
                 0,
                 rampant,
-                vec![[0., 0.], [le_long(q[i]), rampant], [le_long(q[j]), rampant], [e.l, 0.]],
+                vec![
+                    [0., 0.],
+                    [le_long(q[i]), rampant],
+                    [le_long(q[j]), rampant],
+                    [e.l, 0.],
+                ],
                 None,
             );
         }
@@ -427,7 +507,16 @@ impl Ouvrier<'_> {
             let coins = [q[t[0]], q[t[2]], q[t[1]]];
             let sommets = coins.map(|s| s3(s, haut)).to_vec();
             let uv = coins.map(|s| [s[0] - im.cx, s[1] - im.cz]).to_vec();
-            (self.faces).poser(anneau::VOLUMES, self.porteur, sommets, partie::TUILES, 0, 0., uv, None);
+            (self.faces).poser(
+                anneau::VOLUMES,
+                self.porteur,
+                sommets,
+                partie::TUILES,
+                0,
+                0.,
+                uv,
+                None,
+            );
         }
     }
     fn deux_pans(&mut self) {
@@ -500,7 +589,8 @@ impl Ouvrier<'_> {
             // Débord de tuiles et génoise, ou corniche sous la couvertine.
             let deux_pans = im.toiture == Toiture::DeuxPans;
             let egout = if deux_pans { im.haut(e.a) } else { im.rive };
-            let horizontal = !deux_pans || ((im.haut(e.a) - im.haut(e.b)).abs() < 0.03 && im.pli(e.a, e.b).is_none());
+            let horizontal = !deux_pans
+                || ((im.haut(e.a) - im.haut(e.b)).abs() < 0.03 && im.pli(e.a, e.b).is_none());
             if let (Some(dehors), true) = (&dehors, horizontal) {
                 // Onglet seulement entre deux arêtes libres : contre un mitoyen, l'about reste d'équerre et ne mord
                 // pas sur le débord du voisin.
@@ -517,7 +607,11 @@ impl Ouvrier<'_> {
                     [e.b[0] + e.n[0] * sortie, e.b[1] + e.n[1] * sortie]
                 };
                 if tuiles {
-                    let pente = if im.toiture == Toiture::Croupes { im.montee / im.recul } else { im.pente };
+                    let pente = if im.toiture == Toiture::Croupes {
+                        im.montee / im.recul
+                    } else {
+                        im.pente
+                    };
                     let bord = egout - 0.40 * pente;
                     let (a, b) = (s3(a2, bord), s3(z2, bord));
                     // Le débord prolonge les colonnes de tuiles du pan qu'il borde.
@@ -539,7 +633,12 @@ impl Ouvrier<'_> {
                         vec![pt(0., y, 0.), a, b, pt(e.l, y, 0.)],
                         saillie::GENOISE,
                         e.l,
-                        vec![[0., y - sol], [0., bord - sol], [e.l, bord - sol], [e.l, y - sol]],
+                        vec![
+                            [0., y - sol],
+                            [0., bord - sol],
+                            [e.l, bord - sol],
+                            [e.l, y - sol],
+                        ],
                         D,
                     );
                 } else if im.q.is_some() {
@@ -556,7 +655,12 @@ impl Ouvrier<'_> {
                         vec![a0, a, b, b0],
                         saillie::CORNICHE,
                         e.l,
-                        vec![[0., bas - sol], [0., haut - sol], [e.l, haut - sol], [e.l, bas - sol]],
+                        vec![
+                            [0., bas - sol],
+                            [0., haut - sol],
+                            [e.l, haut - sol],
+                            [e.l, bas - sol],
+                        ],
                         D,
                     );
                     self.saillie(
@@ -576,10 +680,20 @@ impl Ouvrier<'_> {
             if vrai(im.niveaux) && !im.moderne {
                 let (y0, y1) = (sol + im.rdc - 0.11, sol + im.rdc + 0.11);
                 self.saillie(
-                    vec![pt(0., y0, 0.07), pt(0., y1, 0.07), pt(e.l, y1, 0.07), pt(e.l, y0, 0.07)],
+                    vec![
+                        pt(0., y0, 0.07),
+                        pt(0., y1, 0.07),
+                        pt(e.l, y1, 0.07),
+                        pt(e.l, y0, 0.07),
+                    ],
                     saillie::BANDEAU,
                     e.l,
-                    vec![[0., y0 - sol], [0., y1 - sol], [e.l, y1 - sol], [e.l, y0 - sol]],
+                    vec![
+                        [0., y0 - sol],
+                        [0., y1 - sol],
+                        [e.l, y1 - sol],
+                        [e.l, y0 - sol],
+                    ],
                     D,
                 );
             }
@@ -588,8 +702,16 @@ impl Ouvrier<'_> {
             // À l'angle de deux façades sur rue, une saillie s'arrête avant celle de l'autre.
             let (angle0, angle1) = (im.aretes[(i + np - 1) % np].rue, im.aretes[j].rue);
             let bornes = |marge: f64, avance: f64| {
-                let a = if angle0 { max(marge, avance + 0.2) } else { marge };
-                let b = if angle1 { max(marge, avance + 0.2) } else { marge };
+                let a = if angle0 {
+                    max(marge, avance + 0.2)
+                } else {
+                    marge
+                };
+                let b = if angle1 {
+                    max(marge, avance + 0.2)
+                } else {
+                    marge
+                };
                 [a, e.l - b]
             };
             if im.balcons && vrai(im.niveaux) {
@@ -599,7 +721,13 @@ impl Ouvrier<'_> {
                     if t1 - t0 > 1.5 {
                         let mut n = 1.;
                         while n <= im.niveaux {
-                            self.balcon(i, [t0, t1], sol + im.rdc + (n - 1.) * im.etage, 1.15, true);
+                            self.balcon(
+                                i,
+                                [t0, t1],
+                                sol + im.rdc + (n - 1.) * im.etage,
+                                1.15,
+                                true,
+                            );
                             n += 1.;
                         }
                     }
@@ -615,7 +743,9 @@ impl Ouvrier<'_> {
                         }
                         let mut k = 0.;
                         while k < v.nombre {
-                            let seul = im.style != Style::Rapport && v.nombre > 2. && k != (v.nombre / 2.).floor();
+                            let seul = im.style != Style::Rapport
+                                && v.nombre > 2.
+                                && k != (v.nombre / 2.).floor();
                             if !seul {
                                 let milieu = v.marge + (k + 0.5) * v.pas;
                                 let demi = min(v.pas - 0.5, 1.7) / 2.;
@@ -647,7 +777,12 @@ impl Ouvrier<'_> {
                         continue;
                     }
                     self.saillie(
-                        vec![pt(t0, haut, 0.06), pt(t1, haut, 0.06), pt(t1, haut - 0.48, a), pt(t0, haut - 0.48, a)],
+                        vec![
+                            pt(t0, haut, 0.06),
+                            pt(t1, haut, 0.06),
+                            pt(t1, haut - 0.48, a),
+                            pt(t0, haut - 0.48, a),
+                        ],
                         saillie::STORE,
                         e.l,
                         vec![[t0, 0.], [t1, 0.], [t1, 1.38], [t0, 1.38]],
@@ -734,7 +869,8 @@ impl Ouvrier<'_> {
         let m = k.map(|p| [p[0], r, p[2]]);
         // Le fragment peint entre les barreaux le mur que le regard trouve derrière : ses coordonnées sont
         // l'abscisse de ce mur et la distance qui l'en sépare, sa normale est celle du mur.
-        let vis = (self.vis[i].iter()).fold(0, |v, &(t, code)| if t <= (a + b) / 2. { code } else { v });
+        let vis =
+            (self.vis[i].iter()).fold(0, |v, &(t, code)| if t <= (a + b) / 2. { code } else { v });
         let genre = if plein {
             saillie::ALLEGE
         } else {
@@ -742,7 +878,9 @@ impl Ouvrier<'_> {
         };
         let mut panneau = |points: [P3; 4], allege: [P2; 4], devant: [P2; 4]| {
             let uv = if plein { allege } else { devant };
-            let face = self.faces.saillie(self.porteur, points.to_vec(), genre, e.l, uv.to_vec(), D);
+            let face =
+                self.faces
+                    .saillie(self.porteur, points.to_vec(), genre, e.l, uv.to_vec(), D);
             if let (Some(face), false) = (face, plein) {
                 face.n = [e.n[0], 0., e.n[1]];
             }
@@ -790,7 +928,10 @@ impl Ouvrier<'_> {
                     let l = hypot2(g[0] - s[0], g[1] - s[1]);
                     let l = if vrai(l) { l } else { 1. };
                     let retraite = min(0.9, l * 0.4);
-                    milieu = [s[0] + (g[0] - s[0]) / l * retraite, s[1] + (g[1] - s[1]) / l * retraite];
+                    milieu = [
+                        s[0] + (g[0] - s[0]) / l * retraite,
+                        s[1] + (g[1] - s[1]) / l * retraite,
+                    ];
                     (y, u, contour) = (im.rive + im.montee, e.u, q);
                     if !dedans(q, milieu[0], milieu[1]) {
                         continue;
@@ -817,15 +958,20 @@ impl Ouvrier<'_> {
             };
             // Deux souches ne se touchent pas, et aucune ne déborde du toit : leurs flancs partageraient un plan
             // entre elles ou avec un mur.
-            if posees.iter().any(|s| hypot2(s[0] - milieu[0], s[1] - milieu[1]) < 3.2) {
+            if posees
+                .iter()
+                .any(|s| hypot2(s[0] - milieu[0], s[1] - milieu[1]) < 3.2)
+            {
                 continue;
             }
             let w = [-u[1], u[0]];
-            let tient = [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]].iter().all(|[a, b]| {
-                let x = milieu[0] + u[0] * a * (large + 0.1) + w[0] * b * 0.38;
-                let z = milieu[1] + u[1] * a * (large + 0.1) + w[1] * b * 0.38;
-                dedans(contour, x, z)
-            });
+            let tient = [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]]
+                .iter()
+                .all(|[a, b]| {
+                    let x = milieu[0] + u[0] * a * (large + 0.1) + w[0] * b * 0.38;
+                    let z = milieu[1] + u[1] * a * (large + 0.1) + w[1] * b * 0.38;
+                    dedans(contour, x, z)
+                });
             if !tient {
                 continue;
             }
@@ -846,9 +992,16 @@ impl Ouvrier<'_> {
 }
 
 /// Objets que la coupe de 622 m ne laisse jamais voir : triangles en coordonnées monde, une fiche par objet.
-pub(super) fn reperer(e: &Entree, faces: &mut Faces, fiches: &mut Vec<Fiche>) -> Result<(), String> {
+pub(super) fn reperer(
+    e: &Entree,
+    faces: &mut Faces,
+    fiches: &mut Vec<Fiche>,
+) -> Result<(), String> {
     for o in e.reperes {
-        let triangles = e.formes.lire(&o.forme).ok_or_else(|| format!("Forme de repère absente {}", o.forme))?;
+        let triangles = e
+            .formes
+            .lire(&o.forme)
+            .ok_or_else(|| format!("Forme de repère absente {}", o.forme))?;
         let porteur = Porteur {
             indice: fiches.len(),
             lointain: false,
@@ -867,18 +1020,36 @@ pub(super) fn reperer(e: &Entree, faces: &mut Faces, fiches: &mut Vec<Fiche>) ->
         ];
         // Le sommet du moteur, en simple précision, reste en simple précision une fois mis à l'échelle.
         let monde = |s: P3| -> P3 {
-            let q: P3 = std::array::from_fn(|j| f64::from((f64::from(s[j] as f32) * o.s[j]) as f32));
-            std::array::from_fn(|j| o.p[j] + axes[0][j] * q[0] + axes[1][j] * q[1] + axes[2][j] * q[2])
+            let q: P3 =
+                std::array::from_fn(|j| f64::from((f64::from(s[j] as f32) * o.s[j]) as f32));
+            std::array::from_fn(|j| {
+                o.p[j] + axes[0][j] * q[0] + axes[1][j] * q[1] + axes[2][j] * q[2]
+            })
         };
-        let genre = if o.emission.is_some_and(vrai) { saillie::EMISSIF } else { saillie::REPERE };
+        let genre = if o.emission.is_some_and(vrai) {
+            saillie::EMISSIF
+        } else {
+            saillie::REPERE
+        };
         for t in triangles {
             let coins = [monde(t[0]), monde(t[1]), monde(t[2])];
-            let uv = coins.map(|q| [0., max(-500., min(500., q[1] - o.p[1]))]).to_vec();
+            let uv = coins
+                .map(|q| [0., max(-500., min(500., q[1] - o.p[1]))])
+                .to_vec();
             let case = Case::Repere(
                 ((coins[0][0] + coins[1][0] + coins[2][0]) / 1200.).floor() as i64,
                 ((coins[0][2] + coins[1][2] + coins[2][2]) / 1200.).floor() as i64,
             );
-            faces.poser(anneau::REPERES, porteur, coins.to_vec(), partie::SAILLIE, genre, 0., uv, Some(case));
+            faces.poser(
+                anneau::REPERES,
+                porteur,
+                coins.to_vec(),
+                partie::SAILLIE,
+                genre,
+                0.,
+                uv,
+                Some(case),
+            );
         }
         fiches.push(Fiche::repere(o, fiches.len()));
     }

@@ -2,6 +2,8 @@
 //! `natif/macos/decor.cjs` et `bati.cjs`, puis les deux carrosseries civiles de `route/civils.cjs`.
 //!
 //! Ces scripts ne tournent qu'à la construction du jeu, sous Node 24 : les fonctions `Math` sont celles de V8.
+// Une comparaison niée garde le sort que l'original fait aux NaN.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
 mod allees;
 pub mod archive;
 pub mod civils;
@@ -12,6 +14,8 @@ mod garrigue;
 pub mod immeubles;
 mod palettes;
 pub mod releve;
+#[cfg(test)]
+mod tests;
 mod ville;
 mod vivant;
 
@@ -203,7 +207,9 @@ impl Export {
         let faune = vivant::faune(&c, &decor, &self.bete, &mut self.bibliotheque);
         publier(journal_faune(def.id, faune))?;
         if !allees.is_empty() {
-            archive.lots.push(lot_des_allees(&allees, archive.poses.len()));
+            archive
+                .lots
+                .push(lot_des_allees(&allees, archive.poses.len()));
             archive.poses.extend(allees);
         }
         // Les couverts, ou à défaut le tunnel, puis la voie des stands.
@@ -212,16 +218,21 @@ impl Export {
             .chain(c.stands.as_ref().map(Abri::from))
             .collect();
         let (brut, bilan) = archive.ecrire(&abris, Some(&sol))?;
-        publier(Fichier::compresse(format!("{}.btd", def.id), brut, |octets| {
-            bilan.journal(def.id, octets)
-        }))?;
+        publier(Fichier::compresse(
+            format!("{}.btd", def.id),
+            brut,
+            |octets| bilan.journal(def.id, octets),
+        ))?;
         let nom = format!("{}.saisons", def.id);
         match garder {
             Some(relire) => palettes::controler(&relire(&nom)?, archive.tampon.n)?,
             None => {
                 let brut = palettes::peindre(def, &c, &self.ressources, &decor, archive.tampon.n)?;
                 publier(Fichier::compresse(nom, brut, |octets| {
-                    format!("{{\"id\":\"{}\",\"palettes\":3,\"octets\":{octets}}}", def.id)
+                    format!(
+                        "{{\"id\":\"{}\",\"palettes\":3,\"octets\":{octets}}}",
+                        def.id
+                    )
                 }))?;
             }
         }
@@ -259,7 +270,9 @@ impl Export {
         let donnees = compression::deflater(&bati.brut, 9);
         Ok(Fichier {
             nom: format!("{}.bati", c.id),
-            journal: bati.stats.journal(&c.id, urbain.reperes.len(), donnees.len()),
+            journal: bati
+                .stats
+                .journal(&c.id, urbain.reperes.len(), donnees.len()),
             brut: Some(bati.brut),
             donnees,
         })
@@ -272,6 +285,10 @@ impl Export {
         let c = circuit(def)?;
         let decor = construire(&c, &self.ressources, &reglages(Periode::Automne, true));
         self.bati(&c, &decor, &ville::trier(&c, &decor, &self.rive_nord))
+    }
+    /// Formes du moteur que le décor emploie.
+    pub fn moteur(&self) -> &Formes {
+        &self.formes
     }
     /// Bibliothèque des formes communes aux circuits déjà exportés.
     pub fn formes(&self) -> Result<Fichier, String> {
@@ -294,7 +311,10 @@ fn enregistrer(b: &mut Bibliotheque, formes: &Formes, nom: &str) -> Result<Proto
     }
 }
 /// Laisse un module ranger ses lots et ses poses, puis les décale à la suite de l'archive.
-fn ajouter(a: &mut Archive, ranger: impl FnOnce(&mut Vec<Lot>, &mut Vec<crate::export::public::Pose>)) {
+fn ajouter(
+    a: &mut Archive,
+    ranger: impl FnOnce(&mut Vec<Lot>, &mut Vec<crate::export::public::Pose>),
+) {
     let (debut, base) = (a.lots.len(), a.poses.len() as u32);
     let mut poses = Vec::new();
     ranger(&mut a.lots, &mut poses);
@@ -304,7 +324,10 @@ fn ajouter(a: &mut Archive, ranger: impl FnOnce(&mut Vec<Lot>, &mut Vec<crate::e
     a.poses.extend(poses.iter().map(Pose::from));
 }
 fn journal_faune(id: &str, brut: Vec<u8>) -> Fichier {
-    let lire = |k: usize| brut.get(k..k + 4).map_or(0, |v| u32::from_le_bytes([v[0], v[1], v[2], v[3]]));
+    let lire = |k: usize| {
+        brut.get(k..k + 4)
+            .map_or(0, |v| u32::from_le_bytes([v[0], v[1], v[2], v[3]]))
+    };
     // Un modèle est une suite de trois niveaux : ses débuts sont les premières pièces citées par les membres.
     let (membres, modeles) = (lire(4), {
         let mut vus = std::collections::HashSet::new();
@@ -314,7 +337,9 @@ fn journal_faune(id: &str, brut: Vec<u8>) -> Fichier {
         vus.len()
     });
     Fichier::compresse(format!("{id}.faune"), brut, |octets| {
-        format!("{{\"id\":\"{id}\",\"modeles\":{modeles},\"animaux\":{membres},\"octets\":{octets}}}")
+        format!(
+            "{{\"id\":\"{id}\",\"modeles\":{modeles},\"animaux\":{membres},\"octets\":{octets}}}"
+        )
     })
 }
 /// Tuile 8 sans triangles : le nuanceur redessine tronc, bande ivoire et houppier.
@@ -349,7 +374,11 @@ fn sol(decor: &Decor) -> Sol {
                 Some(niveau) => niveau,
                 None => decor.terrain.niveau_eau.unwrap_or(f64::NAN),
             };
-            altitudes.push(if eau.is_finite() && f64::from(y) < eau + 0.12 { -1e5 } else { y });
+            altitudes.push(if eau.is_finite() && f64::from(y) < eau + 0.12 {
+                -1e5
+            } else {
+                y
+            });
         }
     }
     Sol {
@@ -378,7 +407,11 @@ fn nappes(c: &Parcours, decor: &Decor, urbain: bool, archive: &mut Archive) -> R
             continue;
         }
         let s = &n.sommets;
-        let lire = |i: u32, k: usize| s.get(13 * i as usize + k).copied().map_or(f64::NAN, f64::from);
+        let lire = |i: u32, k: usize| {
+            s.get(13 * i as usize + k)
+                .copied()
+                .map_or(f64::NAN, f64::from)
+        };
         let mut genre = genre_nappe(n);
         // À Marseille, tout le terrain garde la portée du panorama, sans fondu vers lui : les immeubles se voient
         // jusqu'à 1 500 m. Sa matière le signale au fragment.
@@ -391,11 +424,17 @@ fn nappes(c: &Parcours, decor: &Decor, urbain: bool, archive: &mut Archive) -> R
                 let i = paire[0] as usize;
                 let ii = |k: usize| n.indices.get(i + k).copied();
                 let marque = paire[1] as usize == i + 3 && ii(0) == ii(3) && ii(2) == ii(4);
-                let (true, Some(a), Some(b), Some(cc), Some(d)) = (marque, ii(0), ii(1), ii(2), ii(5)) else {
+                let (true, Some(a), Some(b), Some(cc), Some(d)) =
+                    (marque, ii(0), ii(1), ii(2), ii(5))
+                else {
                     return Err("Triangles enherbés mal appariés".into());
                 };
                 // Ne jamais semer sur le terre-plein vertical qui ferme le talus.
-                if max((lire(a, 1) - lire(b, 1)).abs(), (lire(cc, 1) - lire(d, 1)).abs()) > 1.8 {
+                if max(
+                    (lire(a, 1) - lire(b, 1)).abs(),
+                    (lire(cc, 1) - lire(d, 1)).abs(),
+                ) > 1.8
+                {
                     continue;
                 }
                 let couvert = |p: &[f64; 3]| {
@@ -416,8 +455,15 @@ fn nappes(c: &Parcours, decor: &Decor, urbain: bool, archive: &mut Archive) -> R
             if let Some(sec) = sec.filter(|_| genre != 1 || v[9] == 25.) {
                 (teinte, maquis) = sec.teindre(v[0], v[2], v[4], teinte, genre == 1);
             }
-            let matiere = if ville && v[9] == 25. { sol_ville(maquis) } else { v[9] };
-            sommets.push(([v[0], v[1], v[2], v[3], v[4], v[5]], pigment(teinte, matiere)));
+            let matiere = if ville && v[9] == 25. {
+                sol_ville(maquis)
+            } else {
+                v[9]
+            };
+            sommets.push((
+                [v[0], v[1], v[2], v[3], v[4], v[5]],
+                pigment(teinte, matiere),
+            ));
         }
         if n.indices.iter().any(|&i| i as usize >= sommets.len()) {
             return Err("Indice de nappe hors bornes".into());

@@ -146,7 +146,9 @@ impl Lecture<'_> {
             g => Some(*Style::TOUS.get(usize::try_from(g).ok()?)?),
         };
         let (y0, y1) = (self.present()?, self.present()?);
-        let remplace = Some(self.entier()?).filter(|&v| v != ABSENT).map(|v| v as u32);
+        let remplace = Some(self.entier()?)
+            .filter(|&v| v != ABSENT)
+            .map(|v| v as u32);
         let monument = self.entier()? != 0;
         let drapeaux = self.entier()?;
         let (coiffe, culot) = (self.mesure()?, self.mesure()?);
@@ -160,7 +162,12 @@ impl Lecture<'_> {
             reference,
             x,
             z,
-            sommets: cotes.as_chunks::<2>().0.iter().map(|p| p.map(f64::from)).collect(),
+            sommets: cotes
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|p| p.map(f64::from))
+                .collect(),
             hauteur,
             sol,
             s,
@@ -190,6 +197,8 @@ impl Lecture<'_> {
 pub fn rive_nord() -> Option<Vec<Fiche>> {
     let mut l = Lecture(include_bytes!("rive-nord.bin"));
     let n = usize::try_from(l.entier()?).ok()?;
-    let fiches = (0..n).map(|rang| l.fiche(rang)).collect::<Option<Vec<_>>>()?;
+    let fiches = (0..n)
+        .map(|rang| l.fiche(rang))
+        .collect::<Option<Vec<_>>>()?;
     l.0.is_empty().then_some(fiches)
 }

@@ -32,11 +32,14 @@ const SUPPLEMENT_L: [u8; 29] = [
     0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
 ];
 const SUPPLEMENT_D: [u8; 30] = [
-    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13,
+    13,
 ];
 const SUPPLEMENT_BL: [u8; 19] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7];
 /// Ordre d'envoi des longueurs de l'arbre des longueurs.
-const ORDRE_BL: [usize; 19] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+const ORDRE_BL: [usize; 19] = [
+    16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+];
 
 /// Rangement des chaînes de trois octets dans la table de hachage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,27 +82,24 @@ impl Tables {
             statique_d: Arbre::vide(CODES_D),
         };
         let mut longueur = 0;
-        for code in 0..28 {
+        for (code, supplement) in SUPPLEMENT_L.iter().enumerate().take(28) {
             t.base_longueur[code] = longueur as u16;
-            for _ in 0..1 << SUPPLEMENT_L[code] {
+            for _ in 0..1 << supplement {
                 t.code_longueur[longueur] = code as u8;
                 longueur += 1;
             }
         }
         t.code_longueur[longueur - 1] = 28;
         let mut distance = 0;
-        for code in 0..16 {
-            t.base_distance[code] = distance as u16;
-            for _ in 0..1 << SUPPLEMENT_D[code] {
-                t.code_distance[distance] = code as u8;
-                distance += 1;
+        for (code, supplement) in SUPPLEMENT_D.iter().enumerate() {
+            if code == 16 {
+                distance >>= 7;
             }
-        }
-        distance >>= 7;
-        for code in 16..CODES_D {
-            t.base_distance[code] = (distance << 7) as u16;
-            for _ in 0..1 << (SUPPLEMENT_D[code] - 7) {
-                t.code_distance[256 + distance] = code as u8;
+            // Au-delà de 256, les distances se rangent par paquets de 128.
+            let (pas, depart) = if code < 16 { (0, 0) } else { (7, 256) };
+            t.base_distance[code] = (distance << pas) as u16;
+            for _ in 0..1 << (supplement - pas) {
+                t.code_distance[depart + distance] = code as u8;
                 distance += 1;
             }
         }
@@ -234,18 +234,22 @@ impl Blocs<'_> {
     fn correspondance(&mut self, distance: usize, longueur: usize) -> bool {
         let lc = (longueur - MIN_MATCH) as u8;
         self.symboles.push((distance as u16, lc));
-        self.arbre_l.freq[usize::from(self.tables.code_longueur[usize::from(lc)]) + LITERAUX + 1] += 1;
+        self.arbre_l.freq
+            [usize::from(self.tables.code_longueur[usize::from(lc)]) + LITERAUX + 1] += 1;
         self.arbre_d.freq[self.tables.code_d(distance - 1)] += 1;
         self.symboles.len() == SYMBOLES
     }
     fn plus_petit(arbre: &Arbre, profondeur: &[u8; TAS], n: usize, m: usize) -> bool {
-        arbre.freq[n] < arbre.freq[m] || (arbre.freq[n] == arbre.freq[m] && profondeur[n] <= profondeur[m])
+        arbre.freq[n] < arbre.freq[m]
+            || (arbre.freq[n] == arbre.freq[m] && profondeur[n] <= profondeur[m])
     }
     fn descendre(&mut self, arbre: &Arbre, mut k: usize) {
         let v = self.tas[k];
         let mut j = k << 1;
         while j <= self.taille_tas {
-            if j < self.taille_tas && Self::plus_petit(arbre, &self.profondeur, self.tas[j + 1], self.tas[j]) {
+            if j < self.taille_tas
+                && Self::plus_petit(arbre, &self.profondeur, self.tas[j + 1], self.tas[j])
+            {
                 j += 1;
             }
             if Self::plus_petit(arbre, &self.profondeur, v, self.tas[j]) {
@@ -274,7 +278,11 @@ impl Blocs<'_> {
                 continue;
             }
             self.compte[bits] += 1;
-            let supplement = if n >= g.base { usize::from(g.supplement[n - g.base]) } else { 0 };
+            let supplement = if n >= g.base {
+                usize::from(g.supplement[n - g.base])
+            } else {
+                0
+            };
             let f = u64::from(arbre.freq[n]);
             self.opt_len += f * (bits + supplement) as u64;
             if let Some(s) = g.statique {
@@ -380,7 +388,11 @@ impl Blocs<'_> {
     }
     /// Parcourt les longueurs d'un arbre par répétitions : `voir` reçoit le code de longueur, le nombre de fois où
     /// l'envoyer, puis les bits de répétition.
-    fn repetitions(arbre: &mut Arbre, dernier: usize, mut voir: impl FnMut(usize, usize, Option<(u32, u32)>)) {
+    fn repetitions(
+        arbre: &mut Arbre,
+        dernier: usize,
+        mut voir: impl FnMut(usize, usize, Option<(u32, u32)>),
+    ) {
         let mut precedente = usize::MAX;
         let mut suivante = usize::from(arbre.len[0]);
         let (mut nombre, mut max, mut min) = (0, 7, 4);
@@ -425,10 +437,15 @@ impl Blocs<'_> {
     }
     fn envoyer_arbre(&mut self, arbre: &mut Arbre, dernier: usize) {
         let mut envois = Vec::new();
-        Self::repetitions(arbre, dernier, |code, fois, bits| envois.push((code, fois, bits)));
+        Self::repetitions(arbre, dernier, |code, fois, bits| {
+            envois.push((code, fois, bits))
+        });
         for (code, fois, bits) in envois {
             for _ in 0..fois {
-                self.envoyer(self.arbre_bl.code[code].into(), self.arbre_bl.len[code].into());
+                self.envoyer(
+                    self.arbre_bl.code[code].into(),
+                    self.arbre_bl.len[code].into(),
+                );
             }
             if let Some((valeur, longueur)) = bits {
                 self.envoyer(valeur, longueur);
@@ -450,15 +467,24 @@ impl Blocs<'_> {
                 continue;
             }
             let code = usize::from(t.code_longueur[lc]);
-            self.envoyer(l.code[code + LITERAUX + 1].into(), l.len[code + LITERAUX + 1].into());
+            self.envoyer(
+                l.code[code + LITERAUX + 1].into(),
+                l.len[code + LITERAUX + 1].into(),
+            );
             if SUPPLEMENT_L[code] != 0 {
-                self.envoyer((lc - usize::from(t.base_longueur[code])) as u32, SUPPLEMENT_L[code].into());
+                self.envoyer(
+                    (lc - usize::from(t.base_longueur[code])) as u32,
+                    SUPPLEMENT_L[code].into(),
+                );
             }
             let distance = usize::from(distance) - 1;
             let code = t.code_d(distance);
             self.envoyer(d.code[code].into(), d.len[code].into());
             if SUPPLEMENT_D[code] != 0 {
-                self.envoyer((distance - usize::from(t.base_distance[code])) as u32, SUPPLEMENT_D[code].into());
+                self.envoyer(
+                    (distance - usize::from(t.base_distance[code])) as u32,
+                    SUPPLEMENT_D[code].into(),
+                );
             }
         }
         self.envoyer(l.code[FIN_DE_BLOC].into(), l.len[FIN_DE_BLOC].into());
@@ -511,7 +537,9 @@ impl Blocs<'_> {
         while dernier_bl >= 3 && bl.len[ORDRE_BL[dernier_bl]] == 0 {
             dernier_bl -= 1;
         }
-        self.opt_len = self.opt_len.wrapping_add(3 * (dernier_bl as u64 + 1) + 5 + 5 + 4);
+        self.opt_len = self
+            .opt_len
+            .wrapping_add(3 * (dernier_bl as u64 + 1) + 5 + 5 + 4);
         (self.arbre_l, self.arbre_d, self.arbre_bl) = (l, d, bl);
         let statique = (self.static_len.wrapping_add(3 + 7)) >> 3;
         let mut optimal = (self.opt_len.wrapping_add(3 + 7)) >> 3;
@@ -531,7 +559,8 @@ impl Blocs<'_> {
             self.compresser(true);
         } else {
             self.envoyer(4 + fin, 3);
-            let (lcodes, dcodes, blcodes) = (self.dernier_l + 1, self.dernier_d + 1, dernier_bl + 1);
+            let (lcodes, dcodes, blcodes) =
+                (self.dernier_l + 1, self.dernier_d + 1, dernier_bl + 1);
             self.envoyer(lcodes as u32 - 257, 5);
             self.envoyer(dcodes as u32 - 1, 5);
             self.envoyer(blcodes as u32 - 4, 4);
@@ -601,7 +630,10 @@ impl Fenetre<'_> {
         let h = match self.hachage {
             Hachage::Chromium => {
                 let v = [0, 1, 2, 3].map(|k| self.octets[ou + k]);
-                let h = u32::from_le_bytes(v).wrapping_mul(66521).wrapping_add(66521) >> 16;
+                let h = u32::from_le_bytes(v)
+                    .wrapping_mul(66521)
+                    .wrapping_add(66521)
+                    >> 16;
                 h as usize & ((1 << BITS_HACHAGE) - 1)
             }
             // Trois décalages de cinq bits : le hachage ne dépend que des trois octets.
@@ -616,9 +648,18 @@ impl Fenetre<'_> {
         tete.into()
     }
     /// Plus longue correspondance en remontant la chaîne depuis `candidat`, si elle dépasse la longueur `acquise`.
-    fn chercher(&mut self, mut candidat: usize, acquise: usize, [bonne, _, suffisante, chaine]: [usize; 4]) -> usize {
+    fn chercher(
+        &mut self,
+        mut candidat: usize,
+        acquise: usize,
+        [bonne, _, suffisante, chaine]: [usize; 4],
+    ) -> usize {
         let limite = self.debut.saturating_sub(MAX_DIST);
-        let mut reste = if acquise >= bonne { chaine >> 2 } else { chaine };
+        let mut reste = if acquise >= bonne {
+            chaine >> 2
+        } else {
+            chaine
+        };
         let suffisante = suffisante.min(self.avance);
         let ici = &self.octets[self.debut..self.debut + MAX_MATCH.min(self.avance)];
         let mut meilleure = acquise;
@@ -647,7 +688,9 @@ pub fn deflater(brut: &[u8], niveau: u8) -> Vec<u8> {
 }
 /// Le même flux, avec le hachage demandé. Un niveau que zlib traite autrement (0 à 3) prend le niveau 6.
 pub fn deflater_comme(brut: &[u8], niveau: u8, hachage: Hachage) -> Vec<u8> {
-    let regles = reglages(niveau).or(reglages(6)).unwrap_or([8, 16, 128, 128]);
+    let regles = reglages(niveau)
+        .or(reglages(6))
+        .unwrap_or([8, 16, 128, 128]);
     let paresse = regles[1];
     let tables = Tables::nouvelles();
     let mut b = Blocs {
@@ -687,7 +730,9 @@ pub fn deflater_comme(brut: &[u8], niveau: u8, hachage: Hachage) -> Vec<u8> {
     let mut en_attente = false;
     let vider = |b: &mut Blocs, f: &mut Fenetre, dernier: bool| {
         // Un bloc dont le début a quitté la fenêtre ne peut plus être recopié tel quel.
-        let octets = usize::try_from(f.debut_bloc).ok().map(|debut| &f.octets[debut..f.debut]);
+        let octets = usize::try_from(f.debut_bloc)
+            .ok()
+            .map(|debut| &f.octets[debut..f.debut]);
         b.vider(octets, dernier);
         f.debut_bloc = f.debut as isize;
     };
@@ -698,7 +743,11 @@ pub fn deflater_comme(brut: &[u8], niveau: u8, hachage: Hachage) -> Vec<u8> {
                 break;
             }
         }
-        let tete = if f.avance >= MIN_MATCH { f.inserer(f.debut) } else { 0 };
+        let tete = if f.avance >= MIN_MATCH {
+            f.inserer(f.debut)
+        } else {
+            0
+        };
         let (acquise, avant) = (longueur, f.trouvee);
         longueur = MIN_MATCH - 1;
         if tete != 0 && acquise < paresse && f.debut - tete <= MAX_DIST {
