@@ -1,5 +1,19 @@
 # BITUME — grande liste des demandes de David
 
+## 24 décembre 2026 · macOS 0.2.19 et Windows 0.2.19 : préparées, non publiées
+
+« go continue, prépare la prochaine version » : les saisons demandées le 28/11, présentes sur la page Web, arrivent dans les applications.
+
+| Demande | État |
+|---|---|
+| « pour la saison automne je veux des feuilles au sol qui s'envolent au passage de la voiture avec le vent, des feuilles qui tombent des arbres » (28/11) | Fait sur Mac et Windows : amas au bord de la piste, feuilles dans l’herbe, chutes, envol derrière chaque voiture ([Feuilles.hpp](../../natif/macos/Feuilles.hpp)) |
+| « printemps plein de fleurs partout sol et arbres, couleurs vives » (28/11) | Fait : nappes de fleurs dans l’herbe, arbres et buissons en fleurs |
+| « hiver decors eneigé arbres etc des bonhommes de neiges en decor, des sapins de noel guirlandes lumineuses » (28/11) | Fait : sur les neuf circuits, sauf les bonshommes de neige à Marseille et sur l’ovale, où il ne neige pas ([fetes.cjs](../../natif/macos/fetes.cjs)) |
+| « été publi en tshirt short lunettes de soleil, vagues de chaleur deformation au niveau bitume » (28/11) | Fait : tenue d’été du public ; au loin, la chaussée brille et tremble par temps sec |
+| « eté guirlande en mode fete d'eté avec les triangles » (28/11) | Fait : fanions au-dessus de la piste et devant les tribunes |
+
+Encore absent des applications, présent sur la page Web (relevé par recherche de mots, à confirmer) : grêle, aurores, mécaniciens et pompiers quand la voiture brûle, commissaires, voiture de sécurité, scène du pilote éjecté.
+
 ## 23 décembre 2026 · Web 0.2.533, macOS 0.2.18 et Windows 0.2.18 : en ligne
 
 Corrections gardées pour cette version (« Prochaine version », puis « go continue »), publiées le 23/12 avec l’accord de David (« Publier »).

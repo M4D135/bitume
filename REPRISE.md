@@ -1,5 +1,18 @@
 # BITUME — reprise courte
 
+## 24 décembre 2026 · 0.2.19 préparée, non publiée (page Web inchangée, 0.2.533)
+
+- **État.** Branche locale `claude/lot-0219`, ni poussée ni publiée : macOS 0.2.19 (22), Windows 0.2.19 (16). Rien ne change dans `src/` ni dans la physique : la page reste en 0.2.533, et les applications 0.2.18 et 0.2.19 se rejoignent en ligne. Publier demande l’accord de David.
+- **Les quatre saisons dans les applications** (demande du 28/11, sur la page Web depuis le 9/12).
+  - Hiver : sapins de Noël illuminés, bonshommes de neige, guirlandes d’ampoules au-dessus de la piste et devant les tribunes, bonnets du public. Marseille et l’ovale, sans neige, ont les sapins et les guirlandes.
+  - Printemps : fleurs par nappes dans l’herbe, un feuillu sur trois et un buisson sur deux en fleurs.
+  - Été : fanions, public en t-shirt, short et lunettes de soleil, chaussée qui brille et tremble au loin par temps sec.
+  - Automne : feuilles mortes en amas au bord de la piste et dans l’herbe, feuilles qui tombent des arbres, envol au passage de chaque voiture, plus lourd sous la pluie.
+- **Où.** [fetes.cjs](natif/macos/fetes.cjs) écrit `<circuit>-hiver.btd` et `<circuit>-ete.btd` ; pour les refaire sans tout l’export : `node natif/macos/fetes.cjs <Resources> [circuit]`, 10 à 20 s par circuit. [Feuilles.hpp](natif/macos/Feuilles.hpp) calcule les feuilles, une fenêtre par joueur. Le reste est dans [Piste.metal](natif/macos/Piste.metal) (`herbe`, `arbre`, `environnement`, `mirage`, `feuilleMorte`). Windows lit les mêmes sources.
+- **Contrôles du 24/12.** Mac : compilation, `verifier.sh`, `reflet`, `pixels` et les essais d’intégration, réussis ; images regardées sur les neuf circuits l’hiver, de jour et de nuit, sous la pluie, à deux et quatre joueurs et sur la Route sans fin. Windows : compilation croisée et essais réussis. Relecture du Spark : cinq remarques, aucune retenue après vérification.
+- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub, qui demandent de pousser la branche.
+- **À confirmer par David** : la quantité de feuilles, de fleurs et de décors de Noël ; la fluidité sous Windows en Max.
+
 ## 23 décembre 2026 · 0.2.18 en ligne (web 0.2.533)
 
 - **En ligne** (commit `14d6ccc0`, page `0.2.533`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.18 (21), Windows 0.2.18 (15) et sa version autonome. Accord de David le 23/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51412118152) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51408604794). 400 suites réussies du premier coup sur `21910493`, aux mêmes fichiers du jeu ; l’envoi d’avant avait montré le banc `troll-assemble` resté sur l’ancienne ligne du clavier, corrigé, et un échec isolé de `effets-allocation`, sur un fichier non modifié. Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.15 (18) installée chez David, donne la 0.2.18 (21) avec une signature valide.

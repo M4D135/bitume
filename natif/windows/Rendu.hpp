@@ -312,7 +312,8 @@ struct Rendu : Direct3D,Projection {
     }
     void circuit(const Circuit& c,const Monde* route=nullptr){
         decor={};glaces={};traces={};gerbes.effacer();feux.effacer();
-        for(auto& f:feuillesMortes)f.effacer();
+        // Une nouvelle fenêtre de la Route sans fin garde ses feuilles.
+        if(!route)for(auto& f:feuillesMortes)f.effacer();
         if(!route)decor.charger(dossier/(c.id+".btd"),indicesCommuns);
         for(int s=0;s<4;++s){
             fetes[s]={};formesFetes[s]={};posesFetes[s]={};

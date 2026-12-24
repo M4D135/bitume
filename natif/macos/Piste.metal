@@ -2120,11 +2120,14 @@ vertex Trace environnement(uint id [[vertex_id]],uint inst [[instance_id]],const
                 if(t==2u&&jambe&&genou&&fract(7.f*tenue)<.60f)t=0u;
             }
             bool bonnet=v.climat.z==3.f&&t>3u&&tenue<.66f;
+            float yeux=(assise?p.y+.963f:p.y)-1.692f;
+            bool lunettes=ete&&t==0u&&os==1u&&p.z>.045f&&abs(yeux)<.0205f&&v.climat.x>.5f&&fract(11.f*tenue)<.55f;
             if(t==0u)teinte.xyz=mix(float3(.138,.067,.039),float3(.71,.406,.244),k);
             else if(t==2u)teinte.xyz=mix(float3(.024,.033,.051),float3(.132,.118,.089),k);
             else if(t==3u)teinte.xyz=float3(.034,.031,.029);
             else if(t!=1u)teinte.xyz=mix(float3(.024,.018,.012),float3(.135,.071,.028),k);
             if(bonnet)teinte.xyz=.05f+.55f*saturate(float3(sin(41.f*tenue),sin(41.f*tenue+2.1f),sin(41.f*tenue+4.2f)));
+            else if(lunettes)teinte.xyz=float3(.010f,.010f,.013f);
             else if(ete&&t==1u)teinte.xyz=min(1.45f*teinte.xyz+.05f,.85f);
             else if(ete&&t==2u)teinte.xyz=mix(teinte.xyz,float3(.34,.29,.20),.65f*fract(5.f*tenue));
             // Un angle par spectateur et par bras. Le geste est identique

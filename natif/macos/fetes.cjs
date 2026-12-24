@@ -29,6 +29,20 @@ function facettes(points,triangles){
 const FORMES={
   // Pan isocèle, pointe en bas : deux faces écartées, aucune tranche.
   fanion:()=>facettes([[-.5,0,.5],[.5,0,.5],[0,-1,.5],[-.5,0,-.5],[.5,0,-.5],[0,-1,-.5]],[[0,2,1],[3,4,5]]),
+  // Charbon : vingt faces lissées, au lieu des 288 triangles de la sphère.
+  bille:()=>{
+    const f=(1+Math.sqrt(5))/2,l=2*Math.hypot(1,f),p=[];
+    for(const i of [-1,1])for(const j of [-f,f])p.push([0,i,j],[i,j,0],[j,0,i]);
+    const s=[],cote=2.0001;
+    for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)for(let c=b+1;c<12;c++){
+      const d=(i,j)=>Math.hypot(...p[i].map((x,k)=>x-p[j][k]));
+      if(d(a,b)>cote||d(b,c)>cote||d(a,c)>cote)continue;
+      const u=p[b].map((x,k)=>x-p[a][k]),v=p[c].map((x,k)=>x-p[a][k]);
+      const dehors=(u[1]*v[2]-u[2]*v[1])*p[a][0]+(u[2]*v[0]-u[0]*v[2])*p[a][1]+(u[0]*v[1]-u[1]*v[0])*p[a][2]>0;
+      for(const i of dehors?[a,b,c]:[a,c,b])s.push([...p[i].map(x=>x/l),...p[i].map(x=>2*x/l)]);
+    }
+    return s;
+  },
   carotte:()=>{
     const p=[[0,0,1]],t=[];
     for(let i=0;i<8;i++)p.push([.5*Math.cos(i*Math.PI/4),.5*Math.sin(i*Math.PI/4),0]);
@@ -85,12 +99,12 @@ module.exports=({B,Archive,R,terrainDessine})=>{
     boule(.44,1.06);boule(1.10,.76);boule(1.62,.54);
     o.push({shape:'carotte',p:q(.24,1.64),s:[e*.085,e*.085,e*.34],r:[-.10,Math.atan2(fx,fz),0],mat:16,color:[.95,.24,.012]});
     for(const c of [-1,1]){
-      o.push({shape:'sphere',p:q(.235,1.74,c*.105),s:[e*.068,e*.075,e*.05],mat:7,color:CHARBON});
+      o.push({shape:'bille',p:q(.235,1.74,c*.105),s:[e*.068,e*.075,e*.05],mat:7,color:CHARBON});
       o.push(cylindre(q(.02,1.16,c*.32),q(.16,1.50,c*.86),e*.042,14,BOIS));
       o.push(cylindre(q(.12,1.40,c*.70),q(.22,1.64,c*.74),e*.030,14,BOIS));
     }
-    for(let i=-2;i<=2;i++)o.push({shape:'sphere',p:q(.245-.018*Math.abs(i),1.535+.012*i*i,i*.052),s:[e*.036,e*.036,e*.036],mat:7,color:CHARBON});
-    for(const [h,a] of [[1.30,.335],[1.12,.372],[.94,.345]])o.push({shape:'sphere',p:q(a,h),s:[e*.075,e*.075,e*.05],mat:7,color:CHARBON});
+    for(let i=-2;i<=2;i++)o.push({shape:'bille',p:q(.245-.018*Math.abs(i),1.535+.012*i*i,i*.052),s:[e*.036,e*.036,e*.036],mat:7,color:CHARBON});
+    for(const [h,a] of [[1.30,.335],[1.12,.372],[.94,.345]])o.push({shape:'bille',p:q(a,h),s:[e*.075,e*.075,e*.05],mat:7,color:CHARBON});
     o.push({shape:'ring',p:q(0,1.385),s:[e*.60,e*1.15,e*.60],mat:16,color:tricot});
     o.push(cylindre(q(.27,1.40,.13),q(.41,1.02,.19),e*.115,16,tricot));
     if(haut){

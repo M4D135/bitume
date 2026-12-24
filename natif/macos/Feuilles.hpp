@@ -26,6 +26,8 @@ struct Feuilles {
     };
     std::array<Feuille,maxTotal> feuilles{};
     float dernier=-1.f,eauVue=0;
+    double origine=0; // abscisse absolue de la fenêtre, sur la Route sans fin
+    V lieu{};
     int tapis=0,chutes=0;
     Hasard alea{0x51ab3e9du};
 
@@ -47,12 +49,14 @@ struct Feuilles {
         return repere(positionPiste(c,s),axe(positionPiste(c,s+.65f))-axe(positionPiste(c,s-.65f)));
     }
     static bool dansLeTrace(const Circuit& c,float s){
-        return !c.ouvert||(s>c.points.front().distance+2.f&&s<c.points.back().distance-2.f);
+        return !c.ouvert||(s>2.f&&s<c.longueur-2.f);
     }
     // Hauteur du sol sous un point, ou faux si la feuille n'a pas où se poser.
     static bool hauteur(const Circuit& c,const Abords& abords,float s,float d,const Cadre& r,const V& p,float& sol){
         sol=r.p.y+d*r.d.y;
-        if(std::abs(d)<=positionPiste(c,s).demiLargeur||abords.nx<2)return true;
+        const float hors=std::abs(d)-positionPiste(c,s).demiLargeur;
+        if(hors<=0.f)return true;
+        if(abords.nx<2){sol+=.11f*std::max(0.f,hors-5.f);return true;} // profil de Monde.hpp
         const float y=abords.altitude(p.x,p.z);
         if(y<-9e4f||std::abs(y-sol)>3.f)return false;
         sol=y;
@@ -159,26 +163,29 @@ struct Feuilles {
         }
         const int total=budget(niveau),t=int(.76f*float(total)*std::min(1.f,densite));
         const int n=bois?int(.24f*float(total)*std::min(1.f,.45f+.05f*vent)):0;
-        const bool debut=vide()||t!=tapis||temps<dernier-.001f||temps-dernier>.5f;
+        const float sRef=pilotage::ramener(c,course.pilotes[0].s);
+        const V place=axe(positionPiste(c,sRef));
+        const bool debut=vide()||t!=tapis||temps<dernier-.001f||temps-dernier>.5f||simd_distance(place,lieu)>60.f;
+        const double ici=c.ouvert?double(c.points.front().distance):0.;
         if(debut){effacer();tapis=t;dernier=temps;}
-        eauVue=eau;
+        else if(ici!=origine)for(auto& f:feuilles)f.s+=float(origine-ici);
+        origine=ici;lieu=place;eauVue=eau;
         const int etapes=debut?1:std::min(15,int((temps-dernier)/pas+.005f));
         if(!etapes)return;
-        const float sRef=pilotage::ramener(c,course.pilotes[0].s);
         const int tours=std::max(1,int(std::lround(c.longueur/(avant+arriere))));
-        const float periode=c.ouvert?avant+arriere:c.longueur/float(tours);
+        const double periode=c.ouvert?double(avant+arriere):double(c.longueur)/tours,recul=ici+sRef-arriere;
         for(int i=0;i<tapis;++i){
             auto& f=feuilles[size_t(i)];
             // Un amas entier partage sa place, à un mètre et demi près.
             const auto h=[](uint32_t x){return float(melange(x)>>8)/16777216.f;};
             const float u=2.f*h(uint32_t(i)*7919u)-1.f;
-            const float place=enAmas(i)?periode*(float(i-i%amas)+float(amas)*h(uint32_t(i/amas)*104729u))/float(tapis)+1.6f*u*std::abs(u)
-                                       :periode*(float(i)+.5f+.5f*u)/float(tapis);
-            int32_t k=int32_t(std::ceil((sRef-arriere-place)/periode));
+            const double rang=enAmas(i)?periode*(float(i-i%amas)+float(amas)*h(uint32_t(i/amas)*104729u))/tapis+1.6f*u*std::abs(u)
+                                       :periode*(float(i)+.5f+.5f*u)/tapis;
+            int32_t k=int32_t(std::ceil((recul-rang)/periode));
             if(!c.ouvert)k=((k%tours)+tours)%tours;
             if(f.borne==k)continue;
             f.borne=k;
-            semer(c,abords,f,i,k,place+float(k)*periode);
+            semer(c,abords,f,i,k,float(rang+k*periode-ici));
         }
         for(int j=n;j<chutes;++j)feuilles[size_t(tapis+j)].etat=Absente;
         chutes=n;

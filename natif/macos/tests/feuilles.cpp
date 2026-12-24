@@ -136,6 +136,34 @@ int main(){
         Essai e;e.c=anneau(true);e.co=peloton(1,4.f,0.f);e.avancer(3);
         for(const auto& x:e.f.feuilles)if(x.etat)exiger(x.s>=0.f&&x.s<100.f,"feuilles dans le tracé ouvert");
     }
+    {
+        // Route sans fin : la fenêtre suivante décale l'abscisse, pas la route.
+        const auto fenetre=[](double origine){
+            Circuit c;
+            c.id="sans-fin";c.ouvert=true;c.longueur=2000.f;
+            for(int i=0;i<=1000;++i){
+                const double s=origine+2.*i;
+                c.points.push_back({float(s-7000.),0,0,6.f,0,0,1,float(s)});
+            }
+            return c;
+        };
+        Essai e;e.c=fenetre(6000.);e.bois=true;e.co=peloton(3,1200.f,40.f);e.avancer(60);
+        exiger(e.presentes()>1000,"feuilles loin du départ de la Route sans fin");
+        static Feuilles avant;avant=e.f;
+        e.c=fenetre(7000.);
+        for(int i=0;i<3;++i)e.co.pilotes[size_t(i)].s-=1000.f;
+        e.f.noter(e.c,e.abords,e.co,e.f.dernier,0.f,2.f,3,1.f,true);
+        int ecarts=0;
+        for(size_t i=0;i<e.f.feuilles.size();++i){
+            const auto &x=avant.feuilles[i],&y=e.f.feuilles[i];
+            ecarts+=x.etat!=y.etat||simd_distance(x.p,y.p)>.01f||(x.etat&&std::abs(x.s-1000.f-y.s)>.01f);
+        }
+        exiger(!ecarts,"aucune feuille ne saute au changement de fenêtre");
+        // Nouvelle partie ailleurs, à la même heure : tout est semé à nouveau.
+        e.c=fenetre(0.);e.f.noter(e.c,e.abords,e.co,e.f.dernier,0.f,2.f,3,1.f,true);
+        const V ici=axe(positionPiste(e.c,e.co.pilotes[0].s));
+        for(const auto& x:e.f.feuilles)if(x.etat)exiger(simd_distance(x.p,ici)<130.f,"tapis près de la voiture après un saut");
+    }
     Essai e;e.bois=true;e.co=peloton(12,300.f,70.f);e.avancer(30);
     double cout=1e9;
     for(int serie=0;serie<5;++serie){
