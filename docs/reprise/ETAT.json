@@ -1546,6 +1546,35 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0219": {
+    "date": "2026-12-24",
+    "web": "0.2.533",
+    "macos": "0.2.19 (22) arm64",
+    "windows": "0.2.19 (16) x64",
+    "windows_autonome": "0.2.19 (16) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 37650251,
+      "windows_zip": 35858908,
+      "windows_autonome_zip": 70282728
+    },
+    "jeu_en_ligne": "Les applications 0.2.18 et 0.2.19 et la page 0.2.533 portent la même empreinte de src/ et se rejoignent",
+    "a_verifier": [
+      "Quantité de feuilles, de fleurs et de décors de Noël, en jouant",
+      "Saisons et fluidité sur un vrai PC Windows, vues seulement sur le rendu logiciel de GitHub"
+    ],
+    "production": {
+      "commit": "59fce66c54c18c638dd8a7a0a43df823a68c3efc",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/51580707860",
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/51580712653",
+      "accueil_sha256": "5d4ef52d43c95030da29ccbac1424e771f1e15bb38c93ac5abf1722f3731effb",
+      "web_sha256": "5fb861af4df33f1b61c7afe016204e81e255853decd5e857b94d9cb7f5ff71b8",
+      "versions_txt_sha256": "67c3e060382d408e78b781bfbd8367c930d4f11d0ce38452ecc255d074274125",
+      "controles_site": "Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.18 (21) installée chez David, donne la 0.2.19 (22) avec une signature valide."
+    }
+  },
   "distribution_0218": {
     "date": "2026-12-23",
     "web": "0.2.533",

@@ -1,8 +1,8 @@
 # BITUME — grande liste des demandes de David
 
-## 24 décembre 2026 · macOS 0.2.19 et Windows 0.2.19 : préparées, non publiées
+## 24 décembre 2026 · macOS 0.2.19 et Windows 0.2.19 : en ligne
 
-« go continue, prépare la prochaine version » : les saisons demandées le 28/11, présentes sur la page Web, arrivent dans les applications.
+« go continue, prépare la prochaine version » : les saisons demandées le 28/11, présentes sur la page Web, arrivent dans les applications. Publiées le 24/12 avec l’accord de David (« Publier »).
 
 | Demande | État |
 |---|---|

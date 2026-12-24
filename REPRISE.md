@@ -1,8 +1,8 @@
 # BITUME — reprise courte
 
-## 24 décembre 2026 · 0.2.19 préparée, non publiée (page Web inchangée, 0.2.533)
+## 24 décembre 2026 · 0.2.19 en ligne (page Web inchangée, 0.2.533)
 
-- **État.** Branche locale `claude/lot-0219`, ni poussée ni publiée : macOS 0.2.19 (22), Windows 0.2.19 (16). Rien ne change dans `src/` ni dans la physique : la page reste en 0.2.533, et les applications 0.2.18 et 0.2.19 se rejoignent en ligne. Publier demande l’accord de David.
+- **En ligne** (commit `59fce66c`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.19 (22), Windows 0.2.19 (16) et sa version autonome. Accord de David le 24/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51580707860) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51580712653). Rien ne change dans `src/` ni dans la physique : la page reste en 0.2.533, et les applications 0.2.18 et 0.2.19 se rejoignent en ligne (même empreinte dans `physique-p65.js`). Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.18 (21) installée chez David, donne la 0.2.19 (22) avec une signature valide.
 - **Les quatre saisons dans les applications** (demande du 28/11, sur la page Web depuis le 9/12).
   - Hiver : sapins de Noël illuminés, bonshommes de neige, guirlandes d’ampoules au-dessus de la piste et devant les tribunes, bonnets du public. Marseille et l’ovale, sans neige, ont les sapins et les guirlandes.
   - Printemps : fleurs par nappes dans l’herbe, un feuillu sur trois et un buisson sur deux en fleurs.
@@ -10,10 +10,9 @@
   - Automne : feuilles mortes en amas au bord de la piste et dans l’herbe, feuilles qui tombent des arbres, envol au passage de chaque voiture, plus lourd sous la pluie.
   - La nuit, les phares éclairent aussi la face des décors tournée vers la voiture (murets, poteaux, tribunes, fanions, bonshommes de neige) : ils restaient sombres sur un sol éclairé.
 - **Où.** [fetes.cjs](natif/macos/fetes.cjs) écrit `<circuit>-hiver.btd` et `<circuit>-ete.btd` ; pour les refaire sans tout l’export : `node natif/macos/fetes.cjs <Resources> [circuit]`, 10 à 20 s par circuit. [Feuilles.hpp](natif/macos/Feuilles.hpp) calcule les feuilles, une fenêtre par joueur. Le reste est dans [Piste.metal](natif/macos/Piste.metal) (`herbe`, `arbre`, `environnement`, `mirage`, `feuilleMorte`). Windows lit les mêmes sources.
-- **Contrôles du 24/12.** Mac : compilation, `verifier.sh`, `reflet`, `pixels` et les essais d’intégration, réussis ; images regardées sur les neuf circuits l’hiver, de jour et de nuit, sous la pluie, à deux et quatre joueurs et sur la Route sans fin. Windows : compilation croisée et essais réussis. Relecture du Spark : cinq remarques, aucune retenue après vérification.
+- **Contrôles du 24/12.** Mac : compilation, `verifier.sh`, `reflet`, `pixels` et les essais d’intégration, réussis ; images regardées sur les neuf circuits l’hiver, de jour et de nuit, sous la pluie, à deux et quatre joueurs et sur la Route sans fin. Windows : compilation croisée et essais réussis ; compilation FXC réussie sur GitHub, images des quatre saisons regardées, semblables à celles du Mac. Deux relectures du Spark : cinq remarques écartées après vérification, puis « aucun défaut » sur les derniers changements.
 - **Fluidité sur le Mac de David**, profil Max en 1920 × 1200, trois passages alternés avec la 0.2.18 : printemps 149 → 144 images/s, été 121 → 129, automne 111 → 110, hiver sur Nord-Atlantique 113 → 124. D’un passage à l’autre l’écart atteint 20 %, le Mac servant aussi à autre chose : pas de baisse mesurable, sans plus de précision.
-- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub (`saison-*.png`, ajoutées à la qualification), qui demandent de pousser la branche.
-- **À confirmer par David** : la quantité de feuilles, de fleurs et de décors de Noël ; la fluidité sous Windows en Max.
+- **À confirmer par David** : la quantité de feuilles, de fleurs et de décors de Noël ; la fluidité et le rendu sur un vrai PC Windows, vus seulement sur le rendu logiciel de GitHub.
 
 ## 23 décembre 2026 · 0.2.18 en ligne (web 0.2.533)
 
