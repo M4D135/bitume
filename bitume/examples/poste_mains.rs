@@ -180,6 +180,94 @@ fn surfaces_graine(graine: u32) -> Vec<Surface> {
     });
     surfaces
 }
+fn pris<T: Copy>(alea: &mut Random, liste: &[T]) -> T {
+    liste[(alea.unit() * liste.len() as f64) as usize]
+}
+fn options_tirees(alea: &mut Random) -> Options {
+    let noms = [
+        "",
+        "Capot",
+        "MÉTAL",
+        "Rétro-g",
+        "JONC",
+        "caoutchouc",
+        "planche",
+        "Ponton",
+        "carrosserie",
+    ];
+    let mut surfaces = Vec::new();
+    for _ in 0..1 + (alea.unit() * 3.) as usize {
+        let nom = pris(alea, &noms);
+        let mut tri = Vec::new();
+        for _ in 0..1 + (alea.unit() * 12.) as usize {
+            let a = [
+                alea.unit() - 0.5,
+                0.3 + 0.5 * alea.unit(),
+                alea.unit() - 0.5,
+            ];
+            let b = a.map(|v| v + 0.4 * (alea.unit() - 0.5));
+            let c = a.map(|v| v + 0.4 * (alea.unit() - 0.5));
+            let mut normale = || {
+                [
+                    alea.unit() - 0.5,
+                    alea.unit() * 1.2 - 0.2,
+                    alea.unit() - 0.5,
+                ]
+            };
+            tri.push([a, b, c, normale(), normale(), normale()]);
+        }
+        surfaces.push(Surface {
+            nom: Some(nom.into()),
+            groupe: Some(nom.into()),
+            tri,
+        });
+    }
+    Options {
+        surfaces,
+        oeil: Some([
+            4. * alea.unit() - 2.,
+            2. * alea.unit() - 0.5,
+            2. * alea.unit() - 1.,
+        ]),
+        echelle: Some(pris(alea, &[-1., 0.3, 1., 1.52, 4., 7.9])),
+        densite: Some(pris(alea, &[800., 6500.5, 40000.])),
+        budget: Some(pris(alea, &[-5., 7., 50.5, 3000., 20000.])),
+        graine: Some(pris(alea, &[-1., -2.7, 4294967301.9, 1e20, 0.4, 12345.])),
+        visibles: alea.unit() < 0.5,
+        niveau: Some(pris(alea, &[6., 12., 32.])),
+    }
+}
+/// Surfaces du jeu écrites par la référence, dans l'ordre du flux.
+fn lire_surfaces(o: &[u8]) -> Vec<Surface> {
+    fn prendre<const N: usize>(o: &mut &[u8]) -> [u8; N] {
+        let (tete, reste) = o.split_first_chunk::<N>().expect("surfaces tronquées");
+        *o = reste;
+        *tete
+    }
+    fn entier(o: &mut &[u8]) -> usize {
+        u32::from_le_bytes(prendre(o)) as usize
+    }
+    fn texte(o: &mut &[u8]) -> String {
+        let unites: Vec<u16> = (0..entier(o))
+            .map(|_| u16::from_le_bytes(prendre(o)))
+            .collect();
+        String::from_utf16(&unites).expect("texte")
+    }
+    let mut o = o;
+    (0..entier(&mut o))
+        .map(|_| Surface {
+            nom: Some(texte(&mut o)),
+            groupe: Some(texte(&mut o)),
+            tri: (0..entier(&mut o))
+                .map(|_| {
+                    std::array::from_fn(|_| {
+                        std::array::from_fn(|_| f64::from_le_bytes(prendre(&mut o)))
+                    })
+                })
+                .collect(),
+        })
+        .collect()
+}
 fn main() {
     let sortie = std::env::args_os().nth(1).expect("fichier de sortie");
     let graine: u32 = std::env::var("GRAINE")
@@ -519,6 +607,69 @@ fn main() {
             oeil: Some(oeil),
             niveau: Some(12.),
             ..Default::default()
+        },
+        &mut flux,
+    );
+    let mut nom_vide = plan_defaut();
+    nom_vide.nom = Some(String::new());
+    cas_flux(
+        Options {
+            surfaces: vec![nom_vide],
+            densite: Some(1000.),
+            graine: Some(11.),
+            oeil: Some(oeil),
+            niveau: Some(12.),
+            ..Default::default()
+        },
+        &mut flux,
+    );
+    cas_flux(
+        Options {
+            surfaces: vec![plan(
+                "capot",
+                "coque",
+                [0.1, 0.6, -0.15],
+                [0., 0., 0.3],
+                [0., 0.3, 0.],
+            )],
+            densite: Some(6000.),
+            graine: Some(11.),
+            oeil: Some(oeil),
+            niveau: Some(12.),
+            ..Default::default()
+        },
+        &mut flux,
+    );
+    cas_flux(
+        Options {
+            surfaces: vec![plan_defaut()],
+            densite: Some(2e6),
+            graine: Some(graine as f64),
+            oeil: Some(oeil),
+            echelle: Some(0.05),
+            budget: Some(60000.),
+            visibles: true,
+            niveau: Some(6.),
+        },
+        &mut flux,
+    );
+    // Tirages de la graine, dans l'ordre exact de la référence.
+    let mut alea = Random(graine ^ 0x5bd1e995);
+    for _ in 0..60 {
+        cas_flux(options_tirees(&mut alea), &mut flux);
+    }
+    // L'appel du jeu, sur les surfaces écrites par poste-pilotage.js d'origine.
+    let jeu = std::env::args_os().nth(2).expect("surfaces du jeu");
+    cas_flux(
+        Options {
+            surfaces: lire_surfaces(&std::fs::read(jeu).expect("lecture")),
+            graine: Some(5.),
+            oeil: Some(oeil),
+            echelle: Some(1.52),
+            densite: Some(23600.),
+            budget: Some(54000.),
+            visibles: true,
+            niveau: Some(12.),
         },
         &mut flux,
     );

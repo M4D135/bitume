@@ -715,7 +715,11 @@ pub fn creer(options: Options) -> Vec<Piece> {
             let source = &surfaces[support.si];
             let nom = format!(
                 "gouttes-{}-{}",
-                source.nom.clone().unwrap_or_else(|| support.si.to_string()),
+                source
+                    .nom
+                    .clone()
+                    .filter(|n| !n.is_empty())
+                    .unwrap_or_else(|| support.si.to_string()),
                 support.si
             );
             sorties.push(Piece {
