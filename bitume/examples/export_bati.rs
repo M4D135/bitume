@@ -5,12 +5,14 @@
 //! et le journal de l'original va dans DOSSIER/journal.txt.
 //!   --garder-palettes   relit et contrôle les palettes déjà écrites au lieu de les refaire ;
 //!   --bati              refait ensuite le seul bâti de Marseille, comme `node bati.cjs` ;
+//!   --variantes         refait le bâti de Marseille sur les entrées que décrit DOSSIER/variantes.txt ;
 //!   --formes=F          écrit dans F les formes du moteur que le décor emploie ;
 //!   --civils            écrit seulement compacte.bin et break.bin.
 //! Pour le banc de la compression seule : export_bati --compresser NIVEAU chromium|glissant ENTREE SORTIE
 use bitume::circuit::CATALOGUE;
 use bitume::export::bati::compression::{Hachage, deflater_comme};
-use bitume::export::bati::{Export, Fichier, civils};
+use bitume::export::bati::releve::{self, Fiche};
+use bitume::export::bati::{Export, Fichier, Variante, civils};
 use std::{error::Error, fs, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -88,6 +90,33 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
         publier(export.bati_seul()?)?;
+    }
+    if option("--variantes") {
+        // Rang, complément (aucun, rive ou fichier rangé), puis terrain, repères, arbres et stands.
+        let rive = releve::rive_nord().ok_or("Relevés de la rive nord illisibles")?;
+        for ligne in fs::read_to_string(dossier.join("variantes.txt"))?.lines() {
+            let [rang, complement, terrain, reperes, arbres, stands] =
+                ligne.split(' ').collect::<Vec<_>>()[..]
+            else {
+                return Err(format!("Variante illisible : {ligne}").into());
+            };
+            let lus: Option<Vec<Fiche>> = match complement {
+                "aucun" => None,
+                "rive" => Some(rive.clone()),
+                fichier => Some(
+                    releve::lire(&fs::read(dossier.join(fichier))?)
+                        .ok_or("Complément illisible")?,
+                ),
+            };
+            let variante = Variante {
+                complement: lus.as_deref(),
+                terrain: terrain == "1",
+                reperes: reperes == "1",
+                arbres: arbres == "1",
+                stands: stands == "1",
+            };
+            publier(export.bati_variante(&format!("variante-{rang}"), &variante)?)?;
+        }
     }
     fs::write(dossier.join("journal.txt"), journal)?;
     if let Some(sortie) = reste.iter().find_map(|a| a.strip_prefix("--formes=")) {

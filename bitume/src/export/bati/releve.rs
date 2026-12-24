@@ -1,5 +1,5 @@
 //! Emprises du bâti de Marseille : celles de la BD TOPO® que le Web partage, puis le tour du Vieux-Port relevé pour
-//! les clients natifs (`natif/macos/rive-nord-data.json`, rangé par `controles/extraire-rive-nord.mjs`).
+//! les clients natifs (`natif/macos/rive-nord-data.json`, rangé par `controles/extraire-rive-nord.cjs`).
 use crate::decor::marseille::Batiment;
 
 /// Gabarit imposé à un ouvrage du Vieux-Port, dans l'ordre de `STYLE`.
@@ -193,12 +193,16 @@ impl Lecture<'_> {
         })
     }
 }
-/// Tour du Vieux-Port : quai du Port, Panier, forts, Major, Pharo.
-pub fn rive_nord() -> Option<Vec<Fiche>> {
-    let mut l = Lecture(include_bytes!("rive-nord.bin"));
+/// Ouvrages rangés par `controles/extraire-rive-nord.cjs`.
+pub fn lire(octets: &[u8]) -> Option<Vec<Fiche>> {
+    let mut l = Lecture(octets);
     let n = usize::try_from(l.entier()?).ok()?;
     let fiches = (0..n)
         .map(|rang| l.fiche(rang))
         .collect::<Option<Vec<_>>>()?;
     l.0.is_empty().then_some(fiches)
+}
+/// Tour du Vieux-Port : quai du Port, Panier, forts, Major, Pharo.
+pub fn rive_nord() -> Option<Vec<Fiche>> {
+    lire(include_bytes!("rive-nord.bin"))
 }

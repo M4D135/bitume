@@ -55,6 +55,18 @@ impl Fichier {
         }
     }
 }
+/// Ce que le script de décor confie au bâti, quand le banc en retire une part.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Variante<'a> {
+    /// Ouvrages ajoutés aux emprises de la BD TOPO ; l'export y met le tour du Vieux-Port.
+    pub complement: Option<&'a [Fiche]>,
+    /// Les façades se calent sur le terrain dessiné.
+    pub terrain: bool,
+    pub reperes: bool,
+    pub arbres: bool,
+    /// Le circuit garde sa voie des stands, où rien ne se bâtit.
+    pub stands: bool,
+}
 /// Reçoit chaque fichier dans l'ordre où l'original l'écrit.
 pub type Publier<'a> = dyn FnMut(Fichier) -> Result<(), String> + 'a;
 /// Relit un fichier déjà publié, pour l'option `--garder-palettes`.
@@ -254,37 +266,79 @@ impl Export {
     }
     /// Archive du bâti de Marseille sur un décor déjà trié.
     fn bati(&self, c: &Parcours, decor: &Decor, urbain: &Ville) -> Result<Fichier, String> {
+        let complet = Variante {
+            complement: Some(&self.rive_nord),
+            terrain: true,
+            reperes: true,
+            arbres: true,
+            stands: true,
+        };
+        self.batir(&c.id, c, decor, urbain, &complet)
+    }
+    fn batir(
+        &self,
+        id: &str,
+        c: &Parcours,
+        decor: &Decor,
+        urbain: &Ville,
+        v: &Variante,
+    ) -> Result<Fichier, String> {
         let terrain = TerrainDessine::nouveau(&decor.nappes);
+        let sans_stands;
+        let c = if v.stands {
+            c
+        } else {
+            sans_stands = Parcours {
+                stands: None,
+                ..c.clone()
+            };
+            &sans_stands
+        };
         let reperes: Vec<_> = (urbain.reperes.iter())
+            .filter(|_| v.reperes)
             .map(|&rang| &decor.objets[rang as usize])
             .collect();
         let entree = immeubles::Entree {
             c,
             reperes: &reperes,
             formes: &self.formes,
-            arbres: &urbain.arbres,
-            complement: &self.rive_nord,
-            terrain: &|x, z| terrain.hauteur(x, z),
+            arbres: if v.arbres { &urbain.arbres } else { &[] },
+            complement: v.complement.unwrap_or(&[]),
+            terrain: &|x, z| terrain.hauteur(x, z).filter(|_| v.terrain),
         };
         let bati = immeubles::construire(&entree)?;
         let donnees = compression::deflater(&bati.brut, 9);
         Ok(Fichier {
-            nom: format!("{}.bati", c.id),
-            journal: bati
-                .stats
-                .journal(&c.id, urbain.reperes.len(), donnees.len()),
+            nom: format!("{id}.bati"),
+            journal: bati.stats.journal(id, reperes.len(), donnees.len()),
             brut: Some(bati.brut),
             donnees,
         })
     }
-    /// `node bati.cjs` : le seul bâti de Marseille, sur un décor neuf.
-    pub fn bati_seul(&self) -> Result<Fichier, String> {
+    /// Circuit de Marseille et son décor d'automne, neufs.
+    fn marseille(&self) -> Result<Parcours, String> {
         let def = (crate::circuit::CATALOGUE.iter())
             .find(|d| d.id == "marseille")
             .ok_or("Marseille absent du catalogue")?;
-        let c = circuit(def)?;
+        circuit(def)
+    }
+    /// `node bati.cjs` : le seul bâti de Marseille, sur un décor neuf.
+    pub fn bati_seul(&self) -> Result<Fichier, String> {
+        let c = self.marseille()?;
         let decor = construire(&c, &self.ressources, &reglages(Periode::Automne, true));
         self.bati(&c, &decor, &ville::trier(&c, &decor, &self.rive_nord))
+    }
+    /// Le bâti de Marseille sur d'autres entrées que celles de l'export, pour le banc : `nom.bati`.
+    pub fn bati_variante(&self, nom: &str, v: &Variante) -> Result<Fichier, String> {
+        let c = self.marseille()?;
+        let decor = construire(&c, &self.ressources, &reglages(Periode::Automne, true));
+        self.batir(
+            nom,
+            &c,
+            &decor,
+            &ville::trier(&c, &decor, &self.rive_nord),
+            v,
+        )
     }
     /// Formes du moteur que le décor emploie.
     pub fn moteur(&self) -> &Formes {
