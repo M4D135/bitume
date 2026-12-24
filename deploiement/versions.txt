@@ -1,8 +1,9 @@
 BITUME versions 1
-macos 0.2.18 21 BITUME-macOS-Metal-0.2.18-21.zip 36213894 669cc21e8ac0ecf6557e86f77275be915bc7fd81de1ca64919e622b876b59792
-windows 0.2.18 15 BITUME-Windows-x64-0.2.18-15.zip 34416353 b4526835039ea3dcd4ec90beaa5bfc028c2ee98e5ace262e10ef392a51ca8afc
-windows-autonome 0.2.18 15 BITUME-Windows-x64-0.2.18-15-autonome.zip 68840173 b54c842526baed33019d7c13e9f5c0b27131e5deb5234fe1589ca447e2a3b2ff
-- Soleil bas de face : un voile doré gêne la vue derrière la visière
-- Neige : les flocons se collent à la visière, puis fondent
-- Nouveau réglage « Gêne sur la visière », de 0 à 200 %
-- Arceau fixé au capot ; la santé tombe à zéro quand la voiture explose
+macos 0.2.19 22 BITUME-macOS-Metal-0.2.19-22.zip 37650251 23f56c59646ab813434c198eb4319d493094af450fa19002d6adaceec12e22f0
+windows 0.2.19 16 BITUME-Windows-x64-0.2.19-16.zip 35858908 3f128cf7822f9bdf1387f11e7ef4821cfce7837f985b8dbd5f95f4bd6372c5c3
+windows-autonome 0.2.19 16 BITUME-Windows-x64-0.2.19-16-autonome.zip 70282728 23eaf7d06efa6b59d1f6bdb1c9566dc826754456b46b640823fca1ef1e238ec4
+- Hiver : sapins de Noël illuminés, guirlandes et bonshommes de neige
+- Printemps : fleurs dans l’herbe, arbres et buissons fleuris
+- Été : fanions, public en t-shirt et lunettes de soleil, air chaud sur la piste
+- Automne : des feuilles tombent et s’envolent au passage des voitures
+- La nuit, les phares éclairent aussi les murets, les tribunes et les décors
