@@ -1,7 +1,8 @@
 //! Décor des circuits, bâti de Marseille et carrosseries civiles, comme `natif/macos/decor.cjs`, `bati.cjs` et
 //! `route/civils.cjs`.
 //!   cargo run --release --example export_bati -- DOSSIER [options] [CIRCUIT…]
-//! Sans circuit, tout le catalogue. Chaque fichier compressé est aussi écrit tel qu'avant compression (NOM.brut),
+//! Sans circuit, tout le catalogue. Un circuit s'écrit aussi graine:THÈME:GRAINE:LONGUEUR[:SAUTS], pour un tracé que
+//! le catalogue n'a pas. Chaque fichier compressé est aussi écrit tel qu'avant compression (NOM.brut),
 //! et le journal de l'original va dans DOSSIER/journal.txt.
 //!   --garder-palettes   relit et contrôle les palettes déjà écrites au lieu de les refaire ;
 //!   --bati              refait ensuite le seul bâti de Marseille, comme `node bati.cjs` ;
@@ -9,11 +10,33 @@
 //!   --formes=F          écrit dans F les formes du moteur que le décor emploie ;
 //!   --civils            écrit seulement compacte.bin et break.bin.
 //! Pour le banc de la compression seule : export_bati --compresser NIVEAU chromium|glissant ENTREE SORTIE
-use bitume::circuit::CATALOGUE;
+use bitume::circuit::{CATALOGUE, Definition, ReglagesSaut};
 use bitume::export::bati::compression::{Hachage, deflater_comme};
 use bitume::export::bati::releve::{self, Fiche};
 use bitume::export::bati::{Export, Fichier, Variante, civils};
 use std::{error::Error, fs, path::PathBuf};
+
+/// Tracé hors catalogue : THÈME:GRAINE:LONGUEUR[:SAUTS].
+fn tirer(nom: &str, libre: &str) -> Result<&'static Definition, Box<dyn Error>> {
+    let k: Vec<&str> = libre.split(':').collect();
+    let [theme, graine, longueur] = k[..3.min(k.len())] else {
+        return Err(format!("Circuit illisible {nom}").into());
+    };
+    let nombre: usize = k.get(3).map_or(Ok(0), |s| s.parse())?;
+    Ok(Box::leak(Box::new(Definition {
+        id: nom.replace(':', "-").leak(),
+        nom: "essai",
+        theme: theme.to_owned().leak(),
+        graine: graine.parse()?,
+        longueur: Some(longueur.parse()?),
+        partition: None,
+        sauts: (nombre > 0).then_some(ReglagesSaut {
+            nombre,
+            ..ReglagesSaut::JEU
+        }),
+        troncons: &[],
+    })))
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -53,7 +76,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let noms: Vec<&String> = reste.iter().filter(|a| !a.starts_with("--")).collect();
     let mut circuits = Vec::new();
     for nom in &noms {
-        let def = CATALOGUE.iter().find(|d| d.id == nom.as_str());
+        let def = match nom.strip_prefix("graine:") {
+            Some(libre) => Some(tirer(nom, libre)?),
+            None => CATALOGUE.iter().find(|d| d.id == nom.as_str()),
+        };
         circuits.push(def.ok_or_else(|| format!("Circuit inconnu {nom}"))?);
     }
     if circuits.is_empty() {
