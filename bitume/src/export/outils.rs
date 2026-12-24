@@ -194,17 +194,7 @@ pub(super) fn unite(a: V) -> V {
 pub(super) fn cumul(a: V, b: V) -> f64 {
     0. + a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
-/// `Number.prototype.toFixed` : une égalité exacte monte.
-pub(super) fn fixe(v: f64, chiffres: usize) -> String {
-    let double = v * (1_u64 << (chiffres + 1)) as f64;
-    let egalite = double.fract() == 0. && double % 2. != 0.;
-    let v = if egalite {
-        signe(v) * v.abs().next_up()
-    } else {
-        v + 0.
-    };
-    format!("{v:.chiffres$}")
-}
+pub(super) use ferro::recettes::json::fixe;
 
 /// Composante sRVB rendue linéaire.
 pub(super) fn lineaire(v: f64) -> f64 {

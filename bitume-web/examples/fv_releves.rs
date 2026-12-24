@@ -232,7 +232,7 @@ fn generer_etat(rng: &mut Random) -> Option<Etat> {
         None,
     ];
     let nom = noms[entier(rng, 7)];
-    let tag = entier(rng, 8);
+    let tag = entier(rng, 10);
     let mut etat = Etat {
         ecran: nom.map(str::to_string),
         etape: Champ::Absent,
@@ -252,10 +252,22 @@ fn generer_etat(rng: &mut Random) -> Option<Etat> {
         3 => *champ = Champ::Nombre(2.),
         4 => *champ = Champ::Nombre(-1.),
         5 => *champ = Champ::Texte(String::new()),
-        _ if tag >= 6 => {
-            let vals = ["accueil", "solo", "r-image", "x"];
-            *champ = Champ::Texte(vals[entier(rng, 4)].to_string());
+        6..=8 => {
+            let vals = [
+                "accueil",
+                "solo",
+                "multi",
+                "stands",
+                "options",
+                "r-image",
+                "r-pilotage",
+                "r-audio",
+                "r-commandes-panel",
+                "x",
+            ];
+            *champ = Champ::Texte(vals[entier(rng, 10)].to_string());
         }
+        9 => *champ = Champ::Nombre(f64::NAN),
         _ => {}
     }
     Some(etat)
@@ -289,12 +301,16 @@ fn main() {
     let mut flux = Flux { sortie: Vec::new() };
     let ecrans = ecrans();
     flux.sortie.push(ecrans.len() as f64);
-    for (nom, e) in &ecrans {
+    for (nom, e) in ecrans {
         flux.texte(nom);
         flux.ecran(e);
     }
     flux.texte(&css());
-    let mut rng = Random(0x2f6e2b1);
+    let graine = env::var("GRAINE")
+        .ok()
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(0x2f6e2b1);
+    let mut rng = Random(graine);
     let pas: [Option<f64>; 9] = [
         None,
         Some(0.),
@@ -341,7 +357,7 @@ fn main() {
         flux.texte(&cle(etat.as_ref()));
     }
     let mut pool: Vec<String> = Vec::new();
-    for (_, e) in &ecrans {
+    for (_, e) in ecrans {
         for c in &e.commandes {
             pool.push(c.choix.clone());
         }
@@ -377,6 +393,47 @@ fn main() {
             _ => None,
         };
         flux.sortie.push(if deja_devant(corr) { 1. } else { 0. });
+    }
+    for (nom, e) in ecrans {
+        let mut morceaux = nom.split('/');
+        let ecran = morceaux.next().unwrap_or("");
+        let etape = morceaux.next().unwrap_or("");
+        let mut etat = Etat {
+            ecran: Some(ecran.to_string()),
+            etape: Champ::Absent,
+            page_titre: Champ::Absent,
+            page_pause: Champ::Absent,
+            onglet_reglages: Champ::Absent,
+        };
+        match ecran {
+            "preparation" => {
+                etat.etape = etape
+                    .parse::<f64>()
+                    .map(Champ::Nombre)
+                    .unwrap_or(Champ::Absent);
+            }
+            "titre" => etat.page_titre = Champ::Texte(etape.to_string()),
+            "pause" => etat.page_pause = Champ::Texte(etape.to_string()),
+            _ => etat.onglet_reglages = Champ::Texte(etape.to_string()),
+        }
+        for c in &e.commandes {
+            let corr: &dyn Fn(&str) -> bool = &|s: &str| s == c.choix;
+            let res = coins(Some(&etat), Some(corr));
+            flux.presence(res.is_some());
+            if let Some(res) = res {
+                flux.presence(res.lame.is_some());
+                flux.points(&res.coins);
+                if let Some(lame) = &res.lame {
+                    flux.texte(lame);
+                } else {
+                    flux.sortie.extend([
+                        if res.posee { 1. } else { 0. },
+                        if res.allume { 1. } else { 0. },
+                    ]);
+                    flux.opt_nombres(res.rayons.as_deref());
+                }
+            }
+        }
     }
     let octets: Vec<u8> = flux
         .sortie

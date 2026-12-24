@@ -2,7 +2,7 @@
 
 use ferro::fmath::hypot2;
 use ferro::fmath::v8::atan2;
-use ferro::recettes::json::nombre_en_texte;
+use ferro::recettes::json::{fixe, nombre_en_texte};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
@@ -31,28 +31,6 @@ fn min_de(v: &[f64]) -> f64 {
 }
 fn max_de(v: &[f64]) -> f64 {
     v.iter().fold(f64::NEG_INFINITY, |a, &b| max_js(a, b))
-}
-
-/// `Number.prototype.toFixed` : une égalité exacte monte.
-fn fixe(v: f64, chiffres: usize) -> String {
-    if !v.is_finite() || v.abs() >= 1e21 {
-        return nombre_en_texte(v);
-    }
-    let double = v * (1_u64 << (chiffres + 1)) as f64;
-    let egalite = double.fract() == 0. && double % 2. != 0.;
-    let v = if egalite {
-        let signe = if v > 0. {
-            1.
-        } else if v < 0. {
-            -1.
-        } else {
-            v
-        };
-        signe * v.abs().next_up()
-    } else {
-        v + 0.
-    };
-    format!("{v:.chiffres$}")
 }
 
 fn longueur_ou_un(v: f64) -> f64 {
@@ -197,7 +175,7 @@ pub fn cle(etat: Option<&Etat>) -> String {
         _ => &etat.onglet_reglages,
     };
     let valeur = match champ {
-        Champ::Nombre(v) if *v != 0. => nombre_en_texte(*v),
+        Champ::Nombre(v) if *v != 0. && !v.is_nan() => nombre_en_texte(*v),
         Champ::Texte(s) if !s.is_empty() => s.clone(),
         _ => page.3.to_string(),
     };
@@ -4133,7 +4111,7 @@ fn pause(tablette: bool) -> Ecran {
     e
 }
 
-pub fn ecrans() -> Vec<(String, Ecran)> {
+fn construire_ecrans() -> Vec<(String, Ecran)> {
     vec![
         ("reglages/r-pilotage".to_string(), pilotage()),
         ("reglages/r-image".to_string(), reglages()),
@@ -4148,6 +4126,13 @@ pub fn ecrans() -> Vec<(String, Ecran)> {
         ("titre/solo".to_string(), accueil(solos(), true)),
         ("titre/multi".to_string(), accueil(duos(), true)),
     ]
+}
+
+static ECRANS: std::sync::LazyLock<Vec<(String, Ecran)>> =
+    std::sync::LazyLock::new(construire_ecrans);
+
+pub fn ecrans() -> &'static [(String, Ecran)] {
+    &ECRANS
 }
 
 pub fn css() -> String {
@@ -4306,7 +4291,7 @@ pub fn coins(
 ) -> Option<CoinsResult> {
     let correspond = correspond?;
     let cle = cle(etat);
-    let (_, e) = ecrans().into_iter().find(|(nom, _)| *nom == cle)?;
+    let (_, e) = ecrans().iter().find(|(nom, _)| *nom == cle)?;
     for c in &e.commandes {
         if correspond(&c.choix) {
             return Some(if c.mode == Mode::Lame {
