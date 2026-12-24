@@ -1,17 +1,24 @@
 //! Modèle de la monoplace : carrosserie, mécanique, pilote et poste de pilotage, posés au repos.
-mod accueil;
-mod anatomie;
-mod caisse;
-mod commandes;
-mod decoupe;
-mod lettrage;
-mod mecanique;
-mod modele;
-mod pilote;
+pub(crate) mod accueil;
+pub(crate) mod anatomie;
+pub(crate) mod caisse;
+pub(crate) mod commandes;
+pub(crate) mod decoupe;
+pub(crate) mod lettrage;
+pub(crate) mod mecanique;
+pub(crate) mod modele;
+pub(crate) mod pilote;
 pub mod pots;
-mod roues;
-mod siege;
+pub(crate) mod roues;
+pub(crate) mod siege;
 pub use modele::{Joueur, ROUES, Roue};
+
+use ferro::carene::Triangle;
+
+/// Enregistre une forme, pour les lots qui bâtissent hors de l’export.
+pub(crate) fn poser_forme(formes: &mut Formes, nom: &str, triangles: &[Triangle]) {
+    formes.poser(nom, triangles);
+}
 
 use super::{
     outils::{Formes, Piece, cle_sommet},

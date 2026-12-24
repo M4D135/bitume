@@ -19,7 +19,7 @@ fn rampe(t: f64) -> f64 {
 // ------------------------------------------------------------------ pontons
 const LARGE_Z0: f64 = 0.40;
 const LARGE_K: f64 = (0.68 * 1.2 - LARGE_Z0) / (0.68 - LARGE_Z0);
-pub(super) fn large(z: f64) -> f64 {
+pub(crate) fn large(z: f64) -> f64 {
     if z.abs() <= LARGE_Z0 {
         z
     } else {
@@ -27,7 +27,7 @@ pub(super) fn large(z: f64) -> f64 {
     }
 }
 /// Au-delà des épaules du cockpit, les flancs s’étirent en largeur ; les normales suivent.
-pub(super) fn elargir(triangles: &[Triangle]) -> Vec<Triangle> {
+pub(crate) fn elargir(triangles: &[Triangle]) -> Vec<Triangle> {
     triangles
         .iter()
         .map(|t| {
@@ -43,32 +43,32 @@ pub(super) fn elargir(triangles: &[Triangle]) -> Vec<Triangle> {
         .collect()
 }
 
-const S_PONTONS: [Section; 5] = [
+pub(crate) const S_PONTONS: [Section; 5] = [
     [0.96, 0.140, 0.43, 0.60, 2.2, 0.],
     [0.90, 0.105, 0.48, 0.68, 2.3, 0.],
     [-0.28, 0.105, 0.50, 0.68, 2.3, 0.],
     [-0.62, 0.100, 0.46, 0.60, 2.2, 0.],
     [-0.90, 0.115, 0.38, 0.44, 2.0, 0.],
 ];
-const OUIE: [[f64; 2]; 5] = [
+pub(crate) const OUIE: [[f64; 2]; 5] = [
     [0.10, 0.302],
     [0.51, 0.302],
     [0.73, 0.392],
     [0.73, 0.416],
     [0.10, 0.438],
 ];
-pub(super) fn flanc_ponton(x: f64, y: f64) -> f64 {
+pub(crate) fn flanc_ponton(x: f64, y: f64) -> f64 {
     let [_, y0, y1, l, n, _] = profil(&S_PONTONS)(x);
     let h = (y1 - y0) / 2.;
     let r = pow(min(1., (y - (y0 + y1) / 2.).abs() / h), n / 2.);
     l * pow(max(0., 1. - r * r).sqrt(), 2. / n)
 }
-fn dessus_ponton(x: f64, z: f64) -> f64 {
+pub(crate) fn dessus_ponton(x: f64, z: f64) -> f64 {
     let [_, y0, y1, l, n, _] = profil(&S_PONTONS)(x);
     let r = pow(min(1., z.abs() / l), n / 2.);
     (y0 + y1) / 2. + (y1 - y0) / 2. * pow(max(0., 1. - r * r).sqrt(), 2. / n)
 }
-pub(super) fn orienter(dest: &mut Vec<Face>, p: V, q: V, r: V, normale: V) {
+pub(crate) fn orienter(dest: &mut Vec<Face>, p: V, q: V, r: V, normale: V) {
     let n = croix(sous(q, p), sous(r, p));
     dest.push(if scal(n, normale) < 0. {
         [p, r, q]
@@ -76,11 +76,11 @@ pub(super) fn orienter(dest: &mut Vec<Face>, p: V, q: V, r: V, normale: V) {
         [p, q, r]
     });
 }
-pub(super) fn quadrilatere(dest: &mut Vec<Face>, [p, q, r, s]: [V; 4], n: V) {
+pub(crate) fn quadrilatere(dest: &mut Vec<Face>, [p, q, r, s]: [V; 4], n: V) {
     orienter(dest, p, q, r, n);
     orienter(dest, p, r, s, n);
 }
-fn conduits(formes: &mut Formes) {
+pub(crate) fn conduits(formes: &mut Formes) {
     let anneau =
         |[x, y0, y1, z0, z1]: [f64; 5]| [[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]];
     let a = anneau([0.982, 0.175, 0.365, 0.335, 0.608]);
@@ -145,9 +145,67 @@ fn conduits(formes: &mut Formes) {
     formes.poser_dans("pontons-conduits", &elargir(&conduits), bornes);
 }
 
+/// Montants de grille, joints verticaux et radiateurs des pontons, élargis comme la peau.
+pub(crate) fn pontons_details(formes: &mut Formes) {
+    let mut grille = Vec::new();
+    for i in 0..22 {
+        let x = 0.113 + i as f64 * 0.0285;
+        let bas = if x <= 0.51 {
+            0.302
+        } else {
+            0.302 + (x - 0.51) * 0.09 / 0.22
+        };
+        let haut = 0.438 - (x - 0.10) * 0.022 / 0.63;
+        let (z_bas, z_haut) = (flanc_ponton(x, bas), flanc_ponton(x, haut));
+        let points = [
+            [x - 0.0032, bas, z_bas],
+            [x + 0.0032, bas, z_bas],
+            [x + 0.0032, haut, z_haut],
+            [x - 0.0032, haut, z_haut],
+        ];
+        let fond = points.map(|p| [p[0], p[1], p[2] - 0.025]);
+        quadrilatere(&mut grille, points, [0., 0., 1.]);
+        quadrilatere(&mut grille, [points[0], fond[0], fond[3], points[3]], [-1., 0., 0.]);
+        quadrilatere(&mut grille, [points[1], points[2], fond[2], fond[1]], [1., 0., 0.]);
+    }
+    formes.poser(
+        "pontons-grilles",
+        &elargir(&deux_cotes(lisser(&grille, 45.))),
+    );
+    let vertical: Vec<V> = (0..=12)
+        .map(|i| {
+            let y = 0.115 + 0.365 * i as f64 / 12.;
+            [-0.30, y, flanc_ponton(-0.30, y) + 0.0015]
+        })
+        .collect();
+    let traverse: Vec<V> = (0..=12)
+        .map(|i| {
+            let z = 0.30 + 0.415 * i as f64 / 12.;
+            [-0.30, dessus_ponton(-0.30, z) + 0.0015, z]
+        })
+        .collect();
+    let bas_joint: Vec<V> = (0..=20)
+        .map(|i| {
+            let x = -0.965 + 1.86 * i as f64 / 20.;
+            [x, 0.195, flanc_ponton(x, 0.195) + 0.0015]
+        })
+        .collect();
+    let mut joints = Vec::new();
+    for chemin in [&vertical, &traverse, &bas_joint] {
+        joints.extend(tube(chemin, 0.0018, 4, 1));
+    }
+    formes.poser("pontons-joints", &elargir(&deux_cotes(joints)));
+    let mut ailettes = Vec::new();
+    for i in 0..6 {
+        let y = 0.205 + i as f64 * 0.025;
+        ailettes.extend(tube(&[[0.772, y, 0.355], [0.772, y, 0.620]], 0.0025, 4, 1));
+    }
+    formes.poser("pontons-radiateurs", &elargir(&deux_cotes(ailettes)));
+}
+
 const HAUT: f64 = 0.462;
 const DEDANS: f64 = 0.24;
-fn caisson(formes: &mut Formes) {
+pub(crate) fn caisson(formes: &mut Formes) {
     const BAS: f64 = 0.112;
     const FLANC: f64 = 0.822;
     const RAYON: f64 = 0.050;
@@ -235,7 +293,7 @@ fn caisson(formes: &mut Formes) {
 }
 
 // ------------------------------------------------------------------ coque
-pub(super) const S_COQUE: [Section; 12] = [
+pub(crate) const S_COQUE: [Section; 12] = [
     [2.172, 0.132, 0.158, 0.050, 2.6, 0.],
     [2.166, 0.118, 0.172, 0.082, 2.8, 0.],
     [2.150, 0.108, 0.186, 0.104, 3.0, 0.],
@@ -322,7 +380,7 @@ fn peau_coque() -> Vec<Triangle> {
     }
     lisser(&faces, 50.)
 }
-fn coque(formes: &mut Formes) {
+pub(crate) fn coque(formes: &mut Formes) {
     let peau = peau_coque();
     // Le haut du flanc droit, derrière le saute-vent, laisse voir le paysage.
     let garder = |f: &&Triangle| {
@@ -499,7 +557,7 @@ fn jonc(formes: &mut Formes, peau: &[Triangle]) {
 }
 
 // ------------------------------------------------------------------ habitacle vu du dehors
-fn appuie_tete(formes: &mut Formes) {
+pub(crate) fn appuie_tete(formes: &mut Formes) {
     const R: f64 = 0.026;
     let (haut, bas, y0, y1) = (0.076, 0.112, 0.675, 0.890);
     let mut contour: Vec<[f64; 2]> = Vec::new();
@@ -541,7 +599,7 @@ fn appuie_tete(formes: &mut Formes) {
     }
     formes.poser("robe-appui", &lisser(&deux_faces(f), 60.));
 }
-fn garniture(formes: &mut Formes) {
+pub(crate) fn garniture(formes: &mut Formes) {
     let a = [
         [992., 455., 5.98],
         [996., 440., 6.0],
@@ -571,7 +629,7 @@ fn garniture(formes: &mut Formes) {
     }
     formes.poser("robe-garniture", &lisser(&deux_faces(f), 50.));
 }
-fn arceau(formes: &mut Formes) {
+pub(crate) fn arceau(formes: &mut Formes) {
     let demi = [
         [0.104, 0.83],
         [0.099, 0.91],
@@ -595,7 +653,7 @@ fn arceau(formes: &mut Formes) {
     formes.poser("robe-arceau", &t);
 }
 /// Bras noirs, rotules prises dans la coque et fond de roue fermé par son tambour.
-fn train_avant(formes: &mut Formes) {
+pub(crate) fn train_avant(formes: &mut Formes) {
     let (mut bras, mut rotules) = (Vec::new(), Vec::new());
     let mut fonds: Vec<Face> = Vec::new();
     for k in [-1., 1.] {
@@ -748,7 +806,7 @@ fn capot(formes: &mut Formes) {
 
 // ------------------------------------------------------------------ ailes
 /// Plaque droite tendue sur un contour du plan x, y.
-pub(super) fn plaque(points: &[[f64; 2]], z0: f64, z1: f64) -> Vec<Triangle> {
+pub(crate) fn plaque(points: &[[f64; 2]], z0: f64, z1: f64) -> Vec<Triangle> {
     let mut points = points.to_vec();
     let n = points.len();
     let aire = (0..n).fold(0., |s, i| {
@@ -960,7 +1018,7 @@ fn aile_avant(formes: &mut Formes) {
     formes.poser("robe-avant-derives", &derives);
 }
 
-pub(super) fn batir(formes: &mut Formes) {
+pub(crate) fn batir(formes: &mut Formes) {
     conduits(formes);
     caisson(formes);
     coque(formes);

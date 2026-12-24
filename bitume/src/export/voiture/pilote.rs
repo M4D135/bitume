@@ -191,13 +191,13 @@ fn casque(formes: &mut Formes) {
 
 // ------------------------------------------------------------------ posture
 /// Assise de la coque longue, dont la coque courte et le siège dérivent.
-pub(super) struct Assise {
+pub(crate) struct Assise {
     /// Hauteur du bassin sur le coussin.
     pub y: f64,
     /// Hauteur des épaules le long du dossier.
     pub epaules: f64,
 }
-pub(super) fn assise() -> Assise {
+pub(crate) fn assise() -> Assise {
     let hanche = [0.27, 0.70 - 0.27];
     let penche = -0.01 * EPAISSEUR_LONGUE;
     let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
@@ -211,20 +211,37 @@ pub(super) fn assise() -> Assise {
     }
 }
 
-/// Posture de la coque courte : deux parties droites du dos encadrent un arc de cercle.
-struct Posture {
+/// Posture assise : coque longue (dossier droit) ou coque courte (arc de cercle).
+pub(crate) struct Posture {
     hanche: V,
     dossier: f64,
     bras: f64,
     cuisse: f64,
     jambe: f64,
     pied: f64,
-    debut: f64,
-    rayon: f64,
+    epaisseur: f64,
+    arc: Option<(f64, f64)>,
 }
 const DOS_BAS: f64 = 0.045;
 const DOS_HAUT: f64 = 0.335;
 impl Posture {
+    fn longue() -> Self {
+        let rad = PI / 180.;
+        let penche = -0.01 * EPAISSEUR_LONGUE;
+        let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
+        let dx = (lc * lc - 0.43 * 0.43).sqrt();
+        let dossier = atan2(dx, 0.43) + atan2(penche, 1.515 - HANCHE_REPOS);
+        Self {
+            hanche: [0.515 + dx, 0.27, 0.],
+            dossier,
+            bras: 10. * rad,
+            cuisse: 102. * rad,
+            jambe: 82. * rad,
+            pied: 67. * rad,
+            epaisseur: EPAISSEUR_LONGUE,
+            arc: None,
+        }
+    }
     fn courte() -> Self {
         let rad = PI / 180.;
         let dossier = -rad;
@@ -236,31 +253,54 @@ impl Posture {
             cuisse: 95. * rad,
             jambe: 76. * rad,
             pied: 67. * rad,
-            debut,
-            rayon: (DOS_HAUT - DOS_BAS) / (dossier - debut),
+            epaisseur: EPAISSEUR,
+            arc: Some((debut, (DOS_HAUT - DOS_BAS) / (dossier - debut))),
         }
     }
     fn angle(&self, y: f64) -> f64 {
-        self.debut + (max(DOS_BAS, min(DOS_HAUT, y)) - DOS_BAS) / self.rayon
+        let (debut, rayon) = self.arc.expect("arc de la coque courte");
+        debut + (max(DOS_BAS, min(DOS_HAUT, y)) - DOS_BAS) / rayon
     }
     fn torse(&self, v: V) -> V {
         let (x, y) = (v[0], v[1] - HANCHE_REPOS);
-        let t = self.angle(y);
-        let (c, s) = (cos(t), sin(t));
-        let (u, w) = (min(DOS_BAS, y), max(0., y - DOS_HAUT));
-        [
-            self.hanche[0] - u * sin(self.debut) + self.rayon * (c - cos(self.debut)) - w * s
-                + x * c,
-            self.hanche[1]
-                + u * cos(self.debut)
-                + self.rayon * (s - sin(self.debut))
-                + w * c
-                + x * s,
-            v[2],
-        ]
+        match self.arc {
+            Some((debut, rayon)) => {
+                let t = self.angle(y);
+                let (c, s) = (cos(t), sin(t));
+                let (u, w) = (min(DOS_BAS, y), max(0., y - DOS_HAUT));
+                [
+                    self.hanche[0] - u * sin(debut) + rayon * (c - cos(debut)) - w * s + x * c,
+                    self.hanche[1]
+                        + u * cos(debut)
+                        + rayon * (s - sin(debut))
+                        + w * c
+                        + x * s,
+                    v[2],
+                ]
+            }
+            None => {
+                let (c, s) = (cos(self.dossier), sin(self.dossier));
+                [
+                    self.hanche[0] + x * c - y * s,
+                    self.hanche[1] + x * s + y * c,
+                    v[2],
+                ]
+            }
+        }
     }
     fn normale_torse(&self, n: V, v: V) -> V {
-        tourner_z(self.angle(v[1] - HANCHE_REPOS), n)
+        if self.arc.is_some() {
+            tourner_z(self.angle(v[1] - HANCHE_REPOS), n)
+        } else {
+            tourner_z(self.dossier, n)
+        }
+    }
+    fn epaule_y(&self) -> f64 {
+        if self.arc.is_some() {
+            0.649
+        } else {
+            self.torse([0., EPAULE_REPOS, 0.])[1]
+        }
     }
 }
 fn tourner_z(a: f64, v: V) -> V {
@@ -269,35 +309,54 @@ fn tourner_z(a: f64, v: V) -> V {
 }
 
 /// Enveloppe fermée de la combinaison, du bassin au col : hauteur, dos, devant, demi-largeur.
-fn torse() -> Vec<Triangle> {
-    let dos = [
-        [assise().y + ABAISSE_ROBE + 0.023, 0.678, 0.730, 0.073],
-        [0.298, 0.611, 0.771, 0.112],
-        [0.325, 0.566, 0.790, 0.117],
-        [0.380, 0.503, 0.666, 0.097],
-        [0.433, 0.457, 0.587, 0.100],
-        [0.510, 0.427, 0.557, 0.110],
-        [0.555, 0.409, 0.546, 0.107],
-        [0.610, 0.400, 0.526, 0.102],
-        [0.649, 0.393, 0.491, 0.151],
-        [0.697, 0.401, 0.546, 0.123],
-        [0.755, 0.482, 0.565, 0.076],
-        [0.809, 0.487, 0.571, 0.052],
+pub(crate) fn torse_pilote(cotes: usize, pas: usize, posture: &Posture) -> Vec<Triangle> {
+    let longue = Posture::longue();
+    let (x_assis, epaule) = (longue.hanche[0], longue.torse([0., EPAULE_REPOS, 0.]));
+    let dos_long = [
+        [assise().y, x_assis - 0.026, x_assis + 0.026, 0.073],
+        [0.176, 0.788, 0.965, 0.116],
+        [0.226, 0.748, 0.981, 0.141],
+        [0.292, 0.689, 0.955, 0.141],
+        [0.375, 0.623, 0.884, 0.128],
+        [0.480, 0.543, 0.779, 0.115],
+        [0.550, 0.493, 0.716, 0.117],
+        [0.596, 0.476, 0.685, 0.121],
+        [epaule[1], 0.472, 2. * epaule[0] - 0.472, 0.151],
+        [0.668, 0.470, 0.655, 0.129],
+        [0.702, 0.476, 0.612, 0.070],
+        [0.738, 0.492, 0.567, 0.051],
     ];
+    let dos = if posture.arc.is_some() {
+        [
+            [assise().y + ABAISSE_ROBE + 0.023, 0.678, 0.730, 0.073],
+            [0.298, 0.611, 0.771, 0.112],
+            [0.325, 0.566, 0.790, 0.117],
+            [0.380, 0.503, 0.666, 0.097],
+            [0.433, 0.457, 0.587, 0.100],
+            [0.510, 0.427, 0.557, 0.110],
+            [0.555, 0.409, 0.546, 0.107],
+            [0.610, 0.400, 0.526, 0.102],
+            [0.649, 0.393, 0.491, 0.151],
+            [0.697, 0.401, 0.546, 0.123],
+            [0.755, 0.482, 0.565, 0.076],
+            [0.809, 0.487, 0.571, 0.052],
+        ]
+    } else {
+        dos_long
+    };
     // Au niveau de l’emmanchure, rabattre le coin antérieur de la combinaison.
-    let sections = dos.map(|[x, y0, y1, l]| {
-        let n = if (x - 0.649_f64).abs() < 0.053 {
-            1.24
-        } else {
-            2.
-        };
-        [x, y0, y1, l, n, 0.]
-    });
+    let epaule = posture.epaule_y();
+    let sections: Vec<Section> = dos
+        .map(|[x, y0, y1, l]| {
+            let n = if (x - epaule).abs() < 0.053 { 1.24 } else { 2. };
+            [x, y0, y1, l, n, 0.]
+        })
+        .to_vec();
     redresser(carene(
         &sections,
         Options {
-            cotes: 28,
-            pas: 3,
+            cotes,
+            pas,
             ..NODE
         },
     ))
@@ -311,11 +370,10 @@ struct Os {
     c: V,
 }
 
-fn corps(formes: &mut Formes) {
+fn corps_posture(formes: &mut Formes, posture: &Posture, nom_corps: &str, nom_bottines: &str) {
     let b = anatomie::vetements();
-    let posture = Posture::courte();
-    let repos = |p: V| [p[2] * EPAISSEUR, p[1], -p[0] * LARGEUR];
-    let repos_n = |n: V| norme([n[2] / EPAISSEUR, n[1], -n[0] / LARGEUR]);
+    let repos = |p: V| [p[2] * posture.epaisseur, p[1], -p[0] * LARGEUR];
+    let repos_n = |n: V| norme([n[2] / posture.epaisseur, n[1], -n[0] / LARGEUR]);
     // 0 torse ; à gauche 3 humérus, 5 cuisse, 17 jambe, 21 pied ; à droite 2, 4, 16, 20.
     let mut os = [Os::default(); 22];
     let poser = |os: &[Os; 22], o: usize, v: V| {
@@ -371,7 +429,7 @@ fn corps(formes: &mut Formes) {
             Some((melange(a, d, w), norme(melange(na, nd, w))))
         })
         .collect();
-    let (mut costume, mut bottines) = (torse(), Vec::new());
+    let (mut costume, mut bottines) = (torse_pilote(28, 3, posture), Vec::new());
     for ids in &b.indices {
         let [Some(p), Some(q), Some(r)] = ids.map(|i| poses[i]) else {
             continue;
@@ -383,8 +441,8 @@ fn corps(formes: &mut Formes) {
         };
         dest.push([p.0, q.0, r.0, p.1, q.1, r.1]);
     }
-    formes.poser("pilote-corps-robe", &costume);
-    formes.poser("pilote-bottines-robe", &bottines);
+    formes.poser(nom_corps, &costume);
+    formes.poser(nom_bottines, &bottines);
 }
 
 // ------------------------------------------------------------------ bras
@@ -407,7 +465,7 @@ fn rayon_manche(y: f64) -> f64 {
     ((p[1] + (q[1] - p[1]) * u) * LARGEUR + (p[2] + (q[2] - p[2]) * u) * EPAISSEUR_LONGUE) / 2.
 }
 /// Os du bras, axe y de l’articulation de départ vers celle d’arrivée, calotte aux articulations.
-fn segment(longueur: f64, depart: f64, arrivee: f64, prolonge: f64, cotes: usize) -> Vec<Triangle> {
+pub(crate) fn segment(longueur: f64, depart: f64, arrivee: f64, prolonge: f64, cotes: usize) -> Vec<Triangle> {
     let humerus = depart == EPAULE_REPOS;
     let r0 = if humerus { 0.023 } else { rayon_manche(depart) };
     let r1 = rayon_manche(arrivee);
@@ -449,12 +507,59 @@ fn segment(longueur: f64, depart: f64, arrivee: f64, prolonge: f64, cotes: usize
     ))
 }
 
-pub(super) const OS_BRAS: f64 = 0.33;
-pub(super) const OS_AVANT_BRAS: f64 = 0.27;
+pub(crate) const OS_BRAS: f64 = 0.33;
+pub(crate) const OS_AVANT_BRAS: f64 = 0.27;
 
-pub(super) fn batir(formes: &mut Formes) {
+/// Formes de la coque longue et allégées : corps, cou, six bustes et bras simples.
+pub(crate) fn longues(formes: &mut Formes) {
+    let longue = Posture::longue();
+    let courte = Posture::courte();
+    corps_posture(formes, &longue, "pilote-corps", "pilote-bottines");
+    formes.poser(
+        "pilote-cou",
+        &tube(
+            &[
+                longue.torse([-0.0085, 1.47, 0.]),
+                longue.torse([-0.0085, 1.515, 0.]),
+                [0.528, 0.760, 0.],
+                [0.536, 0.805, 0.],
+            ],
+            0.043,
+            18,
+            3,
+        ),
+    );
+    formes.poser("pilote-buste", &torse_pilote(28, 2, &longue));
+    formes.poser(
+        "pilote-buste-moyen",
+        &torse_pilote(16, 1, &longue),
+    );
+    formes.poser(
+        "pilote-buste-simple",
+        &torse_pilote(12, 1, &longue),
+    );
+    formes.poser("pilote-buste-robe", &torse_pilote(28, 2, &courte));
+    formes.poser(
+        "pilote-buste-moyen-robe",
+        &torse_pilote(16, 1, &courte),
+    );
+    formes.poser(
+        "pilote-buste-simple-robe",
+        &torse_pilote(12, 1, &courte),
+    );
+    formes.poser(
+        "pilote-humerus-simple",
+        &segment(OS_BRAS, 1.42, 1.19, 0., 10),
+    );
+    formes.poser(
+        "pilote-avant-bras-simple",
+        &segment(OS_AVANT_BRAS, 1.19, 0.955, 0.015, 10),
+    );
+}
+
+pub(crate) fn batir(formes: &mut Formes) {
     casque(formes);
-    corps(formes);
+    corps_posture(formes, &Posture::courte(), "pilote-corps-robe", "pilote-bottines-robe");
     formes.poser(
         "pilote-cou-robe",
         &tube(
