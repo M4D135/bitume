@@ -194,6 +194,16 @@ inline float3 voile(float3 c,float d,constant Vue& v){
     float extinction=(.0031f+.0037f*humidite)*sqrt(510.f/portee);
     return mix(c,fond,saturate(1.f-exp2(-d*extinction)+smoothstep(portee*.66f,portee,d)));
 }
+// Air brûlant de l'été au ras du bitume : au loin, la chaussée tremble et
+// renvoie le ciel, flaque qui recule devant la voiture. Rend la brume à
+// ajouter, en mètres.
+inline float mirage(float2 pixel,float rasant,float d,constant Vue& v){
+    if(v.climat.z!=1.f||v.temps.w>=.1f)return 0.f;
+    float2 e=pixel*(720.f/v.temps.y);
+    float frisson=sin(.83f*e.y-7.3f*v.temps.z+2.f*sin(.047f*e.x+1.9f*v.temps.z))*sin(.083f*e.x+3.1f*v.temps.z+.19f*e.y);
+    float force=v.climat.x*(1.f-10.f*v.temps.w)*(.55f+.45f*smoothstep(.25f,.8f,v.climat.w))*smoothstep(22.f,70.f,d);
+    return 900.f*force*(1.f-smoothstep(.012f,.040f,rasant+.009f*frisson));
+}
 inline float3 source(constant Vue& v){
     float3 jour=mix(float3(2.94,1.87,.96),float3(3.24,1.91,.837),v.temps.w);
     jour=mix(jour,float3(1.79,1.69,1.53),smoothstep(.26f,.91f,v.climat.w));
@@ -455,7 +465,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
         float4 nappes=k==0.f?bruit.sample(lin,q*float2(.0043f,.00072f)):zones;
         c=filmEau(c,f.pos.xy,n,vue,e,rugosite,grain,nappes,granulats,reflet,v);
     }
-    return half4(half3(voile(c,d,v)),alphaEau(rugosite>0.f,v));
+    return half4(half3(voile(c,k==0.f?d+mirage(f.pos.xy,dot(n,vue),d,v)*(1.f-f.teinte.z):d,v)),alphaEau(rugosite>0.f,v));
 }
 // Les quatre espèces partagent une texture. Chaque pied porte une seule
 // couronne courbe. Sa silhouette, son pivot et son vent sont identiques
@@ -2262,7 +2272,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         if(v.temps.w<1.f)naturel=enrobeSec(naturel,n,vue,e,grain,granulats,v);
         float3 c=film(mix(base*galerie,naturel,dehors));
         if(v.temps.w>0.f&&dehors>0.f)c=filmEau(c,f.pos.xy,n,vue,e,v.temps.w*dehors,grain,zones,granulats,reflet,v);
-        return half4(half3(voile(c,d,v)),alphaEau(v.temps.w>0.f&&dehors>0.f,v));
+        return half4(half3(voile(c,d+dehors*mirage(f.pos.xy,dot(n,vue),d,v),v)),alphaEau(v.temps.w>0.f&&dehors>0.f,v));
     }
     uint couche=coucheSite(f.teinte.w,f.teinte.rgb,n.y);
     bool roche=couche==2u||couche==14u;

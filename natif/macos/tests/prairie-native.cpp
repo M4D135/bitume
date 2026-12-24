@@ -224,7 +224,9 @@ int main(int argc,char** argv){
             "x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);",
             "return float(entier(x)>>8u)/16777216.f;",
             "inst+=uint(t.db.w);",
-            "uint j=id/3u+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);",
+            // Fleurs et feuilles mortes : un groupe de brins voisins part du pied du premier.
+            "uint lame=id/3u,petale=0u,espece=0u;","petale=lame&1u;lame-=petale;","petale=lame-5u*touffe;lame=5u*touffe;",
+            "uint j=lame+inst*269u;float z=alea(j*3),u=alea(j*3+1),r=alea(j*3+2);",
             "float3 d=t.d.xyz+u*t.db.xyz;","float3 p=t.p.xyz+d*(t.p.w+z*4.3f)+u*t.a.xyz;",
             "if(t.a.w>0.f){float s=(t.d.w+u)/t.a.w;p+=t.db.xyz*((4.3f*t.a.w)*(min(s,z)-s*z));}",
             "float facteur=1.f-smoothstep(42.f,145.f,distance(v.oeil.xyz,p));",

@@ -30,6 +30,8 @@ xcrun clang++ "${flags[@]}" natif/macos/tests/passage.cpp -o "$BUILD/passage"
 "$BUILD/passage"
 xcrun clang++ "${flags[@]}" natif/macos/tests/gerbes.cpp -o "$BUILD/gerbes"
 "$BUILD/gerbes"
+xcrun clang++ "${flags[@]}" natif/macos/tests/feuilles.cpp -o "$BUILD/feuilles"
+"$BUILD/feuilles"
 xcrun clang++ "${flags[@]}" natif/macos/tests/feux.cpp -o "$BUILD/feux"
 "$BUILD/feux"
 # Son : mélange, radio, timbre du moteur et de la pluie. Aucune sortie ouverte.
@@ -47,5 +49,6 @@ node natif/macos/tests/prise.cjs
 node natif/macos/tests/matieres.cjs
 node natif/macos/tests/abri.cjs "$ressources"
 node natif/macos/tests/allees.cjs "$ressources"
+node natif/macos/tests/fetes.cjs "$ressources"
 # Archive du bâti de Marseille : emprises, normales, façades, faces coplanaires.
 node natif/macos/tests/bati.cjs "$ressources"

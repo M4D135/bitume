@@ -65,9 +65,10 @@ struct Essai {
         return n;
     }
 };
+bool egaux(const V4& a,const V4& b){return a.x==b.x&&a.y==b.y&&a.z==b.z&&a.w==b.w;}
 bool pareilles(const Image& a,const Image& b,size_t n){
     for(size_t i=0;i<n;++i)
-        if(!simd_equal(a[i].p,b[i].p)||!simd_equal(a[i].axe,b[i].axe)||!simd_equal(a[i].forme,b[i].forme))return false;
+        if(!egaux(a[i].p,b[i].p)||!egaux(a[i].axe,b[i].axe)||!egaux(a[i].forme,b[i].forme))return false;
     return true;
 }
 }
