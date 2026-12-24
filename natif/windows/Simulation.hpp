@@ -384,8 +384,9 @@ class Simulation {
         const double *a=t+son;
         for(int i=0;i<9;i++)if(!std::isfinite(a[i]))throw std::runtime_error("Télémétrie audio invalide");
         const double masque=t[feuxStop];
-        if(!(masque>=0 && masque<(1<<corps) && masque==std::trunc(masque)))
+        if(!Course::motValide(masque,corps))
             throw std::runtime_error("Trame des feux stop invalide");
+        course.lireDrapeaux(int(masque));
         sonPiste={float(a[0]),float(a[1]),float(a[2]),float(a[3]),float(a[4]),
                   float(a[5]),float(a[6]),float(a[7]),uint64_t(a[8])};
         for(int i=0;i<4;i++){

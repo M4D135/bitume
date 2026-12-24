@@ -144,6 +144,23 @@
             return p.sortie(W-p.w-24*e,24*e,W,H);
         }));
     }
+    // Drapeaux de course, sous l'annonce de feu s'il y en a une.
+    std::array<Cartouche,4> drapeaux;
+    void annoncerDrapeau(std::vector<Carte>& cartes,const Course& c,bool dessous,float W,float H,float e,int j){
+        const auto a=alerteDrapeau(c,c.pilotes[0],j);
+        if(!a.etat)return;
+        const int autre=c.bleus[size_t(j)]-1;
+        const std::string qui=a.etat!=4?"":autre<joueurs?texte("J%d",autre+1):TourTV::code(autre);
+        cartes.push_back(cartouche(drapeaux[j],std::string(a.titre)+qui+(dessous?"/":""),W,H,[&]{
+            Peintre p(rendu.gpu,e,600,84);
+            p.cadre(CGRectMake(0,0,600,84),14,0x100c09,.88f);
+            p.cadre(CGRectMake(20,20,64,44),5,a.couleur);
+            if(a.etat==2)p.label("SC",34,51,25,0x100c09,true);
+            p.label(a.titre,106,38,27,a.couleur,true,false,470);
+            p.label(qui+a.consigne,106,68,19,creme,false,false,470);
+            return p.sortie((W-p.w)*.5f,(dessous?196:92)*e,W,H);
+        }));
+    }
     // Moteur trop chaud, voiture abîmée, feu, explosion : ce qui se passe et
     // ce qu'il reste à faire, en haut de la vue du pilote concerné.
     std::array<Cartouche,4> alertes;
@@ -243,7 +260,9 @@
             }
         }
         if(phase==Phase::Piste&&!demonstration&&!reprise.active){
+            const size_t avant=cartes.size();
             annoncerFeu(cartes,etat.pilotes[0],W,H,e,j);
+            annoncerDrapeau(cartes,etat,cartes.size()>avant,W,H,e,j);
         }
         if(phase==Phase::Choix&&page==Accueil&&!demonstration){annoncerMaj(cartes,W,H,e);annoncerDemo(cartes,W,H,e);}
         if((demonstration?!routeDemo():!sansFin&&phase==Phase::Piste)&&physique.feuxAllumes>=0){

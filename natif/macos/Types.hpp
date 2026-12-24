@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <algorithm>
+#include <cmath>
 #include <utility>
 #include <cstdint>
 #include <string>
@@ -112,5 +113,17 @@ struct Course {
     int position=12, tours=3;
     double temps=0, tempsTour=0, meilleur=0;
     bool fini=false;
+    // Drapeau : 0 aucun, 1 jaune, 2 voiture de sécurité, 3 piste libre. Bleu, par
+    // joueur local : 1 + place de la voiture qui lui prend un tour, 0 aucune.
+    uint8_t drapeau=0;
+    std::array<uint8_t,4> bleus{};
+    // Un seul nombre pour les feux stop (bits 0 à 11) et les drapeaux (course.js).
+    static bool motValide(double mot,int voitures){
+        return mot>=0&&mot<double(1<<30)&&mot==std::trunc(mot)&&(int(mot)&4095)<(1<<voitures);
+    }
+    void lireDrapeaux(int mot){
+        drapeau=uint8_t(mot>>12&3);
+        for(int j=0;j<4;++j)bleus[size_t(j)]=uint8_t(std::min(mot>>(14+4*j)&15,participants));
+    }
 };
 } // namespace bitume

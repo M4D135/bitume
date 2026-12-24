@@ -132,7 +132,7 @@ jobs:
           . "$env:RUNNER_TEMP\jouer.ps1"
           foreach ($vue in @('arret 0 1 4 7 --sec --stand 3', 'incendie 0 1 4 0 --sec --stand 2 --feu 1',
                              'ejecte 0 1 4 1 --sec --ejecte 4', 'anneau 7 3 3 7 --sec --stand 3',
-                             'grele 0 1 2 1 --pluie 1 --temps 25', 'aurore 4 3 3 1 --sec --temps 12')) {
+                             'grele 0 1 2 1 --pluie 1 --temps 25', 'aurore 4 3 3 0 --sec --abscisse 1500')) {
             $nom, $circuit, $saison, $moment, $plan, $reste = $vue.Split(' ')
             Jouer (@('--capture', "scene-$nom.png", '--circuit', $circuit, '--saison', $saison, '--moment', $moment,
                      '--vue', $plan, '--muet', '--logiciel') + $reste) 'Capture.txt'

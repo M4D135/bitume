@@ -50,7 +50,7 @@ function verifierSceneCompacte(buf){
 }
 function lancer(input,mode=[],echec=false,script=pont,repertoire=cwd){
   const rep=spawnSync(process.execPath,[script,...mode],{
-    cwd:repertoire,input:Buffer.concat(input),maxBuffer:96*1024*1024
+    cwd:repertoire,input:Buffer.concat(input),maxBuffer:192*1024*1024
   });
   assert.ifError(rep.error);
   const b=rep.stdout;
@@ -135,6 +135,41 @@ for(let i=0;i<9;i++){
   assert.equal(avant[982],0);
   assert.equal(frein[982],1);
   assert(frein[538]>0&&[543,551,559,567].some(i=>frein[i]>0));
+  r.fini();
+}
+{
+  // Une épave sur la piste : jaune, voiture de sécurité, puis piste libre. Le mot
+  // des feux stop le dit au tableau de bord et tout le peloton ralentit.
+  const r=lancer([depart(0,12,2),cmd(16,0),...Array(42).fill(ia(120))]);
+  r.trame(2);
+  const suite=[0],allures=[];
+  for(let i=0;i<5040;i++){
+    const t=r.trame(),etat=t[982]/4096&3;
+    if(etat!==suite.at(-1))suite.push(etat);
+    if(etat===2)allures.push(Math.max(...[...Array(11).keys()].map(k=>t[88+40*k+1])));
+  }
+  assert.deepEqual(suite,[0,1,2,3,0]);
+  console.log(`Épave sur la piste : voiture de sécurité ${(allures.length/120).toFixed(1)} s, puis piste libre.`);
+  assert(allures.at(-1)<27,'allure sous voiture de sécurité : '+allures.at(-1));
+  r.fini();
+}
+{
+  // Drapeau bleu : le joueur reste sur la grille de l'ovale. Il ne le voit que
+  // quand le meneur, un tour devant, arrive à moins de 120 m derrière lui.
+  const i=circuits.findIndex(c=>c[0]==='ovale-des-forges'),L=+circuits[i][3];
+  const r=lancer([depart(i,12),...Array(46).fill(cmd(2,120,0,0,0,0,-1,0,0,1))]);
+  r.trame();
+  let vus=0,dernier=0;
+  for(let k=0;k<5520;k++){
+    const t=r.trame(),qui=t[982]/16384&15;
+    if(!qui)continue;
+    const s=j=>t[48+40*j],tours=(t[48+40*(qui-1)+37]-t[48+37])/L;
+    if(!vus++)assert(((s(0)-s(qui-1))%L+L)%L<=120,'drapeau bleu trop tôt');
+    assert(tours>.85&&tours<1.9,'drapeau bleu sans tour de retard : '+tours);
+    dernier=k;
+  }
+  assert(vus>60&&vus<1200&&dernier<5519,'durée du drapeau bleu : '+vus/120+' s');
+  console.log(`Tour de retard : drapeau bleu pendant ${(vus/120).toFixed(1)} s.`);
   r.fini();
 }
 {

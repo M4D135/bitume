@@ -14,6 +14,7 @@ struct TourTV {
     int suivie=0;
     bool demo=false;
     void suivre(int voiture,bool demonstration=false){suivie=voiture;demo=demonstration;}
+    static const std::string& code(int voiture){return codes()[size_t(voiture)];}
     struct Passage { int boucle=-1; double heure=0; };
     struct Concurrent {
         double progression=0,heureArrivee=-1,changement=-4;

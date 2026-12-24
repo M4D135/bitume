@@ -1,5 +1,22 @@
 # BITUME — reprise courte
 
+## 24 décembre 2026 · 0.2.20 préparée, non publiée (page Web inchangée, 0.2.533)
+
+- **État.** Branche locale `claude/lot-0220`, ni poussée ni publiée : macOS 0.2.20 (23), Windows 0.2.20 (17). Rien ne change dans `src/` : la page reste en 0.2.533, et les applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent en ligne. Publier demande l’accord de David.
+- **Ce que seule la page Web montrait arrive dans les applications**, avec les mêmes modules de `src/`.
+  - Arrêt au stand : cric, mécaniciens, roues démontées et reposées, sur les neuf circuits et à la station de la Route sans fin.
+  - Voiture en feu au stand : extincteurs, pilote qui sort, mécanicien parfois en flammes. La vue du cockpit passe dehors quand le pilote quitte la voiture.
+  - Explosion en piste : le pilote est éjecté, puis s’éloigne.
+  - Grêle l’été sous la pluie : grêlons en l’air et au sol, qui fondent en eau. La route devient glissante, comme sur le Web.
+  - Aurores boréales la nuit, sur Nord-Atlantique.
+  - Drapeaux jaune, bleu et vert, voiture de sécurité virtuelle. La simulation bridait déjà la voiture du joueur à 110 puis 90 km/h sans rien afficher. Le drapeau bleu ne se montre que quand l’autre voiture arrive à moins de 120 m derrière ; la page le garde presque un tour.
+- **Où.** [scene.js](natif/macos/physique/scene.js) convertit les objets des modules Web en une table lue par [Scene.hpp](natif/macos/Scene.hpp), commun aux deux applications ; [scene.cjs](natif/macos/scene.cjs) écrit les 17 formes de `personnages.btd`. Grêle et aurores : `perles` et `forceAurore` dans [Piste.metal](natif/macos/Piste.metal). Drapeaux : `drapeaux` dans [course.js](natif/macos/physique/course.js), rangés avec les feux stop, `lireDrapeaux` dans [Types.hpp](natif/macos/Types.hpp), `alerteDrapeau` dans [Feux.hpp](natif/macos/Feux.hpp).
+- **Images de contrôle**, Mac et Windows : `--stand s` (secondes de service), `--feu 1` avec `--stand`, `--ejecte s` (secondes depuis l’explosion). Aurore : cinquième circuit, `--moment 3 --vue 0 --abscisse 1500`.
+- **Contrôles du 24/12.** Mac : compilation, essais de `verifier.sh` et les 14 essais d’intégration, réussis ; images regardées : arrêt au stand sur les neuf circuits et à la station, incendie, pilote éjecté, grêle, aurore, drapeaux à deux joueurs. Windows : compilation croisée et essais réussis. Ancien et nouveau moteurs comparés pas à pas (1 440 pas, douze voitures, neuf circuits) : identiques par temps sec et sous la pluie d’automne ; seul l’été pluvieux change, à cause de la grêle.
+- **Fluidité sur le Mac de David**, carte graphique par image en 1080p, profil Max : sous la grêle 5,16 → 5,12 ms ; par temps sec 2,72 → 2,86 ms au mieux des passages, sur un Mac occupé par d’autres travaux.
+- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub, qui demandent de pousser la branche.
+- **À confirmer par David** : la grêle, trop forte ou trop faible, et la route glissante qui va avec ; la fluidité et le rendu sur un vrai PC Windows.
+
 ## 24 décembre 2026 · 0.2.19 en ligne (page Web inchangée, 0.2.533)
 
 - **En ligne** (commit `59fce66c`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.19 (22), Windows 0.2.19 (16) et sa version autonome. Accord de David le 24/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51580707860) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51580712653). Rien ne change dans `src/` ni dans la physique : la page reste en 0.2.533, et les applications 0.2.18 et 0.2.19 se rejoignent en ligne (même empreinte dans `physique-p65.js`). Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.18 (21) installée chez David, donne la 0.2.19 (22) avec une signature valide.

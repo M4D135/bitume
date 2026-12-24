@@ -1,5 +1,19 @@
 # BITUME — grande liste des demandes de David
 
+## 24 décembre 2026 · macOS 0.2.20 et Windows 0.2.20 : préparées, non publiées
+
+« go a fond spartk et antigravity pour economiser tes tokens » : la version suivante, avec ce que seule la page Web montrait encore.
+
+| Demande | État |
+|---|---|
+| « grele avec grelons visibles en l'air et au sol. fonte aussi en eau au bout d'un certain temps » | Fait sur Mac et Windows, l’été sous la pluie ; petits grêlons translucides, sol qui blanchit puis fond ([Piste.metal](../../natif/macos/Piste.metal), `perles`) |
+| « parfois meme le pompier prend feu et pars en panique en flamme puis tombe et meurs » | Fait : équipe du stand, extincteurs, mécanicien en flammes ([scene.js](../../natif/macos/physique/scene.js)) |
+| « le pilote aussi sort du vehicule en feu si il arrive et si explosion est projeté » | Fait, au stand et en piste |
+| « Islande avec aurores nocturnes » (circuits mondiaux) | Fait sur Nord-Atlantique |
+| Drapeaux et voiture de sécurité (lot L5) | Fait : bandeau en haut de l’écran. La voiture était déjà bridée sans explication |
+
+Les commissaires sont des postes fixes du décor, déjà présents dans les applications.
+
 ## 24 décembre 2026 · macOS 0.2.19 et Windows 0.2.19 : en ligne
 
 « go continue, prépare la prochaine version » : les saisons demandées le 28/11, présentes sur la page Web, arrivent dans les applications. Publiées le 24/12 avec l’accord de David (« Publier »).

@@ -229,17 +229,31 @@ inline void lectureReprise(Peintre& p,const Navigation& n){
 }
 // Moteur trop chaud, voiture abîmée, feu, explosion : ce qui se passe et ce
 // qu'il reste à faire, en haut de la vue du pilote concerné.
-inline void annonceFeu(Peintre& p,const Navigation& n,const Course& course,int j,float w){
+inline bool annonceFeu(Peintre& p,const Navigation& n,const Course& course,int j,float w){
     const auto& t=n.infos[size_t(j)];
     const auto a=alerteFeu(course.pilotes[size_t(j)],t.sante,t.stand==2,n.mode==3,n.stands,
                            !n.salon.course&&explosionFinale(course,n.joueurs));
-    if(!a.etat)return;
+    if(!a.etat)return false;
     // Sur la Route sans fin, le tableau de gauche s'étend jusqu'à 633.
     auto m=p.matrice;p.local(std::max(w*.5f-300,n.mode==3?657.f:0.f),92);
     p.cadre(0,0,600,96,14,a.grave?0x2a0805:0x100c09,.88f);
     p.cadre(0,14,6,68,3,a.grave?0xff4326:ocre);
     p.label(a.titre,28,43,30,a.grave?0xff6a45:ocre,true,550);
     p.label(a.consigne,28,76,20,creme,false,550);
+    p.repere(m);
+    return true;
+}
+// Drapeaux de course, sous l'annonce de feu s'il y en a une.
+inline void annonceDrapeau(Peintre& p,const Navigation& n,const Course& course,int j,float w,bool dessous){
+    const auto a=alerteDrapeau(course,course.pilotes[size_t(j)],j);
+    if(!a.etat)return;
+    const std::string qui=a.etat==4?nomPilote(n,course.bleus[size_t(j)]-1):"";
+    auto m=p.matrice;p.local(w*.5f-300,dessous?196.f:92.f);
+    p.cadre(0,0,600,84,14,0x100c09,.88f);
+    p.cadre(20,20,64,44,5,a.couleur);
+    if(a.etat==2)p.label("SC",34,51,25,0x100c09,true);
+    p.label(a.titre,106,38,27,a.couleur,true,470);
+    p.label(qui+a.consigne,106,68,19,creme,false,470);
     p.repere(m);
 }
 inline void feuxDepart(Peintre& p,const Navigation& n,int w,int h){
@@ -262,7 +276,7 @@ inline void instruments(Peintre& p,Carte& carte,Ecarts& ecarts,const Navigation&
     if(n.mode!=3&&course.participants>1)ecarts.suivre(course,c,n.infos);
     for(int j=0;j<n.joueurs;j++){
         p.repere(Matrice::Scale(e,e)*Matrice::Translation(float((j%colonnes)*largeur),float((j/colonnes)*hauteur)));
-        annonceFeu(p,n,course,j,l);
+        annonceDrapeau(p,n,course,j,l,annonceFeu(p,n,course,j,l));
         if(!n.instruments)continue;
         if(n.mode==3)route(p,n,course,false);
         else{

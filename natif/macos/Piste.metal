@@ -767,6 +767,11 @@ inline void phares(thread float3& base,thread float3& soleil,float d,float3 vue,
         base+=float3(.091f,.081f,.067f)*halo*(1.f-v.climat.x);
     }
 }
+// Grêle de la scène (Scene.hpp, grele) : force de la chute, sol couvert, eau de fonte.
+inline float3 partsGrele(constant Vue& v){
+    float chute=floor(v.decalage.w*.00390625f),reste=v.decalage.w-256.f*chute;
+    return float3(chute/15.f,floor(reste)/255.f,fract(reste));
+}
 fragment half4 brin(Lame f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<float> ombres [[texture(1)]]){
     float d=distance(f.p,v.oeil.xyz),e=eclat(f.p,v,ombres,.00076f);
     // Le tiers inférieur pèse davantage dans le triangle. Après enfouissement
@@ -774,6 +779,8 @@ fragment half4 brin(Lame f [[stage_in]],constant Vue& v [[buffer(0)]],depth2d<fl
     float fibre=.30f+saturate(f.uv.x)+.46f*f.uv.y;
     // La nuit, l'herbe reçoit les phares comme le sol qui la porte.
     float3 pigment=float3(f.pigment),soleil=source(v)*(saturate(v.soleil.y)*e);
+    // Sous la grêle, le brin blanchit comme le sol qui le porte (grelonsAuSol, en moyenne).
+    if(v.decalage.w>0.f)pigment=mix(pigment,float3(.70f,.76f,.83f),.21f*v.gazon.w*partsGrele(v).y);
     phares(pigment,soleil,d,(v.oeil.xyz-f.p)/max(d,.01f),v);
     float3 c=pigment*fibre*(diffus(v)+soleil);
     // Les pointes laissent passer davantage de lumière que les bases.
@@ -1958,11 +1965,6 @@ fragment half4 incendie(Foyer f [[stage_in]],constant Vue& v [[buffer(0)]],textu
 }
 // Précipitations en flocons : glace, ou hiver ailleurs qu'au désert et sur le littoral.
 inline bool flocons(constant Vue& v){return (v.cimes.w==2.f||v.climat.z==3.f)&&v.cimes.w!=1.f&&v.cimes.w!=3.f;}
-// Grêle de la scène (Scene.hpp, grele) : force de la chute, sol couvert, eau de fonte.
-inline float3 partsGrele(constant Vue& v){
-    float chute=floor(v.decalage.w*.00390625f),reste=v.decalage.w-256.f*chute;
-    return float3(chute/15.f,floor(reste)/255.f,fract(reste));
-}
 vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;
     float2 uv=coin[id%6];

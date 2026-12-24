@@ -154,5 +154,16 @@ int main(){
     p.epave=1;p.arrive=true;exiger(!p.absente(),"Épave invisible");
     Course c;c.pilotes[0]=p;
     exiger(explosionFinale(c,1)&&!explosionFinale(c,2)&&cameraEpave(0,p)==5&&cameraEpave(1,p)==1,"Fin par explosion");
-    std::puts("Incendies et explosions conformes");
+    // Drapeaux : lecture du mot commun aux feux stop, puis annonce de chaque pilote.
+    const auto mot=[](int freins,int etat,int j1,int j3){return double(freins|etat<<12|j1<<14|j3<<22);};
+    exiger(Course::motValide(mot(4095,3,12,12),12)&&!Course::motValide(mot(16,0,0,0),4)&&
+           !Course::motValide(-1,12)&&!Course::motValide(double(1<<30),12)&&!Course::motValide(1.5,12),"Mot des drapeaux");
+    c={};c.lireDrapeaux(int(mot(5,2,0,3)));
+    exiger(c.drapeau==2&&!c.bleus[0]&&!c.bleus[1]&&c.bleus[2]==3&&!c.bleus[3],"Lecture des drapeaux");
+    exiger(alerteDrapeau(c,c.pilotes[0],0).etat==2&&alerteDrapeau(c,c.pilotes[2],2).etat==2,"Voiture de sécurité");
+    c.lireDrapeaux(int(mot(0,3,0,3)));
+    exiger(alerteDrapeau(c,c.pilotes[0],0).etat==3&&alerteDrapeau(c,c.pilotes[2],2).etat==4,"Drapeaux vert et bleu");
+    c.pilotes[2].epave=1;exiger(!alerteDrapeau(c,c.pilotes[2],2).etat,"Drapeau montré à une épave");
+    c.lireDrapeaux(0);exiger(!alerteDrapeau(c,c.pilotes[0],0).etat,"Drapeau sans raison");
+    std::puts("Incendies, explosions et drapeaux conformes");
 }

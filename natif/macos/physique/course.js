@@ -24,7 +24,7 @@
   // Une explosion qui finit la course se regarde : secondes gardées avant les
   // résultats. Entrée les passe.
   const SPECTACLE = 5;
-  let sautee = null;
+  let sautee = null, finDrapeau = -1, vuBleu = [];
   const sol = {};
   let choc = 0;
   const vibEtat = Array.from({length:4}, () => ({chocForce:0, chocNum:0, atterrissageNum:0, casseNum:0, rapportNum:0}));
@@ -128,7 +128,7 @@
   function depart(id, longueur, participants, nombreTours, pluie, joueurs, niveau, difficulte, pneus, graine, feux, saison, vent, profilRoute) {
     liberer();
     pasClassement=0;
-    sautee=null;
+    sautee=null;finDrapeau=-1;vuBleu=[];
     const route = id === 'sans-fin';
     enLigne = !route && globalThis.salonMetal?.prochain();
     if (enLigne) {
@@ -187,6 +187,26 @@
     B.sceneMetal.preparer(co, decor);
     remplirPosesScene();
     B.sceneMetal.animer(co, ordre, locaux, posesScene, true);
+  }
+  // Drapeaux de src/course.js : ils brident toutes les voitures, celle du joueur
+  // comprise. Bits 12 et 13 du mot des feux stop : 1 jaune, 2 voiture de sécurité,
+  // 3 piste libre depuis moins de trois secondes. Puis quatre bits par joueur
+  // local : 1 + place, dans la trame, de la voiture qui lui prend un tour. La
+  // simulation tient ce drapeau bleu presque un tour ; il ne sert au pilote que
+  // si l'autre arrive derrière lui, à moins de 120 m.
+  function drapeaux() {
+    const d=co.drapeaux;
+    if(!d)return 0;
+    let mot=d.etat==='jaune'?1:d.etat==='securite'?2:0;
+    if(mot)finDrapeau=co.horloge;
+    else if(finDrapeau>=0 && co.horloge-finDrapeau<3)mot=3;
+    for(let i=0;i<locaux;i++){
+      const qui=d.bleu[ordre[i]],L=co.c.longueur;
+      if(qui>=0 && ((co.voitures[ordre[i]].etat.s-co.voitures[qui].etat.s)%L+L)%L<120)
+        vuBleu[i]={qui,fin:co.horloge+1.5};
+      if(vuBleu[i] && co.horloge<vuBleu[i].fin)mot|=(1+ordre.indexOf(vuBleu[i].qui))<<(2+4*i);
+    }
+    return mot*4096;
   }
   function transmettre() {
     const j = co.joueur;
@@ -258,7 +278,7 @@
       table[f+2]=e.explosions||0;
       table[f+3]=v.abandon && (e.epave || v.sansFin?.cause==='feu') ? 1 : e.explosee ? 2 : 0;
     }
-    table[FEUX_STOP]=feuxStop;
+    table[FEUX_STOP]=feuxStop+drapeaux();
     for(let i=0;i<4;i++){
       const b=VIB+i*TAILLE_VIB;
       if(i>=locaux){for(let q=0;q<TAILLE_VIB;q++)table[b+q]=0;continue;}
