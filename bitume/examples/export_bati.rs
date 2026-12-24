@@ -6,12 +6,21 @@
 //!   --garder-palettes   relit et contrôle les palettes déjà écrites au lieu de les refaire ;
 //!   --bati              refait ensuite le seul bâti de Marseille, comme `node bati.cjs` ;
 //!   --civils            écrit seulement compacte.bin et break.bin.
+//! Pour le banc de la compression seule : export_bati --compresser NIVEAU chromium|glissant ENTREE SORTIE
 use bitume::circuit::CATALOGUE;
+use bitume::export::bati::compression::{Hachage, deflater_comme};
 use bitume::export::bati::{Export, Fichier, civils};
 use std::{error::Error, fs, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let [mode, niveau, hachage, entree, sortie] = &arguments[..]
+        && mode == "--compresser"
+    {
+        let hachage = if hachage == "glissant" { Hachage::Glissant } else { Hachage::Chromium };
+        fs::write(sortie, deflater_comme(&fs::read(entree)?, niveau.parse()?, hachage))?;
+        return Ok(());
+    }
     let Some((dossier, reste)) = arguments.split_first() else {
         return Err("export_bati DOSSIER [--garder-palettes] [--bati] [--civils] [CIRCUIT…]".into());
     };
