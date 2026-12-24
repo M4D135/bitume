@@ -242,7 +242,7 @@ fn plans_prisme(contour: &[[f64; 2]], axes: [usize; 2], min: f64, max: f64) -> V
     plans
 }
 fn retirer_volume_ponton(triangles: &[Triangle], plans: &[(V, f64)]) -> Vec<Triangle> {
-    let distance = |p: V, (n, c): &(V, f64)| n[0] * p[0] + n[1] * p[1] + n[2] * p[2] + c;
+    let distance = |p: V, (n, c): &(V, f64)| c + n[0] * p[0] + n[1] * p[1] + n[2] * p[2];
     let mut sortie = Vec::new();
     for t in triangles {
         if plans
@@ -488,8 +488,32 @@ fn goutte(formes: &mut Formes) {
     poser(formes, "goutte", &peau);
     let dedans: Vec<Triangle> = peau.iter().map(retourner).collect();
     poser(formes, "goutte-dedans", &dedans);
-    let (verre, embase, bord) = construire_saute_vent(&peau);
+    let (verre, embase, _) = construire_saute_vent(&peau);
     poser(formes, "bulle", &verre);
+    // Jonc du bord de l’ouverture : bord gauche, arc arrière, bord droit, arc avant.
+    let g = profil(&S_GOUTTE);
+    let (de, a, w) = (1.30, 0.42, 1.35 / 2.);
+    let mut bord = Vec::new();
+    for i in 0..=6 {
+        let x = de + (a - de) * i as f64 / 6.;
+        bord.push(ferro::carene::point_section_node(g(x), std::f64::consts::PI / 2. + w));
+    }
+    for k in 1..=3 {
+        bord.push(ferro::carene::point_section_node(
+            g(a),
+            std::f64::consts::PI / 2. + w - 2. * w * k as f64 / 4.,
+        ));
+    }
+    for i in (0..=6).rev() {
+        let x = de + (a - de) * i as f64 / 6.;
+        bord.push(ferro::carene::point_section_node(g(x), std::f64::consts::PI / 2. - w));
+    }
+    for k in 1..=3 {
+        bord.push(ferro::carene::point_section_node(
+            g(de),
+            std::f64::consts::PI / 2. - w + 2. * w * k as f64 / 4.,
+        ));
+    }
     let mut jonc = ferro::carene::tube(&bord, &[0.012], Options { cotes: 8, ferme: true, pas: 3, ..NODE });
     jonc.extend(ferro::carene::tube(&embase, &[0.0045], Options { cotes: 8, pas: 2, ..NODE }));
     poser(formes, "jonc", &jonc);

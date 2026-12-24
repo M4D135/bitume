@@ -190,6 +190,32 @@ fn casque(formes: &mut Formes) {
 }
 
 // ------------------------------------------------------------------ posture
+/// `Math.hypot` de V8 : pour les valeurs sous 1024, `sqrt(x² + y²)` (branche fdlibm).
+fn hypot_v8(x: f64, y: f64) -> f64 {
+    if x.is_infinite() || y.is_infinite() {
+        return f64::INFINITY;
+    }
+    if x.is_nan() || y.is_nan() {
+        return f64::NAN;
+    }
+    if x == 0. {
+        return y.abs();
+    }
+    if y == 0. {
+        return x.abs();
+    }
+    if x.abs().max(y.abs()) < 1024. {
+        return (x * x + y * y).sqrt();
+    }
+    let (mx, mn) = if y.abs() > x.abs() {
+        (y.abs(), x.abs())
+    } else {
+        (x.abs(), y.abs())
+    };
+    let r = mn / mx;
+    (1. + r * r).sqrt() * mx
+}
+
 /// Assise de la coque longue, dont la coque courte et le siège dérivent.
 pub(crate) struct Assise {
     /// Hauteur du bassin sur le coussin.
@@ -200,7 +226,7 @@ pub(crate) struct Assise {
 pub(crate) fn assise() -> Assise {
     let hanche = [0.27, 0.70 - 0.27];
     let penche = -0.01 * EPAISSEUR_LONGUE;
-    let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
+    let lc = hypot_v8(penche, 1.515 - HANCHE_REPOS);
     let dx = (lc * lc - hanche[1] * hanche[1]).sqrt();
     let dossier = atan2(dx, hanche[1]) + atan2(penche, 1.515 - HANCHE_REPOS);
     let (c, s) = (cos(dossier), sin(dossier));
@@ -228,9 +254,10 @@ impl Posture {
     fn longue() -> Self {
         let rad = PI / 180.;
         let penche = -0.01 * EPAISSEUR_LONGUE;
-        let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
-        let dx = (lc * lc - 0.43 * 0.43).sqrt();
-        let dossier = atan2(dx, 0.43) + atan2(penche, 1.515 - HANCHE_REPOS);
+        let lc = hypot_v8(penche, 1.515 - HANCHE_REPOS);
+        let dy = 0.70 - 0.27;
+        let dx = (lc * lc - dy * dy).sqrt();
+        let dossier = atan2(dx, dy) + atan2(penche, 1.515 - HANCHE_REPOS);
         Self {
             hanche: [0.515 + dx, 0.27, 0.],
             dossier,
