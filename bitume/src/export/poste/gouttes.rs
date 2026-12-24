@@ -143,14 +143,12 @@ fn perle(p: V, n: V, rayon: f64, detail: usize, angle: f64, etroit: f64) -> Vec<
     let mut tri: Vec<Triangle> = Vec::new();
     fn sommet(points: &mut Vec<V>, normales: &mut Vec<V>, p: V, t: V, s: V, n: V, a: f64, b: f64, h: f64, u: f64, v: f64) -> usize {
         let z = h * max(0., 1. - u * u - v * v);
-        points.push(plus(
-            p,
-            plus(plus(fois(t, a * u), fois(s, b * v)), fois(n, z)),
-        ));
-        normales.push(unite(plus(
-            n,
-            plus(fois(t, 2. * h * u / a), fois(s, 2. * h * v / b)),
-        )));
+        points.push(std::array::from_fn(|i| {
+            p[i] + t[i] * a * u + s[i] * b * v + n[i] * z
+        }));
+        normales.push(unite(std::array::from_fn(|i| {
+            n[i] + t[i] * 2. * h * u / a + s[i] * 2. * h * v / b
+        })));
         points.len() - 1
     }
     fn anneau(points: &mut Vec<V>, normales: &mut Vec<V>, p: V, t: V, s: V, n: V, a: f64, b: f64, h: f64, compte: usize, r: f64) -> AnneauPerle {
@@ -277,7 +275,7 @@ fn coulure(
     let sommet = |u: f64, v: f64, points: &mut Vec<V>| -> bool {
         let enveloppe = max(0., 4. * u * (1. - u)).sqrt();
         let largeur = rayon * enveloppe * (0.73 + 0.24 * cos(6. * PI * u + 0.3)) * (0.88 + 0.12 * u);
-        let base = plus(p, plus(fois(t, (u - 0.5) * longueur), fois(s, largeur * v)));
+        let base = std::array::from_fn(|i| p[i] + t[i] * (u - 0.5) * longueur + s[i] * largeur * v);
         match sur_surface(base, n, supports, candidats) {
             Some(pose) => {
                 points.push(decale(pose.0, pose.1, 0.35 * largeur * (1. - v * v)));

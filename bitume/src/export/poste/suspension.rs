@@ -626,7 +626,7 @@ pub fn creer() -> Vec<Peau> {
         ("avant", [1.63, 0.245, 0.15]),
         ("arriere", [0.91, 0.235, 0.15]),
     ] {
-        at.ajouter(&format!("triangle-inferieur-{nom}"), tube(bas, p, 0.0065, 10, 0.9), 1.125, FONTE);
+        at.defaut(&format!("triangle-inferieur-{nom}"), tube(bas, p, 0.0065, 10, 0.9));
         at.chape(&format!("triangle-inferieur-{nom}-ancrage"), p, [1., 0., 0.], 0.013);
     }
     at.ajouter("rotule-inferieure", boule(bas, 0.012, 10, 5), 1.25, ACIER);
@@ -728,6 +728,7 @@ pub fn creer() -> Vec<Peau> {
     at.ecrou("raccord-frein-etrier", frein[3], moins(frein[3], frein[2]), 0.0055, 0.007);
     let miroir = |p: V| [p[0], p[1], -p[2]];
     let droite = std::mem::take(&mut at.pieces);
+    at.pieces.extend(droite.iter().cloned());
     for p in &droite {
         let source = at
             .profils_gauches
