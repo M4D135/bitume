@@ -1,10 +1,9 @@
 //! Formes de la plage 1-963 et rotations sans allocation, comme controles/web-voiture-formes-ref.mjs.
 //!   GRAINE=… voiture_formes SORTIE
 use bitume::voiture::formes::{
-    angles_dans, angles_pilote_produit, angles_produit, attitude_dans, euler_de, monde,
-    produit_dans, table,
+    angles, angles_dans, angles_pilote_produit, angles_produit, attitude, attitude_dans, euler,
+    euler_de, monde, mul, mul_m, produit_dans, table,
 };
-use ferro::fmath::v8::{cos, sin};
 use std::{env, error::Error, fs};
 
 fn nombre(flux: &mut Vec<u8>, v: f64) {
@@ -22,13 +21,22 @@ fn texte(flux: &mut Vec<u8>, s: &str) {
         flux.extend(u.to_le_bytes());
     }
 }
-fn euler(rx: f64, ry: f64, rz: f64) -> [[f64; 3]; 3] {
-    let (cx, sx, cy, sy, cz, sz) = (cos(rx), sin(rx), cos(ry), sin(ry), cos(rz), sin(rz));
-    [
-        [cz * cy, sz * cy, -sy],
-        [cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx],
-        [cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx],
-    ]
+/// Versions avec allocation que voiture.js publie : euler, mul, mulM, angles, attitude.
+fn publiques(flux: &mut Vec<u8>, [a, b, c]: [f64; 3], n: &[[f64; 3]; 3], v: [f64; 3]) {
+    let m = euler(a, b, c);
+    let mn = mul_m(&m, n);
+    for l in [
+        &m[..],
+        &[mul(&m, v)],
+        &mn,
+        &[angles(&m)],
+        &[angles(&mn)],
+        &attitude(a, b, c),
+    ] {
+        for x in l.iter().flatten() {
+            nombre(flux, *x);
+        }
+    }
 }
 fn aplatir(m: &[[f64; 3]; 3]) -> [f64; 9] {
     [
@@ -119,6 +127,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         for v in p {
             nombre(&mut flux, v);
         }
+        publiques(&mut flux, a_vec, &m2, o);
     }
     // Cas déterminés : tous les axes, le verrouillage et les angles absents.
     for axe in 0..3 {
@@ -161,6 +170,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
     for v in p {
         nombre(&mut flux, v);
+    }
+    let quart = std::f64::consts::PI / 2.;
+    let droits = [0., -0., quart, -quart, std::f64::consts::PI, f64::NAN];
+    for a in droits {
+        for b in droits {
+            for c in droits {
+                publiques(&mut flux, [a, b, c], &euler(b, c, a), [1., -0., 0.5]);
+            }
+        }
     }
     fs::write(sortie, flux)?;
     Ok(())

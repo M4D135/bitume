@@ -1,7 +1,7 @@
 //! Voiture 1 : rotations sans allocation, découpes de la cellule et formes de l’ancienne livrée.
 use crate::circuit::{max, min};
 use crate::export::outils::{Forme, Formes};
-pub use crate::export::voiture::{angles, attitude, euler, mul, mul_m, produit};
+pub use crate::export::voiture::{attitude, euler, mul, mul_m, produit};
 use crate::export::voiture::{caisse, pilote, poser_forme};
 use ferro::carene::{Options, Section, Triangle, V, carene, lisser, miroir, profil};
 
@@ -51,6 +51,12 @@ const NODE: Options = Options {
 use ferro::fmath::hypot3;
 use ferro::fmath::v8::{asin, atan2, cos, pow, sin};
 use std::sync::LazyLock;
+
+/// `angles` de la voiture. Celle de l’export (`outils::angles`) traite en plus le verrouillage à ±90°.
+pub fn angles(m: &[V; 3]) -> V {
+    let b = -asin(max(-1., min(1., m[0][2])));
+    [atan2(m[1][2], m[2][2]), b, atan2(m[0][1], m[0][0])]
+}
 
 // ------------------------------------------------------------------ rotations sans allocation
 /// `eulerDe` : rotation sur un seul axe, dans `o` (colonne après colonne).

@@ -28,9 +28,6 @@ pub fn euler(rx: f64, ry: f64, rz: f64) -> [V; 3] {
 pub fn mul(m: &[V; 3], v: V) -> V {
     crate::export::outils::mul(m, v)
 }
-pub fn angles(m: &[V; 3]) -> V {
-    crate::export::outils::angles(m)
-}
 pub fn produit(a: &[V; 3], b: &[V; 3]) -> [V; 3] {
     crate::export::outils::produit(a, b)
 }
