@@ -116,6 +116,16 @@ jobs:
                     '--vitesse', '200', '--moment', $moment, '--saison', $saison, '--pluie', $pluie,
                     '--muet', '--logiciel') 'Capture.txt'
           }
+      # Décors et végétation des quatre saisons, dont les illuminations de nuit.
+      - name: Saisons hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          foreach ($vue in @('printemps 0 2 900 0', 'ete 7 2 60 1', 'automne 0 2 900 2', 'noel 0 3 60 3', 'neige 4 2 330 3')) {
+            $nom, $circuit, $moment, $s, $saison = $vue.Split(' ')
+            Jouer @('--capture', "saison-$nom.png", '--circuit', $circuit, '--abscisse', $s, '--vue', '1',
+                    '--vitesse', '40', '--moment', $moment, '--saison', $saison,
+                    '--sec', '--muet', '--logiciel') 'Capture.txt'
+          }
       # La seconde archive ajoute node.exe au même dossier, pour les PC sans
       # WebView2 : le jeu doit alors lui confier la simulation.
       - name: Variante autonome hors écran
