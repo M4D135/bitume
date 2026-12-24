@@ -1,9 +1,11 @@
 //! Compression des archives, octet pour octet comme `zlib.deflateRawSync` de Node 24 sur ce Mac.
 //!
-//! Node embarque la zlib de Chromium : l'algorithme de zlib 1.3 (recherche paresseuse, arbres de Huffman par
-//! bloc de 16 383 symboles), mais les chaînes de la fenêtre y sont rangées par le CRC-32C de leurs trois premiers
-//! octets quand le processeur le calcule, et non par le hachage glissant d'origine. Les correspondances trouvées, donc
-//! les octets écrits, en dépendent.
+//! Node embarque la zlib de Chromium (ici 1.3.1-e00f703, arm64) : l'algorithme de zlib (recherche paresseuse, arbres
+//! de Huffman par bloc de 16 383 symboles), mais les chaînes de la fenêtre y sont rangées par un produit de leurs
+//! quatre premiers octets, et non par le hachage glissant de trois octets d'origine. Les correspondances trouvées,
+//! donc les octets écrits, en dépendent : une répétition de trois octets seulement n'y est presque jamais vue.
+//! La constante de ce produit ne vient pas des sources de Chromium, absentes ici : elle est établie par le banc,
+//! contre Node. La variante d'origine se contrôle contre la zlib du système.
 
 const MIN_MATCH: usize = 3;
 const MAX_MATCH: usize = 258;
@@ -686,7 +688,8 @@ impl Fenetre<'_> {
 pub fn deflater(brut: &[u8], niveau: u8) -> Vec<u8> {
     deflater_comme(brut, niveau, Hachage::Chromium)
 }
-/// Le même flux, avec le hachage demandé. Un niveau que zlib traite autrement (0 à 3) prend le niveau 6.
+/// Le même flux, avec le hachage demandé. Les niveaux 0 à 3, que zlib traite par d'autres algorithmes, ne sont pas
+/// traduits : ils prennent ici les réglages du niveau 6, comme tout niveau inconnu.
 pub fn deflater_comme(brut: &[u8], niveau: u8, hachage: Hachage) -> Vec<u8> {
     let regles = reglages(niveau)
         .or(reglages(6))

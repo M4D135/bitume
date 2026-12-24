@@ -25,14 +25,14 @@ use crate::decor::noyau::{Decor, Options, Periode, Qualite, Ressources, construi
 use crate::export::animaux::Bestiaire;
 use crate::export::animaux::bibliotheque::{Bibliotheque, Plage, Prototype, pigment};
 use crate::export::public::maillages::Maillages;
-use crate::export::public::{Corps, Lot};
+use crate::export::public::{self, Corps, Lot};
 use crate::export::vegetation;
 use archive::{Abri, Archive, Pose, Sol};
 use ferro::fmath::{hypot3, v8::pow};
 use formes::Formes;
 use garrigue::{Garrigue, pierre_ville, sol_ville};
 use releve::Fiche;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use ville::{TerrainDessine, Ville};
 
 /// Fichier publié : son contenu d'avant compression s'il est compressé, et la ligne que l'original écrit au journal.
@@ -365,10 +365,7 @@ fn enregistrer(b: &mut Bibliotheque, formes: &Formes, nom: &str) -> Result<Proto
     }
 }
 /// Laisse un module ranger ses lots et ses poses, puis les décale à la suite de l'archive.
-fn ajouter(
-    a: &mut Archive,
-    ranger: impl FnOnce(&mut Vec<Lot>, &mut Vec<crate::export::public::Pose>),
-) {
+fn ajouter(a: &mut Archive, ranger: impl FnOnce(&mut Vec<Lot>, &mut Vec<public::Pose>)) {
     let (debut, base) = (a.lots.len(), a.poses.len() as u32);
     let mut poses = Vec::new();
     ranger(&mut a.lots, &mut poses);
@@ -377,19 +374,16 @@ fn ajouter(
     }
     a.poses.extend(poses.iter().map(Pose::from));
 }
+/// Fichier de la faune et sa ligne de journal : modèles et animaux se comptent dans l'en-tête et les membres.
 fn journal_faune(id: &str, brut: Vec<u8>) -> Fichier {
     let lire = |k: usize| {
         brut.get(k..k + 4)
             .map_or(0, |v| u32::from_le_bytes([v[0], v[1], v[2], v[3]]))
     };
-    // Un modèle est une suite de trois niveaux : ses débuts sont les premières pièces citées par les membres.
-    let (membres, modeles) = (lire(4), {
-        let mut vus = std::collections::HashSet::new();
-        for m in 0..lire(4) as usize {
-            vus.insert(lire(20 + 68 * m));
-        }
-        vus.len()
-    });
+    let membres = lire(4);
+    // Chaque membre cite la première pièce de son modèle : autant de modèles que de premières pièces.
+    let premieres: HashSet<u32> = (0..membres as usize).map(|m| lire(20 + 68 * m)).collect();
+    let modeles = premieres.len();
     Fichier::compresse(format!("{id}.faune"), brut, |octets| {
         format!(
             "{{\"id\":\"{id}\",\"modeles\":{modeles},\"animaux\":{membres},\"octets\":{octets}}}"
@@ -505,6 +499,9 @@ fn nappes(c: &Parcours, decor: &Decor, urbain: bool, archive: &mut Archive) -> R
         let mut sommets = Vec::with_capacity(s.len() / 13);
         for i in 0..s.len() / 13 {
             let v = sommet(s, i).ok_or("Nappe tronquée")?;
+            if v[..3].iter().any(|x| !x.is_finite()) {
+                return Err("Sommet de nappe non fini".into());
+            }
             let (mut teinte, mut maquis) = ([v[10], v[11], v[12]], false);
             if let Some(sec) = sec.filter(|_| genre != 1 || v[9] == 25.) {
                 (teinte, maquis) = sec.teindre(v[0], v[2], v[4], teinte, genre == 1);
