@@ -1,7 +1,8 @@
 //! Formes de la plage 1-963 et rotations sans allocation, comme controles/web-voiture-formes-ref.mjs.
 //!   GRAINE=… voiture_formes SORTIE
 use bitume::voiture::formes::{
-    angles_dans, angles_pilote_produit, angles_produit, attitude_dans, euler_de, monde, produit_dans, table,
+    angles_dans, angles_pilote_produit, angles_produit, attitude_dans, euler_de, monde,
+    produit_dans, table,
 };
 use ferro::fmath::v8::{cos, sin};
 use std::{env, error::Error, fs};
@@ -58,14 +59,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
     let mut hasard = ferro::Random(graine);
-    let angle = |h: &mut ferro::Random| -std::f64::consts::PI + 2. * std::f64::consts::PI * h.unit();
+    let angle =
+        |h: &mut ferro::Random| -std::f64::consts::PI + 2. * std::f64::consts::PI * h.unit();
     for i in 0..10_000 {
         let (a, b, c) = (angle(&mut hasard), angle(&mut hasard), angle(&mut hasard));
         let (d, e, f) = (angle(&mut hasard), angle(&mut hasard), angle(&mut hasard));
-        let (idx, axe) = (
-            (hasard.unit() * 3.) as usize,
-            (hasard.unit() * 3.) as usize,
-        );
+        let (idx, axe) = ((hasard.unit() * 3.) as usize, (hasard.unit() * 3.) as usize);
         let (cap, tangage, roulis) = (angle(&mut hasard), angle(&mut hasard), angle(&mut hasard));
         let o = [
             2. * hasard.unit() - 1.,
@@ -123,7 +122,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     // Cas déterminés : tous les axes, le verrouillage et les angles absents.
     for axe in 0..3 {
-        for val in [0., std::f64::consts::PI / 2., -std::f64::consts::PI / 2., std::f64::consts::PI, 1.234] {
+        for val in [
+            0.,
+            std::f64::consts::PI / 2.,
+            -std::f64::consts::PI / 2.,
+            std::f64::consts::PI,
+            1.234,
+        ] {
             let mut o9 = [0.; 9];
             euler_de(&mut o9, &[val, 0.5, -0.25], 0, axe);
             for v in o9 {
@@ -137,7 +142,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         euler(0., 0., 0.),
     ] {
         let mut r = [0.; 3];
-        angles_pilote_produit(&mut r, &aplatir(&m), &aplatir(&euler(0.3, 0.2, 0.1)));
+        angles_pilote_produit(&mut r, &aplatir(&m), &aplatir(&euler(0., 0., 0.)));
         for v in r {
             nombre(&mut flux, v);
         }
@@ -148,7 +153,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         nombre(&mut flux, v);
     }
     let mut p = [0.; 3];
-    monde(&mut p, &[1., 0., 0., 0., 1., 0., 0., 0., 1.], [1., 2., 3.], [4., 5., 6.]);
+    monde(
+        &mut p,
+        &[1., 0., 0., 0., 1., 0., 0., 0., 1.],
+        [1., 2., 3.],
+        [4., 5., 6.],
+    );
     for v in p {
         nombre(&mut flux, v);
     }

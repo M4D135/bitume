@@ -297,11 +297,7 @@ impl Posture {
                 let (u, w) = (min(DOS_BAS, y), max(0., y - DOS_HAUT));
                 [
                     self.hanche[0] - u * sin(debut) + rayon * (c - cos(debut)) - w * s + x * c,
-                    self.hanche[1]
-                        + u * cos(debut)
-                        + rayon * (s - sin(debut))
-                        + w * c
-                        + x * s,
+                    self.hanche[1] + u * cos(debut) + rayon * (s - sin(debut)) + w * c + x * s,
                     v[2],
                 ]
             }
@@ -379,14 +375,7 @@ pub(crate) fn torse_pilote(cotes: usize, pas: usize, posture: &Posture) -> Vec<T
             [x, y0, y1, l, n, 0.]
         })
         .to_vec();
-    redresser(carene(
-        &sections,
-        Options {
-            cotes,
-            pas,
-            ..NODE
-        },
-    ))
+    redresser(carene(&sections, Options { cotes, pas, ..NODE }))
 }
 
 /// Os posé : angle, pivot au repos, pivot en place.
@@ -492,7 +481,13 @@ fn rayon_manche(y: f64) -> f64 {
     ((p[1] + (q[1] - p[1]) * u) * LARGEUR + (p[2] + (q[2] - p[2]) * u) * EPAISSEUR_LONGUE) / 2.
 }
 /// Os du bras, axe y de l’articulation de départ vers celle d’arrivée, calotte aux articulations.
-pub(crate) fn segment(longueur: f64, depart: f64, arrivee: f64, prolonge: f64, cotes: usize) -> Vec<Triangle> {
+pub(crate) fn segment(
+    longueur: f64,
+    depart: f64,
+    arrivee: f64,
+    prolonge: f64,
+    cotes: usize,
+) -> Vec<Triangle> {
     let humerus = depart == EPAULE_REPOS;
     let r0 = if humerus { 0.023 } else { rayon_manche(depart) };
     let r1 = rayon_manche(arrivee);
@@ -557,23 +552,11 @@ pub(crate) fn longues(formes: &mut Formes) {
         ),
     );
     formes.poser("pilote-buste", &torse_pilote(28, 2, &longue));
-    formes.poser(
-        "pilote-buste-moyen",
-        &torse_pilote(16, 1, &longue),
-    );
-    formes.poser(
-        "pilote-buste-simple",
-        &torse_pilote(12, 1, &longue),
-    );
+    formes.poser("pilote-buste-moyen", &torse_pilote(16, 1, &longue));
+    formes.poser("pilote-buste-simple", &torse_pilote(12, 1, &longue));
     formes.poser("pilote-buste-robe", &torse_pilote(28, 2, &courte));
-    formes.poser(
-        "pilote-buste-moyen-robe",
-        &torse_pilote(16, 1, &courte),
-    );
-    formes.poser(
-        "pilote-buste-simple-robe",
-        &torse_pilote(12, 1, &courte),
-    );
+    formes.poser("pilote-buste-moyen-robe", &torse_pilote(16, 1, &courte));
+    formes.poser("pilote-buste-simple-robe", &torse_pilote(12, 1, &courte));
     formes.poser(
         "pilote-humerus-simple",
         &segment(OS_BRAS, 1.42, 1.19, 0., 10),
@@ -586,7 +569,12 @@ pub(crate) fn longues(formes: &mut Formes) {
 
 pub(crate) fn batir(formes: &mut Formes) {
     casque(formes);
-    corps_posture(formes, &Posture::courte(), "pilote-corps-robe", "pilote-bottines-robe");
+    corps_posture(
+        formes,
+        &Posture::courte(),
+        "pilote-corps-robe",
+        "pilote-bottines-robe",
+    );
     formes.poser(
         "pilote-cou-robe",
         &tube(

@@ -142,13 +142,7 @@ struct Coin {
     p: V,
     n: V,
 }
-fn decouper(
-    poly: &[Coin],
-    axe: usize,
-    limite: f64,
-    sens: f64,
-    dedans: bool,
-) -> Vec<Coin> {
+fn decouper(poly: &[Coin], axe: usize, limite: f64, sens: f64, dedans: bool) -> Vec<Coin> {
     let mut resultat = Vec::new();
     for i in 0..poly.len() {
         let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
@@ -184,13 +178,19 @@ fn ajouter(sortie: &mut Vec<Triangle>, poly: &[Coin]) {
 pub fn creuser_cellule(triangles: &[Triangle], plans: &[(usize, f64, f64)]) -> Vec<Triangle> {
     let mut sortie = Vec::new();
     for t in triangles {
-        if plans.iter().any(|(axe, limite, sens)| {
-            t[..3].iter().all(|p| (p[*axe] - limite) * sens < 0.)
-        }) {
+        if plans
+            .iter()
+            .any(|(axe, limite, sens)| t[..3].iter().all(|p| (p[*axe] - limite) * sens < 0.))
+        {
             sortie.push(*t);
             continue;
         }
-        let mut poly: Vec<Coin> = (0..3).map(|i| Coin { p: t[i], n: t[3 + i] }).collect();
+        let mut poly: Vec<Coin> = (0..3)
+            .map(|i| Coin {
+                p: t[i],
+                n: t[3 + i],
+            })
+            .collect();
         for (axe, limite, sens) in plans {
             ajouter(&mut sortie, &decouper(&poly, *axe, *limite, *sens, false));
             poly = decouper(&poly, *axe, *limite, *sens, true);
@@ -213,13 +213,37 @@ const PLANS_DEFAUT: &[(usize, f64, f64)] = &[
 pub fn creuser_quille(triangles: &[Triangle]) -> Vec<Triangle> {
     let t = creuser_cellule(
         triangles,
-        &[(0, 0.39, 1.), (0, 0.94, -1.), (1, 0.105, 1.), (1, 0.755, -1.), (2, -0.25, 1.), (2, 0.25, -1.)],
+        &[
+            (0, 0.39, 1.),
+            (0, 0.94, -1.),
+            (1, 0.105, 1.),
+            (1, 0.755, -1.),
+            (2, -0.25, 1.),
+            (2, 0.25, -1.),
+        ],
     );
     let t = creuser_cellule(
         &t,
-        &[(0, 0.94, 1.), (0, 1.00, -1.), (1, 0.128, 1.), (1, 0.755, -1.), (2, -0.25, 1.), (2, 0.25, -1.)],
+        &[
+            (0, 0.94, 1.),
+            (0, 1.00, -1.),
+            (1, 0.128, 1.),
+            (1, 0.755, -1.),
+            (2, -0.25, 1.),
+            (2, 0.25, -1.),
+        ],
     );
-    creuser_cellule(&t, &[(0, 1.00, 1.), (0, 1.35, -1.), (1, 0.145, 1.), (1, 0.755, -1.), (2, -0.25, 1.), (2, 0.25, -1.)])
+    creuser_cellule(
+        &t,
+        &[
+            (0, 1.00, 1.),
+            (0, 1.35, -1.),
+            (1, 0.145, 1.),
+            (1, 0.755, -1.),
+            (2, -0.25, 1.),
+            (2, 0.25, -1.),
+        ],
+    )
 }
 
 // ------------------------------------------------------------------ pontons ouverts
@@ -252,7 +276,12 @@ fn retirer_volume_ponton(triangles: &[Triangle], plans: &[(V, f64)]) -> Vec<Tria
             sortie.push(*t);
             continue;
         }
-        let mut poly: Vec<Coin> = (0..3).map(|i| Coin { p: t[i], n: t[3 + i] }).collect();
+        let mut poly: Vec<Coin> = (0..3)
+            .map(|i| Coin {
+                p: t[i],
+                n: t[3 + i],
+            })
+            .collect();
         for plan in plans {
             let mut resultat = Vec::new();
             for i in 0..poly.len() {
@@ -309,9 +338,7 @@ fn prise_pontons() -> (Vec<[f64; 2]>, f64) {
     .collect();
     let bas: Vec<f64> = prise
         .iter()
-        .map(|&[x, z]| {
-            caisse::dessus_ponton(x, z) - (0.043 - 0.029 * (x + 0.855) / 0.215)
-        })
+        .map(|&[x, z]| caisse::dessus_ponton(x, z) - (0.043 - 0.029 * (x + 0.855) / 0.215))
         .collect();
     let plancher = bas.iter().copied().fold(f64::INFINITY, f64::min) - 0.015;
     (prise, plancher)
@@ -321,7 +348,8 @@ fn ouvrir_flancs_pontons(triangles: &[Triangle]) -> Vec<Triangle> {
     let mut triangles = triangles.to_vec();
     for k in [-1., 1.] {
         let (min, max) = if k < 0. { (-0.86, -0.62) } else { (0.62, 0.86) };
-        triangles = retirer_volume_ponton(&triangles, &plans_prisme(&caisse::OUIE, [0, 1], min, max));
+        triangles =
+            retirer_volume_ponton(&triangles, &plans_prisme(&caisse::OUIE, [0, 1], min, max));
         let prise_cote: Vec<[f64; 2]> = if k < 0. {
             prise.iter().map(|&[x, z]| [x, -z]).rev().collect()
         } else {
@@ -388,12 +416,19 @@ fn quille(formes: &mut Formes) {
     poser(formes, "quille", &creuser_quille(&t));
 }
 fn fleche(formes: &mut Formes) {
-    let t = carene(&S_FLECHE, Options { cotes: 28, pas: 5, ..NODE });
-    poser(formes, "fleche", &creuser_cellule(&t, &PLANS_DEFAUT));
+    let t = carene(
+        &S_FLECHE,
+        Options {
+            cotes: 28,
+            pas: 5,
+            ..NODE
+        },
+    );
+    poser(formes, "fleche", &creuser_cellule(&t, PLANS_DEFAUT));
 }
 fn pontons(formes: &mut Formes) -> Vec<Triangle> {
     let t = carene(&caisse::S_PONTONS, Options { cotes: 28, ..NODE });
-    let peau = ouvrir_pontons(&creuser_cellule(&t, &PLANS_DEFAUT));
+    let peau = ouvrir_pontons(&creuser_cellule(&t, PLANS_DEFAUT));
     poser(formes, "pontons", &caisse::elargir(&peau));
     peau
 }
@@ -431,7 +466,10 @@ fn construire_saute_vent(peau: &[Triangle]) -> (Vec<Triangle>, Vec<V>, Vec<V>) {
                 haut = max(haut, a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
             }
         }
-        assert!(haut.is_finite(), "Saute-vent : fixation hors de la carrosserie");
+        assert!(
+            haut.is_finite(),
+            "Saute-vent : fixation hors de la carrosserie"
+        );
         haut
     };
     const ARCS: usize = 48;
@@ -452,7 +490,11 @@ fn construire_saute_vent(peau: &[Triangle]) -> (Vec<Triangle>, Vec<V>, Vec<V>) {
         let ligne: Vec<V> = (0..=ETAGES)
             .map(|j| {
                 let t = j as f64 / ETAGES as f64;
-                [x - avance * t * arrondi, y - 0.003 + levee * arrondi * sin(t * std::f64::consts::PI / 2.), z]
+                [
+                    x - avance * t * arrondi,
+                    y - 0.003 + levee * arrondi * sin(t * std::f64::consts::PI / 2.),
+                    z,
+                ]
             })
             .collect();
         lignes.push(ligne);
@@ -470,7 +512,10 @@ fn construire_saute_vent(peau: &[Triangle]) -> (Vec<Triangle>, Vec<V>, Vec<V>) {
         }
     }
     let interieur: Vec<[V; 3]> = faces.iter().map(|[a, b, c]| [*a, *c, *b]).collect();
-    let verre = lisser(&faces, 50.).into_iter().chain(lisser(&interieur, 50.)).collect();
+    let verre = lisser(&faces, 50.)
+        .into_iter()
+        .chain(lisser(&interieur, 50.))
+        .collect();
     let bord = lignes[1..ARCS].iter().map(|l| l[ETAGES]).collect();
     (verre, embase, bord)
 }
@@ -484,7 +529,7 @@ fn goutte(formes: &mut Formes) {
             ..NODE
         },
     );
-    let peau = creuser_cellule(&exterieur, &PLANS_DEFAUT);
+    let peau = creuser_cellule(&exterieur, PLANS_DEFAUT);
     poser(formes, "goutte", &peau);
     let dedans: Vec<Triangle> = peau.iter().map(retourner).collect();
     poser(formes, "goutte-dedans", &dedans);
@@ -496,7 +541,10 @@ fn goutte(formes: &mut Formes) {
     let mut bord = Vec::new();
     for i in 0..=6 {
         let x = de + (a - de) * i as f64 / 6.;
-        bord.push(ferro::carene::point_section_node(g(x), std::f64::consts::PI / 2. + w));
+        bord.push(ferro::carene::point_section_node(
+            g(x),
+            std::f64::consts::PI / 2. + w,
+        ));
     }
     for k in 1..=3 {
         bord.push(ferro::carene::point_section_node(
@@ -506,7 +554,10 @@ fn goutte(formes: &mut Formes) {
     }
     for i in (0..=6).rev() {
         let x = de + (a - de) * i as f64 / 6.;
-        bord.push(ferro::carene::point_section_node(g(x), std::f64::consts::PI / 2. - w));
+        bord.push(ferro::carene::point_section_node(
+            g(x),
+            std::f64::consts::PI / 2. - w,
+        ));
     }
     for k in 1..=3 {
         bord.push(ferro::carene::point_section_node(
@@ -514,8 +565,25 @@ fn goutte(formes: &mut Formes) {
             std::f64::consts::PI / 2. - w + 2. * w * k as f64 / 4.,
         ));
     }
-    let mut jonc = ferro::carene::tube(&bord, &[0.012], Options { cotes: 8, ferme: true, pas: 3, ..NODE });
-    jonc.extend(ferro::carene::tube(&embase, &[0.0045], Options { cotes: 8, pas: 2, ..NODE }));
+    let mut jonc = ferro::carene::tube(
+        &bord,
+        &[0.012],
+        Options {
+            cotes: 8,
+            ferme: true,
+            pas: 3,
+            ..NODE
+        },
+    );
+    jonc.extend(ferro::carene::tube(
+        &embase,
+        &[0.0045],
+        Options {
+            cotes: 8,
+            pas: 2,
+            ..NODE
+        },
+    ));
     poser(formes, "jonc", &jonc);
 }
 fn filet(formes: &mut Formes) {
@@ -531,8 +599,24 @@ fn filet(formes: &mut Formes) {
         .map(|x| [x, 0.208, p(x)[3] + 0.002])
         .into_iter()
         .collect();
-    let mut t = ferro::carene::tube(&nez, &[0.008], Options { cotes: 6, pas: 2, ..NODE });
-    t.extend(ferro::carene::tube(&ponton, &[0.008], Options { cotes: 6, pas: 2, ..NODE }));
+    let mut t = ferro::carene::tube(
+        &nez,
+        &[0.008],
+        Options {
+            cotes: 6,
+            pas: 2,
+            ..NODE
+        },
+    );
+    t.extend(ferro::carene::tube(
+        &ponton,
+        &[0.008],
+        Options {
+            cotes: 6,
+            pas: 2,
+            ..NODE
+        },
+    ));
     poser(formes, "filet", &caisse::elargir(&deux_cotes(t)));
 }
 fn ecopes(formes: &mut Formes) {
@@ -546,8 +630,19 @@ fn retros(formes: &mut Formes) {
         [0.57, 0.540, 0.592, 0.072, 3., 0.47],
         [0.53, 0.538, 0.594, 0.078, 4., 0.47],
     ];
-    let mut t = carene(&sections, Options { cotes: 16, pas: 3, ..NODE });
-    t.extend(ferro::carene::tube(&[[0.565, 0.53, 0.27], [0.565, 0.55, 0.40]], &[0.009], Options { cotes: 6, ..NODE }));
+    let mut t = carene(
+        &sections,
+        Options {
+            cotes: 16,
+            pas: 3,
+            ..NODE
+        },
+    );
+    t.extend(ferro::carene::tube(
+        &[[0.565, 0.53, 0.27], [0.565, 0.55, 0.40]],
+        &[0.009],
+        Options { cotes: 6, ..NODE },
+    ));
     poser(formes, "retros", &deux_cotes(t));
 }
 
@@ -648,9 +743,11 @@ static TABLE: LazyLock<Vec<(String, Forme)>> = LazyLock::new(|| {
             let forme = if *nom == "bulle-pilote" {
                 formes.0["bitume-bulle"].clone()
             } else {
-                formes.0.get(&format!("bitume-{nom}")).unwrap_or_else(|| {
-                    panic!("forme absente de la table : {nom}")
-                }).clone()
+                formes
+                    .0
+                    .get(&format!("bitume-{nom}"))
+                    .unwrap_or_else(|| panic!("forme absente de la table : {nom}"))
+                    .clone()
             };
             (nom.to_string(), forme)
         })

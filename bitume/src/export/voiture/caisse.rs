@@ -165,8 +165,16 @@ pub(crate) fn pontons_details(formes: &mut Formes) {
         ];
         let fond = points.map(|p| [p[0], p[1], p[2] - 0.025]);
         quadrilatere(&mut grille, points, [0., 0., 1.]);
-        quadrilatere(&mut grille, [points[0], fond[0], fond[3], points[3]], [-1., 0., 0.]);
-        quadrilatere(&mut grille, [points[1], points[2], fond[2], fond[1]], [1., 0., 0.]);
+        quadrilatere(
+            &mut grille,
+            [points[0], fond[0], fond[3], points[3]],
+            [-1., 0., 0.],
+        );
+        quadrilatere(
+            &mut grille,
+            [points[1], points[2], fond[2], fond[1]],
+            [1., 0., 0.],
+        );
     }
     formes.poser(
         "pontons-grilles",
