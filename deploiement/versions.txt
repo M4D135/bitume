@@ -1,9 +1,10 @@
 BITUME versions 1
-macos 0.2.19 22 BITUME-macOS-Metal-0.2.19-22.zip 37650251 23f56c59646ab813434c198eb4319d493094af450fa19002d6adaceec12e22f0
-windows 0.2.19 16 BITUME-Windows-x64-0.2.19-16.zip 35858908 3f128cf7822f9bdf1387f11e7ef4821cfce7837f985b8dbd5f95f4bd6372c5c3
-windows-autonome 0.2.19 16 BITUME-Windows-x64-0.2.19-16-autonome.zip 70282728 23eaf7d06efa6b59d1f6bdb1c9566dc826754456b46b640823fca1ef1e238ec4
-- Hiver : sapins de Noël illuminés, guirlandes et bonshommes de neige
-- Printemps : fleurs dans l’herbe, arbres et buissons fleuris
-- Été : fanions, public en t-shirt et lunettes de soleil, air chaud sur la piste
-- Automne : des feuilles tombent et s’envolent au passage des voitures
-- La nuit, les phares éclairent aussi les murets, les tribunes et les décors
+macos 0.2.20 23 BITUME-macOS-Metal-0.2.20-23.zip 37769421 0f3372da1f7a0df53d090fd7fdda3c90db2e51f80b451e5eb6d7e8ea4dea1b63
+windows 0.2.20 17 BITUME-Windows-x64-0.2.20-17.zip 35982162 8e658549800344f4ce8340644e4c261738b8641c9a182cc4af28cc30aefae69c
+windows-autonome 0.2.20 17 BITUME-Windows-x64-0.2.20-17-autonome.zip 70405982 0575874a8a7c68f5c5c567abcc63551e858cff30c9ff798e29cd3cdca93b3c03
+- Stands : les mécaniciens lèvent la voiture et changent les roues
+- Voiture en feu au stand : extincteurs, et le pilote sort de la voiture
+- Grosse explosion en piste : le pilote est éjecté
+- Été sous la pluie : grêle en l’air et au sol, route glissante
+- Nuit sur Nord-Atlantique : aurores boréales
+- Drapeaux et voiture de sécurité annoncés à l’écran
