@@ -2230,7 +2230,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     // Façades, tribunes et ouvrages du décor : récepteur décalé selon la
     // normale. Terrain, eau et faune gardent le biais seul.
     float e=eclat(f.p,v,ombres,.00076f,float2(0),ouvrage?n:float3(0));
-    float3 soleil=source(v)*e;
+    float3 astre=source(v)*e,soleil=astre;
     phares(base,soleil,d,vue,v);
     if(f.uv.x>4.5f)return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
     if(est(f.uv.x,2.f)){
@@ -2347,6 +2347,9 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         n=normalize(n+.8f*touffe*float3(grain.x-.5f,.10f,touffes.w-.5f));
     }
     float3 lumiere=diffus(v)*(.68f+.32f*saturate(n.y))+soleil*saturate(dot(n,v.soleil.xyz));
+    // Les phares éclairent la face d'un objet tournée vers la voiture.
+    if(ouvrage&&v.climat.x<1.f)
+        lumiere+=(soleil-astre)*max(0.f,.72f*saturate(dot(n,vue))-saturate(dot(n,v.soleil.xyz)));
     if(f.uv.y>2.5f)lumiere=float3(.34f,.286f,.207f)*(.9f+.25f*n.y);
     float3 c=base*lumiere;
     if(ouvrage&&(couche==17u||couche==22u||couche==23u||couche==31u)){

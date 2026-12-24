@@ -8,9 +8,11 @@
   - Printemps : fleurs par nappes dans l’herbe, un feuillu sur trois et un buisson sur deux en fleurs.
   - Été : fanions, public en t-shirt, short et lunettes de soleil, chaussée qui brille et tremble au loin par temps sec.
   - Automne : feuilles mortes en amas au bord de la piste et dans l’herbe, feuilles qui tombent des arbres, envol au passage de chaque voiture, plus lourd sous la pluie.
+  - La nuit, les phares éclairent aussi la face des décors tournée vers la voiture (murets, poteaux, tribunes, fanions, bonshommes de neige) : ils restaient sombres sur un sol éclairé.
 - **Où.** [fetes.cjs](natif/macos/fetes.cjs) écrit `<circuit>-hiver.btd` et `<circuit>-ete.btd` ; pour les refaire sans tout l’export : `node natif/macos/fetes.cjs <Resources> [circuit]`, 10 à 20 s par circuit. [Feuilles.hpp](natif/macos/Feuilles.hpp) calcule les feuilles, une fenêtre par joueur. Le reste est dans [Piste.metal](natif/macos/Piste.metal) (`herbe`, `arbre`, `environnement`, `mirage`, `feuilleMorte`). Windows lit les mêmes sources.
 - **Contrôles du 24/12.** Mac : compilation, `verifier.sh`, `reflet`, `pixels` et les essais d’intégration, réussis ; images regardées sur les neuf circuits l’hiver, de jour et de nuit, sous la pluie, à deux et quatre joueurs et sur la Route sans fin. Windows : compilation croisée et essais réussis. Relecture du Spark : cinq remarques, aucune retenue après vérification.
-- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub, qui demandent de pousser la branche.
+- **Fluidité sur le Mac de David**, profil Max en 1920 × 1200, trois passages alternés avec la 0.2.18 : printemps 149 → 144 images/s, été 121 → 129, automne 111 → 110, hiver sur Nord-Atlantique 113 → 124. D’un passage à l’autre l’écart atteint 20 %, le Mac servant aussi à autre chose : pas de baisse mesurable, sans plus de précision.
+- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub (`saison-*.png`, ajoutées à la qualification), qui demandent de pousser la branche.
 - **À confirmer par David** : la quantité de feuilles, de fleurs et de décors de Noël ; la fluidité sous Windows en Max.
 
 ## 23 décembre 2026 · 0.2.18 en ligne (web 0.2.533)
