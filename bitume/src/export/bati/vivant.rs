@@ -72,16 +72,16 @@ pub fn faune(c: &Parcours, decor: &Decor, bete: &Bestiaire, b: &mut Bibliotheque
     let lagon = decor.terrain.lagon.as_ref();
     let eau = |x, z| lagon.map_or(f64::NAN, |l| l.niveau_eau_a(x, z));
     let rivage = |x, z| lagon.map_or(f64::NAN, |l| l.niveau_habitat_a(x, z));
-    // Un cylindre d'emprise remplace l'objet qu'il protège : il n'a ni forme, ni matière, ni collision.
+    // Le pied circulaire d'un palmier remplace son stipe : un cylindre de même matière, sans collision.
     let obstacles: Vec<_> = (decor.lots.iter().flat_map(|l| &l.objets))
         .map(|&i| {
             let o = &decor.objets[i as usize];
             match &o.emprise_faune {
                 Some(e) => Obstacle {
-                    forme: "undefined",
+                    forme: "cylinder",
                     roche: false,
                     couvre_sol: false,
-                    matiere: f64::NAN,
+                    matiere: 26.,
                     p: e.p,
                     s: e.s,
                     cap: if e.r[1].is_nan() { 0. } else { e.r[1] },
