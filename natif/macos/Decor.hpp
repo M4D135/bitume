@@ -137,6 +137,12 @@ struct Decor {
                 for(size_t i=0;i<objets.size();i++)sortie[i]=instance(objets[i]);
             }
             lire(abords.abris,h.abris);lire(abords.altitudes,grille);
+            // Disques à garder libres le long d'une voie de stands détachée (decor.cjs).
+            std::erase_if(abords.abris,[&](const Abri& a){
+                if(a.galerie!=3)return false;
+                abords.reserves.push_back(simd_float3{a.debut,a.fin,a.demiLargeur});
+                return true;
+            });
             std::vector<simd_uint4> coins;
             lire(coins,h.bandes);
             auto position=[&](uint32_t i){

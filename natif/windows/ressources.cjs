@@ -11,7 +11,7 @@ if(src===out)throw Error('Les dossiers d’export et de jeu doivent être distin
 const copier=(de,a)=>{fs.mkdirSync(path.dirname(a),{recursive:true});fs.copyFileSync(de,a)};
 if(!process.argv[3]){
  fs.mkdirSync(src,{recursive:true});
- for(const script of ['export.cjs','physique/export.cjs','route/civils.cjs','decor.cjs'])
+ for(const script of ['export.cjs','physique/export.cjs','route/civils.cjs','decor.cjs','scene.cjs'])
   execFileSync(process.execPath,[script,src],{cwd:mac,stdio:'inherit'});
  for(const f of ['circuit','route-sans-fin','route-sans-fin-fenetre','route-sans-fin-seance'])
   copier(path.join(root,'src',f+'.js'),path.join(src,'route',f+'.js'));
@@ -24,6 +24,8 @@ fs.mkdirSync(out,{recursive:true});
 const index=fs.readFileSync(path.join(src,'index.txt'),'utf8').trim().split(/\r?\n/).map(x=>x.split('\t')[0]);
 if(index.length!==9||index.some(n=>!/^[a-z0-9-]+$/.test(n)))throw Error('Catalogue natif invalide');
 const noms=['index.txt','LICENCES-PhysX.txt','physique-p65.js','cockpit.bin','voiture.bin','compacte.bin','break.bin','echappements.bin','formes.btd'];
+// Scènes animées (natif/macos/scene.cjs) : optionnelle si l'export est antérieur.
+if(fs.existsSync(path.join(src,'personnages.btd')))noms.push('personnages.btd');
 // « bati » : immeubles de Marseille (natif/macos/bati.cjs), absent des autres circuits.
 for(const f of index)for(const e of ['bin','ia','rails','btd','faune','saisons','bati']){
  const nom=f+'.'+e;

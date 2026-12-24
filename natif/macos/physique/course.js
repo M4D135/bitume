@@ -28,6 +28,20 @@
   const sol = {};
   let choc = 0;
   const vibEtat = Array.from({length:4}, () => ({chocForce:0, chocNum:0, atterrissageNum:0, casseNum:0, rapportNum:0}));
+  const posesScene = Array.from({length:12}, () => ({x:0,y:0,z:0,cap:0,tangage:0,roulis:0}));
+  function remplirPosesScene() {
+    if (!co) return;
+    const hCric = B.equipeStands ? B.equipeStands.hauteurCric : null;
+    for (let i = 0; i < co.voitures.length; i++) {
+      const v = co.voitures[i], e = v.etat, ph = e._physx;
+      if (!ph) continue;
+      let p = posesScene[v.id];
+      if (!p) p = posesScene[v.id] = {x:0,y:0,z:0,cap:0,tangage:0,roulis:0};
+      p.x = ph.x; p.z = ph.z;
+      p.y = ph.y + (hCric && e.stands?.phase === 'service' ? hCric(e.stands) : 0);
+      p.cap = ph.cap; p.tangage = e.tangage || 0; p.roulis = e.roulis || 0;
+    }
+  }
 
   // Lecture des appuis réels de J1, y compris si sa machine est invitée.
   // Le compteur survit à la fin de course pour ne pas rejouer le choc
@@ -102,6 +116,8 @@
   }
 
   function liberer() {
+    B.sceneMetal.liberer();
+    B.chaussee.lierGrele(null);
     if(echappement)B.echappement.liberer(echappement);
     echappement=null;
     B.routePhysique.liberer();
@@ -127,9 +143,10 @@
       matieres:true,solsProceduraux:true,pierresProcedurales:true,herbierWasm:false});
     if (!route) c.obstacles = B.obstacles.creer(decor.obstacles);
     const profil = B.saisons.profil(saisons[saison],c.theme);
-    const climat = B.conditionsCourse.climatDe(saisons[saison],pluie?'pluie':'soleil');
+    const forcePluie = pluie <= .3 ? 'fine' : pluie < .65 ? 'moderee' : pluie < .9 ? 'forte' : 'tres_forte';
+    const climat = B.conditionsCourse.climatDe(saisons[saison],pluie?'pluie':'soleil',forcePluie);
     meteo = B.meteo.actuel = enLigne ? salonMetal.meteo(enLigne) : B.chaussee.preparer({
-      pluie,mouille:profil.neige?0:pluie,fixe:true,vent:climat.vent,
+      pluie,mouille:profil.neige?0:pluie,fixe:true,grele:climat.grele,vent:climat.vent,
       ventChoisi:B.conditionsCourse.VENTS[vents[vent]],capVent:B.meteo.capVent(graine)
     },profil);
     const chrono = participants === 1;
@@ -167,6 +184,9 @@
     if (S) table.set([1,S.debut,S.fin,S.garage0,S.garage1,S.sBox,S.dBox,S.d,S.demi,
       S.dFond,S.dMur,S.mur0,S.mur1,S.vitesse,S.cote],32);
     transmettre();
+    B.sceneMetal.preparer(co, decor);
+    remplirPosesScene();
+    B.sceneMetal.animer(co, ordre, locaux, posesScene, true);
   }
   function transmettre() {
     const j = co.joueur;
@@ -304,6 +324,8 @@
     if (enLigne) salonMetal.apresPas(ev);
     B.potsMetal.pas(echappement,co,ordre,table,POTS);
     transmettre();
+    remplirPosesScene();
+    B.sceneMetal.animer(co,ordre,locaux,posesScene);
   }
   // Même délai et même plafond que finirClassement de jeu.js. La coque
   // native peut découper le travail en tranches pendant l'écran d'arrivée.
@@ -346,7 +368,98 @@
     table[48]=co.joueur.etat.s;
     B.routePhysique.transmettre(co,table);
   }
-  globalThis.physiqueMetal={table,depart,pas,preparerRoute:B.routePhysique.preparer,basculerRoute,demanderPneus,replacer,liberer,finirClassement};
+  // Crochets d'essai pour --stand et --ejecte : font jouer les vraies règles
+  // du jeu jusqu'à l'instant demandé sans téléportation au box ni faux état.
+  function standCapture(secondes, enFeu) {
+    if (!co?.c?.stands) throw new Error('Ce circuit n’a pas de stands');
+    const c = co.c, S = c.stands, v = co.voitures[ordre[0]], e = v.etat;
+    co.phase = 'course'; co.feux.vert = true;
+    const sEntree = ((S.debut + 4) % c.longueur + c.longueur) % c.longueur;
+    const dEntree = B.circuit.axeStands ? B.circuit.axeStands(c, sEntree) : S.d;
+    e.s = sEntree; e.d = dEntree; e.psi = 0; e.beta = 0; e.v = 9;
+    B.physique.replacerVoiture(co, v);
+    const cmdP = { gaz: 0, frein: 0, volant: 0, derive: false, haut: false, bas: false,
+      boite: 'auto', aide: .35, guidage: 0, marcheArriere: false };
+    let allume = false;
+    const maxPas = Math.ceil((secondes + 45) * 120);
+    for (let k = 0; k < maxPas; k++) {
+      for (let i = 0; i < co.voitures.length; i++) {
+        const w = co.voitures[i];
+        if (w === v) continue;
+        commandes[w.id] = B.course.commandesIA(co, w, cmdIA[i % cmdIA.length]);
+      }
+      const st = e.stands;
+      if (enFeu && !allume && st?.phase === 'voie') {
+        e.feu = 1; e.chauffe = 1; e.brasier = 0; allume = true;
+      }
+      if (st?.phase === 'service') {
+        cmdP.gaz = 0; cmdP.frein = 1; cmdP.volant = 0;
+        if (st.t >= secondes) break;
+      } else {
+        const sBox = Number.isFinite(S.sBox) ? S.sBox : (S.garage0 + S.garage1) / 2;
+        const dBox = Number.isFinite(S.dBox) ? S.dBox : S.d;
+        const restant = B.circuit.ecart(c, e.s, sBox);
+        const regard = restant > 10 ? 10 : Math.max(4, restant);
+        const sCible = restant > 8 ? e.s + regard : sBox;
+        let dCible = B.circuit.axeStands ? B.circuit.axeStands(c, sCible) : S.d;
+        if (restant < 42) {
+          const u = Math.max(0, Math.min(1, (42 - restant) / 35));
+          dCible += (dBox - dCible) * u * u * (3 - 2 * u);
+        }
+        const capVoulu = Math.atan2(dCible - e.d, Math.max(3, regard));
+        cmdP.volant = Math.max(-1, Math.min(1, 2.2 * (capVoulu - (e.psi || 0))));
+        const vCible = restant > 1.2 ? Math.min(9.5, Math.sqrt(2 * 4.5 * Math.max(0, restant - .8))) : 0;
+        const errV = vCible - (e.v || 0);
+        cmdP.gaz = restant > .8 && errV > .15 ? Math.min(1, .25 + errV * .25) : 0;
+        cmdP.frein = errV < -.15 || restant <= .8 ? Math.min(1, .25 - errV * .3) : 0;
+      }
+      commandes[v.id] = cmdP;
+      B.course.pas(co, commandes, DT, ev);
+      impacts(ordre[0]);
+      B.potsMetal.pas(echappement, co, ordre, table, POTS);
+      if (e.stands?.phase === 'service' && e.stands.t >= secondes) break;
+    }
+    if (e.stands?.phase !== 'service') throw new Error('Arrêt au box non atteint (s=' + e.s.toFixed(1) + ', d=' + e.d.toFixed(2) + ', v=' + (e.v || 0).toFixed(2) + ')');
+    transmettre();
+    remplirPosesScene();
+    B.sceneMetal.animer(co, ordre, locaux, posesScene, true);
+    return true;
+  }
+  function ejecteCapture(secondes) {
+    if (!co) throw new Error('Course non initialisée');
+    const v = co.voitures[ordre[0]], e = v.etat;
+    co.phase = 'course'; co.feux.vert = true;
+    const vide = { gaz: 0, frein: 0, volant: 0, derive: false, haut: false, bas: false,
+      boite: 'auto', aide: .35, guidage: 0, marcheArriere: false };
+    for (let k = 0; k < 120; k++) {
+      for (let i = 0; i < co.voitures.length; i++) {
+        const w = co.voitures[i];
+        commandes[w.id] = B.course.commandesIA(co, w, cmdIA[i % cmdIA.length]);
+      }
+      B.course.pas(co, commandes, DT, ev);
+      impacts(ordre[0]);
+      B.potsMetal.pas(echappement, co, ordre, table, POTS);
+    }
+    e.feu = 1; e.chauffe = 1; e.brasier = B.feuMoteur.PARAMS.brasierCircuit - .02;
+    const maxPas = Math.ceil((secondes + 10) * 120);
+    for (let k = 0; k < maxPas; k++) {
+      for (let i = 0; i < co.voitures.length; i++) {
+        const w = co.voitures[i];
+        commandes[w.id] = w === v && v.abandon ? vide : B.course.commandesIA(co, w, cmdIA[i % cmdIA.length]);
+      }
+      B.course.pas(co, commandes, DT, ev);
+      impacts(ordre[0]);
+      B.potsMetal.pas(echappement, co, ordre, table, POTS);
+      if (v.abandon && v.causeAbandon === 'explosion' && v.etat.epave &&
+          co.horloge - v.etat.epave.t0 >= secondes) break;
+    }
+    if (!v.etat.epave) throw new Error('Explosion en piste non déclenchée');
+    transmettre();
+    remplirPosesScene();
+    B.sceneMetal.animer(co, ordre, locaux, posesScene, true);
+    return true;
+  }
+  globalThis.physiqueMetal={table,scene:B.sceneMetal.table,depart,pas,preparerRoute:B.routePhysique.preparer,basculerRoute,demanderPneus,replacer,liberer,finirClassement,standCapture,ejecteCapture};
   FPhysX.init().then(() => {physiqueMetal.version=FPhysX.status().version;},
     e => {physiqueMetal.erreur=String(e)+'\n'+e.stack;});
 })(BITUME);

@@ -8,6 +8,14 @@
 #include <random>
 
 namespace bitume {
+inline acoustique::Detonation flashAudio(const Circuit& piste,const Pilote& ecoute,const SceneAnimee& scene){
+    if(!scene.flashNum)return {};
+    const auto f=orientation(piste,ecoute);
+    const V delta=scene.flashPos-f.p;
+    const float dist=simd_length(delta);
+    const float pan=dist>1e-3f?std::clamp(simd_dot(delta,f.d)/dist,-.95f,.95f):0.f;
+    return acoustique::ecouterExplosion(int(scene.flashNum),dist,pan);
+}
 // Démonstration de l'accueil : après cinq secondes sans geste, l'ordinateur
 // court une épreuve entière, puis une autre, sur les neuf circuits et la Route
 // sans fin. Le réalisateur est celui de macOS, et la séance suit
@@ -73,7 +81,7 @@ public:
         if(route())sim.demarrerRoute(course,sim.graine,pluie);
         else sim.depart(course,v.pistes.at(size_t(circuit)),12,regie::tours,pluie);
         meubler(v);
-        v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();
+        v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();v.r.effacerScene();
         realisateur.commencer(piste(v),v.r.decor.abords,sim.graine,tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
         if(!route())sim.apresPas=[this,v](const Course&){
             const auto& roues=v.sim.sonPiste;
@@ -81,6 +89,7 @@ public:
             v.r.gerbes.noter(piste(v),v.r.decor.abords,course,pluie,niveauGerbes(v.r.profil),realisateur.courant().sujet,
                              tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
             v.r.feux.noter(piste(v),course);
+            v.r.feux.eclaterPoint(v.sim.scene.flashPos,v.sim.scene.flashRayon,v.sim.scene.flashNum);
             observer(v);
         };
         active=v.ui.demonstration=true;
@@ -90,7 +99,7 @@ public:
         v.son.taire();
         active=chargement=sortie=v.ui.demonstration=false;
         v.sim.apresPas={};v.sim.graine=42;v.sim.feux=false;
-        v.r.sujet=-1;v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();v.r.couper();
+        v.r.sujet=-1;v.r.sceneAnimee=nullptr;v.r.effacerScene();v.r.traces={};v.r.gerbes.effacer();v.r.feux.effacer();v.r.couper();
         v.ui.feux=-1;
         ++v.son.oreille;ecoutee=-1;
     }
@@ -108,8 +117,10 @@ public:
         if(plan.sujet!=ecoutee){ecoutee=plan.sujet;++v.son.oreille;}
         v.son.dedans=plan.vue==regie::Vue::Cockpit;
         // Les efforts aux roues ne sont connus que pour la voiture 0.
-        v.son.emettre(filmee(v),pluie,!chargement&&!course.fini,v.ui.volume,
-                      piste(v).ouvert?0.f:piste(v).longueur,plan.sujet?nullptr:&v.sim.sonPiste);
+        const auto etat=filmee(v);
+        const auto flash=flashAudio(piste(v),etat.pilotes[0],v.sim.scene);
+        v.son.emettre(etat,pluie,!chargement&&!course.fini,v.ui.volume,
+                      piste(v).ouvert?0.f:piste(v).longueur,plan.sujet?nullptr:&v.sim.sonPiste,&flash);
     }
     void dessiner(const Scene& v,int w,int h){
         const auto etat=filmee(v,reste>1e-4?reste/120:0);
@@ -118,6 +129,7 @@ public:
         r.sujet=plan.sujet;r.avecFantome=false;
         if(plan.camera()==8)r.poste=realisateur.cadrer(etat,float(w)/h);
         if(realisateur.coupes!=coupe){coupe=realisateur.coupes;r.couper();}
+        r.sceneAnimee=&v.sim.scene;
         r.dessiner(piste(v),etat,plan.camera(),float(etat.temps+v.sim.attenteDepart),pluie,0,
                    {0,0,float(w),float(h),0,1});
     }
@@ -157,6 +169,7 @@ private:
             v.r.gerbes.noter(piste(v),v.r.decor.abords,course,pluie,niveauGerbes(v.r.profil),0,
                              tombeNeige(int(v.r.teinteArbre.w),v.ui.saison));
             v.r.feux.noter(piste(v),course);
+            v.r.feux.eclaterPoint(v.sim.scene.flashPos,v.sim.scene.flashRayon,v.sim.scene.flashNum);
             observer(v);
         }
     }

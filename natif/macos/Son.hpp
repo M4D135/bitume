@@ -73,6 +73,7 @@ struct Consigne {
     float echo=0,echoDelai=.06f;
     // Explosions et feux des voitures alentour. Une épave n'a plus de moteur.
     std::array<Detonation,12> explosions{};
+    Detonation flash{};
     Incendie feu{};
     bool eteint=false;
 };
@@ -553,9 +554,15 @@ struct Synthese {
             numero=cible.numero;dernierRate=std::max(dernierRate,cible.rupteur);
             claquements.suivre(cible.echappements);
             deflagrations.suivre(cible.explosions);
+            deflagrations.suivreFlash(cible.flash);
         }
-        if(cible.gain>0)deflagrations.ecouter(cible.explosions);
-        else deflagrations.suivre(cible.explosions);
+        if(cible.gain>0){
+            deflagrations.ecouter(cible.explosions);
+            deflagrations.ecouterFlash(cible.flash);
+        }else{
+            deflagrations.suivre(cible.explosions);
+            deflagrations.suivreFlash(cible.flash);
+        }
         if(cible.numero&&numero!=cible.numero){
             numero=cible.numero;
             if(cible.gain>0&&cible.choc>0){impact=cible.choc;phaseChoc=0;}
@@ -755,9 +762,11 @@ public:
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr,
                  bool pose=false,float ecouteAvant=0,float ecouteCote=0,
-                 float echo=0,float echoDelai=.06f) {
+                 float echo=0,float echoDelai=.06f,
+                 const acoustique::Detonation* flash=nullptr) {
         audible=actif&&volume>0;
         auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans,pose,ecouteAvant,ecouteCote,echo,echoDelai);
+        if(flash)c.flash=actif?*flash:acoustique::Detonation{flash->numero,0,0,0};
         c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);c.aigus=acoustique::borner(aigus);
         c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;
         if(station==acoustique::Radio::titre)c.moteurs*=.4f;

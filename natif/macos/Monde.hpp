@@ -117,7 +117,8 @@ struct Monde {
         const float origine=continu?points.front().distance*3.f:0.f;
         bool sable=c.biome=="sierra",neige=c.biome=="hiver"||c.biome=="baikal",mer=c.biome=="cote";
         bool alpin=c.biome=="fjord"||c.biome=="montagne"||neige;
-        climat=sable?1:neige?2:mer?3:alpin?4:0;
+        // 5 : l'Islande, alpine comme 4, avec ses aurores la nuit.
+        climat=sable?1:neige?2:mer?3:c.biome=="fjord"?5:alpin?4:0;
         gazon=sable?V{.44,.24,.125}:neige?V{.66,.72,.76}:mer?V{.23,.20,.083}:V{.125,.144,.041};
         feuillage=alpin?V{.046,.093,.055}:c.biome=="asie"?V{.25,.071,.021}:V{.121,.132,.029};
         densite=sable?0:mer?.28f:c.biome=="ovale"?.25f:.84f;

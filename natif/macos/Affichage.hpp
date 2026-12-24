@@ -268,6 +268,9 @@
             cartes.push_back(cadenceAffichee(W,H));
         // La pluie, le vent et la faune vivent aussi sous les feux de départ.
         const bool accueil=phase==Phase::Choix&&!demonstration;
+        // En démonstration le même moteur physique tourne : la scène s'y affiche.
+        // Seule la relecture (historique sans table de scène) la coupe.
+        rendu.sceneAnimee=!accueil&&!reprise.active?&physique.scene:nullptr;
         rendu.dessiner(cmd,cible,decorVue,etat,accueil?2:camera,float(etat.temps+(accueil?0:physique.attenteDepart)),eau,cartes);
     }
     Commande image(Texture sortie){

@@ -816,7 +816,16 @@ struct Jeu {
             if((pasImage++&1)==0||course.fini)reprise.noter(course,pluie);
         }
         rendu.feux.noter(piste(),course);
+        rendu.feux.eclaterPoint(physique.scene.flashPos,physique.scene.flashRayon,physique.scene.flashNum);
         if(course.fini)terminer();
+    }
+    acoustique::Detonation flashAudio()const{
+        if(!physique.scene.flashNum)return {};
+        const auto f=orientation(piste(),course.pilotes[0]);
+        const V delta=physique.scene.flashPos-f.p;
+        const float dist=simd_length(delta);
+        const float pan=dist>1e-3f?std::clamp(simd_dot(delta,f.d)/dist,-.95f,.95f):0.f;
+        return acoustique::ecouterExplosion(int(physique.scene.flashNum),dist,pan);
     }
     void miseAJour(bool simulation=false,double cible=0){
         son.musique(sonActif&&phase==Phase::Choix&&page==Accueil&&prefs.musiqueTitre&&!demonstration,
@@ -852,13 +861,15 @@ struct Jeu {
             n=pasCommuns(n,physique.pasSalon(),physique.pasEffectues>0);
             for(int i=0;i<n&&!course.fini;++i)pas(false);
             auto [echo,delai]=echoLieu();
+            const auto flash=flashAudio();
             son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai);return;
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai,&flash);return;
         }
         for(;n>0;--n)pas(simulation);
         auto [echo,delai]=echoLieu();
+        const auto flash=flashAudio();
         son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai);
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai,&flash);
     }
     void appliquerHUD(std::vector<Carte>& cartes,int camera,float W,float H,float e,const Course& etat,int j){
         placerInstruments(cartes,prefs,camera,W,H,e);

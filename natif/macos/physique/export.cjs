@@ -22,10 +22,24 @@ const modules = [
   'destinations', 'virages', 'ferro/vehicle-dynamics', 'pneus', 'usure-pneus', 'chaussee', 'conduite',
   'degats', 'contacts', 'obstacles', 'strategie-stands', 'chronometrage', 'course',
   'ecologie', 'saisons', 'soleil', 'bords', 'baikal', 'batiments', 'lieux',
-  'lagon', 'ovale-forges-decor', 'decor', 'physique', 'feu-moteur', 'meteo', 'niveaux-realisme', 'conditions-course', 'reseau', 'pneus-reseau',
-  'trafic-civil'
+  'lagon', 'ovale-forges-decor', 'decor', 'physique', 'feu-moteur', 'meteo', 'grele', 'niveaux-realisme', 'conditions-course', 'reseau', 'pneus-reseau',
+  'trafic-civil', 'mouvements-stand-data', 'mouvements-stand'
 ];
 const morceaux = modules.map(nom => '// ' + nom + '.js\n' + lire(nom));
+// Formes sculptées de casque (sans embarquer voiture.js dans physique-p65.js).
+const casques = require('../scene.cjs').descripteursCasque();
+morceaux.push(`BITUME.voiture = Object.assign(BITUME.voiture || {}, { FORMES: ${JSON.stringify(casques)} });`);
+// equipe-stands.js appelle FRender.forme pour inscrire ses volumes sculptés ;
+// exposer un réceptacle temporaire pour qu'il émette les noms bitume-stand-*
+// présents dans personnages.btd au lieu du repli 'bevel'.
+morceaux.push(`(function(){
+  const _ancienFR=globalThis.FRender;
+  globalThis.FRender={forme(){}};
+  // equipe-stands.js
+  ${lire('equipe-stands')}
+  if(_ancienFR===undefined)delete globalThis.FRender;else globalThis.FRender=_ancienFR;
+})();`);
+morceaux.push('// pilote-piste.js\n' + lire('pilote-piste'));
 // Les pots utilisent les mêmes cotes que la monoplace exportée. Charger
 // seulement les deux constantes, sans initialiser les maillages de voiture.js.
 const voiture = lire('voiture');
@@ -74,6 +88,7 @@ const protocole=[
 const salon=fs.readFileSync(path.join(__dirname,'salon.js'),'utf8');
 morceaux.push(salon.replace('/* PROTOCOLE */',()=>protocole));
 morceaux.push(fs.readFileSync(path.join(__dirname, '../route/physique.js'), 'utf8'));
+morceaux.push(fs.readFileSync(path.join(__dirname, 'scene.js'), 'utf8'));
 morceaux.push(fs.readFileSync(path.join(__dirname, 'course.js'), 'utf8'));
 fs.mkdirSync(dossier, {recursive:true});
 fs.writeFileSync(path.join(dossier, 'physique-p65.js'), morceaux.join('\n;\n'));

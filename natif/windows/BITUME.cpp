@@ -587,11 +587,12 @@ struct Jeu {
                     r.gerbes.noter(pistes[ui.circuit],r.decor.abords,c,ui.pluie,niveauGerbes(ui.profilImage()),0,
                                    tombeNeige(int(r.teinteArbre.w),ui.saison));
                     r.feux.noter(pistes[ui.circuit],c);
+                    r.feux.eclaterPoint(sim.scene.flashPos,sim.scene.flashRayon,sim.scene.flashNum);
                 };
                 // Charger le circuit d'une capture avant ses pas de simulation :
                 // circuit() efface les traces de gomme notées pendant --temps.
                 if(cadre&&!route&&decor!=ui.circuit){r.circuit(pistes[ui.circuit]);decor=ui.circuit;}
-                r.traces={};r.gerbes.effacer();r.feux.effacer();reste=0;cadencement.reprendre();
+                r.traces={};r.gerbes.effacer();r.feux.effacer();r.effacerScene();reste=0;cadencement.reprendre();
                 if(o.validation||o.mesure)sim.pas(course,{},1200,true);
                 if(cadre&&o.temps>0)sim.pas(course,{},int(o.temps*120+.5f),true);
                 // Le tableau d'une capture est celui du joueur, pas de la démonstration.
@@ -678,12 +679,16 @@ struct Jeu {
             son.moteurs=ui.volumeMoteurs;son.effets=ui.volumeEffets;son.aigus=ui.aigus;son.dedans=ui.plans[0]==0;
             son.musique(ui.page==Page::Accueil&&!demo.active,actif&&route?ui.station:0);
             if(demo.active)demo.emettre(scene);
-            else son.emettre(course,ui.pluie,actif,ui.volume,route||piste.ouvert?0:piste.longueur,&sim.sonPiste);
+            else{
+                const auto flash=flashAudio(piste,course.pilotes[0],sim.scene);
+                son.emettre(course,ui.pluie,actif,ui.volume,route||piste.ouvert?0:piste.longueur,&sim.sonPiste,&flash);
+            }
             if(actif&&route){
                 r.traces.noter(piste,course,sim.sonPiste.derive,ui.pluie);
                 r.gerbes.noter(piste,r.decor.abords,course,ui.pluie,niveauGerbes(ui.profilImage()),0,
                                tombeNeige(int(r.teinteArbre.w),ui.saison));
                 r.feux.noter(piste,course);
+                r.feux.eclaterPoint(sim.scene.flashPos,sim.scene.flashRayon,sim.scene.flashNum);
             }
             ui.record=chrono.record;
             // Fraction de pas que l'image doit encore à l'écran. Nulle à 60 et 120 Hz.
@@ -724,6 +729,8 @@ struct Jeu {
                 }else if(j)std::swap(etat.pilotes[0],etat.pilotes[j]);
                 float l=float(w)/nx,hv=float(h)/ny;
                 const int plan=accueil?2:cameraEpave(ui.plans[size_t(j)],etat.pilotes[0]);
+                // Seule la relecture (historique sans table de scène) la coupe.
+                r.sceneAnimee=!accueil&&!ui.reprise?&sim.scene:nullptr;
                 r.dessiner(piste,etat,plan,float(etat.temps+horloge),lecture.pluie(ui.pluie),j,
                     {(j%nx)*l,(j/nx)*hv,l,hv,0,1},ui.page==Page::Parcours);
                 if(!intervalles.empty()){

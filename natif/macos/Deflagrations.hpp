@@ -36,6 +36,7 @@ class Deflagrations {
     };
     std::array<Voix,4> voix{};
     std::array<unsigned,12> vus{};
+    unsigned flashVu=0;
     uint32_t graine=2463534242u;
     float feuG=0,feuD=0,ronfle=0,houle=0,craque=0,avant=0;
     float bruit(){
@@ -88,6 +89,11 @@ public:
             if(etat[i].numero>vus[i]&&etat[i].gauche+etat[i].droite>1e-4f)amorcer(etat[i]);
             vus[i]=etat[i].numero;
         }
+    }
+    void suivreFlash(const Detonation& d){flashVu=d.numero;}
+    void ecouterFlash(const Detonation& d){
+        if(d.numero&&d.numero!=flashVu&&d.gauche+d.droite>1e-4f)amorcer(d);
+        flashVu=d.numero;
     }
     // Un échantillon, ajouté à la sortie après la limite des autres sources :
     // une explosion couvre le moteur au lieu de se fondre dedans.

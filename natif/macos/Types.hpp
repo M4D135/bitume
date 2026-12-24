@@ -89,6 +89,9 @@ struct Pilote {
     // en attente de son retour en piste.
     float feu=0,fumee=0;
     int explosions=0,epave=0;
+    // Service aux stands ou pilote éjecté (scene.js).
+    float cric=0;
+    uint8_t rouesDeposees=0,piloteDehors=0;
     // Une voiture arrivée ou retirée quitte l'image. Son épave y reste.
     bool absente()const{return arrive&&epave!=1;}
 };

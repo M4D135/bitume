@@ -101,6 +101,7 @@ struct Feux {
     std::array<Explosion,maxExplosions> explosions{};
     // Explosions déjà vues de chaque voiture ; -1 : à relever sans rien montrer.
     std::array<int,12> vues=inconnues();
+    uint32_t flashVu=0;
     std::array<float,12> dette{},detteBraises{};
     float dernier=-1.f;
     Hasard alea{0x51f0a3c7u};
@@ -113,7 +114,7 @@ struct Feux {
     void effacer(){
         fumees.vider();boules.vider();braises.vider();eclats.vider();
         for(auto& e:explosions)e.actif=false;
-        vues=inconnues();dette={};detteBraises={};
+        vues=inconnues();flashVu=0;dette={};detteBraises={};
         dernier=-1.f;alea={0x51f0a3c7u};
     }
     float temps()const{return dernier;}
@@ -233,26 +234,22 @@ struct Feux {
         const float angle=6.2831853f*alea(),haut=bas+(1.f-bas)*alea(),large=std::sqrt(std::max(0.f,1.f-haut*haut));
         return r.a*(large*std::cos(angle))+r.d*(large*std::sin(angle))+r.h*haut;
     }
-    // La voiture saute : boule de feu, onde de choc, étincelles, éclats de
-    // carrosserie, puis la colonne de fumée du brasier.
-    void eclater(const Circuit& c,const Pilote& p,int i){
-        const Cadre f=Gerbes::pose(c,p),r=chaussee(c,p);
-        const V vel=f.a*p.vitesse,centre=f.p+f.h*.55f;
+    void eclaterSphere(const V& centre,const V& vel,const Cadre& r,float echelle,float graine){
         Explosion* e=&explosions[0];
         for(auto& x:explosions){
             if(!x.actif){e=&x;break;}
             if(x.age>e->age)e=&x;
         }
-        *e=Explosion{centre,vel*.55f,r.h,simd_dot(r.p,r.h),0.f,float(i)*.083f+.5f*alea(),true};
+        *e=Explosion{centre,vel*.55f,r.h,simd_dot(r.p,r.h),0.f,graine,true};
         for(int k=0;k<34;++k){
             auto& g=boules.prendre();
             poser(g,r);
             const float a=alea(),b=alea(),q=alea();
             const bool colonne=k%4==0;
             const V dir=eventail(r,colonne?.55f:-.05f);
-            g.p=centre+dir*(.25f+.35f*a);
-            g.v=vel*(.40f+.25f*b)+dir*(colonne?6.f+6.f*a:3.5f+8.5f*a);
-            g.vie=.80f+.85f*q;g.taille0=.42f+.42f*b;g.taille1=1.25f+1.35f*a;
+            g.p=centre+dir*(echelle*(.25f+.35f*a));
+            g.v=vel*(.40f+.25f*b)+dir*(echelle*(colonne?6.f+6.f*a:3.5f+8.5f*a));
+            g.vie=.80f+.85f*q;g.taille0=echelle*(.42f+.42f*b);g.taille1=echelle*(1.25f+1.35f*a);
             g.opacite=.96f;g.chaleur=1.f;g.clarte=.014f+.012f*q;
             g.graine=alea();g.roulis=6.2831853f*alea();g.tour=(alea()-.5f)*2.2f;
         }
@@ -261,9 +258,9 @@ struct Feux {
             poser(g,r);
             const float a=alea(),b=alea();
             const V dir=eventail(r,.10f);
-            g.p=centre+dir*(.5f+1.1f*a);
-            g.v=vel*.35f+dir*(2.f+4.5f*b)+V{0,1.4f,0};
-            g.vie=2.6f+2.1f*a;g.taille0=.75f+.55f*b;g.taille1=2.1f+1.5f*a;
+            g.p=centre+dir*(echelle*(.5f+1.1f*a));
+            g.v=vel*.35f+dir*(echelle*(2.f+4.5f*b))+V{0,1.4f,0};
+            g.vie=2.6f+2.1f*a;g.taille0=echelle*(.75f+.55f*b);g.taille1=echelle*(2.1f+1.5f*a);
             g.opacite=.78f;g.chaleur=.55f;g.clarte=.013f+.016f*b;
             g.graine=alea();g.roulis=6.2831853f*alea();g.tour=(alea()-.5f)*.9f;
         }
@@ -272,8 +269,8 @@ struct Feux {
             poser(g,r);
             const V dir=eventail(r,.04f);
             const float a=alea();
-            g.p=centre+dir*.3f;
-            g.v=vel*.50f+dir*(6.f+19.f*a*a+2.f*alea());
+            g.p=centre+dir*(echelle*.3f);
+            g.v=vel*.50f+dir*(echelle*(6.f+19.f*a*a+2.f*alea()));
             g.vie=.45f+1.35f*alea();g.taille0=.012f+.014f*alea();
             g.opacite=1.f;g.chaleur=1.f;g.clarte=1.f;g.graine=alea();
         }
@@ -282,12 +279,27 @@ struct Feux {
             poser(g,r);
             const V dir=eventail(r,.18f);
             const float a=alea();
-            g.p=centre+dir*(.3f+.5f*a);
-            g.v=vel*.55f+dir*(4.f+9.f*a)+r.h*(1.5f+2.5f*alea());
+            g.p=centre+dir*(echelle*(.3f+.5f*a));
+            g.v=vel*.55f+dir*(echelle*(4.f+9.f*a))+r.h*(echelle*(1.5f+2.5f*alea()));
             g.vie=3.6f+2.8f*alea();g.taille0=.05f+.13f*alea()*alea();g.taille1=g.taille0*(.45f+.5f*alea());
             g.opacite=1.f;g.chaleur=1.f;g.clarte=.012f+.05f*alea();
             g.graine=alea();g.roulis=6.2831853f*alea();g.tour=(alea()-.5f)*26.f;
         }
+    }
+    // La voiture saute : boule de feu, onde de choc, étincelles, éclats de
+    // carrosserie, puis la colonne de fumée du brasier.
+    void eclater(const Circuit& c,const Pilote& p,int i){
+        const Cadre f=Gerbes::pose(c,p),r=chaussee(c,p);
+        eclaterSphere(f.p+f.h*.55f,f.a*p.vitesse,r,1.f,float(i)*.083f+.5f*alea());
+    }
+    // Retour de flamme aux stands (scene.js) : déclenché une fois par numéro.
+    bool eclaterPoint(const V& centre,float rayon,uint32_t numero){
+        if(!numero||numero==flashVu)return false;
+        flashVu=numero;
+        if(!std::isfinite(centre.x)||!std::isfinite(centre.y)||!std::isfinite(centre.z)||!(rayon>0.f))return false;
+        const Cadre r{centre-V{0,.55f,0},V{1,0,0},V{0,1,0},V{0,0,1}};
+        eclaterSphere(centre,V{},r,std::clamp(rayon/2.2f,.25f,3.f),float(numero%997u)*.001f);
+        return true;
     }
     // Avance jusqu'à course.temps, au pas de 1/30 s. Après un saut dans le temps
     // (relecture, reprise), les foyers en cours retrouvent leur panache.

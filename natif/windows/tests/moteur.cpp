@@ -42,7 +42,7 @@ Mesure essayer(p65::Hote hote,const fs::path& dossier,const Circuit& c,int image
         t0=maintenant();
         pont.demander({1,c.longueur,12,3,1,1,1,1,42,0,2,0,-1,-1,-1,-1});
         pont.segment(c.id);
-        pont.lire(m.trame);
+        pont.lireTrame(m.trame);
         m.depart=1000*(maintenant()-t0);
         verifier(m.trame[14]==12&&m.trame[13]>0,"Corps ou maillage PhysX absents");
         m.ms.reserve(size_t(images));
@@ -59,9 +59,9 @@ Mesure essayer(p65::Hote hote,const fs::path& dossier,const Circuit& c,int image
             }
             const double a=maintenant();
             pont.demander({2,2,1,1,1,0,-1});
-            pont.lire(m.trame);
+            pont.lireTrame(m.trame);
             // Après l'arrivée, le moteur ne rend plus qu'une trame par demande.
-            if(!m.trame[4])pont.lire(m.trame);
+            if(!m.trame[4])pont.lireTrame(m.trame);
             if(i>=600)m.ms.push_back(1000*(maintenant()-a));
             if(m.trame[4]){note("course finie apres %d images, mesure arretee",i+1);break;}
         }

@@ -194,15 +194,58 @@
       }
       const t = p.table, page = vue(t);
       if (t.length !== 1103) throw new Error('Version de la trame p65 incompatible');
+      // Buffer compact réutilisé sans allocation : [en-tête 64+2*F][pièces×20][grains×8].
+      const MAX_F = 64, MAX_PIECES = 1536, MAX_GRAINS = 512, DEBUT_LOTS = 64;
+      const tamponScene = new Float32Array(DEBUT_LOTS + 2 * MAX_F + MAX_PIECES * 20 + MAX_GRAINS * 8);
+      const octetsScene = vue(tamponScene);
+      let derniereTrameScene = -1;
+      function extraireScene() {
+        const s = p.scene;
+        // Sous Node la table vient du contexte vm du moteur : instanceof y serait faux.
+        if (Object.prototype.toString.call(s) !== '[object Float32Array]' || s.length < DEBUT_LOTS) return null;
+        const trame = s[0];
+        if (!Number.isInteger(trame) || trame < 0 || trame > 16777216 || trame === derniereTrameScene) return null;
+        const F = s[3], nP = s[1], nG = s[2];
+        if (!Number.isInteger(F) || F < 1 || F > MAX_F ||
+            !Number.isInteger(nP) || nP < 0 || nP > MAX_PIECES ||
+            !Number.isInteger(nG) || nG < 0 || nG > MAX_GRAINS) return null;
+        const enteteLen = DEBUT_LOTS + 2 * F;
+        const debutGrains = enteteLen + MAX_PIECES * 20;
+        if (s.length < debutGrains + MAX_GRAINS * 8) return null;
+        tamponScene.set(s.subarray(0, enteteLen), 0);
+        let curseur = enteteLen;
+        if (nP > 0) {
+          const npf = nP * 20;
+          tamponScene.set(s.subarray(enteteLen, enteteLen + npf), curseur);
+          curseur += npf;
+        }
+        if (nG > 0) {
+          const ngf = nG * 8;
+          tamponScene.set(s.subarray(debutGrains, debutGrains + ngf), curseur);
+          curseur += ngf;
+        }
+        derniereTrameScene = trame;
+        return octetsScene.subarray(0, curseur * 4);
+      }
+      function transmettreAvecScene(b, etat = 1) {
+        const sc = extraireScene();
+        if (!sc) { transmettre(b, etat); return; }
+        lecteurEntete.setUint32(0, etat, true);
+        lecteurEntete.setUint32(4, b.byteLength + sc.byteLength, true);
+        transport.ecrire(entete);
+        transport.ecrire(b);
+        transport.ecrire(sc);
+      }
       transmettre(p.version);
       const q = commande;
       while (await transport.lire(demande, true)) {
         switch (q[0]) {
           case 1: {
             const id = await texte(128);
+            derniereTrameScene = -1;
             p.depart(id, q[1], q[2], q[3], q[4], q[5], q[6], q[7], Array.from(q.subarray(12, 16)),
               q[8], !!q[9], q[10], q[11], id === 'sans-fin' ? await profil() : []);
-            transmettre(page);
+            transmettreAvecScene(page);
             break;
           }
           case 2: {
@@ -214,7 +257,7 @@
             for (let i = 0; i < q[1]; i++) {
               if (i === 1) for (let k = 19; k < 32; k += 4) t[k] &= ~3;
               p.pas();
-              transmettre(page);
+              transmettreAvecScene(page);
               if (t[4]) break;
             }
             break;
@@ -224,7 +267,7 @@
           case 5: transmettre(page, p.finirClassement(q[1]) ? 1 : 0); break;
           case 6: p.preparerRoute(await profil()); transmettre(page); break;
           case 8: p.basculerRoute(q[1], q[2]); transmettre(page); break;
-          case 9: p.liberer(); transmettre(page); break;
+          case 9: derniereTrameScene = -1; p.liberer(); transmettre(page); break;
           case 10: {
             const nom = await texte(128), code = await texte(4);
             if ((code && !/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/.test(code)) || (q[1] !== 1 && q[1] !== 2))

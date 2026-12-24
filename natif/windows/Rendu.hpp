@@ -6,6 +6,7 @@
 #include "Ombrage.hpp"
 #include "Traces.hpp"
 #include "Feux.hpp"
+#include "Scene.hpp"
 #include "Feuilles.hpp"
 #include "Maillage.hpp"
 #include "MasqueReflet.hpp"
@@ -37,6 +38,45 @@ public:
     }
     const Lot& operator[](size_t i)const{return source[i];}
     const std::vector<Lot>& liste()const{return source;}
+};
+// Archive compressée personnages.btd : uint32 'BPER', 1, F, sommets, indices,
+// F×(premier indice, nombre), sommets de 20 octets, puis indices uint32.
+struct Personnages {
+    TableauGPU sommets,indices;
+    std::array<LotScene,SceneAnimee::maxFormes> formes{};
+    size_t nbFormes=0;
+    uint32_t nbIndices=0;
+    void charger(Direct3D& r,const fs::path& nom){
+        sommets={};indices={};formes={};nbFormes=0;nbIndices=0;
+        if(!fs::exists(nom))return;
+        Archive brut(nom);
+        verifier(brut.length>=20,"Personnages illisibles "+nom.string());
+        struct Entete {uint32_t cle,version,formes,sommets,indices;} h{};
+        std::memcpy(&h,brut.bytes,sizeof h);
+        verifier(h.cle==0x42504552u&&h.version==1u,"Archive personnages incompatible "+nom.string());
+        verifier(h.formes>0&&h.formes<=SceneAnimee::maxFormes&&h.sommets>0&&h.indices>0&&h.indices%3==0,
+                 "En-tête personnages invalide");
+        const uint64_t attendu=20ull+8ull*h.formes+20ull*h.sommets+4ull*h.indices;
+        verifier(attendu==brut.length,"Longueur personnages incorrecte");
+        const auto* p=brut.bytes+20;
+        for(uint32_t k=0;k<h.formes;++k){
+            uint32_t plage[2];
+            std::memcpy(plage,p+8ul*k,sizeof plage);
+            verifier(plage[1]%3==0&&uint64_t(plage[0])+plage[1]<=h.indices,"Plage personnages invalide");
+            formes[k]={plage[0],plage[1]};
+        }
+        p+=8ul*h.formes;
+        static_assert(sizeof(Faune::Sommet)==20);
+        std::vector<Faune::Sommet> som(h.sommets);
+        std::memcpy(som.data(),p,20ul*h.sommets);
+        p+=20ul*h.sommets;
+        std::vector<uint32_t> tri(h.indices);
+        std::memcpy(tri.data(),p,4ul*h.indices);
+        for(uint32_t idx:tri)verifier(idx<h.sommets,"Indice personnages hors maillage");
+        sommets=r.charger(som);
+        indices=r.charger(tri,true);
+        nbFormes=h.formes;nbIndices=h.indices;
+    }
 };
 // Même borne conservative que macos/Reflet.hpp, calculée ici à partir
 // des tableaux CPU conservés après le chargement du décor Windows.
@@ -171,6 +211,15 @@ struct Rendu : Direct3D,Projection {
     Gerbes gerbes;
     std::array<Feuilles,4> feuillesMortes; // une fenêtre par joueur
     Feux feux;
+    Personnages personnages;
+    const SceneAnimee* sceneAnimee=nullptr;
+    const SceneAnimee* sceneCopiee=nullptr;
+    uint32_t tramePiecesCopiee=UINT32_MAX;
+    size_t nbPiecesCopiees=0;
+    TableauGPU piecesScene,grainsScene;
+    void effacerScene(){
+        sceneCopiee=nullptr;tramePiecesCopiee=UINT32_MAX;nbPiecesCopiees=0;
+    }
     struct Perspective {
         V4 oeil,axe,droit,haut,projection;
         static Perspective depuis(const Vue& v){
@@ -295,6 +344,7 @@ struct Rendu : Direct3D,Projection {
         familiale=modele(maille(dossier/"break.modele"));
         Decor formes;
         formes.charger(dossier/"formes.btd");
+        personnages.charger(*this,dossier/"personnages.btd");
         indicesCommuns=formes.nombreIndices;
         commun={charger(formes.sommets),charger(formes.indices,true)};
         auto motif=[](auto& v,UINT i,unsigned graine){Hasard h{graine};for(auto& x:v){h();x=h.e;}};
@@ -311,7 +361,7 @@ struct Rendu : Direct3D,Projection {
         poser(exterieure,allegements.get());
     }
     void circuit(const Circuit& c,const Monde* route=nullptr){
-        decor={};glaces={};traces={};gerbes.effacer();feux.effacer();
+        decor={};glaces={};traces={};gerbes.effacer();feux.effacer();effacerScene();
         // Une nouvelle fenêtre de la Route sans fin garde ses feuilles.
         if(!route)for(auto& f:feuillesMortes)f.effacer();
         if(!route)decor.charger(dossier/(c.id+".btd"),indicesCommuns);
@@ -477,6 +527,21 @@ struct Rendu : Direct3D,Projection {
         },mode,profil);
         if(repere)ctx->RSSetState(raster[0].Get());
     }
+    void dessinerPersonnages(bool occ){
+        // Même programme et mêmes liaisons que les décors de fête : t10 n'est pas
+        // lu quand programme vaut 4 (bit saisonnier 256 nul), conserver le tampon uint.
+        passe("environnement",occ?"":"paysage",occ);
+        sommet(8,personnages.sommets);sommet(9,piecesScene);sommet(10,palettes[saison]);
+        index(personnages.indices);
+        const size_t nFormes=std::min(sceneAnimee->formes,personnages.nbFormes);
+        for(size_t f=0;f<nFormes;++f){
+            const auto& lotScene=sceneAnimee->lots[f];
+            const auto& forme=personnages.formes[f];
+            if(!lotScene.nombre||!forme.nombre)continue;
+            lot(4u,lotScene.premier);
+            ctx->DrawIndexedInstanced(forme.nombre,lotScene.nombre,forme.premier,0,0);
+        }
+    }
     // Plan suivant de la démonstration : les rétroviseurs montraient une autre
     // voiture. Le rendu de Windows ne garde rien d'autre d'une image à l'autre.
     void couper(){for(auto& g:glaces)g.date=-1;}
@@ -487,6 +552,7 @@ struct Rendu : Direct3D,Projection {
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
         parametrer(vue,taa);
         vue.decalage.z=course.pilotes[0].s; // repère du voile de soleil dans la visière
+        vue.decalage.w=plan!=2&&sceneAnimee?sceneAnimee->grele():0.f;
         if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
             if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
@@ -504,15 +570,25 @@ struct Rendu : Direct3D,Projection {
             int identite=i==0?vu:i==vu?0:i;
             int couleur=identite==0?livree:identite==livree?0:identite;
             // La quatrième composante de l'axe porte le feu stop de cette voiture,
-            // celle du travers l'avancement du passage de rapport (0 hors geste).
+            // celle du travers l'avancement du passage de rapport (0 hors geste),
+            // et celle du haut le masque des roues déposées (bits 0..3) et du pilote sorti (bit 4).
+            const float cric=p.civil?0.f:std::clamp(p.cric,0.f,1.f);
+            f.p.y+=cric;
+            const int masque=p.civil?0:int(p.rouesDeposees&15u)|(p.piloteDehors?16:0);
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
-                       vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,0),
+                       vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,float(masque)),
                        V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
-            contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
+            contacts[i]={vec(bas.p,p.hauteur+cric),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
         if(plan==2&&masquerVoiture)nombre=0;
+        const bool avecScene=plan!=2&&sceneAnimee!=nullptr;
+        const bool avecPerso=avecScene&&personnages.nbIndices&&sceneAnimee->nbPieces;
+        if(avecPerso&&(sceneCopiee!=sceneAnimee||tramePiecesCopiee!=sceneAnimee->trame||nbPiecesCopiees!=sceneAnimee->nbPieces)){
+            actualiser(piecesScene,sceneAnimee->pieces.data(),UINT(sceneAnimee->nbPieces));
+            sceneCopiee=sceneAnimee;tramePiecesCopiee=sceneAnimee->trame;nbPiecesCopiees=sceneAnimee->nbPieces;
+        }
         decor.faune.peloton(plan==2||!profil.faune?0:nombre,
             [&](int i){return vec(contacts[i].p.xyz,course.pilotes[i].vitesse);},
             [&](int i){return V(contacts[i].a.xyz);});
@@ -542,7 +618,7 @@ struct Rendu : Direct3D,Projection {
         auto point=[&](int mode){
             Vue v=vue;
             v.oeil.w=mode;
-            if(mode)v.decalage={};
+            if(mode)v.decalage={0,0,0,v.decalage.w};
             v.soleil.w=(!mode&&echantillons==1)?1.f:0.f;
             if(mode>=3){
                 // Deux objectifs de 26° décalés de 6°, aux centres des glaces
@@ -665,6 +741,7 @@ struct Rendu : Direct3D,Projection {
                 }
             }
             if(decor.nombreIndices)environnement(visible,v,occ,miroir);
+            if(avecPerso)dessinerPersonnages(occ);
             batiments(visible,v,occ);
             if(debutReflet)champ.limiterHaut(v,debutReflet,reflet.h);
             if(principal)mesures.marquer(Mesures::Bois);
@@ -771,14 +848,25 @@ struct Rendu : Direct3D,Projection {
             // Incendies et explosions. Au poste de pilotage, ses propres flammes
             // sont dans le dos : elles ne se voient que dans les glaces.
             auto flamber=[&](){
-                if(plan==2||feux.vide(course,nombre))return;
-                static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
-                const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
-                    [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
-                    plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
-                if(!n)return;
-                actualiser(incendies,grains.data(),UINT(n));sommet(8,incendies);
-                lot();passe("brasier","incendie",2,3);ctx->DrawInstanced(6,UINT(n),0,0);
+                if(plan==2)return;
+                if(!feux.vide(course,nombre)){
+                    static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
+                    const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
+                        [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
+                        plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
+                    if(n){
+                        actualiser(incendies,grains.data(),UINT(n));sommet(8,incendies);
+                        lot();passe("brasier","incendie",2,3);ctx->DrawInstanced(6,UINT(n),0,0);
+                    }
+                }
+                if(avecScene&&sceneAnimee->nbGrains){
+                    static thread_local std::array<GrainFeu,SceneAnimee::maxGrains> grains;
+                    const size_t ng=sceneAnimee->extraireGrains(grains,v.oeil.xyz,v.axe.xyz,profil.portee(),visible);
+                    if(ng){
+                        actualiser(grainsScene,grains.data(),UINT(ng));sommet(8,grainsScene);
+                        lot();passe("brasier","incendie",2,3);ctx->DrawInstanced(6,UINT(ng),0,0);
+                    }
+                }
             };
             if(!occ&&!principal)flamber();
             if(principal){

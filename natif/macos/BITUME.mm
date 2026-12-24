@@ -36,9 +36,10 @@ struct Options {
     // nombre d'images successives à 1/60 s.
     float abscisse=-1,decalage=0,vitesse=0,lacet=0;
     int serie=0;
-    // Voiture du joueur en feu (1 à 4, voir embraser) depuis tant de secondes.
+    // Voiture du joueur en feu (1 à 4, voir embraser) depuis tant de secondes,
+    // ou crochet de capture aux stands / éjecté en piste.
     int feu=0;
-    float depuis=0;
+    float depuis=0,stand=-1,ejecte=-1;
     int joueurs=1,saison=2,moment=1,coupe=-1,hz=60;
     int profil=-1,aa=-1,reflets=-1,definition=-1,optimisations=-1;
     bool hzImpose=false,chronologie=false,ecranNatif=false;
@@ -72,6 +73,8 @@ struct Options {
             else if(option=="--serie")serie=std::stoi(valeur());
             else if(option=="--feu")feu=std::stoi(valeur());
             else if(option=="--depuis")depuis=std::stof(valeur());
+            else if(option=="--stand")stand=std::stof(valeur());
+            else if(option=="--ejecte")ejecte=std::stof(valeur());
             else if(option=="--banc"||option=="--debit"){
                 verifier(!images,"Choisir un seul mode de mesure");
                 debit=option=="--debit";images=std::stoi(valeur());
@@ -121,9 +124,12 @@ struct Options {
         verifier(images>=0&&images<=20000&&circuit>=0&&circuit<9&&instant>=0&&instant<2400,"Options hors domaine");
         verifier(capture.empty()||capture.extension()==".png","Capture PNG attendue");
         verifier(feu>=0&&feu<=4&&depuis>=0&&depuis<=60&&(feu||depuis==0),"Incendie de capture hors domaine");
-        verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie&&!feu)||
+        verifier(stand<0||(std::isfinite(stand)&&stand<=60),"Instant de stand hors domaine");
+        verifier(ejecte<0||(std::isfinite(ejecte)&&ejecte<=60),"Instant d’éjection hors domaine");
+        verifier(int(stand>=0)+int(ejecte>=0)+int(abscisse>=0)<=1,"Choisir une seule option parmi --stand, --ejecte ou --abscisse");
+        verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie&&!feu&&stand<0&&ejecte<0)||
                  (!debit&&(!capture.empty()||(images>0&&!serie))&&!menu&&!route&&joueurs==1),
-                 "--abscisse, --decalage, --lacet, --vitesse et --feu accompagnent --capture ou --banc en course, --serie la seule capture");
+                 "--abscisse, --stand, --ejecte, --decalage, --lacet, --vitesse et --feu accompagnent --capture ou --banc en course, --serie la seule capture");
         verifier(abscisse<100000&&std::abs(decalage)<=400&&std::abs(lacet)<=180&&vitesse>=0&&vitesse<=400&&serie>=0&&serie<=240,
                  "Cadrage de capture hors domaine");
     }
@@ -193,6 +199,20 @@ void banc(Jeu& jeu,const Options& o){
     // physique. Les rivaux, la météo et l'horloge restent ceux de --temps.
     auto cadrer=[&](int k){
         if(k)jeu.course.temps+=1./60;
+        if(o.stand>=0){
+            if(!k)jeu.physique.standCapture(jeu.course,o.stand,o.feu>0);
+            jeu.rendu.feux.noter(jeu.piste(),jeu.course);
+            // Un retour de flamme survenu pendant l'avance rapide est déjà passé :
+            // le déclencher ici à age=0 peindrait toute la scène en orange.
+            jeu.rendu.feux.flashVu=jeu.physique.scene.flashNum;
+            return;
+        }
+        if(o.ejecte>=0){
+            if(!k)jeu.physique.ejecteCapture(jeu.course,o.ejecte);
+            jeu.rendu.feux.noter(jeu.piste(),jeu.course);
+            jeu.rendu.feux.flashVu=jeu.physique.scene.flashNum;
+            return;
+        }
         if(o.abscisse<0&&!o.vitesse&&!o.decalage&&!o.lacet)return;
         auto& p=jeu.course.pilotes[0];
         const float v=o.vitesse/3.6f,longueur=jeu.piste().longueur;
@@ -210,7 +230,7 @@ void banc(Jeu& jeu,const Options& o){
         jeu.rendu.feux.noter(jeu.piste(),jeu.course);
     };
     cadrer(0);
-    embraser(jeu.rendu.feux,jeu.piste(),jeu.course,0,o.feu,o.depuis);
+    if(o.stand<0&&o.ejecte<0)embraser(jeu.rendu.feux,jeu.piste(),jeu.course,0,o.feu,o.depuis);
     une();
     if(jeu.rendu.batiIndices){
         // Charge du bâti dans l'image rendue : vue principale, ombres, reflet,

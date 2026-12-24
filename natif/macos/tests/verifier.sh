@@ -34,6 +34,8 @@ xcrun clang++ "${flags[@]}" natif/macos/tests/feuilles.cpp -o "$BUILD/feuilles"
 "$BUILD/feuilles"
 xcrun clang++ "${flags[@]}" natif/macos/tests/feux.cpp -o "$BUILD/feux"
 "$BUILD/feux"
+xcrun clang++ "${flags[@]}" natif/macos/tests/scene.cpp -o "$BUILD/scene"
+"$BUILD/scene"
 # Son : mélange, radio, timbre du moteur et de la pluie. Aucune sortie ouverte.
 for essai in son radio timbre; do
     xcrun clang++ "${flags[@]}" natif/macos/tests/$essai.cpp -framework AudioToolbox -o "$BUILD/essai-$essai"

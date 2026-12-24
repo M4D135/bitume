@@ -2,6 +2,7 @@
 #import <JavaScriptCore/JavaScriptCore.h>
 #import <Foundation/Foundation.h>
 #include "Monde.hpp"
+#include "Scene.hpp"
 #include "Pilotage.hpp"
 #include "Son.hpp"
 #include "ManetteCommune.hpp"
@@ -29,7 +30,7 @@ class Physique : public LiaisonSalon {
     friend struct HorlogeRelais;
 #endif
     JSContext *contexte=nil;
-    JSValue *jeu=nil,*table=nil,*avancer=nil;
+    JSValue *jeu=nil,*table=nil,*tableScene=nil,*avancer=nil;
     const Circuit *piste=nullptr;
     static constexpr int debut=48,taille=40,son=debut+12*taille;
     static constexpr int pots=son+10,taillePots=5+4*8;
@@ -53,6 +54,33 @@ class Physique : public LiaisonSalon {
         auto p=t?JSObjectGetTypedArrayBytesPtr(contexte.JSGlobalContextRef,t,&erreur):nullptr;
         if (erreur || !p) throw std::runtime_error("Trame p65 inaccessible");
         return static_cast<double*>(p);
+    }
+    const float* donneesScene(size_t& n) const {
+        n=0;
+        if (!tableScene) return nullptr;
+        JSValueRef erreur=nullptr;
+        auto ctx=contexte.JSGlobalContextRef;
+        if (JSValueGetTypedArrayType(ctx,tableScene.JSValueRef,&erreur)!=kJSTypedArrayTypeFloat32Array || erreur)
+            return nullptr;
+        auto t=JSValueToObject(ctx,tableScene.JSValueRef,&erreur);
+        auto p=t?JSObjectGetTypedArrayBytesPtr(ctx,t,&erreur):nullptr;
+        const size_t octets=t&&!erreur?JSObjectGetTypedArrayByteLength(ctx,t,&erreur):0;
+        if (erreur || !p || octets<sizeof(float)) return nullptr;
+        n=octets/sizeof(float);
+        return static_cast<const float*>(p);
+    }
+    void lireScene(Course& course) {
+        size_t n=0;
+        if (const float* p=donneesScene(n)) {
+            scene.lire(p,n);
+        } else {
+            scene.effacer();
+        }
+        for (int i=0;i<course.participants;i++) {
+            const auto& v=scene.voitures[size_t(i)];
+            auto& p=course.pilotes[size_t(i)];
+            p.cric=v.cric;p.rouesDeposees=v.rouesDeposees;p.piloteDehors=v.piloteDehors;
+        }
     }
     static V vecteur(const double *v) {return {float(v[0]),float(v[1]),float(v[2])};}
     static void pose(const Circuit& c,Pilote& p,const double *u) {
@@ -126,6 +154,7 @@ class Physique : public LiaisonSalon {
             e.tempsFinal=u[38];e.meilleur=u[39];
             brasier(p,t+feux0+i*tailleFeu);
         }
+        lireScene(course);
     }
     static void brasier(Pilote& p,const double* f){
         for(int k=0;k<tailleFeu;k++)if(!(f[k]>=0&&f[k]<1e6))throw std::runtime_error("Trame du feu invalide");
@@ -149,6 +178,7 @@ public:
     std::array<manette::TelemetrieVibration,4> vibPiste{};
     std::array<Telemetrie,12> etats{};
     std::array<bool,4> haut{},bas{},derive{},analogique{};
+    SceneAnimee scene;
 
     explicit Physique(const std::filesystem::path& ressources) {
         @autoreleasepool {
@@ -186,6 +216,8 @@ public:
             }
             version=texte(jeu[@"version"]);
             table=jeu[@"table"];avancer=jeu[@"pas"];
+            JSValue *s=jeu[@"scene"];
+            tableScene=(s&&!s.isUndefined&&!s.isNull)?s:nil;
             if ([table[@"length"] toInt32]!=tailleTrame)
                 throw std::runtime_error("Format de trame PhysX incompatible");
         }
@@ -210,6 +242,9 @@ public:
             piste=&c;course={};etats={};haut={};bas={};derive={};
             course.participants=participants;course.tours=c.ouvert?1:tours;
             salonEnPiste();
+            scene.effacer();
+            JSValue *s=jeu[@"scene"];
+            tableScene=(s&&!s.isUndefined&&!s.isNull)?s:nil;
             lire(course,false);
             const double *t=donnees();
             trianglesSol=int(t[13]);corps=int(t[14]);
@@ -267,6 +302,20 @@ public:
         controler();
         if (accepte) lire(course,false);
         return accepte;
+    }
+    void standCapture(Course& course,float secondes,bool enFeu) {
+        verifier(piste && stands,"Ce circuit n'a pas de stands");
+        bool ok=[[jeu invokeMethod:@"standCapture" withArguments:@[@(secondes),@(enFeu)]] toBool];
+        controler();
+        verifier(ok,"Arrêt au box de capture impossible");
+        lire(course,false);
+    }
+    void ejecteCapture(Course& course,float secondes) {
+        verifier(piste!=nullptr,"Course non initialisée");
+        bool ok=[[jeu invokeMethod:@"ejecteCapture" withArguments:@[@(secondes)]] toBool];
+        controler();
+        verifier(ok,"Éjection de capture impossible");
+        lire(course,false);
     }
 };
 } // namespace bitume

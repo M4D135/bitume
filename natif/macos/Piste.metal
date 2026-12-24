@@ -222,6 +222,14 @@ inline float3 pli(texture2d<float> bruit,float2 p){
     p+=t*(1.f-t)*(2.f*t-1.f)*(1.f/512.f);
     return bruit.sample(lin,p,level(0.f)).rgb;
 }
+// Aurore boréale du circuit islandais (cimes.w vaut 5), comme src/aurores.js :
+// la nuit seulement, presque effacée sous la pluie, la neige ou les nuages.
+inline float forceAurore(constant Vue& v){
+    if(v.cimes.w!=5.f||v.gazon.w<=0.f)return 0.f;
+    float nuit=smoothstep(.48f,.93f,saturate(1.f-v.climat.x)),w=saturate(v.temps.w);
+    float f=v.gazon.w*nuit*(1.f-.88f*w)*(1.f-smoothstep(.18f,.94f,w));
+    return f<.012f?0.f:f;
+}
 inline half4 panorama(float2 pixel,constant Vue& v,texture2d<float> bruit){
     float2 ndc=pixel/v.temps.xy*float2(2,-2)+float2(-1,1)-v.decalage.xy;
     float3 r=normalize(v.axe.xyz+v.droit.xyz*(ndc.x/v.droit.w)+v.haut.xyz*(ndc.y/v.haut.w));
@@ -265,6 +273,34 @@ inline half4 panorama(float2 pixel,constant Vue& v,texture2d<float> bruit){
         couleur+=mix(float3(1,.50,.174),float3(1,.843,.63),midi)*percee*
                  ((aureole*.82f+pow(l,500.f)*3.3f)*halo+pow(l,44000.f)*32.f);
         couleur+=halo*float3(.52f,.217f,.061f)*percee*pow(l,7.f)*(1.f-midi)*saturate(.91f-r.y);
+        float fa=forceAurore(v);
+        if(fa>0.f){
+            float2 a=r.xz*rsqrt(max(1e-6f,dot(r.xz,r.xz)));
+            float lod=max(0.f,log2(max(.01f,pas*512.f))),t=v.temps.z;
+            float3 aurore=float3(0);
+            for(int i=0;i<3;++i){
+                float ph=float(i)*2.17f+.5f,sway=sin(t*.023f+ph);
+                float ang=float(i)*2.0943951f+.35f+.022f*sway;
+                float2 dir=float2(cos(ang),sin(ang));
+                float c=dot(a,dir);
+                if(c<=.18f)continue;
+                float s=dot(a,float2(-dir.y,dir.x));
+                float4 n1=bruit.sample(lin,float2(s*.16f+.17f*float(i)+t*.0008f,.25f*float(i)),level(max(0.f,lod-2.6f)));
+                float4 n2=bruit.sample(lin,float2(s*.95f+.31f*float(i)-t*.0014f,.63f*float(i)+.025f*r.y),level(lod));
+                float y0=.172f+.024f*float(i)+.008f*sin(t*.029f+ph)+.026f*sin(s*3.6f+ph+t*.019f)+.036f*(n1.x-.5f);
+                float h=(r.y-y0)/((.14f+.025f*n1.y)*(1.f+.045f*sin(t*.037f+ph)));
+                if(h<=0.f||h>=1.f)continue;
+                float bord=smoothstep(0.f,max(.024f,9.f*pas),h);
+                float haut=exp(-2.1f*h)*(1.f-smoothstep(.48f,1.f,h));
+                float ray=mix(1.f,.28f+.72f*smoothstep(.12f,.88f,.62f*n2.r+.38f*n1.z),.42f+.50f*smoothstep(.02f,.40f,h));
+                float bout=smoothstep(.18f,.62f,c)*(.42f+.58f*smoothstep(.12f,.88f,n1.w));
+                float pulse=(.88f+.12f*sin(t*.081f+ph))*(1.f-float(i)*.1f);
+                float3 col=mix(float3(.04,.96,.24),float3(.04,.62,.76),smoothstep(.10f,.46f,h));
+                col=mix(col,float3(.46,.14,.74),smoothstep(.46f,.86f,h));
+                aurore+=col*(bord*haut*ray*bout*pulse*.18f);
+            }
+            couleur+=aurore*(fa*(1.f-.92f*densite))/nuit;
+        }
         if(r.y>hauteur*1.10f+2.1f*pas)return half4(half3(film(couleur*nuit)),1);
     }
     // Azimut sur le cercle unité, sans atan2 ni couture. Les six lectures
@@ -888,9 +924,38 @@ inline float articuler(thread float3& p,thread float3& n,float groupe,constant O
 vertex float4 masqueReflet(uint id [[vertex_id]],device const float4* points [[buffer(1)]]){
     return points[id];
 }
+inline bool piecePilote(Sommet s,int g){
+    if(g==10||g==13||g==14)return true;
+    if(g==5){
+        if(s.g>5.25f||s.mat==29.125f)return true;
+        // Gant gauche dans le groupe 5 : préserver les trois teintes de la jante.
+        bool jante=s.rgba.r>.120f&&s.rgba.r<.148f&&
+                   abs(s.rgba.g-.783f*s.rgba.r)<.004f&&abs(s.rgba.b-.631f*s.rgba.r)<.004f;
+        return s.mat==28.25f&&s.p.z<-.05f&&!jante;
+    }
+    if(g!=0)return false;
+    if(s.mat==29.125f||s.mat==28.125f)return true;
+    bool tete=s.p.x>.36f&&s.p.x<.675f&&s.p.y>.62f&&s.p.y<.91f&&abs(s.p.z)<.14f;
+    if(!tete)return false;
+    if(s.mat==16.f&&s.p.y>.64f)return true;
+    if(s.mat==0.f&&abs(s.rgba.r-.46f)<.01f&&abs(s.rgba.g-.43f)<.01f&&abs(s.rgba.b-.39f)<.01f)return true;
+    if(s.mat==7.f){
+        bool joint=abs(s.rgba.r-.018f)<.005f&&abs(s.rgba.g-.016f)<.005f&&abs(s.rgba.b-.015f)<.005f;
+        bool visage=abs(s.rgba.r-.74f)<.01f&&abs(s.rgba.g-.54f)<.01f&&abs(s.rgba.b-.41f)<.01f;
+        return joint||visage;
+    }
+    return false;
+}
+// Roues déposées au stand (bits 0 à 3) et pilote sorti de sa voiture (bit 4),
+// d'après le seul groupe du sommet : la silhouette n'a ni couleur ni matière.
+inline bool piecesOtees(int g,float groupe,int drapeaux){
+    if(g>=1&&g<=4)return ((drapeaux>>(g-1))&1)!=0;
+    return (drapeaux&16)!=0&&(g==10||g==13||g==14||(g==5&&groupe>5.25f));
+}
 vertex float4 silhouette(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                          device const float4* points [[buffer(1)]],constant Objet& o [[buffer(2)]]){
     float4 q=points[id];
+    if(piecesOtees(int(q.w),q.w,int(o.h.w+.5f)))return float4(0,0,-1,1);
     float3 p=q.xyz,n=0;
     articuler(p,n,q.w,o);
     return projet(o.p.xyz+monde(p,o),v);
@@ -899,7 +964,9 @@ vertex Carrosserie voiture(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],
                      device const Sommet* donnees [[buffer(1)]],constant Objet& o [[buffer(2)]]){
     Sommet s=donnees[id];
     float3 p=s.p,n=s.n;
-    int g=int(s.g);
+    int g=int(s.g),drapeaux=int(o.h.w+.5f);
+    if((g>=1&&g<=4&&((drapeaux>>(g-1))&1))||((drapeaux&16)&&piecePilote(s,g)))
+        return {float4(0,0,-1,1),p,n,float2(0),float4(0),s.p,1.f};
     float contact=articuler(p,n,s.g,o);
     float3 pos=o.p.xyz+monde(p,o);
     float4 couleur=s.rgba;
@@ -1891,29 +1958,44 @@ fragment half4 incendie(Foyer f [[stage_in]],constant Vue& v [[buffer(0)]],textu
 }
 // Précipitations en flocons : glace, ou hiver ailleurs qu'au désert et sur le littoral.
 inline bool flocons(constant Vue& v){return (v.cimes.w==2.f||v.climat.z==3.f)&&v.cimes.w!=1.f&&v.cimes.w!=3.f;}
+// Grêle de la scène (Scene.hpp, grele) : force de la chute, sol couvert, eau de fonte.
+inline float3 partsGrele(constant Vue& v){
+    float chute=floor(v.decalage.w*.00390625f),reste=v.decalage.w-256.f*chute;
+    return float3(chute/15.f,floor(reste)/255.f,fract(reste));
+}
 vertex Trace averse(uint id [[vertex_id]],constant Vue& v [[buffer(0)]]){
     uint i=id/6;
     float2 uv=coin[id%6];
     float3 p=(float3(alea(i*3),alea(i*3+1),alea(i*3+2))-.5f)*28.f;
     bool neige=flocons(v);
-    float3 vitesse=float3(2*v.climat.y,neige?-3.2f:-24.f,-.8*v.climat.y);
+    // L'été, une part des gouttes sont des grêlons : plus lents, ronds, presque sans traîne.
+    bool grelon=!neige&&v.decalage.w>=256.f&&alea(i+88003u)<.24f*partsGrele(v).x;
+    float3 vitesse=float3(2*v.climat.y,neige?-3.2f:grelon?-15.f:-24.f,-.8*v.climat.y);
     p=fract((p-v.oeil.xyz+vitesse*v.temps.z)/28.f+.5f)*28.f-14.f;
     if(neige)p.xz+=.15f*sin(float2(2.1,2.7)*v.temps.z+float(i));
     float distance=length(p);
     float calibre=alea(i+176023u);
-    float largeur=(neige?.029f:.002f+.00048f*distance)*(.78f+.52f*calibre);
+    float largeur=grelon?max(.020f+.030f*calibre*calibre,.0027f*distance):
+                  (neige?.029f:.002f+.00048f*distance)*(.78f+.52f*calibre);
     float3 q=v.oeil.xyz+p+v.droit.xyz*((uv.x-.5f)*largeur);
     // À grande vitesse les flocons viennent au pilote en longs traits.
-    float3 trace=(vitesse-v.axe.xyz*v.axe.w)*(neige?.0042f:.0046f);
+    float3 trace=(vitesse-v.axe.xyz*v.axe.w)*(neige?.0042f:grelon?.0008f:.0046f);
     if(neige)trace+=v.haut.xyz*.029f;
+    if(grelon)trace+=v.haut.xyz*largeur;
     q+=(uv.y-.5f)*trace;
     float4 clip=projet(q,v);
     float incidence=saturate(dot(p,v.soleil.xyz)/max(.001f,distance));
     float proche=neige?smoothstep(.45f,1.7f,distance):smoothstep(.57f,3.f,distance);
-    return {clip,q,0,uv,float4(proche*(1.f-smoothstep(8.f,14.f,distance)),neige?1.f:0.f,calibre,puissance8(incidence))};
+    return {clip,q,0,uv,float4(proche*(1.f-smoothstep(8.f,14.f,distance)),neige?1.f:grelon?2.f:0.f,calibre,puissance8(incidence))};
 }
 fragment half4 goutte(Trace f [[stage_in]],constant Vue& v [[buffer(0)]]){
     float2 q=2.f*f.uv-1.f;
+    if(f.teinte.y>1.5f){
+        // Une bille de glace : pâle dessus, grise dessous, fondue sur son bord.
+        float r=dot(q,q),haut=.5f+.5f*q.y*(1.f-.4f*r);
+        float3 glace=mix(float3(.24f,.27f,.33f),mix(float3(.47f,.51f,.56f),float3(.80f,.84f,.88f),haut),v.climat.x);
+        return half4(half3(glace),half(.88f*(1.f-smoothstep(.45f,1.f,r))*f.teinte.x*saturate(1.8f*v.temps.w)*v.gazon.w));
+    }
     float alpha=f.teinte.y>.5f?1.f-smoothstep(.13f,1.f,dot(q,q)):.65f*(1.f-abs(q.x))*(1.f-abs(q.y));
     float3 couleur=mix(float3(.296,.339,.497),float3(.858,.842,.812),v.climat.x);
     couleur+=float3(.346f,.217f,.083f)*f.teinte.w*v.climat.x*(1.f-.65f*f.teinte.y);
@@ -2214,6 +2296,24 @@ inline float4 semis(texture2d<float> bruit,float2 uv,float2 dx,float2 dy,float2 
     float4 c=bruit.sample(sRepet,(uv+versSoleil)*.0017f,gradient2d(dx*.0017f,dy*.0017f));
     return float4(.62f*float2(a.r,c.r)+.38f*b.g,a.b,b.b);
 }
+// Grêlons tombés (scene.js) : des perles de glace de 1 à 3 cm, une par maille au
+// plus. Quand la maille passe sous le pixel, ou que la vitesse l'étire, il ne reste
+// que leur part moyenne de blanc : ni scintillement ni damier.
+inline float perles(float2 p,float maille,float part,float empreinte,uint graine){
+    float2 q=p/maille,c=floor(q),u=q-c-.5f;
+    uint g=entier(uint(int(c.x))*73856093u^uint(int(c.y))*19349663u^graine);
+    float r=.12f+.0006f*float(g&255u),m=empreinte/maille,flou=.5f*m+.03f;
+    float2 o=(float2(float((g>>16u)&255u),float(g>>24u))*.0039216f-.5f)*(1.f-2.f*r);
+    float la=float((g>>8u)&255u)<255.f*part?1.f:0.f;
+    return mix(la*(1.f-smoothstep(r-flou,r+flou,length(u-o))),.125f*part,smoothstep(.35f,1.3f,m));
+}
+inline float3 grelonsAuSol(float3 base,float2 p,float part,float empreinte,constant Vue& v){
+    float2 parts=part*partsGrele(v).yz;
+    float glace=parts.x,eau=parts.y*(1.f-v.temps.w);
+    float a=perles(p,.092f,glace,empreinte,7u);
+    float b=perles(float2(.8f*p.x-.6f*p.y,.6f*p.x+.8f*p.y),.063f,glace,empreinte,61u);
+    return mix(base*(1.f-.38f*eau),float3(.70f,.76f,.83f),.9f*(a+b-a*b));
+}
 fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d<float> bruit [[texture(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d<float> reflet [[texture(2)]],
                        texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
@@ -2232,6 +2332,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     float e=eclat(f.p,v,ombres,.00076f,float2(0),ouvrage?n:float3(0));
     float3 astre=source(v)*e,soleil=astre;
     phares(base,soleil,d,vue,v);
+    if(est(f.uv.y,4.f))base=f.teinte.rgb; // une lampe a sa couleur : les phares la délavaient
     if(f.uv.x>4.5f)return vivant(f,v,base,soleil,vue,n,d,fibres,filtre);
     if(est(f.uv.x,2.f)){
         // Eau libre et banquise du Baïkal. À vent nul, une pluie même
@@ -2260,6 +2361,8 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
     }
     bool route=chaussee&&(abs(f.teinte.w-21.125f)<.12f||abs(f.teinte.w-14.25f)<.12f);
     float2 pose=v.axe.xz*(v.axe.w*.0083f);
+    float grele=v.decalage.w>0.f&&n.y>.6f&&(terrain||chaussee)?v.gazon.w:0.f;
+    float trame=max(length(dfdx(f.p.xz)),length(dfdy(f.p.xz)))+.5f*length(pose);
     if(route){
         // Les nuances de gomme et les reprises du revêtement viennent
         // du ruban de FERRO, sur la chaussée et sur la voie des stands.
@@ -2271,6 +2374,8 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float dehors=v.gazon.w;
         float3 galerie=float3(.43,.334,.227)*(.79f+.21f*cos((f.p.x+f.p.z)*.36f));
         base*=.27f+.88f*grain.r+.54f*granulats.b;
+        // Les roues et le passage balaient la chaussée : elle en garde moins.
+        if(grele>0.f)base=grelonsAuSol(base,f.p.xz,.4f*grele,trame,v);
         float3 naturel=base*(diffus(v)+soleil*saturate(dot(n,v.soleil.xyz)));
         if(v.temps.w<1.f)naturel=enrobeSec(naturel,n,vue,e,grain,granulats,v);
         float3 c=film(mix(base*galerie,naturel,dehors));
@@ -2346,6 +2451,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         base=mix(base,feuille*(.35f+1.15f*eclaire)*(.50f+1.0f*grain.g),touffe);
         n=normalize(n+.8f*touffe*float3(grain.x-.5f,.10f,touffes.w-.5f));
     }
+    if(grele>0.f)base=grelonsAuSol(base,f.p.xz,grele,trame,v);
     float3 lumiere=diffus(v)*(.68f+.32f*saturate(n.y))+soleil*saturate(dot(n,v.soleil.xyz));
     // Les phares éclairent la face d'un objet tournée vers la voiture.
     if(ouvrage&&v.climat.x<1.f)

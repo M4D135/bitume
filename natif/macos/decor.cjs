@@ -16,9 +16,20 @@ for(const nom of [
   'marseille-bati-data','marseille-bati','marseille-frioul-data','marseille-frioul','marseille-decor',
   'destinations','virages','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite',
   'obstacles','course','ecologie','saisons','soleil','bords','baikal','batiments','lieux',
-  'lagon','ovale-forges-decor'
+  'lagon','ovale-forges-decor','signalisation-course','mouvements-stand-data','mouvements-stand','equipe-stands'
 ])vm.runInContext(lire(nom),ctx,{filename:nom});
 const B=ctx.BITUME;
+// Garder les chevrons statiques de decor.js (ligne 2515 masque tout quand
+// B.signalisationCourse existe), mais exposer les glyphes PIT IN / PIT OUT à equipe-stands.js.
+if(B.signalisationCourse&&B.equipeStands?.construireDecors){
+  const sig=B.signalisationCourse,construireBox=B.equipeStands.construireDecors;
+  delete B.signalisationCourse;
+  B.equipeStands.construireDecors=function(...args){
+    B.signalisationCourse=sig;
+    try{return construireBox.apply(this,args);}
+    finally{delete B.signalisationCourse;}
+  };
+}
 // Reprendre l'index d'axe du décor pour le semis des fougères. Le contexte
 // sans FRender évite d'inscrire les maillages de prairie, déjà natifs.
 vm.runInContext(lire('decor').replace('B.decor = { construire,','B.decor = { indexAxe, construire,'),ctx,{filename:'decor'});
@@ -87,7 +98,7 @@ class Archive {
       reel(poses,offset+44,o.outdoor===false?1:0);
     });
     const tunnels=Buffer.alloc(abris.length*16);
-    abris.forEach((a,i)=>[a.debut,a.fin,a.mur||0,a.type==='stands'?2:a.type==='galerie'?1:0].forEach((v,j)=>reel(tunnels,16*i+4*j,v)));
+    abris.forEach((a,i)=>[a.debut,a.fin,a.mur||0,a.type==='stands'?2:a.type==='galerie'?1:a.type==='reserve'?3:0].forEach((v,j)=>reel(tunnels,16*i+4*j,v)));
     const hauteurs=sol?Buffer.from(sol.altitudes.buffer):Buffer.alloc(0);
     const bandes=Buffer.alloc(this.bandes.length*4);
     this.bandes.forEach((v,i)=>entier(bandes,4*i,v));
@@ -95,7 +106,7 @@ class Archive {
     const donnees=zlib.deflateRawSync(brut,{level:6});
     fs.writeFileSync(path.join(destination,id+'.btd'),donnees);
     console.log(JSON.stringify({id,sommets:this.n,triangles:this.m/3,lots:this.lots.length,
-      objets:this.poses.length,spectateurs:this.spectateurs||0,abris:abris.filter(a=>a.type!=='stands').length,bandes:this.bandes.length/4,octets:donnees.length}));
+      objets:this.poses.length,spectateurs:this.spectateurs||0,abris:abris.filter(a=>a.type!=='stands'&&a.type!=='reserve').length,bandes:this.bandes.length/4,octets:donnees.length}));
   }
 }
 const bibliotheque=new Archive(),formes=new Map();
@@ -643,6 +654,14 @@ function exporter(k){
   }
   const sections=[...(c.couverts||(c.tunnel?[c.tunnel]:[]))];
   if(c.stands)sections.push({...c.stands,type:'stands'});
+  // La voie détachée de l'ovale traverse le bois planté par Monde.hpp : des disques
+  // gardent libres la chaussée, le box et ses mécaniciens.
+  if(c.stands?.detachee){
+    for(let s=c.stands.debut;s<=c.stands.fin;s+=8){
+      const bande=B.circuit.bandeStands(c,s,{}),q=B.circuit.echantillon(c,s,{}),d=(bande.min+bande.max)/2;
+      sections.push({debut:q.x-Math.sin(q.cap)*d,fin:q.z+Math.cos(q.cap)*d,mur:(bande.max-bande.min)/2+6,type:'reserve'});
+    }
+  }
   archive.ecrire(k.id,sections,sol);
   palettes(k,decor,archive.n);
   if(urbain)ecrireBati(c,decor,R,urbain);
@@ -650,11 +669,13 @@ function exporter(k){
   fetes.ecrire(k,c,decor);
 }
 const fetes=require('./fetes.cjs')({B,Archive,terrainDessine,R:ctx.FRender.shared.geometry(false)});
+const personnages=require('./scene.cjs');
 if(require.main===module){
   assert(destination,'node decor.cjs <dossier Resources>');
   fs.mkdirSync(destination,{recursive:true});
   for(const k of catalogue)exporter(k);
   bibliotheque.ecrire('formes');
+  personnages.ecrire(destination);
 }else module.exports={catalogue,circuit,paysage,fetes,sousBois,pigment,garrigue,couloir,B,
   // Régénère la seule archive du bâti (node bati.cjs <dossier Resources>).
   ecrireBati(){

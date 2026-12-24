@@ -77,6 +77,7 @@ inline std::string erreur(NSError* e){return e?std::string(e.localizedDescriptio
 }
 #include "Traces.hpp"
 #include "Feux.hpp"
+#include "Scene.hpp"
 #include "Feuilles.hpp"
 #include "Rayons.hpp"
 #include "Visiere.hpp"
@@ -112,12 +113,61 @@ public:
     const Lot& operator[](size_t i)const{return source[i];}
     const std::vector<Lot>& liste()const{return source;}
 };
+// Archive compressée personnages.btd : uint32 'BPER', 1, F, sommets, indices,
+// F×(premier indice, nombre), sommets de 20 octets, puis indices uint32.
+struct Personnages {
+    Tampon sommets=nil,indices=nil;
+    std::array<LotScene,SceneAnimee::maxFormes> formes{};
+    size_t nbFormes=0;
+    uint32_t nbIndices=0;
+    void charger(id<MTLDevice> gpu,const fs::path& nom){
+        sommets=nil;indices=nil;formes={};nbFormes=0;nbIndices=0;
+        if(!fs::exists(nom))return;
+        @autoreleasepool {
+            NSError* e=nil;
+            auto f=[NSData dataWithContentsOfFile:@(nom.c_str()) options:NSDataReadingMappedIfSafe error:&e];
+            auto brut=[f decompressedDataUsingAlgorithm:NSDataCompressionAlgorithmZlib error:&e];
+            verifier(brut&&brut.length>=20,"Personnages illisibles "+nom.string());
+            struct Entete {uint32_t cle,version,formes,sommets,indices;} h{};
+            std::memcpy(&h,brut.bytes,sizeof h);
+            verifier(h.cle==0x42504552u&&h.version==1u,"Archive personnages incompatible "+nom.string());
+            verifier(h.formes>0&&h.formes<=SceneAnimee::maxFormes&&h.sommets>0&&h.indices>0&&h.indices%3==0,
+                     "En-tête personnages invalide");
+            const uint64_t attendu=20ull+8ull*h.formes+20ull*h.sommets+4ull*h.indices;
+            verifier(attendu==brut.length,"Longueur personnages incorrecte");
+            const auto* p=static_cast<const uint8_t*>(brut.bytes)+20;
+            for(uint32_t k=0;k<h.formes;++k){
+                uint32_t plage[2];
+                std::memcpy(plage,p+8ul*k,sizeof plage);
+                verifier(plage[1]%3==0&&uint64_t(plage[0])+plage[1]<=h.indices,"Plage personnages invalide");
+                formes[k]={plage[0],plage[1]};
+            }
+            p+=8ul*h.formes;
+            const auto* som=p;
+            p+=20ul*h.sommets;
+            const auto* tri=p;
+            for(size_t j=0;j<h.indices;++j){
+                uint32_t idx;
+                std::memcpy(&idx,tri+4ul*j,sizeof idx);
+                verifier(idx<h.sommets,"Indice personnages hors maillage");
+            }
+            sommets=[gpu newBufferWithBytes:som length:20ul*h.sommets options:MTLResourceStorageModeShared];
+            indices=[gpu newBufferWithBytes:tri length:4ul*h.indices options:MTLResourceStorageModeShared];
+            verifier(sommets!=nil&&indices!=nil,"Allocation personnages impossible");
+            nbFormes=h.formes;nbIndices=h.indices;
+        }
+    }
+};
 struct Rendu {
     Traces traces;
     Gerbes gerbes;
     std::array<Feuilles,4> feuillesMortes; // une fenêtre par joueur
     Feux feux;
-    std::array<Tampon,3> tamponsGerbes{},tamponsFeux{},tamponsFeuilles{};
+    Personnages personnages;
+    const SceneAnimee* sceneAnimee=nullptr;
+    unsigned imagePiecesCopiee=UINT32_MAX;
+    uint32_t tramePiecesCopiee=UINT32_MAX;
+    std::array<Tampon,3> tamponsGerbes{},tamponsFeux{},tamponsFeuilles{},tamponsPieces{},tamponsGrains{};
     bool masquerVoiture=false;
     id<MTLDevice> gpu;
     id<MTLCommandQueue> file;
@@ -391,6 +441,7 @@ struct Rendu {
         batiOmbres=programme(@"batiment",nil,1,0,true);
         ressourcesDecor=dossier;
         formes.charger(gpu,dossier/"formes.btd");
+        personnages.charger(gpu,dossier/"personnages.btd");
         auto z=[MTLDepthStencilDescriptor new];
         z.depthCompareFunction=MTLCompareFunctionLessEqual;
         z.depthWriteEnabled=YES;ecrireOmbre=[gpu newDepthStencilStateWithDescriptor:z];
@@ -424,6 +475,16 @@ struct Rendu {
                                options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
             verifier(b!=nil,"Tampon des feux Metal indisponible");
         }
+        for(auto& b:tamponsPieces){
+            b=[gpu newBufferWithLength:SceneAnimee::maxPieces*sizeof(PieceScene)
+                               options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+            verifier(b!=nil,"Tampon des personnages Metal indisponible");
+        }
+        for(auto& b:tamponsGrains){
+            b=[gpu newBufferWithLength:16*SceneAnimee::maxGrains*sizeof(GrainFeu)
+                               options:MTLResourceStorageModeShared|MTLResourceCPUCacheModeWriteCombined];
+            verifier(b!=nil,"Tampon des grains de scène Metal indisponible");
+        }
     }
     // Même archive et mêmes octets que le paquet Windows (Deflate brut).
     void chargerBati(const fs::path& fichier){
@@ -446,6 +507,7 @@ struct Rendu {
     }
     void chargerCircuit(const Circuit& c){
         decor={};historique={};glaces={};gerbes.effacer();feux.effacer();
+        imagePiecesCopiee=UINT32_MAX;tramePiecesCopiee=UINT32_MAX;
         for(auto& f:feuillesMortes)f.effacer();
         auto fichier=ressourcesDecor/(c.id+".btd");
         if(c.id!="sans-fin"&&fs::exists(fichier))decor.charger(gpu,fichier,formes.nombreIndices);
@@ -563,6 +625,7 @@ struct Rendu {
         auto vue=camera(r,temps,meteo,plan,course.pilotes[0].vitesse);
         parametrer(vue,taa);
         vue.decalage.z=course.pilotes[0].s; // repère du voile de soleil dans la visière
+        vue.decalage.w=plan!=2&&sceneAnimee?sceneAnimee->grele():0.f;
         if(vue.cimes.w!=1.f&&vue.cimes.w!=2.f){
             if(saison==0){vue.cimes.xyz=V{.18,.305,.068};vue.gazon.xyz=V{.151,.213,.044};}
             if(saison==1){vue.cimes.xyz=V{.083,.169,.034};vue.gazon.xyz=V{.134,.167,.038};}
@@ -580,15 +643,26 @@ struct Rendu {
             int identite=i==0?vu:i==vu?0:i;
             int couleur=identite==0?livree:identite==livree?0:identite;
             // La quatrième composante de l'axe porte le feu stop de cette voiture,
-            // celle du travers l'avancement du passage de rapport (0 hors geste).
+            // celle du travers l'avancement du passage de rapport (0 hors geste),
+            // et celle du haut le masque des roues déposées (bits 0..3) et du pilote sorti (bit 4).
+            const float cric=p.civil?0.f:std::clamp(p.cric,0.f,1.f);
+            f.p.y+=cric;
+            const int masque=p.civil?0:int(p.rouesDeposees&15u)|(p.piloteDehors?16:0);
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
-                       vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,0),
+                       vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,float(masque)),
                        V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
             Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
             auto bas=orientation(c,pied);
-            contacts[i]={vec(bas.p,p.hauteur),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
+            contacts[i]={vec(bas.p,p.hauteur+cric),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
         if(plan==2&&masquerVoiture)nombre=0;
+        const bool avecScene=plan!=2&&sceneAnimee!=nullptr;
+        const bool avecPerso=avecScene&&personnages.nbIndices&&sceneAnimee->nbPieces;
+        Tampon tamponPieces=tamponsPieces[numeroImage%tamponsPieces.size()];
+        if(avecPerso&&(imagePiecesCopiee!=numeroImage||tramePiecesCopiee!=sceneAnimee->trame)){
+            std::memcpy(tamponPieces.contents,sceneAnimee->pieces.data(),sceneAnimee->nbPieces*sizeof(PieceScene));
+            imagePiecesCopiee=numeroImage;tramePiecesCopiee=sceneAnimee->trame;
+        }
         decor.faune.peloton(plan==2||!profil.faune?0:nombre,
             [&](int i){return vec(contacts[i].p.xyz,course.pilotes[i].vitesse);},
             [&](int i){return V(contacts[i].a.xyz);});
@@ -637,7 +711,7 @@ struct Rendu {
         auto point=[&](int mode){
             Vue v=vue;
             v.oeil.w=mode;
-            if(mode)v.decalage={};
+            if(mode)v.decalage={0,0,0,v.decalage.w};
             v.soleil.w=(!mode&&echantillons==1)?1.f:0.f;
             if(mode>=3){
                 // Deux objectifs de 26° décalés de 6°, aux centres des glaces
@@ -801,6 +875,24 @@ struct Rendu {
                 decor.afficher(enc,formes,visible,occ,miroir,saison,profil,v.temps.z,v.oeil.xyz,
                                v.temps.y*.5f*v.haut.w,v.temps.w,1.f-v.climat.x,occ?nil:principal?animal:animalSimple);
             }
+            if(avecPerso){
+                [enc setFragmentTexture:miroir?bruit:reflet atIndex:2];
+                [enc setRenderPipelineState:occ?decorOmbres:principal?decorPrincipal:decorSimple];
+                [enc setVertexBuffer:personnages.sommets offset:0 atIndex:1];
+                [enc setVertexBuffer:tamponPieces offset:0 atIndex:2];
+                [enc setVertexBuffer:personnages.sommets offset:0 atIndex:4];
+                uint32_t programme=4u;
+                [enc setVertexBytes:&programme length:sizeof(programme) atIndex:3];
+                const size_t nFormes=std::min(sceneAnimee->formes,personnages.nbFormes);
+                for(size_t f=0;f<nFormes;++f){
+                    const auto& lot=sceneAnimee->lots[f];
+                    const auto& forme=personnages.formes[f];
+                    if(!lot.nombre||!forme.nombre)continue;
+                    [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:forme.nombre indexType:MTLIndexTypeUInt32
+                                   indexBuffer:personnages.indices indexBufferOffset:forme.premier*4ul
+                                 instanceCount:lot.nombre baseVertex:0 baseInstance:lot.premier];
+                }
+            }
             if(batiIndices){
                 [enc setRenderPipelineState:occ?batiOmbres:principal?batiPrincipal:batiSimple];
                 [enc setVertexBuffer:batiSommets offset:0 atIndex:1];
@@ -930,20 +1022,37 @@ struct Rendu {
             // Incendies et explosions. Au poste de pilotage, ses propres flammes
             // sont dans le dos : elles ne se voient que dans les glaces.
             auto flamber=[&](){
-                if(plan==2||feux.vide(course,nombre))return;
-                static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
-                const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
-                    [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
-                    plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
-                if(!n)return;
-                const size_t vue=size_t(4*std::clamp(joueur,0,3)+(principal?0:mode-1));
-                const size_t tranche=vue*Feux::maxTotal*sizeof(GrainFeu);
-                auto& tampon=tamponsFeux[numeroImage%tamponsFeux.size()];
-                std::memcpy(static_cast<char*>(tampon.contents)+tranche,grains.data(),n*sizeof(GrainFeu));
-                [enc setRenderPipelineState:principal?incendie:incendieSimple];
-                [enc setCullMode:MTLCullModeNone];
-                [enc setVertexBuffer:tampon offset:tranche atIndex:1];
-                [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
+                if(plan==2)return;
+                if(!feux.vide(course,nombre)){
+                    static thread_local std::array<GrainFeu,Feux::maxTotal> grains;
+                    const size_t n=feux.extraire(grains,course,nombre,v.oeil.xyz,v.axe.xyz,
+                        [&](int i){const auto& o=objets[i];return Cadre{o.p.xyz,o.d.xyz,o.h.xyz,o.a.xyz};},
+                        plan==0&&principal?0:-1,1.f-v.climat.x,niveauFeux(profil),profil.portee(),visible);
+                    if(n){
+                        const size_t vue=size_t(4*std::clamp(joueur,0,3)+(principal?0:mode-1));
+                        const size_t tranche=vue*Feux::maxTotal*sizeof(GrainFeu);
+                        auto& tampon=tamponsFeux[numeroImage%tamponsFeux.size()];
+                        std::memcpy(static_cast<char*>(tampon.contents)+tranche,grains.data(),n*sizeof(GrainFeu));
+                        [enc setRenderPipelineState:principal?incendie:incendieSimple];
+                        [enc setCullMode:MTLCullModeNone];
+                        [enc setVertexBuffer:tampon offset:tranche atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:n];
+                    }
+                }
+                if(avecScene&&sceneAnimee->nbGrains){
+                    static thread_local std::array<GrainFeu,SceneAnimee::maxGrains> grainsScene;
+                    const size_t ng=sceneAnimee->extraireGrains(grainsScene,v.oeil.xyz,v.axe.xyz,profil.portee(),visible);
+                    if(ng){
+                        const size_t vue=size_t(4*std::clamp(joueur,0,3)+(principal?0:mode-1));
+                        const size_t tranche=vue*SceneAnimee::maxGrains*sizeof(GrainFeu);
+                        auto& tampon=tamponsGrains[numeroImage%tamponsGrains.size()];
+                        std::memcpy(static_cast<char*>(tampon.contents)+tranche,grainsScene.data(),ng*sizeof(GrainFeu));
+                        [enc setRenderPipelineState:principal?incendie:incendieSimple];
+                        [enc setCullMode:MTLCullModeNone];
+                        [enc setVertexBuffer:tampon offset:tranche atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6 instanceCount:ng];
+                    }
+                }
             };
             if(!occ&&!principal)flamber();
             if(principal){

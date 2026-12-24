@@ -5,6 +5,7 @@
 #include <windows.h>
 #include "SalonWin.hpp"
 #include "../macos/Monde.hpp"
+#include "../macos/Scene.hpp"
 #include "../macos/Pilotage.hpp"
 #include "../macos/Son.hpp"
 #include "../macos/ManetteCommune.hpp"
@@ -156,6 +157,8 @@ inline std::unique_ptr<Transport> ouvrirMoteur(const fs::path& dossier,bool rout
 struct Pont {
     std::unique_ptr<Transport> tube;
     std::string version;
+    std::vector<float> sceneCompacte,sceneComplete;
+    std::vector<uint8_t> sceneIgnoree;
     explicit Pont(const fs::path& dossier,bool route=false):tube(ouvrirMoteur(dossier,route)),version(texte()){
         verifier(route?version=="route":version=="5.12.0","Moteur p65 incompatible");
     }
@@ -186,6 +189,50 @@ struct Pont {
         const auto e=entete();
         verifier(e.taille==sizeof(t),"Taille de trame PhysX incorrecte");
         tube->recevoir(&t,e.taille);
+        return e.accepte!=0;
+    }
+    // Reconstruit la table complète attendue par SceneAnimee::lire sans modifier Scene.hpp.
+    static bool lireSceneCompacte(SceneAnimee& scene,const float* src,size_t n,std::vector<float>& complete){
+        if(!src||n<SceneAnimee::debutLots)return false;
+        uint32_t F=0,nPieces=0,nGrains=0;
+        if(!SceneAnimee::entierBorne(src[3],uint32_t(SceneAnimee::maxFormes),F)||F==0)return false;
+        if(!SceneAnimee::entierBorne(src[1],uint32_t(SceneAnimee::maxPieces),nPieces))return false;
+        if(!SceneAnimee::entierBorne(src[2],uint32_t(SceneAnimee::maxGrains),nGrains))return false;
+        const size_t enteteLen=SceneAnimee::debutLots+2*size_t(F);
+        const size_t taillePieces=size_t(nPieces)*SceneAnimee::largeurPiece;
+        const size_t tailleGrains=size_t(nGrains)*SceneAnimee::largeurGrain;
+        if(n!=enteteLen+taillePieces+tailleGrains)return false;
+        const size_t totale=SceneAnimee::tailleAttendue(F);
+        if(complete.size()<totale)complete.resize(totale,0.f);
+        std::memcpy(complete.data(),src,enteteLen*sizeof(float));
+        if(taillePieces)std::memcpy(complete.data()+enteteLen,src+enteteLen,taillePieces*sizeof(float));
+        const size_t debutGrains=enteteLen+SceneAnimee::maxPieces*SceneAnimee::largeurPiece;
+        if(tailleGrains)std::memcpy(complete.data()+debutGrains,src+enteteLen+taillePieces,tailleGrains*sizeof(float));
+        return scene.lire(complete.data(),totale);
+    }
+    // La scène compacte éventuelle suit la trame Float64Array inchangée :
+    // [en-tête 64+2*F flottants][nbPieces*20][nbGrains*8].
+    bool lireTrame(Trame& t,SceneAnimee* scene=nullptr){
+        const auto e=entete();
+        verifier(e.taille>=sizeof(t),"Taille de trame PhysX incorrecte");
+        const size_t surplus=e.taille-sizeof(t);
+        if(!surplus){
+            tube->recevoir(&t,sizeof(t));
+            return e.accepte!=0;
+        }
+        verifier(surplus%sizeof(float)==0&&
+                 surplus<=SceneAnimee::tailleAttendue(SceneAnimee::maxFormes)*sizeof(float),
+                 "Taille de scène PhysX invalide");
+        tube->recevoir(&t,sizeof(t));
+        if(!scene){
+            sceneIgnoree.resize(surplus);
+            tube->recevoir(sceneIgnoree.data(),surplus);
+            return e.accepte!=0;
+        }
+        const size_t nbFlottants=surplus/sizeof(float);
+        sceneCompacte.resize(nbFlottants);
+        tube->recevoir(sceneCompacte.data(),surplus);
+        lireSceneCompacte(*scene,sceneCompacte.data(),nbFlottants,sceneComplete);
         return e.accepte!=0;
     }
     template<class T> std::vector<T> tableau(size_t maximum){
@@ -388,6 +435,8 @@ class Simulation {
             e.abandon=bool(u[35]);e.tourValide=bool(u[36]);e.progression=u[37];
             e.tempsFinal=u[38];e.meilleur=u[39];
             brasier(p,t+feux0+i*tailleFeu);
+            const auto& vs=scene.voitures[size_t(i)];
+            p.cric=vs.cric;p.rouesDeposees=vs.rouesDeposees;p.piloteDehors=vs.piloteDehors;
         }
     }
     static void brasier(Pilote& p,const double* f){
@@ -412,6 +461,7 @@ public:
     std::array<manette::TelemetrieVibration,4> vibPiste{};
     std::array<Telemetrie,12> etats{};
     std::array<bool,4> haut{},bas{},derive{},analogique{};
+    SceneAnimee scene;
 
     std::array<int,4> pneusDepart{-1,-1,-1,-1};
     float pluie=0;
@@ -438,7 +488,9 @@ private:
         std::copy(pneusDepart.begin(),pneusDepart.end(),q.begin()+12);
         moteur.demander(q);moteur.segment(circuit.id);
         if(fenetre)fenetre->transmettre(moteur);
-        moteur.lire(trame);
+        // Effacer avant la lecture : un moteur ancien sans scène laisse une table vide.
+        scene.effacer();
+        moteur.lireTrame(trame,&scene);
         verifier(trame[14]==n&&trame[13]>0,"Corps ou maillage PhysX absents");
         piste=&circuit;
         c={};etats={};haut={};bas={};derive={};analogique={};
@@ -569,7 +621,7 @@ public:
             moteur.demander(q);
             haut={};bas={};
             for(int i=0;i<n&&!c.fini;++i){
-                moteur.lire(trame);
+                moteur.lireTrame(trame,&scene);
                 lire(c,true);
                 if(apresPas&&!surRoute())apresPas(c);
             }
