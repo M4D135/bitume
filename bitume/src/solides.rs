@@ -5,6 +5,8 @@
 //! par controles/generer-solides.sh.
 pub mod format;
 pub mod moteur;
+pub mod physx;
+pub mod tranches;
 
 pub use moteur::Moteur;
 

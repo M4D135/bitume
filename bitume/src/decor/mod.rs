@@ -4,11 +4,20 @@ mod nappe;
 mod objet;
 
 pub mod batiments;
+pub mod bord_piste;
+pub mod bosquets;
+pub mod botanique;
+pub mod cache_relief;
+pub mod ferro_monde;
+pub mod forets;
 pub mod lieux;
+pub mod lisiere;
 pub mod marseille;
 pub mod noyau;
 pub mod ovale;
 pub mod paysages;
+pub mod signalisation;
+pub mod vegetation;
 
 pub use calcul::{Cadre, angles, base, cadre, hauteur_route};
 pub use nappe::{Nappe, PlageSoutenement};
