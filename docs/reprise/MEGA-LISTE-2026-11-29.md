@@ -1,8 +1,8 @@
 # BITUME — grande liste des demandes de David
 
-## 24 décembre 2026 · macOS 0.2.20 et Windows 0.2.20 : préparées, non publiées
+## 24 décembre 2026 · macOS 0.2.20 et Windows 0.2.20 : en ligne
 
-« go a fond spartk et antigravity pour economiser tes tokens » : la version suivante, avec ce que seule la page Web montrait encore.
+« go a fond spartk et antigravity pour economiser tes tokens » : la version suivante, avec ce que seule la page Web montrait encore. Publiée le 24/12 avec l’accord de David (« Publier »).
 
 | Demande | État |
 |---|---|

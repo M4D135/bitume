@@ -1546,6 +1546,36 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0220": {
+    "date": "2026-12-24",
+    "web": "0.2.533",
+    "macos": "0.2.20 (23) arm64",
+    "windows": "0.2.20 (17) x64",
+    "windows_autonome": "0.2.20 (17) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 37769421,
+      "windows_zip": 35982162,
+      "windows_autonome_zip": 70405982
+    },
+    "jeu_en_ligne": "Les applications 0.2.18, 0.2.19 et 0.2.20 et la page 0.2.533 portent la même empreinte de src/ et se rejoignent",
+    "a_verifier": [
+      "Force de la grêle et route glissante l'été sous la pluie, en jouant",
+      "Quantité de feuilles, de fleurs et de décors de Noël, en jouant",
+      "Rendu et fluidité sur un vrai PC Windows, vus seulement sur le rendu logiciel de GitHub"
+    ],
+    "production": {
+      "commit": "f218bdbfdbbbdf98c8735a6d9b26d9f8d5492db4",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/51640154238",
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/51640159212",
+      "accueil_sha256": "54f996cde90cd81165f9fa2cd7ab29cffaa1b2d4ce129d2e6be6a89b13fb2b8d",
+      "web_sha256": "5fb861af4df33f1b61c7afe016204e81e255853decd5e857b94d9cb7f5ff71b8",
+      "versions_txt_sha256": "282609fca273e26e7b897562d1d65ccc2c98f4d4aea7e5633f12eeb784a67065",
+      "controles_site": "Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.18 (21) installée chez David, donne la 0.2.20 (23) avec une signature valide."
+    }
+  },
   "distribution_0219": {
     "date": "2026-12-24",
     "web": "0.2.533",

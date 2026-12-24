@@ -1,8 +1,8 @@
 # BITUME — reprise courte
 
-## 24 décembre 2026 · 0.2.20 préparée, non publiée (page Web inchangée, 0.2.533)
+## 24 décembre 2026 · 0.2.20 en ligne (page Web inchangée, 0.2.533)
 
-- **État.** Branche locale `claude/lot-0220`, ni poussée ni publiée : macOS 0.2.20 (23), Windows 0.2.20 (17). Rien ne change dans `src/` : la page reste en 0.2.533, et les applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent en ligne. Publier demande l’accord de David.
+- **En ligne** (commit `f218bdbf`) : [accueil](https://bitume.estrasse.fr/), [versions.txt](https://bitume.estrasse.fr/versions.txt), ZIP macOS 0.2.20 (23), Windows 0.2.20 (17) et sa version autonome. Accord de David le 24/12 (« Publier »), dépôt depuis le Mac après [qualification Web](https://github.com/M4D135/bitume/actions/runs/51640154238) et [construction Windows](https://github.com/M4D135/bitume/actions/runs/51640159212). Rien ne change dans `src/` : la page reste en 0.2.533, et les applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent en ligne (même empreinte dans `physique-p65.js`). Contrôle après dépôt : les trois paquets retéléchargés depuis l’adresse publique sont conformes, la page du jeu est identique à celle du commit, et la vraie mise à jour, lancée sur une copie de la 0.2.18 (21) installée chez David, donne la 0.2.20 (23) avec une signature valide.
 - **Ce que seule la page Web montrait arrive dans les applications**, avec les mêmes modules de `src/`.
   - Arrêt au stand : cric, mécaniciens, roues démontées et reposées, sur les neuf circuits et à la station de la Route sans fin.
   - Voiture en feu au stand : extincteurs, pilote qui sort, mécanicien parfois en flammes. La vue du cockpit passe dehors quand le pilote quitte la voiture.
@@ -14,7 +14,9 @@
 - **Images de contrôle**, Mac et Windows : `--stand s` (secondes de service), `--feu 1` avec `--stand`, `--ejecte s` (secondes depuis l’explosion). Aurore : cinquième circuit, `--moment 3 --vue 0 --abscisse 1500`.
 - **Contrôles du 24/12.** Mac : compilation, essais de `verifier.sh` et les 14 essais d’intégration, réussis ; images regardées : arrêt au stand sur les neuf circuits et à la station, incendie, pilote éjecté, grêle, aurore, drapeaux à deux joueurs. Windows : compilation croisée et essais réussis. Ancien et nouveau moteurs comparés pas à pas (1 440 pas, douze voitures, neuf circuits) : identiques par temps sec et sous la pluie d’automne ; seul l’été pluvieux change, à cause de la grêle.
 - **Fluidité sur le Mac de David**, carte graphique par image en 1080p, profil Max : sous la grêle 5,16 → 5,12 ms ; par temps sec 2,72 → 2,86 ms au mieux des passages, sur un Mac occupé par d’autres travaux.
-- **Reste à faire avant de publier** : compilation FXC des shaders et images Windows sur GitHub, qui demandent de pousser la branche.
+- **Images Windows** produites par GitHub (rendu logiciel) et regardées : arrêt au stand, incendie, pilote éjecté, stand de l’ovale l’hiver, grêle, aurore, et les écrans habituels.
+- **Relecture du Spark** : douze remarques, une seule réelle, laissée pour plus tard : quand le pilote est sorti, l’ombre de son casque reste dans la voiture (`piecesOtees` ne connaît que le groupe du sommet, `piecePilote` lit aussi la matière ; [Piste.metal](natif/macos/Piste.metal)).
+- **Vu, non étudié** : dans une image d’essai sans joueur, une voiture de l’ordinateur reste arrêtée dans l’herbe près de la sortie des stands pendant la voiture de sécurité. C’est la simulation commune de `src/`, donc aussi la page Web.
 - **À confirmer par David** : la grêle, trop forte ou trop faible, et la route glissante qui va avec ; la fluidité et le rendu sur un vrai PC Windows.
 
 ## 24 décembre 2026 · 0.2.19 en ligne (page Web inchangée, 0.2.533)
