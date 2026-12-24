@@ -14,6 +14,8 @@ MOTIFS = {
     'win': re.compile(rf'^BITUME-Windows-x64-{VERSION}\.zip$'),
     'seul': re.compile(rf'^BITUME-Windows-x64-{VERSION}-autonome\.zip$'),
 }
+# Paires de versions qui se rejoignent en ligne : physique-p65.js y porte la même empreinte de src/.
+COMPATIBLES = {('0.2.14', '0.2.15'), ('0.2.18', '0.2.19')}
 PHRASE_MAJ = (
     ' <p>À partir de la 0.2.15, le jeu propose ses mises à jour dès l’accueil (touche U).</p>'
 )
@@ -106,8 +108,8 @@ def main():
     if len(m) != 1:
         sys.exit(f'{len(m)} phrase(s) de compatibilité en ligne au lieu d’une dans {page.name}')
     compat, ancien_incompat = m[0].group(2), m[0].group(4)
-    if version == '0.2.15' and ancien_ver == '0.2.14':
-        nouv_compat, nouv_incompat = '0.2.14 et 0.2.15', ancien_incompat
+    if (ancien_ver, version) in COMPATIBLES:
+        nouv_compat, nouv_incompat = f'{ancien_ver} et {version}', ancien_incompat
     elif version == ancien_ver:
         nouv_compat, nouv_incompat = compat, ancien_incompat
     else:
