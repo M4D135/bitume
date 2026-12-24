@@ -1,0 +1,10 @@
+[package]
+name = "bitume-paquet"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+bitume = { path = "../bitume" }
+bitume-natif = { path = "../bitume-natif" }
+miniz_oxide = "0.9"

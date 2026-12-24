@@ -18,6 +18,7 @@ mod peuplement;
 mod reperes;
 mod route;
 mod saison;
+pub mod sans_fin;
 mod soleil;
 mod soutenements;
 mod terrain;

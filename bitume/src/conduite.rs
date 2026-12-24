@@ -11,6 +11,7 @@ const A: f64 = L * (1. - 0.44);
 const B: f64 = L * 0.44;
 const G: f64 = 9.81;
 pub mod essieux;
+pub mod manoeuvres;
 mod moteur;
 pub use moteur::{Filtres, Resultat, Transmission, adherence_voiture, conseil};
 pub const DT: f64 = 1. / 120.;

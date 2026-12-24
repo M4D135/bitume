@@ -26,7 +26,7 @@ pub mod son;
 
 pub mod composition;
 #[cfg(target_os = "macos")]
-mod metal;
+pub mod metal;
 pub mod modele;
 
 pub mod projection;
@@ -48,8 +48,10 @@ pub mod usure;
 pub use ferro::manettes as manettes_ferro;
 
 // Modules du portage intégral, un lot par agent.
+pub mod animaux;
 pub mod bords;
 pub mod canopee;
+pub mod catalogue_ferro;
 pub mod championnat;
 pub mod chaussee;
 pub mod chronometrage;
@@ -61,15 +63,21 @@ pub mod decor;
 pub mod echappement;
 pub mod export;
 pub mod faune;
+pub mod ferroview;
 pub mod feu_moteur;
 pub mod geometrie_piste;
 pub mod gerbes;
 pub mod maillage;
+pub mod main_pilote;
+pub mod matieres_cockpit;
 pub mod meteo;
 pub mod monde;
+pub mod mouvements_stand;
 pub mod obstacles;
+pub mod physique;
 pub mod pneus_reseau;
 pub mod pots;
+pub mod public;
 pub mod realisateur;
 pub mod reseau;
 pub mod route_sans_fin;
@@ -80,4 +88,6 @@ pub mod son_direct;
 pub mod strategie_stands;
 pub mod tour;
 pub mod trafic_civil;
+pub mod types_natifs;
 pub mod virages;
+pub mod voiture;
