@@ -304,7 +304,7 @@ public:
         return accepte;
     }
     void standCapture(Course& course,float secondes,bool enFeu) {
-        verifier(piste && stands,"Ce circuit n'a pas de stands");
+        verifier(piste!=nullptr,"Course non initialisée");
         bool ok=[[jeu invokeMethod:@"standCapture" withArguments:@[@(secondes),@(enFeu)]] toBool];
         controler();
         verifier(ok,"Arrêt au box de capture impossible");

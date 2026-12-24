@@ -281,6 +281,9 @@
           case 12: liaison.pret([q[1], q[2]]); liaison.repondre(); break;
           case 13: await liaison.actualiser(q[1]); liaison.repondre(); break;
           case 14: liaison.fermer(); liaison.repondre(); liaison = null; break;
+          // Captures --stand et --ejecte.
+          case 15: p.standCapture(q[1], !!q[2]); transmettreAvecScene(page); break;
+          case 16: p.ejecteCapture(q[1]); transmettreAvecScene(page); break;
           default: throw new Error('Commande de simulation inconnue');
         }
       }

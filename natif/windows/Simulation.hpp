@@ -475,6 +475,13 @@ public:
 
 private:
     bool surRoute()const{return piste==&active.piste;}
+    void mettreEnScene(Course& c,const p65::Requete& q){
+        if(!piste)throw std::logic_error("Aucune course p65 active");
+        moteur.demander(q);
+        moteur.lireTrame(trame,&scene);
+        lire(c,false);
+        if(surRoute())trafic(c);
+    }
     void lancer(Course& c,const Circuit& circuit,int n,int tours,float eau,int locaux,
                 p65::Fenetre* fenetre,uint32_t seed){
         if(n<1||n>12||locaux<1||locaux>4||locaux>n||tours<1||
@@ -640,6 +647,9 @@ public:
         lire(classement,false);c.position=classement.position;
         return termine;
     }
+    // Mises en scène des captures, jouées par les vraies règles comme sur macOS.
+    void standCapture(Course& c,float secondes,bool enFeu){mettreEnScene(c,{15,double(secondes),double(enFeu)});}
+    void ejecteCapture(Course& c,float secondes){mettreEnScene(c,{16,double(secondes)});}
     bool demanderPneus(int gomme,int joueur=0){
         if(!piste||joueur<0||joueur>=joueurs||gomme<0||gomme>=4)return false;
         moteur.demander({3,double(gomme),double(joueur)});

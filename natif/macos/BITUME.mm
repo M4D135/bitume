@@ -128,7 +128,7 @@ struct Options {
         verifier(ejecte<0||(std::isfinite(ejecte)&&ejecte<=60),"Instant d’éjection hors domaine");
         verifier(int(stand>=0)+int(ejecte>=0)+int(abscisse>=0)<=1,"Choisir une seule option parmi --stand, --ejecte ou --abscisse");
         verifier((abscisse<0&&decalage==0&&vitesse==0&&lacet==0&&!serie&&!feu&&stand<0&&ejecte<0)||
-                 (!debit&&(!capture.empty()||(images>0&&!serie))&&!menu&&!route&&joueurs==1),
+                 (!debit&&(!capture.empty()||(images>0&&!serie))&&!menu&&(!route||stand>=0)&&joueurs==1),
                  "--abscisse, --stand, --ejecte, --decalage, --lacet, --vitesse et --feu accompagnent --capture ou --banc en course, --serie la seule capture");
         verifier(abscisse<100000&&std::abs(decalage)<=400&&std::abs(lacet)<=180&&vitesse>=0&&vitesse<=400&&serie>=0&&serie<=240,
                  "Cadrage de capture hors domaine");

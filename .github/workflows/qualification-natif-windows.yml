@@ -126,6 +126,17 @@ jobs:
                     '--vitesse', '40', '--moment', $moment, '--saison', $saison,
                     '--sec', '--muet', '--logiciel') 'Capture.txt'
           }
+      # Scènes animées : équipe du stand, incendie, pilote éjecté, grêle et aurores.
+      - name: Scènes animées hors écran
+        run: |
+          . "$env:RUNNER_TEMP\jouer.ps1"
+          foreach ($vue in @('arret 0 1 4 7 --sec --stand 3', 'incendie 0 1 4 0 --sec --stand 2 --feu 1',
+                             'ejecte 0 1 4 1 --sec --ejecte 4', 'anneau 7 3 3 7 --sec --stand 3',
+                             'grele 0 1 2 1 --pluie 1 --temps 25', 'aurore 4 3 3 1 --sec --temps 12')) {
+            $nom, $circuit, $saison, $moment, $plan, $reste = $vue.Split(' ')
+            Jouer (@('--capture', "scene-$nom.png", '--circuit', $circuit, '--saison', $saison, '--moment', $moment,
+                     '--vue', $plan, '--muet', '--logiciel') + $reste) 'Capture.txt'
+          }
       # La seconde archive ajoute node.exe au même dossier, pour les PC sans
       # WebView2 : le jeu doit alors lui confier la simulation.
       - name: Variante autonome hors écran

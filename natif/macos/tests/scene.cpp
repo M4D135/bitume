@@ -110,7 +110,6 @@ int main(){
     rejeter([](Table& t){t.v[8]=100.f;},"rayon de flash aberrant");
     rejeter([](Table& t){t.v[9]=1.5f;},"glace au sol au-delà de 1");
     rejeter([](Table& t){t.v[10]=-.1f;},"eau de fonte négative");
-    rejeter([&](Table& t){t.v[11]=nan;},"NaN en force de grêle");
     rejeter([](Table& t){t.v[16]=-.1f;},"cric négatif");
     rejeter([](Table& t){t.v[16]=1.5f;},"cric aberrant");
     rejeter([](Table& t){t.v[17]=16.f;},"masque de roues hors domaine");
@@ -130,6 +129,7 @@ int main(){
     rejeter([&](Table& t){t.v[0]=nan;},"NaN en trame");
     rejeter([&](Table& t){t.v[1]=inf;},"Inf en nbPieces");
     rejeter([&](Table& t){t.v[5]=nan;},"NaN en position de flash");
+    rejeter([&](Table& t){t.v[11]=nan;},"NaN en force de grêle");
     rejeter([&](Table& t){t.v[8]=-inf;},"-Inf en rayon de flash");
     rejeter([&](Table& t){t.v[16+4*2]=-inf;},"-Inf en cric voiture 2");
     rejeter([&](Table& t){t.v[16+4*3+3]=nan;},"NaN dans champ réservé voiture 3");

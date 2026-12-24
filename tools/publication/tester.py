@@ -201,7 +201,7 @@ def tester_publication_py(tmp):
                         (r'(BITUME-Windows-x64-)[0-9.]+-[0-9]+', r'\g<1>0.2.14-11')):
         page, liste = re.sub(motif, neuf, page), re.sub(motif, neuf, liste)
     page = re.sub(r'((?:<small>(?:Apple Silicon|x64) · |version autonome</a> \())[0-9.]+ · ', r'\1', page)
-    page = re.sub(r'(et les applications )[0-9.]+(?: et [0-9.]+)?( se rejoignent, les applications )[0-9.]+',
+    page = re.sub(r'(et les applications )[0-9.]+(?:(?:, [0-9.]+)* et [0-9.]+)?( se rejoignent, les applications )[0-9.]+',
                   r'\g<1>0.2.14\g<2>0.2.13', page)
     page = re.sub(r'\n[^\n]*mises à jour dès l’accueil[^\n]*', '', page)
     index.write_text(page); sha.write_text(liste)
@@ -238,7 +238,16 @@ def tester_publication_py(tmp):
     verifier('versions/BITUME-macOS-Metal-0.2.16-19.zip' in t16, 'lien mac 0.2.16 absent')
     verifier('applications 0.2.16 se rejoignent, les applications 0.2.15 ne les rejoignent plus.' in t16, 'texte réseau 0.2.16 incorrect')
     verifier(t16.count('mises à jour dès l’accueil') == 1, 'phrase mise à jour dupliquée en 0.2.16')
-    print('OK  tools/publication/publication.py (aperçu, 0.2.14->0.2.15, 0.2.15->0.2.16)')
+    # Une suite de trois versions qui se rejoignent : la phrase les énumère.
+    for v, mac, win, attendu in (('0.2.18', 21, 15, 'applications 0.2.18 se rejoignent, les applications 0.2.16 '),
+                                 ('0.2.19', 22, 16, 'applications 0.2.18 et 0.2.19 se rejoignent, les applications 0.2.16 '),
+                                 ('0.2.20', 23, 17, 'applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent, les applications 0.2.16 ')):
+        lot = tmp / f'lot_{v}'
+        fabriquer_lot(lot, v, mac, win)
+        r = lancer([sys.executable, str(pub), str(lot), '--ecrire'])
+        verifier(r.returncode == 0, f'publication.py {v} échoué : {r.stderr}')
+        verifier(attendu in index.read_text(), f'texte réseau {v} incorrect')
+    print('OK  tools/publication/publication.py (aperçu, 0.2.14->0.2.15->0.2.16, suite 0.2.18 à 0.2.20)')
 
 
 def installer_faux_outils(faux_bin, serveur_dir):

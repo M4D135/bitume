@@ -54,3 +54,5 @@ node natif/macos/tests/allees.cjs "$ressources"
 node natif/macos/tests/fetes.cjs "$ressources"
 # Archive du bâti de Marseille : emprises, normales, façades, faces coplanaires.
 node natif/macos/tests/bati.cjs "$ressources"
+# Scènes animées : arrêt au stand, incendie, éjection, grêle et coût par pas.
+node natif/macos/tests/scene.cjs "$ressources"

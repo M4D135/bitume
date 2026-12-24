@@ -172,7 +172,7 @@
     const force = B.grele.intensite(meteo);
     if (force > 0) {
       etat.glaceAge = 0;
-      const plafond = .3 + .7 * force;
+      const plafond = min(1, 1.15 * force);
       if (etat.glace < plafond) etat.glace = min(plafond, etat.glace + dt * force / 22);
     } else if (etat.glace > 0) {
       etat.glaceAge += dt;
@@ -395,7 +395,7 @@
           const transversal = os[0] > os[2] ? os[0] : os[2];
           if (estPoudre(o)) {
             const rad = max(0.085, transversal * 0.82);
-            const op = o.alpha * 0.56;
+            const op = min(0.95, o.alpha * 1.25);
             // Axe latéral orthogonal à (yx, yy, yz) pour élargir le cône de poudre.
             const ax = -yz, az = yx, al = sqrt(ax * ax + az * az) || 1;
             const lx = ax / al, lz = az / al;

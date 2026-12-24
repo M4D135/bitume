@@ -19,7 +19,7 @@
 namespace bitume {
 using Horloge=std::chrono::steady_clock;
 using ui::Page;
-static constexpr auto version="BITUME Windows x64 0.2.19 (16)";
+static constexpr auto version="BITUME Windows x64 0.2.20 (17)";
 static maj::Version versionInstallee(){
     const std::string_view s=version;
     const auto par=s.rfind('('),ferm=s.rfind(')');
@@ -111,9 +111,11 @@ struct Options {
     // (km/h), --serie (images successives à 1/60 s), --sec ou --pluie,
     // --moment, --saison, --circuit, --vue, --feu (1 à 4, voir embraser) et
     // --depuis (secondes écoulées depuis le début du feu ou l'explosion).
+    // --stand (secondes de service au box, en feu avec --feu 1) et --ejecte
+    // (secondes depuis l'explosion) font jouer la scène par la simulation.
     fs::path capture;
     float abscisse=-1,decalage=0,lacet=0,vitesse=0,temps=0,eau=1;
-    float depuis=0;
+    float depuis=0,stand=-1,ejecte=-1;
     int serie=0,moment=-1,saison=-1,feu=0;
     int mesure=0,piste=0,joueurs=1,plan=0,mode=0;
     bool modeInstaller=false;
@@ -134,6 +136,8 @@ struct Options {
             if(arg==L"--serie")serie=nombre(0,240);
             if(arg==L"--feu")feu=nombre(0,4);
             if(arg==L"--depuis")depuis=reel(0,60);
+            if(arg==L"--stand")stand=reel(0,60);
+            if(arg==L"--ejecte")ejecte=reel(0,60);
             if(arg==L"--sec")eau=0;
             if(arg==L"--pluie")eau=reel(0,1);
             if(arg==L"--moment")moment=nombre(0,4);
@@ -646,7 +650,15 @@ struct Jeu {
             int selection=accueil?(ui.page==Page::Accueil||ui.page==Page::Parcours||ui.page==Page::Coupe?0:ui.circuit):
                 route?-1:ui.circuit;
             const auto& piste=selection<0?sim.pisteRoute():pistes.at(selection);
-            if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse||o.feu)){
+            if(cadre&&actif&&(o.stand>=0||o.ejecte>=0)){
+                if(image)course.temps+=1./60;
+                else if(o.stand>=0)sim.standCapture(course,o.stand,o.feu>0);
+                else sim.ejecteCapture(course,o.ejecte);
+                r.feux.noter(piste,course);
+                // Un retour de flamme de l'avance rapide est déjà passé.
+                r.feux.flashVu=sim.scene.flashNum;
+                ui.telemetrie(sim);
+            }else if(cadre&&actif&&(image||o.abscisse>=0||o.decalage||o.lacet||o.vitesse||o.feu)){
                 cadrer(piste,image);
                 const bool neige=tombeNeige(int(r.teinteArbre.w),ui.saison);
                 if(!image)r.gerbes.amorcerVoiture(piste,r.decor.abords,course,0,ui.pluie,niveauGerbes(ui.profilImage()),neige);

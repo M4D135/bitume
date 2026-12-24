@@ -46,9 +46,10 @@ inline bool explosionFinale(const Course& c,int joueurs){
     return epave;
 }
 // Du poste de pilotage, du nez ou de l'arceau, on ne verrait rien de sa propre
-// explosion : l'image passe à la poursuite haute.
+// explosion, ni de l'incendie qui fait sortir le pilote au stand : l'image passe
+// à la poursuite haute.
 inline int cameraEpave(int plan,const Pilote& p){
-    return p.epave&&(plan==0||plan==3||plan==4||plan==6)?5:plan;
+    return (p.epave||p.piloteDehors)&&(plan==0||plan==3||plan==4||plan==6)?5:plan;
 }
 
 // Voitures en feu et explosions, communes à macOS et Windows. Les flammes sont

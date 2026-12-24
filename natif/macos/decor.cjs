@@ -573,6 +573,14 @@ function exporter(k){
   const urbain=k.id==='marseille'?ville(c,decor):null,seche=urbain&&garrigue('automne',c);
   const centres=[];
   for(const a of c.couverts||[])for(let u=a.debut-4;u<=a.fin+4;u+=4)centres.push(B.circuit.point(c,u,0));
+  // La dalle du garage couvre le terre-plein : pas de brins à travers le béton.
+  const atelier=decor.lots.flatMap(l=>l.objets.filter(o=>o.partie==='socle-atelier'));
+  const cap=atelier.length&&B.circuit.echantillon(c,Number.isFinite(c.stands.sBox)?c.stands.sBox:(c.stands.garage0+c.stands.garage1)/2,{}).cap;
+  const couverte=(s,bande)=>atelier.some(o=>{
+    const co=Math.cos(cap),si=Math.sin(cap),coins=bande.map(i=>[s[13*i]-o.p[0],s[13*i+2]-o.p[2]]);
+    const large=coins.map(([x,z])=>z*co-x*si),milieu=coins.reduce((m,[x,z])=>m+(x*co+z*si)/4,0);
+    return Math.abs(milieu)<o.s[0]/2&&Math.min(...large)<o.s[2]/2&&Math.max(...large)>-o.s[2]/2;
+  });
   for(const n of decor.nappes){
     if(!n.indices.length)continue;
     const s=n.sommets;
@@ -594,6 +602,7 @@ function exporter(k){
         if(Math.max(Math.abs(s[13*a+1]-s[13*b+1]),Math.abs(s[13*c+1]-s[13*d+1]))>1.8)continue;
         // Les galeries et les tunnels ont une dalle rapportée.
         if(centres.some(p=>Math.pow(p[0]-s[13*a],2)+Math.pow(p[2]-s[13*a+2],2)<17*17))continue;
+        if(couverte(s,[a,b,c,d]))continue;
         archive.bandes.push(archive.n+a,archive.n+b,archive.n+c,archive.n+d);
       }
     }

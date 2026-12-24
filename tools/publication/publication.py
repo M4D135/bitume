@@ -14,8 +14,10 @@ MOTIFS = {
     'win': re.compile(rf'^BITUME-Windows-x64-{VERSION}\.zip$'),
     'seul': re.compile(rf'^BITUME-Windows-x64-{VERSION}-autonome\.zip$'),
 }
-# Paires de versions qui se rejoignent en ligne : physique-p65.js y porte la même empreinte de src/.
-COMPATIBLES = {('0.2.14', '0.2.15'), ('0.2.18', '0.2.19')}
+# Suites de versions qui se rejoignent en ligne : physique-p65.js y porte la même empreinte de src/.
+COMPATIBLES = (('0.2.14', '0.2.15'), ('0.2.18', '0.2.19', '0.2.20'))
+# « 0.2.18 », « 0.2.18 et 0.2.19 » ou « 0.2.18, 0.2.19 et 0.2.20 ».
+ENUMERATION = r'[0-9.]+(?:(?:, [0-9.]+)* et [0-9.]+)?'
 PHRASE_MAJ = (
     ' <p>À partir de la 0.2.15, le jeu propose ses mises à jour dès l’accueil (touche U).</p>'
 )
@@ -101,15 +103,16 @@ def main():
 
     motif_reseau = (
         r'(<p>Pour jouer ensemble en ligne, mettez chaque machine à jour\. '
-        r'La page Web et les applications )([0-9.]+(?: et [0-9.]+)?)'
+        rf'La page Web et les applications )({ENUMERATION})'
         r'( se rejoignent, les applications )([0-9.]+)( ne les rejoignent plus\.</p>)'
     )
     m = list(re.finditer(motif_reseau, apres))
     if len(m) != 1:
         sys.exit(f'{len(m)} phrase(s) de compatibilité en ligne au lieu d’une dans {page.name}')
     compat, ancien_incompat = m[0].group(2), m[0].group(4)
-    if (ancien_ver, version) in COMPATIBLES:
-        nouv_compat, nouv_incompat = f'{ancien_ver} et {version}', ancien_incompat
+    if any((ancien_ver, version) in zip(s, s[1:]) for s in COMPATIBLES):
+        suite = re.findall(r'[0-9.]+', compat)
+        nouv_compat, nouv_incompat = f'{", ".join(suite)} et {version}', ancien_incompat
     elif version == ancien_ver:
         nouv_compat, nouv_incompat = compat, ancien_incompat
     else:

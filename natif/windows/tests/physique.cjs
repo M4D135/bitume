@@ -138,6 +138,16 @@ for(let i=0;i<9;i++){
   r.fini();
 }
 {
+  // Captures --stand et --ejecte : pilote sorti au box en feu, puis éjecté en piste.
+  const r=lancer([depart(0,12),cmd(15,2,1),depart(0,12),cmd(16,3)]);
+  for(const [pieces,dehors] of [[200,1],[10,2]]){
+    r.trame(2);
+    const s=r.stats().derniereScene;
+    assert(s.nP>pieces&&s.nG>0&&s.s[18]===dehors,`scène de capture : ${s.nP} pièces, ${s.nG} grains, pilote ${s.s[18]}`);
+  }
+  r.fini();
+}
+{
   const r=lancer([cmd(7,1,1),cmd(7)],['--route']);
   for(let n=0;n<2;n++){
     const b=r.prochain();

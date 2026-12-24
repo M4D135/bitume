@@ -2300,9 +2300,11 @@ inline float4 semis(texture2d<float> bruit,float2 uv,float2 dx,float2 dy,float2 
 // plus. Quand la maille passe sous le pixel, ou que la vitesse l'étire, il ne reste
 // que leur part moyenne de blanc : ni scintillement ni damier.
 inline float perles(float2 p,float maille,float part,float empreinte,uint graine){
+    float m=empreinte/maille;
+    if(m>1.3f)return .125f*part;
     float2 q=p/maille,c=floor(q),u=q-c-.5f;
     uint g=entier(uint(int(c.x))*73856093u^uint(int(c.y))*19349663u^graine);
-    float r=.12f+.0006f*float(g&255u),m=empreinte/maille,flou=.5f*m+.03f;
+    float r=.12f+.0006f*float(g&255u),flou=.5f*m+.03f;
     float2 o=(float2(float((g>>16u)&255u),float(g>>24u))*.0039216f-.5f)*(1.f-2.f*r);
     float la=float((g>>8u)&255u)<255.f*part?1.f:0.f;
     return mix(la*(1.f-smoothstep(r-flou,r+flou,length(u-o))),.125f*part,smoothstep(.35f,1.3f,m));
@@ -2375,7 +2377,7 @@ fragment half4 paysage(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],textur
         float3 galerie=float3(.43,.334,.227)*(.79f+.21f*cos((f.p.x+f.p.z)*.36f));
         base*=.27f+.88f*grain.r+.54f*granulats.b;
         // Les roues et le passage balaient la chaussée : elle en garde moins.
-        if(grele>0.f)base=grelonsAuSol(base,f.p.xz,.4f*grele,trame,v);
+        if(grele>0.f)base=grelonsAuSol(base,f.p.xz,.26f*grele,trame,v);
         float3 naturel=base*(diffus(v)+soleil*saturate(dot(n,v.soleil.xyz)));
         if(v.temps.w<1.f)naturel=enrobeSec(naturel,n,vue,e,grain,granulats,v);
         float3 c=film(mix(base*galerie,naturel,dehors));
