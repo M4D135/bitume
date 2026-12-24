@@ -1026,18 +1026,6 @@ fn aile_avant(formes: &mut Formes) {
     formes.poser("robe-avant-derives", &derives);
 }
 
-/// `Math.hypot` de V8 à deux arguments : échelle par le plus grand, puis `sqrt(a² + b²)`.
-fn hypot2_v8(x: f64, y: f64) -> f64 {
-    if x.is_infinite() || y.is_infinite() {
-        return f64::INFINITY;
-    }
-    if x.is_nan() || y.is_nan() {
-        return f64::NAN;
-    }
-    let mx = x.abs().max(y.abs());
-    let (a, b) = (x.abs() / mx, y.abs() / mx);
-    mx * (a * a + b * b).sqrt()
-}
 fn braquages(d: f64) -> [f64; 2] {
     if d.abs() < 1e-5 {
         return [d, d];
@@ -1051,60 +1039,12 @@ fn braquages(d: f64) -> [f64; 2] {
         [-interieur, -exterieur]
     }
 }
-/// `C.lisser` de l'original, fidèle au bit près : `longueur` est `Math.hypot`, `unitaire` divise.
-fn lisser_v8(faces: &[Face], vif: f64) -> Vec<Triangle> {
-    let seuil = cos(vif * PI / 180.);
-    let cle = |p: V| p.map(|x| arrondi(x * 1e6) as i64);
-    let mut garde: Vec<Face> = Vec::new();
-    let mut normales_face: Vec<V> = Vec::new();
-    let mut aires: Vec<f64> = Vec::new();
-    let mut par_sommet: std::collections::HashMap<[i64; 3], Vec<usize>> =
-        std::collections::HashMap::new();
-    for f in faces {
-        let c = croix(sous(f[1], f[0]), sous(f[2], f[0]));
-        let a = longueur(c);
-        if a.is_nan() || a <= 1e-14 {
-            continue;
-        }
-        let i = garde.len();
-        garde.push(*f);
-        normales_face.push(c.map(|v| v * (1. / a)));
-        aires.push(a);
-        for p in f {
-            par_sommet.entry(cle(*p)).or_default().push(i);
-        }
-    }
-    garde
-        .iter()
-        .enumerate()
-        .map(|(i, f)| {
-            let nf = normales_face[i];
-            let normales = f.map(|p| {
-                let mut s: V = [0.; 3];
-                if let Some(liste) = par_sommet.get(&cle(p)) {
-                    for j in liste {
-                        if scal(normales_face[*j], nf) >= seuil {
-                            s = plus(s, normales_face[*j].map(|v| v * aires[*j]));
-                        }
-                    }
-                }
-                let l = longueur(s);
-                let l = if l == 0. || l.is_nan() { 1. } else { l };
-                s.map(|v| v / l)
-            });
-            [f[0], f[1], f[2], normales[0], normales[1], normales[2]]
-        })
-        .collect()
-}
-
 /// Dégagement des pneus avant sur le panneau clair du caisson : sommets sortis du volume
 /// de la roue, faces recoupées en quatre tant qu’un milieu reste dans la gomme.
-pub(crate) fn raffiner_caisson_claire(formes: &mut Formes) {
-    let f = formes
-        .0
-        .get("bitume-robe-caisson-claire")
-        .expect("robe-caisson-claire absente")
-        .clone();
+fn raffiner_un(formes: &mut Formes, nom: &str) {
+    let Some(f) = formes.0.get(&format!("bitume-{nom}")).cloned() else {
+        return;
+    };
     let mut mailles: Vec<Face> = f
         .triangles
         .iter()
@@ -1124,7 +1064,7 @@ pub(crate) fn raffiner_caisson_claire(formes: &mut Formes) {
         etats.iter().any(|(w, c, a)| {
             let (dx, dz) = (p[0] - w.x, p[2] - w.z);
             let (co, si) = (cos(*a), sin(*a));
-            hypot2_v8(dx * co + dz * si, p[1] - (w.r + c)) < w.r + marge
+            hypot2(dx * co + dz * si, p[1] - (w.r + c)) < w.r + marge
                 && (-dx * si + dz * co).abs() < w.l / 2. + marge
         })
     };
@@ -1142,7 +1082,7 @@ pub(crate) fn raffiner_caisson_claire(formes: &mut Formes) {
                         let (co, si) = (cos(*a), sin(*a));
                         let x = dx * co + dz * si;
                         let y = v[1] - (w.r + c);
-                        let rad = hypot2_v8(x, y);
+                        let rad = hypot2(x, y);
                         let (r, l) = (w.r + 0.008, w.l / 2. + 0.008);
                         let z = -dx * si + dz * co;
                         if rad >= r || z.abs() >= l {
@@ -1186,7 +1126,21 @@ pub(crate) fn raffiner_caisson_claire(formes: &mut Formes) {
         }
     }
     if touche {
-        formes.poser("robe-caisson-claire", &lisser_v8(&mailles, 50.));
+        formes.poser(nom, &lisser(&mailles, 50.));
+    }
+}
+
+/// Dégagement des pneus avant sur les panneaux `PANNEAUX_A_CREUSER` enregistrés.
+pub(crate) fn raffiner_panneaux(formes: &mut Formes) {
+    for nom in [
+        "robe-caisson-claire",
+        "robe-caisson-vive",
+        "robe-caisson-bouche",
+        "robe-avant-derives",
+        "robe-avant-lames",
+        "robe-deflecteur",
+    ] {
+        raffiner_un(formes, nom);
     }
 }
 

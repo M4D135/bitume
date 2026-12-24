@@ -13,11 +13,37 @@ pub(crate) mod roues;
 pub(crate) mod siege;
 pub use modele::{Joueur, ROUES, Roue};
 
-use ferro::carene::Triangle;
+use ferro::carene::{Triangle, V};
 
 /// Enregistre une forme, pour les lots qui bâtissent hors de l’export.
 pub(crate) fn poser_forme(formes: &mut Formes, nom: &str, triangles: &[Triangle]) {
     formes.poser(nom, triangles);
+}
+
+/// Versions allocantes des rotations, exposées aux lots hors de l’export
+/// (`outils` les tient en `pub(super)`).
+pub fn euler(rx: f64, ry: f64, rz: f64) -> [V; 3] {
+    crate::export::outils::euler(rx, ry, rz)
+}
+pub fn mul(m: &[V; 3], v: V) -> V {
+    crate::export::outils::mul(m, v)
+}
+pub fn angles(m: &[V; 3]) -> V {
+    crate::export::outils::angles(m)
+}
+pub fn produit(a: &[V; 3], b: &[V; 3]) -> [V; 3] {
+    crate::export::outils::produit(a, b)
+}
+/// `mulM` de l’original : produit de deux matrices tenues en colonnes.
+pub fn mul_m(a: &[V; 3], b: &[V; 3]) -> [V; 3] {
+    produit(a, b)
+}
+/// Attitude de la caisse : `mulM(euler(0, −h, 0), mulM(euler(0, 0, p), euler(q, 0, 0)))`.
+pub fn attitude(h: f64, p: f64, q: f64) -> [V; 3] {
+    produit(
+        &euler(0., -h, 0.),
+        &produit(&euler(0., 0., p), &euler(q, 0., 0.)),
+    )
 }
 
 use super::{

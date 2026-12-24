@@ -1,6 +1,7 @@
 //! Pilote assis : casque intégral, combinaison posée sur ses os, bras.
 use super::anatomie::{self, Corps};
 use crate::export::outils::*;
+use std::sync::LazyLock;
 
 const ABAISSE_ROBE: f64 = 0.10;
 const RECUL_CASQUE: f64 = 0.045;
@@ -190,22 +191,6 @@ fn casque(formes: &mut Formes) {
 }
 
 // ------------------------------------------------------------------ posture
-/// `Math.hypot` de V8 à deux arguments : échelle par le plus grand, puis `sqrt(a² + b²)`.
-fn hypot_v8(x: f64, y: f64) -> f64 {
-    if x.is_infinite() || y.is_infinite() {
-        return f64::INFINITY;
-    }
-    if x.is_nan() || y.is_nan() {
-        return f64::NAN;
-    }
-    let mx = x.abs().max(y.abs());
-    if mx == 0. {
-        return 0.;
-    }
-    let (a, b) = (x.abs() / mx, y.abs() / mx);
-    mx * (a * a + b * b).sqrt()
-}
-
 /// Assise de la coque longue, dont la coque courte et le siège dérivent.
 pub(crate) struct Assise {
     /// Hauteur du bassin sur le coussin.
@@ -213,10 +198,10 @@ pub(crate) struct Assise {
     /// Hauteur des épaules le long du dossier.
     pub epaules: f64,
 }
-pub(crate) fn assise() -> Assise {
+static ASSISE: LazyLock<Assise> = LazyLock::new(|| {
     let hanche = [0.27, 0.70 - 0.27];
     let penche = -0.01 * EPAISSEUR_LONGUE;
-    let lc = hypot_v8(penche, 1.515 - HANCHE_REPOS);
+    let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
     let dx = (lc * lc - hanche[1] * hanche[1]).sqrt();
     let dossier = atan2(dx, hanche[1]) + atan2(penche, 1.515 - HANCHE_REPOS);
     let (c, s) = (cos(dossier), sin(dossier));
@@ -225,6 +210,9 @@ pub(crate) fn assise() -> Assise {
         y: hauteur(-0.108 * EPAISSEUR_LONGUE, 0.87) - 0.003,
         epaules: hauteur(0., 1.42),
     }
+});
+pub(crate) fn assise() -> &'static Assise {
+    &ASSISE
 }
 
 /// Posture assise : coque longue (dossier droit) ou coque courte (arc de cercle).
@@ -241,10 +229,13 @@ pub(crate) struct Posture {
 const DOS_BAS: f64 = 0.045;
 const DOS_HAUT: f64 = 0.335;
 impl Posture {
-    fn longue() -> Self {
+    fn longue() -> &'static Self {
+        &LONGUE
+    }
+    fn construire_longue() -> Self {
         let rad = PI / 180.;
         let penche = -0.01 * EPAISSEUR_LONGUE;
-        let lc = hypot_v8(penche, 1.515 - HANCHE_REPOS);
+        let lc = hypot2(penche, 1.515 - HANCHE_REPOS);
         let dy = 0.70 - 0.27;
         let dx = (lc * lc - dy * dy).sqrt();
         let dossier = atan2(dx, dy) + atan2(penche, 1.515 - HANCHE_REPOS);
@@ -259,7 +250,10 @@ impl Posture {
             arc: None,
         }
     }
-    fn courte() -> Self {
+    fn courte() -> &'static Self {
+        &COURTE
+    }
+    fn construire_courte() -> Self {
         let rad = PI / 180.;
         let dossier = -rad;
         let debut = 79. * rad;
@@ -316,6 +310,8 @@ impl Posture {
         }
     }
 }
+static LONGUE: LazyLock<Posture> = LazyLock::new(Posture::construire_longue);
+static COURTE: LazyLock<Posture> = LazyLock::new(Posture::construire_courte);
 fn tourner_z(a: f64, v: V) -> V {
     let (c, s) = (cos(a), sin(a));
     [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]
@@ -526,7 +522,7 @@ pub(crate) const OS_AVANT_BRAS: f64 = 0.27;
 pub(crate) fn longues(formes: &mut Formes) {
     let longue = Posture::longue();
     let courte = Posture::courte();
-    corps_posture(formes, &longue, "pilote-corps", "pilote-bottines");
+    corps_posture(formes, longue, "pilote-corps", "pilote-bottines");
     formes.poser(
         "pilote-cou",
         &tube(
@@ -541,12 +537,12 @@ pub(crate) fn longues(formes: &mut Formes) {
             3,
         ),
     );
-    formes.poser("pilote-buste", &torse_pilote(28, 2, &longue));
-    formes.poser("pilote-buste-moyen", &torse_pilote(16, 1, &longue));
-    formes.poser("pilote-buste-simple", &torse_pilote(12, 1, &longue));
-    formes.poser("pilote-buste-robe", &torse_pilote(28, 2, &courte));
-    formes.poser("pilote-buste-moyen-robe", &torse_pilote(16, 1, &courte));
-    formes.poser("pilote-buste-simple-robe", &torse_pilote(12, 1, &courte));
+    formes.poser("pilote-buste", &torse_pilote(28, 2, longue));
+    formes.poser("pilote-buste-moyen", &torse_pilote(16, 1, longue));
+    formes.poser("pilote-buste-simple", &torse_pilote(12, 1, longue));
+    formes.poser("pilote-buste-robe", &torse_pilote(28, 2, courte));
+    formes.poser("pilote-buste-moyen-robe", &torse_pilote(16, 1, courte));
+    formes.poser("pilote-buste-simple-robe", &torse_pilote(12, 1, courte));
     formes.poser(
         "pilote-humerus-simple",
         &segment(OS_BRAS, 1.42, 1.19, 0., 10),
@@ -561,7 +557,7 @@ pub(crate) fn batir(formes: &mut Formes) {
     casque(formes);
     corps_posture(
         formes,
-        &Posture::courte(),
+        Posture::courte(),
         "pilote-corps-robe",
         "pilote-bottines-robe",
     );

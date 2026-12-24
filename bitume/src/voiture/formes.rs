@@ -1,6 +1,7 @@
 //! Voiture 1 : rotations sans allocation, découpes de la cellule et formes de l’ancienne livrée.
 use crate::circuit::{max, min};
 use crate::export::outils::{Forme, Formes};
+pub use crate::export::voiture::{angles, attitude, euler, mul, mul_m, produit};
 use crate::export::voiture::{caisse, pilote, poser_forme};
 use ferro::carene::{Options, Section, Triangle, V, carene, lisser, miroir, profil};
 
@@ -53,13 +54,15 @@ use std::sync::LazyLock;
 
 // ------------------------------------------------------------------ rotations sans allocation
 /// `eulerDe` : rotation sur un seul axe, dans `o` (colonne après colonne).
+/// Axe hors de 0-2 : matrice identité ; `i` hors de `a` : NaN, comme `undefined` en JS.
 pub fn euler_de(o: &mut [f64; 9], a: &[f64], i: usize, axe: usize) {
-    let a = a[i];
+    let a = a.get(i).copied().unwrap_or(f64::NAN);
     let (c, s) = (cos(a), sin(a));
     let (cx, sx, cy, sy, cz, sz) = match axe {
         0 => (c, s, 1., 0., 1., 0.),
         1 => (1., 0., c, s, 1., 0.),
-        _ => (1., 0., 1., 0., c, s),
+        2 => (1., 0., 1., 0., c, s),
+        _ => (1., 0., 1., 0., 1., 0.),
     };
     o[0] = cz * cy;
     o[1] = sz * cy;
@@ -646,18 +649,27 @@ fn retros(formes: &mut Formes) {
     poser(formes, "retros", &deux_cotes(t));
 }
 
-/// Formes de l’ancienne livrée que l’export ne pose pas, dans l’ordre du fichier d’origine.
+/// Les 56 formes de la plage 1-963, dans l’ordre d’enregistrement de l’original.
 pub fn batir(formes: &mut Formes) {
+    pilote::batir(formes);
     pilote::longues(formes);
+    caisse::conduits(formes);
     caisse::pontons_details(formes);
     quille(formes);
     fleche(formes);
     let peau = pontons(formes);
     bande(formes, &peau);
+    caisse::caisson(formes);
     goutte(formes);
+    caisse::coque(formes);
+    caisse::appuie_tete(formes);
+    caisse::garniture(formes);
+    caisse::arceau(formes);
+    caisse::train_avant(formes);
     filet(formes);
     ecopes(formes);
     retros(formes);
+    caisse::raffiner_panneaux(formes);
 }
 
 const NOMS: &[&str] = &[
@@ -720,25 +732,7 @@ const NOMS: &[&str] = &[
 ];
 static TABLE: LazyLock<Vec<(String, Forme)>> = LazyLock::new(|| {
     let mut formes = Formes::default();
-    pilote::batir(&mut formes);
-    pilote::longues(&mut formes);
-    caisse::conduits(&mut formes);
-    caisse::pontons_details(&mut formes);
-    quille(&mut formes);
-    fleche(&mut formes);
-    let peau = pontons(&mut formes);
-    bande(&mut formes, &peau);
-    caisse::caisson(&mut formes);
-    caisse::raffiner_caisson_claire(&mut formes);
-    goutte(&mut formes);
-    caisse::coque(&mut formes);
-    caisse::appuie_tete(&mut formes);
-    caisse::garniture(&mut formes);
-    caisse::arceau(&mut formes);
-    caisse::train_avant(&mut formes);
-    filet(&mut formes);
-    ecopes(&mut formes);
-    retros(&mut formes);
+    batir(&mut formes);
     NOMS.iter()
         .map(|nom| {
             let forme = if *nom == "bulle-pilote" {
