@@ -468,7 +468,11 @@ fn nappes(c: &Parcours, decor: &Decor, urbain: bool, archive: &mut Archive) -> R
             genre = 3;
         }
         if genre == 1 {
-            for paire in n.herbe.as_chunks::<2>().0 {
+            let (paires, seul) = n.herbe.as_chunks::<2>();
+            if !seul.is_empty() {
+                return Err("Triangles enherbés mal appariés".into());
+            }
+            for paire in paires {
                 let i = paire[0] as usize;
                 let ii = |k: usize| n.indices.get(i + k).copied();
                 let marque = paire[1] as usize == i + 3 && ii(0) == ii(3) && ii(2) == ii(4);

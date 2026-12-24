@@ -159,14 +159,18 @@ pub(super) fn ecrire(
                 }
                 let centre: [f64; 3] =
                     std::array::from_fn(|k| arrondi((bas[k] + haut[k]) * 50.) / 100.);
-                let mut rangs: HashMap<([u16; 7], usize, u32, u32), u16> = HashMap::new();
+                let mut rangs: HashMap<([u16; 7], u32), u16> = HashMap::new();
                 let premier = indices.len();
                 let origine = normales.len();
                 for q in &toutes[debut..fin] {
                     let n511 = q.n.map(|x| entier32(arrondi(x * 511.)) & 1023);
                     let normale = n511[0] | n511[1] << 10 | n511[2] << 20 | q.partie << 30;
                     let mur = entier32(min(1023., arrondi(q.l * 8.))) | q.drapeaux << 10;
-                    let im = u16::try_from(q.im).map_err(|_| "Indice d’immeuble hors bornes")?;
+                    // L'immeuble et le mot du mur tiennent sur 16 bits : deux sommets que l'original distingue
+                    // gardent ici des colonnes différentes.
+                    let (Ok(im), Ok(mur)) = (u16::try_from(q.im), u16::try_from(mur)) else {
+                        return Err("Immeuble ou mot de mur hors bornes".into());
+                    };
                     let mut ids = Vec::with_capacity(q.points.len());
                     for (p, uv) in q.points.iter().zip(&q.uv) {
                         let mut s = [0; 7];
@@ -177,11 +181,9 @@ pub(super) fn ecrire(
                         for k in 0..2 {
                             s[4 + k] = court(arrondi(uv[k] * 64.), "Coordonnée de façade")?;
                         }
-                        // L'immeuble et le mot du mur se rangent sur 16 bits, mais deux sommets ne se confondent que s'ils
-                        // sont les mêmes en entier.
-                        s[6] = mur as u16;
+                        s[6] = mur;
                         let neuf = rangs.len();
-                        let rang = *rangs.entry((s, q.im, normale, mur)).or_insert_with(|| {
+                        let rang = *rangs.entry((s, normale)).or_insert_with(|| {
                             for (colonne, v) in colonnes.iter_mut().zip(s) {
                                 colonne.push(v);
                             }
