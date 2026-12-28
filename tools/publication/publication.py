@@ -15,7 +15,7 @@ MOTIFS = {
     'seul': re.compile(rf'^BITUME-Windows-x64-{VERSION}-autonome\.zip$'),
 }
 # Suites de versions qui se rejoignent en ligne : physique-p65.js y porte la même empreinte de src/.
-COMPATIBLES = (('0.2.14', '0.2.15'), ('0.2.18', '0.2.19', '0.2.20'))
+COMPATIBLES = (('0.2.14', '0.2.15'), ('0.2.18', '0.2.19', '0.2.20'), ('0.2.22', '0.2.23'))
 # « 0.2.18 », « 0.2.18 et 0.2.19 » ou « 0.2.18, 0.2.19 et 0.2.20 ».
 ENUMERATION = r'[0-9.]+(?:(?:, [0-9.]+)* et [0-9.]+)?'
 PHRASE_MAJ = (
