@@ -40,19 +40,49 @@
   }
   const dePres = vue => PORTEES.has(vue);
 
-  function creer(graine) {
-    return { alea: mulberry32((graine >>> 0) + 0x51ED270B), plan: null, n: 0, vert: -1, vainqueur: -1, sprint: false,
+  function creer(graine, { passageUnique = false } = {}) {
+    return { passageUnique, alea: mulberry32((graine >>> 0) + 0x51ED270B), plan: null, n: 0, vert: -1, vainqueur: -1, sprint: false,
       vus: {}, ordre: null, action: null, cinema: null, plansCourse: 0, natureTour: 0, natureDerniere: -1e9, dernierFreinage: -Infinity, dernierPlanPluie: -Infinity };
   }
 
   // côté du milieu de la piste, vu de la voiture : les caméras latérales s'y placent, loin des arbres et des rails
   const coteMilieu = (co, id) => co.voitures[id].etat.d > 0 ? -1 : 1;
   function couper(R, co, vue, sujet, duree, motif, extra) {
+    // La démo réserve un seul poste au défilé qui suit la grille.
+    // Les autres émissions (dont la relecture TV) gardent leur montage.
+    const passage = R.passageUnique && (motif === 'depart' || motif === 'route' && R.plan?.motif === 'grille');
+    if (passage) vue = 'tele';
+    else if (R.passageUnique && (vue === 'tele' || vue === 'sol'))
+      vue = motif === 'honneur' ? 'aileron' : 'poursuite';
     R.vus[vue] = R.n + 1;
     R.plan = Object.assign({ vue, sujet, debut: co.horloge, fin: co.horloge + duree, motif, n: ++R.n, cote: coteMilieu(co, sujet), angle: R.alea() * Math.PI * 2 }, extra);
+    if (passage) R.plan.passage = { poste: null, file: new Map(), dernier: null };
     if (R.plan.nature) { R.plansCourse = 0; R.natureDerniere = co.horloge; }
     else if (motif !== 'grille') R.plansCourse++;
     return R.plan;
+  }
+
+  // Le son se prolonge après le dernier passage. Mesurer sur le tracé
+  // pour distinguer la voie basse du tremplin et le retour à la ligne.
+  function attendrePeloton(plan, co) {
+    const p = plan.passage, t = co.horloge;
+    if (!p.poste) return false;
+    let proche = Infinity, attente = false;
+    for (const v of co.voitures) {
+      const e = v.etat;
+      if (co.sansFin && v !== co.joueur || v.abandon || v.fini || e.epave || e.stands) continue;
+      let suivi = p.file.get(v.id);
+      if (!suivi) p.file.set(v.id, suivi = { passe: false, arret: null });
+      if (Math.abs(e.v) < 1) suivi.arret ??= t; else suivi.arret = null;
+      if (suivi.arret !== null && t - suivi.arret > 5) continue;
+      const d = B.circuit.ecart(co.c, p.poste.s, e.s);
+      if (!suivi.passe && d >= 4) { suivi.passe = true; p.dernier = t; }
+      if (!suivi.passe) attente = true;
+      proche = Math.min(proche, Math.abs(d));
+    }
+    if (attente) return true;
+    p.dernier ??= t;
+    return t - p.dernier < 2.6 || proche < 85;
   }
 
   // Tirage pondéré dans une liste de [valeur, poids].
@@ -128,8 +158,8 @@
       return couper(R, co, vue, sujet, DUREES[vue], 'pluie');
     }
     const catalogue = R.cinema ? VUES.concat(['peloton']) : VUES;
-    const vues = catalogue.filter(v => (!avant || v !== avant.vue) && !(v === 'arriere' && !chasse(co, sujet)) && !(lente && dePres(v)));
-    const vue = tirer(R, vues.map(v => [v, poids(R, v)]));
+    const vues = catalogue.filter(v => !(R.passageUnique && (v === 'tele' || v === 'sol')) && (!avant || v !== avant.vue) && !(v === 'arriere' && !chasse(co, sujet)) && !(lente && dePres(v)));
+    const vue = vues.length ? tirer(R, vues.map(v => [v, poids(R, v)])) : 'poursuite';
     return couper(R, co, vue, sujet, DUREES[vue] - 1 + 2 * R.alea(), motif);
   }
 
@@ -163,10 +193,14 @@
       if (R.vert < 0) R.vert = t;
       if (t - R.vert < APRES_VERT) return p;
     }
+    if (p?.passage) {
+      if (attendrePeloton(p, co)) return p;
+      p.fin = t;
+    }
     const lente = v.etat.v <= ALLURE;
     if (p && p.motif !== 'grille' && t < p.fin && !(dePres(p.vue) && lente && t - p.debut > 1.5)) return p;
-    const vues = VUES_ROUTE.filter(x => (!p || x !== p.vue) && !(lente && dePres(x)));
-    const vue = tirer(R, vues.map(x => [x, poids(R, x)]));
+    const vues = VUES_ROUTE.filter(x => !(R.passageUnique && (x === 'tele' || x === 'sol')) && (!p || x !== p.vue) && !(lente && dePres(x)));
+    const vue = vues.length ? tirer(R, vues.map(x => [x, poids(R, x)])) : 'poursuite';
     return couper(R, co, vue, v.id, DUREES[vue] - 1 + 2 * R.alea(), 'route');
   }
 
@@ -189,6 +223,12 @@
       return t < p.fin ? p : couper(R, co, 'sol', R.vainqueur, 1e9, 'honneur');
     }
     if (!p) { R.ordre = co.classement.slice(); return suivant(R, co, positionPeloton); }
+    if (p.passage) {
+      R.action = null;
+      R.ordre = co.classement.slice();
+      if (attendrePeloton(p, co)) return p;
+      p.fin = t;
+    }
     // Les 300 derniers mètres de la tête : on finit avec elle, de près, et le plan tient jusqu'au drapeau.
     const tete = V[co.classement[0]];
     const ligneArrivee = co.c.ouvert ? (co.c.arrivee ?? co.c.longueur) - (co.c.depart || 0) : co.toursTotal * co.c.longueur;
@@ -223,7 +263,7 @@
           const id = ordre[r], avantRang = R.ordre.indexOf(id);
           if (avantRang > r && !V[id].fini && V[id].etat.v > ALLURE && R.alea() < .7) {
             R.ordre = ordre.slice();
-            const vue = tirer(R, ['poursuite', 'arriere', 'tele', 'aileron'].filter(v => v !== p.vue && !(v === 'arriere' && !chasse(co, id))).map(v => [v, poids(R, v)]));
+            const vue = tirer(R, ['poursuite', 'arriere', 'tele', 'aileron'].filter(v => !(R.passageUnique && v === 'tele') && v !== p.vue && !(v === 'arriere' && !chasse(co, id))).map(v => [v, poids(R, v)]));
             return couper(R, co, vue, id, DUREES[vue], 'depassement');
           }
         }

@@ -1,10 +1,7 @@
 BITUME versions 1
-macos 0.2.21 24 BITUME-macOS-Metal-0.2.21-24.zip 37813681 57705c56aef491838f9ab252b131abdec34631aa5b1e88407c44a551cd819e08
-windows 0.2.21 18 BITUME-Windows-x64-0.2.21-18.zip 35958809 04fc7d67990b30a967558f72f579063487bc3f0c9eff58b45b89ea10f4cf201e
-windows-autonome 0.2.21 18 BITUME-Windows-x64-0.2.21-18-autonome.zip 70551452 40afe398f8e0fe03ab0fb1aa1cc3442e2b59d85592bd5c12aa04be7289903b97
-- Grand Huit, l’ombre reste au sol et les voitures reprennent leur élan après une chute
-- Un accident ne ralentit plus le peloton, sur tous les circuits
-- Les pilotes se dégagent plus vite quand ils restent bloqués contre un mur
-- En démo, les moteurs suivent le passage des voitures en stéréo
-- Caméras de démo plus basses et végétation en volume de près
-- À Marseille, les immeubles lointains se limitent à leur façade
+macos 0.2.22 25 BITUME-macOS-Metal-0.2.22-25.zip 37805294 813e822414b8dc106b1a3af2bb282a63dff2e07479a4f93afbf34daae047b84a
+windows 0.2.22 19 BITUME-Windows-x64-0.2.22-19.zip 35958383 f3cea79e22ffdd96da95a6899ee1bc6237fae3306ed5d872038a0573a9cdeadb
+windows-autonome 0.2.22 19 BITUME-Windows-x64-0.2.22-19-autonome.zip 70551026 363e47b8a4a739779884c1a6893cb313c250eada48240b75d181c7981a92bbf7
+- Un seul passage en bord de piste après le départ de chaque démo
+- Caméra et micro fixes, sans balayage ni zoom sur chaque voiture
+- Les moteurs du peloton ont le temps de s’éloigner avant le retour aux autres vues

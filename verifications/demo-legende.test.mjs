@@ -10,8 +10,8 @@ const prendre = (debut, fin) => {
   assert(a > 0 && b > a, debut); return jeu.slice(a, b + fin.length);
 };
 const legende = new Function('S', 'p', 'j', 'LIBELLES_PLAN', prendre('  function precipitationsNeige(S) {', '\n  }\n')
-  + prendre('const legende = p.nature', ';') + '\nreturn legende;');
-const lire = (meteo, saison, plan = {}) => legende({ meteo, nature: { saison } },
+  + prendre('const legende = ', ';') + '\nreturn legende;');
+const lire = (meteo, saison, plan = {}) => legende({ meteo, course: {}, nature: { saison } },
   { motif: 'pluie', vue: 'poste', ...plan }, { nom: 'Vasseur' }, { poste: 'Bord de piste' });
 const hiver = { theme: 'alpes', neige: true };
 
@@ -26,6 +26,7 @@ test('pluie ailleurs : été, littoral en hiver, pluie choisie en hiver', () => 
   assert.equal(lire({ pluie: .8, precipitationsNeige: false }, hiver), 'Sous la pluie · Vasseur');
 });
 test('les autres plans gardent leur légende', () => {
+  assert.equal(lire({ pluie: .8 }, hiver, { motif: 'depart', passage: {} }), 'Passage du peloton');
   assert.equal(lire({ pluie: .8 }, hiver, { motif: 'duel' }), 'Bord de piste · Vasseur');
   assert.equal(lire({ pluie: .8 }, hiver, { motif: 'freinage', label: 'Épingle' }), 'Freinage · Épingle');
 });

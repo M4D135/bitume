@@ -22,6 +22,7 @@ function extraire(nom) {
 const catalogue = vm.runInNewContext(jeu.match(/const CATALOGUE = (\[[\s\S]*?\n  \]);/)[1]);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fabrique = new Function('B', 'scene', 'clamp', `
+  const canvas = { clientWidth: 1600, clientHeight: 900 };
   const PORTEE_VUE = 6000, champAdapte = v => v, angle = a => Math.atan2(Math.sin(a), Math.cos(a));
   const reglages = { secousses: .5 };   // réglage par défaut du jeu : la poursuite vivante joue à plein
   const ramener = (s, l) => (s % l + l) % l;
@@ -67,6 +68,18 @@ for (const id of ['haut-col', 'val-brule', 'baikal']) {
   try {
     const cin = C.preparer(c, decor, animaux, world), F = fabrique(B, { decor }, clamp), avant = Array.from(animaux.cour);
     C.regler(cin, { faune: 'high', nuit: 0, pluie: 0 });
+    verifier(id + ' garde la pose, le cap et la focale pendant le passage', () => {
+      const plan = { vue: 'tele', motif: 'depart', passage: { poste: null } };
+      const S = { type: 'demo', course: { c }, cinema: cin, tRendu: 2, planVu: plan, tele: { poste: null, alea: () => .5 } };
+      const v = { id: 0, etat: { s: 30, v: 42, d: 0 } };
+      const debut = F.cameraTele(S, v, pose(c, 30));
+      assert.ok(plan.passage.poste);
+      independant(world, debut, debut.cible);
+      for (const d of [-30, -5, 0, 26, 105, 220]) {
+        v.etat.s = plan.passage.poste.s + d;
+        assert.deepEqual(F.cameraTele(S, v, pose(c, v.etat.s)), debut);
+      }
+    });
     if (id === 'haut-col') {
       verifier('Haut-Col : télé avant le tunnel et hélico dans la roche sont refusés, poursuite visible', () => {
         for (const [vue, s] of [['tele', 1685], ['helico', 2070]]) {

@@ -16,6 +16,36 @@ using namespace bitume;
 using regie::Vue;
 using regie::Motif;
 
+void passage(const Circuit& piste){
+    regie::Passage plan;
+    regie::Releve r;r.nombre=12;
+    const float s=piste.ouvert?300.f:3.f;
+    auto placer=[&](int i,float d){r.voitures[i].s=pilotage::ramener(piste,s+d);r.voitures[i].vitesse=40;};
+    for(int i=0;i<12;++i)placer(i,-30-i*5);
+    verifier(plan.tenir(piste,r,s,0,0),"Poste quitté avant la file");
+    for(int i=0;i<11;++i){
+        placer(i,110);
+        verifier(plan.tenir(piste,r,s,i+1,1),"Coupe pendant le peloton");
+    }
+    verifier(plan.tenir(piste,r,s,18,7),"Dernier pilote oublié");
+    placer(11,10);
+    verifier(plan.tenir(piste,r,s,19,1),"Coupe au passage du dernier");
+    placer(11,83);
+    verifier(plan.tenir(piste,r,s,22,3),"Dernier moteur encore proche");
+    placer(11,95);
+    verifier(!plan.tenir(piste,r,s,22.5,.5),"Plan prolongé après éloignement");
+    plan={};
+    placer(10,-5);placer(11,-35);
+    r.voitures[11].abandon=true;
+    plan.tenir(piste,r,s,0,0);
+    placer(10,95);
+    verifier(plan.tenir(piste,r,s,3,3)&&plan.tenir(piste,r,s,5.55,2.55),"Fin du passage tronquée");
+    verifier(!plan.tenir(piste,r,s,5.61,.06),"Abandon bloquant le poste");
+    r.voitures[11].abandon=false;r.voitures[11].vitesse=0;
+    plan={};
+    plan.tenir(piste,r,s,0,0);
+    verifier(plan.tenir(piste,r,s,4,4)&&!plan.tenir(piste,r,s,6,2),"Voiture arrêtée bloquant la caméra");
+}
 void tirages(){
     // Première suite de mulberry32(1), calculée par src/circuit.js.
     regie::Tirage t{1};
@@ -75,13 +105,26 @@ void controler(const Circuit& piste,const Abords& abords,const regie::Realisateu
     verifier(std::abs(d)>demi+.3f&&std::abs(d)<demi+3.4f,"Caméra sur la chaussée ou trop loin");
     verifier(oeil.y>p.y+std::clamp(d,-demi,demi)*p.droitY/plat+.4f&&oeil.y>abords.altitude(oeil.x,oeil.z)+.4f,"Caméra sous le sol");
     verifier(!abords.couvert(q.s),"Caméra dans un tunnel");
-    // La voiture filmée reste dans l'image.
-    const auto& v=vue.pilotes[0];
-    const auto m=positionPiste(piste,v.s);
-    const V sujet=axe(m)+v.d*droite(m)+V{0,.5f+v.hauteur,0},vers=sujet-oeil;
+    // Une caméra fixe ne suit pas la tête au loin. Contrôler le cadre
+    // quand une voiture traverse la zone centrale du plan.
     const V droit=simd_normalize(simd_cross(axeVue,V{0,1,0})),haut=simd_cross(droit,axeVue);
-    const float avant=simd_dot(vers,axeVue),x=simd_dot(vers,droit)/(avant*q.angle),y=simd_dot(vers,haut)/(avant*q.angle*9/16);
-    const bool dedans=avant>0&&std::abs(x)<.92f&&std::abs(y)<.92f;
+    V vers{};
+    float cadre=1e6f;
+    bool present=false;
+    for(int i=0;i<(r.passagePeloton()?vue.participants:1);++i){
+        const auto& v=vue.pilotes[i];
+        if(r.passagePeloton()&&(v.arrive||std::abs(pilotage::ecart(piste,v.s-q.s+5))>2))continue;
+        present=true;
+        const auto m=positionPiste(piste,v.s);
+        const V rayon=axe(m)+v.d*droite(m)+V{0,.5f+v.hauteur,0}-oeil;
+        const float avant=simd_dot(rayon,axeVue);
+        if(avant<=0)continue;
+        const float x=simd_dot(rayon,droit)/(avant*q.angle),y=simd_dot(rayon,haut)/(avant*q.angle*9/16);
+        const float score=std::max(std::abs(x),std::abs(y));
+        if(score<cadre){cadre=score;vers=rayon;}
+    }
+    if(!present)return;
+    const bool dedans=cadre<.92f;
     b.poste+=1./60;
     if(!dedans)b.horsCadre+=1./60;
     // Les branches ne la cachent pas : deux rayons sur trois la touchent.
@@ -148,7 +191,14 @@ void courir(Physique& physique,const Circuit& piste,const Abords& abords,uint32_
         physique.pas(c,{},pluie,2);
         const auto releve=regie::relever(c,physique.etats,physique.feuxAllumes,false,pluie);
         const auto avantCoupe=std::chrono::steady_clock::now();
+        const bool enPassage=r.passagePeloton();
+        const auto cadre=r.cadrer(c,16.f/9);
         const auto plan=r.tenir(releve,2);
+        if(enPassage&&r.coupes==coupes){
+            const auto pose=r.cadrer(c,16.f/9);
+            verifier(r.passagePeloton()&&simd_distance(cadre.oeil,pose.oeil)==0&&
+                     simd_distance(cadre.cible,pose.cible)==0&&cadre.angle==pose.angle,"Caméra déplacée pendant le passage");
+        }
         b.lente=std::max(b.lente,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-avantCoupe).count());
         if(r.coupes!=coupes){
             if(depuis&&avant.debut!=plan.debut){
@@ -186,6 +236,7 @@ void courir(Physique& physique,const Circuit& piste,const Abords& abords,uint32_
     b.coupes=int(r.coupes-premiere);
     if(!trace)afficher(piste,b,c,r.temps());
     verifier(b.plans>=3&&b.motifs[int(Motif::Grille)]==1&&b.motifs[int(Motif::Depart)]==1,"Grille ou départ manquant");
+    verifier(b.vues[int(Vue::Tele)]==1&&!b.vues[int(Vue::Sol)]&&b.poste>0,"Il faut un seul passage visible par course");
     verifier(b.horsCadre<.03*b.poste+.2,"Voiture filmée hors du cadre");
     verifier(b.voilee<.04*b.poste+.3,"Voiture filmée cachée par les arbres");
     if(r.temps()<limite){
@@ -253,6 +304,7 @@ int main(int argc,char** argv){
                 Decor decor;
                 decor.charger(nil,ressources/(circuits[i].id+".btd"),formes.nombreIndices);
                 planter(circuits[i],decor);
+                passage(circuits[i]);
                 courir(physique,circuits[i],decor.abords,graine+uint32_t(i),i%3==1?.6f:0.f,limite,journal);
             }
             if(seul<0||seul==regie::routeSansFin)rouler(physique,ressources,graine,std::max(limite,70.),journal);

@@ -1,8 +1,8 @@
 {
-  "version": "0.2.534",
-  "raw": 24796648,
-  "gzip": 6542861,
-  "sha256": "12c8868fd9599a535f2c13ad86b384ff656650a64e8d926650471a83d1625ce9",
+  "version": "0.2.535",
+  "raw": 24799814,
+  "gzip": 6543804,
+  "sha256": "2aa16bb5c71aceea2d822d20492373d5b016c05baa8a11bc715d4284a6994229",
   "sources": {
     "ferro/surface.js": 3499,
     "moteur/renderer.js": 488182,
@@ -153,7 +153,7 @@
     "feu-moteur.js": 24366,
     "expressions-pilote.js": 17062,
     "cinema.js": 25189,
-    "realisateur.js": 15383,
+    "realisateur.js": 17403,
     "replay.js": 9223,
     "niveaux-realisme.js": 2632,
     "defis.js": 10365,
@@ -195,7 +195,7 @@
     "vibrations.js": 10221,
     "ombres.js": 14873,
     "visites.js": 7590,
-    "jeu.js": 667204,
+    "jeu.js": 668350,
     "index.html": 92002,
     "style.css": 227821,
     "ferroview-ui.css": 75127

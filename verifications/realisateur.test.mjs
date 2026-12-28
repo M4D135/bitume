@@ -170,4 +170,49 @@ verifier('route sans fin : grille, puis des plans de route qui alternent pendant
   for (const vue of R.VUES_ROUTE) assert.ok(route.some(p => p.vue === vue), vue + ' jamais choisie');
   assert.equal(r.sprint, false);
 });
+verifier('démo de course, un seul poste pour douze passages puis au moins 2,6 s et 85 m de recul', () => {
+  for (const ouvert of [false, true]) {
+    const voitures = Array.from({ length: 12 }, (_, id) => ({
+      id, etat: { v: 40, d: 0, s: 0 }, progression: 150 - 5 * id, tours: 0, position: id + 1
+    }));
+    const co = { voitures, c: { ouvert, longueur: 3000 }, classement: voitures.map(v => v.id),
+      horloge: 0, phase: 'grille', drapeau: null, toursTotal: 3 };
+    const r = R.creer(15, { passageUnique: true });
+    const voir = t => { co.horloge = t; return R.tenir(r, co); };
+    voir(0); co.phase = 'course'; voir(1);
+    const plan = voir(3.51);
+    assert.equal(plan.vue, 'tele');
+    const s = ouvert ? 150 : 5;
+    plan.passage.poste = { s };
+    const placer = (i, d) => { voitures[i].etat.s = (s + d + 3000) % 3000; };
+    for (const v of voitures) placer(v.id, -30 - 5 * v.id);
+    for (let i = 0; i < 11; i++) {
+      placer(i, 110);
+      R.signaler(r, co, [{ type: 'choc', id: 2, force: 10 }]);
+      assert.equal(voir(4 + i), plan);
+    }
+    assert.equal(voir(18), plan);
+    placer(11, 6); assert.equal(voir(19), plan);
+    placer(11, 83); assert.equal(voir(22), plan);
+    placer(11, 97); assert.notEqual(voir(22.1), plan);
+    for (let t = 23; t < 180; t++) {
+      if (t === 30) R.signaler(r, co, [{ type: 'explosion', id: 2 }]);
+      if (t === 160) { co.drapeau = t; voitures[0].fini = true; voitures[0].tempsFinal = t; }
+      assert.ok(!['tele', 'sol'].includes(voir(t).vue), 'second passage à ' + t);
+    }
+  }
+});
+verifier('la démo laisse le dernier moteur décroître sans attendre épaves, stands et abandons', () => {
+  const voitures = [0, 1, 2, 3, 4].map(id => ({ id, etat: { v: 50, d: 0, s: 0 }, progression: 0, tours: 0 }));
+  const co = { voitures, classement: [0, 1, 2, 3, 4], toursTotal: 2, c: { longueur: 3000 }, horloge: 0, phase: 'grille', drapeau: null };
+  const r = R.creer(8, { passageUnique: true });
+  const voir = t => { co.horloge = t; return R.tenir(r, co); };
+  voir(0); co.phase = 'course'; voir(1);
+  const p = voir(4);
+  p.passage.poste = { s: 100 };
+  voitures[1].abandon = true; voitures[2].etat.stands = {}; voitures[3].etat.epave = true; voitures[4].etat.v = 0;
+  assert.equal(voir(5), p);
+  voitures[0].etat.s = 110; assert.equal(voir(10), p);
+  voitures[0].etat.s = 210; assert.equal(voir(12.59), p); assert.notEqual(voir(12.61), p);
+});
 console.log(`${compte} vérifications réussies`);

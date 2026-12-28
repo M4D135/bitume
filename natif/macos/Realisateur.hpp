@@ -111,6 +111,34 @@ struct Plan {
         return numeros[int(vue)];
     }
 };
+// En bord de piste, le pilote du premier plan peut déjà être loin
+// quand le dernier franchit le poste. Les abscisses distinguent les deux
+// branches du Grand Huit, contrairement à la distance dans le monde.
+struct Passage {
+    struct Suivi {bool passe=false;double immobile=0;};
+    std::array<Suivi,12> file{};
+    bool actif=false;
+    double dernier=-1;
+    bool tenir(const Circuit& piste,const Releve& r,float s,double t,double dt){
+        float proche=1e6f;
+        bool attente=false;
+        for(int i=0;i<r.nombre;++i){
+            const auto& v=r.voitures[i];
+            auto& e=file[i];
+            if(!v.enPiste()||v.stands)continue;
+            e.immobile=std::abs(v.vitesse)<1?e.immobile+dt:0;
+            if(e.immobile>5)continue;
+            const float d=pilotage::ecart(piste,v.s-s);
+            if(!e.passe&&d>=4){e.passe=true;dernier=t;}
+            if(!e.passe)attente=true;
+            proche=std::min(proche,std::abs(d));
+        }
+        actif=true;
+        if(attente)return true;
+        if(dernier<0)dernier=t;
+        return t-dernier<2.6||proche<85;
+    }
+};
 struct Annonce {const char* titre="";int pilote=-1;};
 
 // Une couronne d'arbre vue d'un poste, dans la géométrie du shader « arbre » de
@@ -170,6 +198,7 @@ class Realisateur {
     Releve vu;
     Plan plan;
     Poste poste;
+    Passage passage;
     Choc choc;
     std::array<int,nombreVues> vues{};
     std::array<int,12> ordre{};
@@ -177,7 +206,7 @@ class Realisateur {
     std::vector<bool> croisements;
     int numero=0,vainqueur=-1;
     bool sprint=false,neige=false;
-    double horloge=0,vert=-1,drapeau=-1,dernierTour=-1,freinage=-1e9,averse=-1e9,masque=-1;
+    double horloge=0,vert=-1,drapeau=-1,dernierTour=-1,freinage=-1e9,averse=-1e9;
 
     static float lisse(float x){x=std::clamp(x,0.f,1.f);return x*x*(3-2*x);}
     static V lieu(const Circuit& c,float s,float d,float hauteur=0){
@@ -317,32 +346,32 @@ class Realisateur {
         return pire;
     }
     bool poser(){
-        const auto& v=vu.voitures[size_t(plan.sujet)];
-        const V cible=voiture(plan.sujet);
-        const bool ras=plan.vue==Vue::Sol;
+        auto v=vu.voitures[size_t(plan.sujet)];
         const float u=float(alea());
-        const std::array<float,5> avances=ras?std::array<float,5>{55+4*plan.angle,38,26,68,46}:
-            std::array<float,5>{74+23*u,32+12*u,68+16*u,22+8*u,50+10*u};
+        const std::array<float,7> avances={118+10*u,99+7*u,84+9*u,62+8*u,48+6*u,140.f,160.f};
         // Le premier poste dégagé convient. Sous les arbres, le moins voilé.
         Poste mieux;
         float voile=.3f;
         for(float avance:avances){
             if(piste->ouvert&&v.s+avance>piste->longueur-8)continue;
-            const float s=pilotage::ramener(*piste,v.s+avance);
+            const float s=pilotage::ramener(*piste,vu.voitures[plan.sujet].s+avance);
+            // Viser la chaussée, jamais la tête qui s'en va. Contrôler le
+            // dégagement sur le lieu du passage, y compris dans un virage.
+            v.s=pilotage::ramener(*piste,s-12);v.d=0;
+            const V cible=lieu(*piste,v.s,0)+V{0,.65f,0};
             const size_t i=rang(s);
             if(croisements[i]||abords->couvert(s,25))continue;
             const Point e=positionPiste(*piste,s);
             const float courbe=pilotage::courbure(positionPiste(*piste,s-6),positionPiste(*piste,s+6),12);
-            // Le grand plan se tient dehors du virage, la caméra basse dedans.
+            // Le grand plan se tient en dehors du virage.
             float cote=courbe>1e-4f?-1.f:courbe<-1e-4f?1.f:u<.5f?-1.f:1.f;
-            if(ras)cote=std::abs(courbe)>1e-4f?-cote:plan.cote;
             for(float c:{cote,-cote}){
                 const size_t n=piste->points.size();
                 float large=255;
                 for(size_t k:{i,i?i-1:0,std::min(i+1,n-1)})large=std::min(large,libre(k,c>0));
-                const float mini=ras?.35f:.6f;
+                const float mini=.6f;
                 if(large<mini+.2f)continue;
-                const float plein=std::min(ras?1.1f:3.2f,std::max(mini,large-.45f));
+                const float plein=std::min(3.2f,std::max(mini,large-.45f));
                 const V cadre=droite(e),n0=simd_normalize(V{cadre.x,0,cadre.z});
                 // Sous une branche, se rapprocher du bord et se baisser.
                 for(float repli:{0.f,.6f,1.f}){
@@ -350,10 +379,10 @@ class Realisateur {
                     V pied=axe(e)+c*e.demiLargeur*cadre+c*retrait*n0;
                     const float route=std::max(e.y,pied.y),sol=std::max(route,abords->altitude(pied.x,pied.z));
                     if(sol>route+1.25f)continue;
-                    pied.y=sol+(ras?.62f:abords->stands(s)?1.35f+.9f*u:(2.2f+u)*(1-.35f*repli));
+                    pied.y=sol+(abords->stands(s)?1.35f+.9f*u:(2.2f+u)*(1-.35f*repli));
                     if(pied.y>route+3.2f||pied.y>cible.y+4.f)continue;
-                    if(std::hypot(cible.x-pied.x,cible.z-pied.z)<(ras?3.5f:4.f)||!degage(pied,s,cible,v.s))continue;
-                    const float part=feuillage(pied,s,v,ras);
+                    if(std::hypot(cible.x-pied.x,cible.z-pied.z)<4.f||!degage(pied,s,cible,v.s))continue;
+                    const float part=feuillage(pied,s,v,false);
                     if(part<voile){voile=part;mieux={true,s,route,pied};}
                     if(voile<.08f)break;
                 }
@@ -362,7 +391,7 @@ class Realisateur {
             if(voile<.08f)break;
         }
         if(!mieux.pose)return false;
-        poste=mieux;masque=-1;
+        poste=mieux;
         return true;
     }
     // Aucun poste ne voit la voiture : la poursuite prend la suite du plan.
@@ -371,33 +400,17 @@ class Realisateur {
         plan.vue=avant==Vue::Poursuite?Vue::Arceau:Vue::Poursuite;
         vues[size_t(plan.vue)]=numero;
     }
-    void suivrePoste(){
-        if(!posee(plan.vue))return;
-        const auto& v=vu.voitures[size_t(plan.sujet)];
-        const V cible=voiture(plan.sujet);
-        const float passe=pilotage::ecart(*piste,v.s-poste.s);
-        if(degage(poste.oeil,poste.s,cible,v.s))masque=-1;
-        else if(masque<0)masque=horloge;
-        const bool cache=masque>=0&&horloge-masque>.15;
-        const bool loin=plan.vue==Vue::Tele?passe>25||passe<-200:passe>70;
-        const bool pres=plan.vue==Vue::Tele&&std::hypot(cible.x-poste.oeil.x,cible.z-poste.oeil.z)<3.2f;
-        if(!cache&&!loin&&!pres)return;
-        // La caméra basse ne suit pas la voiture au loin : le plan s'achève,
-        // sauf derrière le vainqueur, que l'on retrouve plus avant.
-        if(plan.vue==Vue::Sol&&plan.motif!=Motif::Honneur){plan.fin=std::min(plan.fin,std::max(horloge,plan.debut+1.2));return;}
-        ++coupes;
-        if(!poser())replier(plan.vue);
-    }
-
     // -------------------------------------------------- choix des plans
     void couper(Vue vue,int sujet,double duree,Motif motif,const char* virage=""){
         const Vue avant=numero?plan.vue:Vue::Peloton;
+        passage={};
         ++numero;++coupes;
-        poste.pose=false;masque=-1;
+        poste.pose=false;
         const auto& v=vu.voitures[size_t(sujet)];
         plan=Plan{vue,motif,sujet,horloge,horloge+duree,v.d>0?-1.f:1.f,float(alea()*2*std::numbers::pi),virage};
         vues[size_t(vue)]=numero;
         if(posee(vue)&&!poser())replier(avant);
+        if(poste.pose)passage.tenir(*piste,vu,poste.s,horloge,0);
         // La vue haute ne passe pas sous une voûte.
         if(plan.vue==Vue::Peloton&&voute(v))replier(avant);
     }
@@ -460,7 +473,7 @@ class Realisateur {
         const auto& V0=vu.voitures;
         std::vector<int> enPiste;
         for(int r=0;r<vu.nombre;++r)if(V0[size_t(vu.classement[size_t(r)])].enPiste())enPiste.push_back(vu.classement[size_t(r)]);
-        if(enPiste.empty()){couper(Vue::Tele,vu.classement[0],durees[0],Motif::Tete);return;}
+        if(enPiste.empty()){couper(Vue::Poursuite,vu.classement[0],durees[0],Motif::Tete);return;}
         if(filmerFreinage(enPiste))return;
         // La voiture qui chasse, pour garder celle de devant à l'image. La
         // tête de course et les écarts courts pèsent plus lourd.
@@ -493,7 +506,7 @@ class Realisateur {
             couper(vue,sujet,durees[int(vue)],Motif::Pluie);
             return;
         }
-        const Vue vue=tirerVue({Vue::Tele,Vue::Cockpit,Vue::Poursuite,Vue::Arceau,Vue::Arriere,Vue::Sol,Vue::Peloton},sujet,lente);
+        const Vue vue=tirerVue({Vue::Cockpit,Vue::Poursuite,Vue::Arceau,Vue::Arriere,Vue::Peloton},sujet,lente);
         couper(vue,sujet,duree(vue),motif);
     }
 
@@ -515,21 +528,28 @@ class Realisateur {
             choc={i,force,horloge,perdue};
         }
     }
-    void filmerRoute(){
+    void filmerRoute(double dt){
         const auto& v=vu.voitures[0];
         if(vu.feux){
             if(!numero)couper(Vue::Arceau,0,jusquAuBout,Motif::Grille);
             return;
         }
         if(vert<0)vert=horloge;
-        if(numero&&plan.motif==Motif::Grille&&horloge-vert<apresVert)return;
+        if(numero&&plan.motif==Motif::Grille){
+            if(horloge-vert>=apresVert)couper(Vue::Tele,0,durees[0],Motif::Route);
+            return;
+        }
+        if(passage.actif){
+            if(passage.tenir(*piste,vu,poste.s,horloge,dt))return;
+            plan.fin=horloge;
+        }
         const bool lente=v.vitesse<=allure;
         if(numero&&plan.motif!=Motif::Grille&&horloge<plan.fin&&
            !(embarquee(plan.vue)&&lente&&horloge-plan.debut>1.5))return;
-        const Vue vue=tirerVue({Vue::Tele,Vue::Sol,Vue::Poursuite,Vue::Arceau,Vue::Cockpit},0,lente);
+        const Vue vue=tirerVue({Vue::Poursuite,Vue::Arceau,Vue::Cockpit},0,lente);
         couper(vue,0,duree(vue),Motif::Route);
     }
-    void filmerCourse(){
+    void filmerCourse(double dt){
         const auto& v=vu.voitures;
         if(vu.feux){
             // Les feux et le départ, vus de la dernière ligne : toute la grille.
@@ -545,11 +565,17 @@ class Realisateur {
             if(vainqueur<0||v[size_t(i)].tempsFinal<v[size_t(vainqueur)].tempsFinal)vainqueur=i;
         }
         if(drapeau>=0){
-            if(drapeau==horloge)couper(Vue::Tele,vainqueur,6,Motif::Arrivee);
-            else if(horloge>=plan.fin)couper(Vue::Sol,vainqueur,jusquAuBout,Motif::Honneur);
+            if(drapeau==horloge)couper(Vue::Poursuite,vainqueur,6,Motif::Arrivee);
+            else if(horloge>=plan.fin)couper(Vue::Arceau,vainqueur,jusquAuBout,Motif::Honneur);
             return;
         }
         if(!numero){ordre=vu.classement;suivant();return;}
+        if(passage.actif){
+            ordre=vu.classement;
+            choc={};
+            if(passage.tenir(*piste,vu,poste.s,horloge,dt))return;
+            plan.fin=horloge;
+        }
         // Les 300 derniers mètres de la tête se vivent avec elle, sans coupe.
         const double ligne=piste->ouvert?piste->arrivee-piste->depart:double(vu.tours)*piste->longueur;
         if(!sprint&&ligne-tete.progression<finale){
@@ -570,8 +596,8 @@ class Realisateur {
             choc={};
             if(c.id>=0&&horloge-c.t<1.2&&plan.motif!=Motif::Action&&plan.motif!=Motif::Abandon&&age>.8&&
                v[size_t(c.id)].tempsFinal<0){
-                if(c.abandon)couper(Vue::Tele,c.id,4,Motif::Abandon);
-                else couper(plan.vue==Vue::Tele||(plan.vue!=Vue::Sol&&alea()<.5)?Vue::Sol:Vue::Tele,c.id,4.2,Motif::Action);
+                if(c.abandon)couper(Vue::Poursuite,c.id,4,Motif::Abandon);
+                else couper(Vue::Poursuite,c.id,4.2,Motif::Action);
                 return;
             }
             // Un dépassement parmi les huit premiers : on coupe sur qui vient de passer.
@@ -581,7 +607,7 @@ class Realisateur {
                     const auto avant=std::find(ordre.begin(),ordre.begin()+vu.nombre,id)-ordre.begin();
                     if(avant<=r||!v[size_t(id)].enPiste()||!enCourse(v[size_t(id)])||alea()>=.7)continue;
                     ordre=vu.classement;
-                    const Vue vue=tirerVue({Vue::Poursuite,Vue::Arriere,Vue::Tele,Vue::Arceau},id,false);
+                    const Vue vue=tirerVue({Vue::Poursuite,Vue::Arriere,Vue::Arceau},id,false);
                     couper(vue,id,durees[int(vue)],Motif::Depassement);
                     return;
                 }
@@ -614,56 +640,26 @@ public:
         horloge+=pas/120.;
         signaler(r);
         vu=r;
-        if(r.route)filmerRoute();else filmerCourse();
-        suivrePoste();
+        if(r.route)filmerRoute(pas/120.);else filmerCourse(pas/120.);
         return plan;
     }
     const Plan& courant()const{return plan;}
     // Œil du poste fixe en cours (écoute du son depuis la caméra).
     V oeilPoste()const{return poste.oeil;}
     float sPoste()const{return poste.s;}
+    bool passagePeloton()const{return passage.actif;}
     double temps()const{return horloge;}
     // La voiture filmée occupe le premier rang de la course affichée.
     PosteCamera cadrer(const Course& c,float aspect)const{
-        const auto& p=c.pilotes[0];
-        const V sujet=lieu(*piste,p.s,p.d,p.hauteur),avant=cap(*piste,p);
+        (void)c;
         PosteCamera q;
         q.oeil=poste.oeil;q.s=poste.s;q.sol=poste.sol;
-        const float degre=std::numbers::pi_v<float>/180;
-        if(plan.vue==Vue::Sol){
-            q.cible=sujet+V{0,.45f,0};
-            q.angle=aspect*std::clamp(5/std::max(.1f,simd_distance(q.cible,q.oeil)),std::tan(14*degre),std::tan(35*degre));
-            return q;
-        }
-        // Les voisins élargissent le cadre et le déplacent, sans en sortir le
-        // sujet. Il garde de l'air du côté où il va.
-        const float dx=sujet.x-q.oeil.x,dz=sujet.z-q.oeil.z,distance=std::max(1.f,std::hypot(dx,dz));
-        const float ux=dx/distance,uz=dz/distance;
-        V ecart{};
-        float masse=2,largeur=0;
-        for(int i=1;i<c.participants;++i){
-            const auto& v=c.pilotes[size_t(i)];
-            if(v.arrive)continue;
-            const V delta=lieu(*piste,v.s,v.d,v.hauteur)-sujet;
-            const float carre=delta.x*delta.x+delta.z*delta.z;
-            if(carre>=36*36||std::abs(delta.y)>5)continue;
-            const float profondeur=distance+delta.x*ux+delta.z*uz;
-            const V sens=cap(*piste,v);
-            const float part=(1-lisse((carre-100)/(36*36-100)))*lisse((profondeur-3)/12)*lisse(sens.x*avant.x+sens.z*avant.z);
-            if(!(part>0))continue;
-            ecart+=part*delta;masse+=part;
-            largeur=std::max(largeur,part*std::abs(delta.x*uz-delta.z*ux)*distance/profondeur);
-        }
-        ecart/=masse;
-        const float recul=std::hypot(ecart.x,ecart.z);
-        if(recul>3.2f)ecart*=3.2f/recul;
-        q.cible=sujet+avant*std::min(2.3f,.045f*std::max(0.f,p.vitesse))+ecart+V{0,.6f,0};
-        const float demi=5.1f+std::min(7.5f,.77f*largeur);
-        q.angle=aspect*std::clamp(demi/(distance*std::max(1.f,aspect)),std::tan(4*degre),std::tan(27.5f*degre));
+        q.cible=lieu(*piste,poste.s-5,0)+V{0,.68f,0};
+        q.angle=std::clamp(.65f*aspect,.8f,1.22f);
         return q;
     }
     // Distances dans le monde, y compris dans les épingles et au croisement.
-    // Le poste pivote avec le cadre, mais reste immobile pour le Doppler.
+    // La caméra et son micro gardent la même position et la même orientation.
     MicroDemo micro(const Course& c)const{
         MicroDemo m;
         m.fixe=posee(plan.vue);
@@ -697,6 +693,7 @@ public:
         return c.fini||(drapeau>=0&&horloge-drapeau>=apresDrapeau)||(vu.route&&horloge>=dureeRoute)||horloge>=1800;
     }
     std::string legende()const{
+        if(passage.actif)return vu.route?"Bord de piste":"Passage du peloton";
         const std::string pilote=pilotes[size_t(plan.sujet)];
         if(plan.motif==Motif::Freinage)return std::string("Freinage · ")+plan.virage;
         if(plan.motif==Motif::Pluie)return (neige?"Sous la neige · ":"Sous la pluie · ")+pilote;

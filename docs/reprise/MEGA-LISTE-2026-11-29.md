@@ -1,5 +1,13 @@
 # BITUME — grande liste des demandes de David
 
+## 28 décembre 2026 · Un seul passage du peloton par démo
+
+Après l’essai sur le Grand Huit, David demande un seul passage sur chaque circuit et le temps d’entendre les moteurs décroître avant de couper. La version d’écoute changeait de poste plusieurs fois et balayait la piste.
+
+- Web 0.2.535, macOS 0.2.22 (25), Windows 0.2.22 (19). Un plan fixe après la grille, sans rotation ni changement de focale. Le micro ne bouge pas. La réalisation poursuit ensuite la course avec les autres vues. Les caméras de jeu et la relecture TV du Web restent indépendantes.
+- La dernière voiture doit franchir le poste de quatre mètres. Le plan dure ensuite au moins 2,6 secondes et attend que les voitures actives soient à 85 m ou plus. Les voitures aux stands, à l’arrêt depuis plus de cinq secondes ou ayant abandonné ne bloquent pas le montage.
+- Tests du réalisateur sur les neuf circuits et la Route sans fin. Contrôle du cadre sous Metal, mesures sur les trajectoires Web et essais hors écran des deux versions sur PC Windows 11.
+
 ## 28 décembre 2026 · Tremplin, démos et décor · en ligne
 
 David demande de corriger l’ombre suspendue au-dessus de la voiture quand elle tombe au tremplin, de débloquer les rivaux qui poussent contre le mur et de supprimer le ralentissement collectif après un accident sur tous les circuits.

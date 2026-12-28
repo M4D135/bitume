@@ -1058,7 +1058,7 @@
       detailsRoues: new Int8Array(course.voitures.length).fill(-1),
       detailsRouesGlaces: Array.from({length:3}, () => new Int8Array(course.voitures.length).fill(-1)),
       contresens: 0, bloque: 0, finA: null, resultats: false, derniereJauge: -9, positionPrec: 0, tempsAffiche: null,
-      real: demo ? B.realisateur.creer(graineCourse) : null, cinema: null, planVu: null, suivie: 0, enchaine: false,
+      real: demo ? B.realisateur.creer(graineCourse, { passageUnique: true }) : null, cinema: null, planVu: null, suivie: 0, enchaine: false,
       expressions: B.expressionsPilote ? B.expressionsPilote.creer(course.voitures.length, graineCourse, { ia: joue }) : null,
       trollEvenement: { sequence: 0, pilote: -1, geste: null, klaxon: 'classique', instant: 0, cote: -1 },
       raclement: B.son.creerRaclement(),
@@ -3783,13 +3783,16 @@
   function cameraTele(S, v, p) {
     const c = S.course.c, T = S.tele, s = v.etat.s, cin = !S.reference && S.cinema ? S.cinema : null;
     const retransmission = cin && S.type === 'demo';
+    const passage = retransmission && S.planVu?.passage;
+    if (passage?.poste) return { ...passage.poste.cam, pos: passage.poste.pos.slice() };
     const cibleVoiture = [p.x, p.y + .65, p.z];
     const tropPres = T.poste && cin && Math.hypot(p.x - T.poste.pos[0], p.z - T.poste.pos[2]) < 3.2;
     const masqueVitrine = T.poste && cin && S.type === 'vitrine' && !B.cinema.libre(cin, T.poste.pos, cibleVoiture);
     if (!T.poste || B.circuit.ecart(c, T.poste.s, s) > (retransmission ? 25 : cin ? 14 : 18) || B.circuit.ecart(c, T.poste.s, s) < -200 || tropPres || masqueVitrine) {
       const zone = scene.decor.enceinte, tirage = T.alea();
       const construirePoste = (avance, inversionCote) => {
-        let sp = ramener(s + avance, c.longueur);
+        let sp = c.ouvert ? s + avance : ramener(s + avance, c.longueur);
+        if (c.ouvert && sp > c.longueur - 8) return null;
         if (B.circuit.dansCouvert(c, sp, 25)) {
           sp = B.couverts.sortie(c, sp, 25, 5 + tirage * 25);
           if (sp === null) return null;
@@ -3803,15 +3806,25 @@
         const sol = scene.decor.sol ? scene.decor.sol(x, z) : e.y;
         const baseSol = Math.max(e.y, isFinite(sol) ? sol : e.y);
         const h = retransmission && !serre ? 2.2 + tirage * 1.0 : serre ? 1.35 + tirage * .9 : 1.55 + tirage * 1.25;
-        if (retransmission && (baseSol + h > e.y + 3.2 || baseSol + h > p.y + 4.65)) return null;
+        if (retransmission && (baseSol + h > e.y + 3.2 || !passage && baseSol + h > p.y + 4.65)) return null;
         return { s: sp, pos: [x, Math.min(baseSol + 3.2, baseSol + h), z] };
       };
       let choisi = null;
       if (cin) {
-        const avances = [retransmission ? 74 + tirage * 23 : 48 + tirage * 18, 32 + tirage * 12, 68 + tirage * 16, 22 + tirage * 8];
+        const avances = passage ? [118 + 10 * tirage, 99, 84, 62, 48, 140, 160] : [retransmission ? 74 + tirage * 23 : 48 + tirage * 18, 32 + tirage * 12, 68 + tirage * 16, 22 + tirage * 8];
         for (let a = 0; a < avances.length && !choisi; a++) {
           for (const inv of [false, true]) {
             const cand = construirePoste(avances[a], inv);
+            if (cand && passage) {
+              // Même axe et même focale du premier au dernier moteur.
+              const axe = B.circuit.echantillon(c, cand.s - 5);
+              const cible = [axe.x, axe.y + .68, axe.z];
+              const cam = B.cinema.viser(cand.pos, cible, 64);
+              const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+              if (!B.cinema.libre(cin, cand.pos, cible) || !B.cinema.valider(cin, cam, cible, null, S.tRendu, aspect)) continue;
+              cand.cam = cam;
+              choisi = cand; break;
+            }
             if (cand && Math.hypot(p.x - cand.pos[0], p.z - cand.pos[2]) >= 4 && B.cinema.libre(cin, cand.pos, cibleVoiture)) {
               choisi = cand; break;
             }
@@ -3823,6 +3836,10 @@
       }
       if (!choisi) return cameraPoursuite(S, p, v.etat, 0);
       T.poste = choisi;
+      if (passage) {
+        passage.poste = choisi;
+        return { ...choisi.cam, pos: choisi.pos.slice() };
+      }
     }
     if (retransmission) return B.cinema.telePeloton(T.poste.pos,p,tampons.poses,v.etat.v,canvas.clientWidth/Math.max(1,canvas.clientHeight),PORTEE_VUE);
     const q = T.poste.pos, dx = p.x - q[0], dy = p.y + .55 - q[1], dz = p.z - q[2], dist = Math.hypot(dx, dy, dz) || 1;
@@ -5324,7 +5341,7 @@
     const porteeActive = typeof porteeVueActive === 'function' ? porteeVueActive(S) : PORTEE_VUE;
     if (cameraEssai) cam = Object.assign({ roll: 0, near: .1, far: porteeActive, fov: 40 }, cameraEssai(pj, cam));
     else if (cam) cam.far = porteeActive;
-    if (S.secousse > 0 && !cam.sujetNature) {
+    if (S.secousse > 0 && !cam.sujetNature && !S.planVu?.passage) {
       const pitchSur = cam.pitch, yawSur = cam.yaw;
       const a = S.secousse * .05 * reglages.secousses, t = horlogeReelle;
       cam.pitch += Math.sin(t * 61) * a * .5; cam.yaw += Math.sin(t * 47) * a * .35;
@@ -5333,7 +5350,7 @@
       }
       S.secousse = Math.max(0, S.secousse - dtImage * 2.6);
     }
-    if (S.type === 'demo' && !S.secoursCamera) cam = B.cinema.souffle(S.cinema, cam, S.planVu, poses, co, S.tRendu, reglages.secousses, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+    if (S.type === 'demo' && !S.secoursCamera && !S.planVu?.passage) cam = B.cinema.souffle(S.cinema, cam, S.planVu, poses, co, S.tRendu, reglages.secousses, canvas.clientWidth / Math.max(1, canvas.clientHeight));
     if (cadre) {
       cadre.cam = cam; cadre.pose = ps; cadre.suivie = suivie; cadre.vue = vue;
       return cam;
@@ -6884,7 +6901,7 @@
     if (x.dom) attr(x.dom, 'data-tele', co.mode === 'course' && !co.c.ouvert && !co.sansFin ? 'tour' : 'non');
     if (demo && S.planVu) {
       const p = S.planVu;
-      const legende = p.nature ? p.label : p.motif === 'freinage' ? 'Freinage · ' + p.label
+      const legende = p.passage ? (S.course.sansFin ? 'Bord de piste' : 'Passage du peloton') : p.nature ? p.label : p.motif === 'freinage' ? 'Freinage · ' + p.label
         : p.motif === 'pluie' ? (precipitationsNeige(S) > 0 ? 'Sous la neige · ' : 'Sous la pluie · ') + j.nom : LIBELLES_PLAN[p.vue] + ' · ' + j.nom;
       texte($('demo-plan'), CATALOGUE[S.i].nom + ' · ' + legende);
     }
