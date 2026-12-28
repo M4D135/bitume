@@ -155,6 +155,12 @@ assert.doesNotMatch(source,/get_width/);
 assert.match(programmes.get('voitureExterne'),/g==8\|\|amortisseur/);
 assert.match(programmes.get('voitureExterne'),/g==13\?16\.0625f:g==14\?16\.1875f:s\.mat/);
 assert.match(programmes.get('feuilles'),/diffusionRamure\(f\.droite/);
+// La silhouette, les branches et les feuilles reçoivent le même poids,
+// constant sur l'arbre. Le masque d'ombre suit le même choix que la couleur.
+assert.match(source,/nointerpolation float volume : TEXCOORD/);
+assert.equal(programmes.get('arbre').match(/resultat\.volume=volume;/g)?.length,3);
+for(const nom of ['masque','feuilles'])assert.match(programmes.get(nom),/!garderRamure\(f\)\)discard;/);
+assert.match(source,/return relief==\(seuil<f\.volume\);/);
 assert.match(source,/\.SampleLevel\(sRepet,p,0.f\)/);
 assert.match(source,/\.SampleCmpLevelZero\(sOmbre/);
 assert.match(source,/\.GatherRed\(sProfond/);

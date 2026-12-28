@@ -515,6 +515,7 @@ struct Houppier {
     uint espece [[flat]];
     float2 graine [[flat]];
     float2 marque;
+    float volume [[flat]];
 };
 vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
                       device const Plante* donnees [[buffer(1)]]){
@@ -523,10 +524,15 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     float genre=balise?t.d.w-3.f:t.d.w;
     bool noel=genre==1.25f;
     if(noel){
-        if(v.climat.z!=3.f)return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0)};
+        if(v.climat.z!=3.f)return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0),0.f};
         genre=1.f;
     }
     float nuance=balise?fract(t.d.x*.75487766f):t.d.z;
+    // Même distance au pied pour tous les sommets des deux dessins (Monde.hpp).
+    float taille=min(22.f,t.p.w*2.f);
+    float plein=28.f+12.f*saturate(t.d.z)+taille;
+    float distancePied=distance(t.p.xyz,v.oeil.xyz);
+    float volume=1.f-smoothstep(0.f,20.f+taille,distancePied-plein);
     if(id>=10u){
         // Chaque bouquet est un ellipsoïde irrégulier entouré de feuilles
         // en relief. Ni son orientation ni ses sommets ne suivent la caméra.
@@ -548,6 +554,12 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
             centre=sapin?.26f+.102f*float(b):b==0u?.765f:.52f+.22f*alea(cle);
             hauteur=sapin?.14f:b==0u?.235f:.18f+.06f*alea(cle+2u);
             if(sapin){rayon=.47f-.061f*float(b);ecart=b==0u?0.f:.035f;}
+            // Rapprocher les bouquets du contour de la silhouette avant le
+            // relais. Ils se déploient ensuite sans déplacer le pied de l’arbre.
+            float raccord=.68f*(1.f-volume);
+            if(!sapin)centre-=raccord*(t.d.x>3.141593f?.095f:.15f);
+            rayon*=1.f-raccord*(sapin?.25f:.23f);
+            ecart*=1.f-.23f*raccord;
             if(face>=53u){
                 float a=float((face-53u+uint(x))%7u)*.8975979f;
                 float3 n=float3(cos(a),0,sin(a));
@@ -560,7 +572,7 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
                 float tronc=balise?.5f*largeur*t.d.z:clamp(t.p.w*.017f,.045f,.51f);
                 float3 p=mix(depart,fin,y)+n*tronc*(b==0u?1.f:.49f)*(1.f-.75f*y);
                 float bande=balise&&b==0u?t.p.w:0.f;
-                return {projet(p,v),p,axe,float2(a,p.y-t.p.y),7u,float2(0,nuance),float2(bande,dot(n,v.soleil.xyz))};
+                return {projet(p,v),p,axe,float2(a,p.y-t.p.y),7u,float2(0,nuance),float2(bande,dot(n,v.soleil.xyz)),volume};
             }
         }
         bool limbe=face>=28u;
@@ -584,7 +596,7 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
         p.x+=largeur*h*.004f*min(v.climat.y,4.f)*sin(v.temps.z*(.81f+.26f*min(v.climat.y,4.f))+t.d.x+.068f*t.p.x);
         float2 uv=limbe?float2(x,y):float2(.5f)+.49f*float2(dot(local.xz,axe),local.y);
         uint espece=bas?4u:noel?8u:sapin?6u:5u;
-        return {projet(p,v),p,axe,uv,espece,float2(genre>0.f&&!bas?1.f:0.f,nuance),float2(limbe?1.f:0.f,dot(n,v.soleil.xyz))};
+        return {projet(p,v),p,axe,uv,espece,float2(genre>0.f&&!bas?1.f:0.f,nuance),float2(limbe?1.f:0.f,dot(n,v.soleil.xyz)),volume};
     }
     uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
     float2 uv=float2(float(id/2u)*.25f,float(id&1u));
@@ -595,6 +607,9 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     float pied=inverse?1.f-pivot:pivot;
     float x=(uv.x-.5f)*2.f*(uv.x<.5f?pied:1.f-pied);
     uv.x=pied+x;
+    // La cime du hêtre est décalée dans la texture. La recentrer sur
+    // le tronc du modèle 3D, sans faire glisser le pied sur la piste.
+    if(espece==1u)x+=(inverse?1.f:-1.f)*.147f*uv.y*volume;
     float2 vue=v.oeil.w==1.f?v.soleil.xz:v.oeil.xz-t.p.xz;
     float2 face=normalize(dot(vue,vue)<1.e-6f?float2(0,1):vue);
     float2 droite=float2(face.y,-face.x);
@@ -612,7 +627,15 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     // Conifère (1) ou pin (.5, Marseille) : vert en toute saison.
     float persistant=genre>0.f&&genre<1.5f?1.f:0.f;
     return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(persistant,nuance),
-            noel?float2(-1.f,0.f):balise?float2(t.p.w,t.d.z):float2(0)};
+            noel?float2(-1.f,0.f):balise?float2(t.p.w,t.d.z):float2(0),volume};
+}
+// Trame fixe, indépendante du temps. À chaque pixel, le volume (espèces
+// 4 à 8) prend exactement la place laissée par la silhouette (0 à 3).
+inline bool garderRamure(Houppier f){
+    bool relief=f.espece>=4u;
+    // Décaler les motifs entre arbres, jamais entre les deux dessins d’un arbre.
+    float seuil=fract(52.982f*fract(dot(floor(f.pos.xy),float2(.06711056f,.00583715f)))+f.graine.y);
+    return relief==(seuil<f.volume);
 }
 inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
 // La base des obstacles de l’allée reprend la largeur du tronc de collision.
@@ -653,14 +676,14 @@ fragment void masque(Houppier f [[stage_in]],texture2d_array<half> foret [[textu
     half4 feuille=ramage(f,foret,bord);
     half limbe=smoothstep(.008h,.048h,feuille.g-feuille.r);
     half ajour=feuille.g+(.119h*half(f.graine.y)-.06h);
-    if(feuille.a<.48h||limbe*ajour>.34h)discard_fragment();
+    if(feuille.a<.48h||limbe*ajour>.34h||!garderRamure(f))discard_fragment();
 }
 fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d_array<half> foret [[texture(3)]],
                        sampler feuillage [[sampler(0)]],texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
     half4 a=ramage(f,foret,feuillage);
     bool msaa=v.oeil.w==0.f&&v.soleil.w!=1.f;
-    if(a.a<(msaa?.12h:.38h))discard_fragment();
+    if(a.a<(msaa?.12h:.38h)||!garderRamure(f))discard_fragment();
     // Le filtrage en alpha prémultiplié conserve les couleurs dans les trous.
     float3 dessin=float3(a.rgb/max(a.a,.1h));
     float feuille=smoothstep(.018f,.117f,dessin.g-.52f*dessin.r-.48f*dessin.b);

@@ -237,7 +237,7 @@ struct Rendu {
         if(detailRetro!=retro||detailReflets!=reflets)largeur=0;
         detailRetro=retro;detailReflets=reflets;detailPluie=pluie;
     }
-    Tampon sol,bosquet,gazon,pigmentsHerbe;
+    Tampon sol,bosquet,facesPlante,gazon,pigmentsHerbe;
     LotsRendu lots;
     V4 teinteSol,teinteArbre;
     V soleil,matin;
@@ -413,6 +413,7 @@ struct Rendu {
     Rendu(id<MTLDevice> g,const fs::path& dossier):gpu(g) {
         verifier(gpu!=nil&&[gpu supportsTextureSampleCount:4],"Metal MSAA 4× indisponible");
         file=[gpu newCommandQueue];
+        facesPlante=charger(indicesPlante());
         for(int i=0;i<5;i++){
             MTLSamplerDescriptor* d=[MTLSamplerDescriptor new];
             d.minFilter=MTLSamplerMinMagFilterLinear;d.magFilter=MTLSamplerMinMagFilterLinear;
@@ -943,21 +944,30 @@ struct Rendu {
                 constexpr size_t taille=3840/sizeof(Plante);
                 Plante rangee[taille];
                 auto envoyer=[&](size_t n){
-                    auto debut=std::partition(rangee,rangee+n,[&](const Plante& a){return !planteProche(a,v.oeil.xyz);});
-                    size_t plats=size_t(debut-rangee);
+                    const auto [plats,volumes]=repartirPlantes(rangee,n,v.oeil.xyz);
                     [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
                     if(plats)[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:plats];
-                    if(plats<n)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:10 vertexCount:sommetsPlante instanceCount:n-plats baseInstance:plats];
+                    if(volumes<n)[enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:sommetsPlante
+                                   indexType:MTLIndexTypeUInt16 indexBuffer:facesPlante indexBufferOffset:0
+                                   instanceCount:n-volumes baseVertex:10 baseInstance:volumes];
                 };
                 auto plantes=static_cast<const Plante*>(bosquet.contents);
                 auto dessinerLot=[&](const Lot& l){
-                    if(simd_distance(l.centre,v.oeil.xyz)>l.rayonArbres+72.f){
+                    if(simd_distance(l.centre,v.oeil.xyz)>l.rayonArbres+porteeVolume){
                         [enc setVertexBuffer:bosquet offset:0 atIndex:1];
                         [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
                     }else for(size_t j=0;j<l.feuilles;j+=taille){
                         const auto n=std::min(taille,l.feuilles-j);
-                        std::copy_n(plantes+l.arbres+j,n,rangee);
-                        envoyer(n);
+                        // Comme sous Direct3D, éviter le volume coûteux des plantes hors champ.
+                        size_t visibles=0;
+                        for(size_t k=0;k<n;++k){
+                            const auto& a=plantes[l.arbres+j+k];
+                            const float h=.5f*a.p.w;
+                            if(occ||v.decalage.x!=0.f||v.decalage.y!=0.f||
+                               champ.contient(a.p.xyz+V{0,h,0},std::hypot(h,.71f*a.p.w*a.d.y)+.05f))
+                                rangee[visibles++]=a;
+                        }
+                        if(visibles)envoyer(visibles);
                     }
                 };
                 if(occ&&!ombresInitiales){

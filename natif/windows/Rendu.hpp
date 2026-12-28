@@ -194,7 +194,7 @@ struct Rendu : Direct3D,Projection {
     TableauGPU batiSommets,batiIndices,batiFiches;
     struct ChargeBati {uint32_t triangles[5]{},lots[5]{};} chargeBati;
     UINT indicesCommuns=0;
-    TableauGPU insectes,poses,sol,gazon,pigments,animaux,spray,mortes,flammes,incendies,marques;
+    TableauGPU insectes,poses,sol,facesPlante,gazon,pigments,animaux,spray,mortes,flammes,incendies,marques;
     std::array<TableauGPU,4> palettes;
     std::vector<std::pair<float,size_t>> ordreArbres;
     std::vector<Plante> arbres,rangee;
@@ -332,6 +332,7 @@ struct Rendu : Direct3D,Projection {
         return k?paliers[k-1].modele:voiture;
     }
     explicit Rendu(const fs::path& racine,bool logiciel=false):Direct3D(racine/"CSO",logiciel),dossier(racine/"Ressources"){
+        facesPlante=charger(indicesPlante(),true);
         const auto sorties=flux<V4>(dossier/"echappements.bin");
         verifier(sorties.size()==embouchures.size(),"Embouchures d’échappement absentes");
         std::copy(sorties.begin(),sorties.end(),embouchures.begin());
@@ -785,18 +786,18 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 if(!rangee.empty()){
-                    const auto debut=std::partition(rangee.begin(),rangee.end(),[&](const Plante& a){return !planteProche(a,v.oeil.xyz);});
-                    const UINT plats=UINT(debut-rangee.begin());
+                    const auto [plats,volumes]=repartirPlantes(rangee.data(),rangee.size(),v.oeil.xyz);
                     auto& visibles=arbresVue[mode];
                     actualiser(visibles,rangee.data(),UINT(rangee.size()));
                     passe("arbre",occ?"masque":"feuilles",occ,principal&&echantillons>1?2:0);
                     lot();sommet(8,visibles);
                     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-                    if(plats)ctx->DrawInstanced(10,plats,0,0);
+                    if(plats)ctx->DrawInstanced(10,UINT(plats),0,0);
                     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-                    if(plats<rangee.size()){
-                        lot(0,plats,10);
-                        ctx->DrawInstanced(sommetsPlante,UINT(rangee.size())-plats,0,0);
+                    if(volumes<rangee.size()){
+                        lot(0,UINT(volumes),10);
+                        ctx->IASetIndexBuffer(facesPlante.tampon.Get(),DXGI_FORMAT_R16_UINT,0);
+                        ctx->DrawIndexedInstanced(sommetsPlante,UINT(rangee.size()-volumes),0,0,0);
                     }
                 }
             }

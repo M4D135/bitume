@@ -70,12 +70,35 @@ struct Hasard {
 };
 struct Sol { V4 p,n,c; }; // xyz, U / normale, V / matière, paramètres
 // Le sous-bois proche a sept bouquets fermés de 7 × 4 facettes et
-// 32 facettes de feuilles ou de bois par bouquet (arbre, Piste.metal). Répartir les
-// transitions dans la profondeur, sans faire basculer une haie entière.
+// 32 facettes de feuilles ou de bois par bouquet (arbre, Piste.metal).
 constexpr unsigned sommetsPlante=7*(7*4+32)*6;
-inline bool planteProche(const Plante& a,V oeil){
-    const float seuil=38.f+12.f*std::clamp(a.d.z,0.f,1.f)+std::min(22.f,a.p.w*3.f);
-    return simd_distance(a.p.xyz,oeil)<seuil;
+// Les deux triangles de chaque face partagent les coins 0 et 2. Garder les
+// numéros de sommet du shader, dont la graine et les normales dépendent.
+inline std::vector<uint16_t> indicesPlante(){
+    std::vector<uint16_t> indices;
+    indices.reserve(sommetsPlante);
+    for(unsigned i=0;i<sommetsPlante;i+=6)
+        for(unsigned coin:{0u,1u,2u,0u,2u,5u})indices.push_back(uint16_t(i+coin));
+    return indices;
+}
+// Même plage que dans arbre() : les grands sujets prennent du relief plus tôt.
+constexpr float porteeVolume=28.f+12.f+22.f+42.f;
+inline float transitionPlante(const Plante& a,V oeil){
+    const float taille=std::min(22.f,a.p.w*2.f);
+    const float plein=28.f+12.f*std::clamp(a.d.z,0.f,1.f)+taille;
+    return (simd_distance(a.p.xyz,oeil)-plein)/(20.f+taille);
+}
+// [silhouettes seules | les deux | volumes seuls]. Les deux dessins se
+// partagent les mêmes instances dans la bande, sans copie supplémentaire.
+struct PlagesPlantes {size_t finSilhouettes,debutVolumes;};
+inline PlagesPlantes repartirPlantes(Plante* plantes,size_t n,V oeil){
+    auto volumes=std::partition(plantes,plantes+n,[&](const Plante& a){
+        return transitionPlante(a,oeil)>=1.f;
+    });
+    auto fin=std::partition(volumes,plantes+n,[&](const Plante& a){
+        return transitionPlante(a,oeil)>0.f;
+    });
+    return {size_t(fin-plantes),size_t(volumes-plantes)};
 }
 struct Semis { V4 p,d,a,db; };
 struct Lot {
