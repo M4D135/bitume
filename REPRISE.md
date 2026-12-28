@@ -1,5 +1,12 @@
 # BITUME — reprise courte
 
+## 28 décembre 2026 · Web 0.2.535, macOS 0.2.22 (25) et Windows 0.2.22 (19) en ligne
+
+- **Publication** — Le [jeu](https://bitume.estrasse.fr/) et les [téléchargements](https://bitume.estrasse.fr/versions.txt) correspondent au commit `82dbdc17`. Dépôt depuis le Spark à la demande de David après les qualifications [Web](https://github.com/M4D135/bitume/actions/runs/52291840665) et [Windows](https://github.com/M4D135/bitume/actions/runs/52291840663). Accueil, jeu, manifeste et trois ZIP retéléchargés par HTTPS et identiques aux fichiers préparés. Le salon répond. La page 0.2.535 et les applications 0.2.22 partagent la nouvelle empreinte. Pour les rejoindre, mettre les anciennes applications à jour.
+- **Caméra de passage** — Un seul poste après le départ de chaque démo. Position, angle, focale et micro fixes. Le réalisateur attend la dernière voiture puis laisse les moteurs s’éloigner pendant au moins 2,6 secondes et jusqu’à 85 mètres. Il passe ensuite aux autres vues. Le plan ignore les abandons, les stands et les voitures arrêtées depuis plus de cinq secondes.
+- **Essais** — Un seul passage compté pour chacun des neuf circuits et sur la Route sans fin. Vérification du cadre à chaque pas et captures Metal sur le Grand Huit. Sur le PC Windows 11 avec Intel Graphics, les deux variantes ont terminé la validation hors écran en mode muet. Les 143 fichiers de l’archive autonome, dont les 141 de la version standard, correspondent aux fichiers testés.
+- **Décor de Marseille** — Le premier essai de `marseille-lieux` a dépassé le plafond de 700 ms sur GitHub (789,8 ms) et sur le Mac chargé (1 212 ms). Même commit et même plafond au second essai réussi sur GitHub. Mesures locales de 480,2 ms sur le Spark et de 635,1 ms sur le Mac après les simulations.
+
 ## 28 décembre 2026 · Web 0.2.534, macOS 0.2.21 (24) et Windows 0.2.21 (18) en ligne
 
 - Le [site](https://bitume.estrasse.fr/) et les [trois téléchargements](https://bitume.estrasse.fr/versions.txt) correspondent au commit `380d7b9f`, déployé depuis le Spark à la demande de David après les qualifications [Web](https://github.com/M4D135/bitume/actions/runs/52272716358) et [Windows](https://github.com/M4D135/bitume/actions/runs/52272716350). Accueil, jeu, manifeste et trois ZIP retéléchargés par HTTPS et identiques aux fichiers préparés. Le salon répond. La page 0.2.534 et les applications 0.2.21 partagent la nouvelle empreinte. Pour les rejoindre, mettre les anciennes applications à jour.

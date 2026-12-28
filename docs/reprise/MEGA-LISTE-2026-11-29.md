@@ -1,6 +1,8 @@
 # BITUME — grande liste des demandes de David
 
-## 28 décembre 2026 · Un seul passage du peloton par démo
+## 28 décembre 2026 · Un seul passage du peloton par démo · en ligne
+
+Publication du commit `82dbdc17` depuis le Spark après les contrôles [Web](https://github.com/M4D135/bitume/actions/runs/52291840665) et [Windows](https://github.com/M4D135/bitume/actions/runs/52291840663). Accueil, jeu, manifeste et trois ZIP retéléchargés par HTTPS et identiques aux fichiers préparés. Le salon répond.
 
 Après l’essai sur le Grand Huit, David demande un seul passage sur chaque circuit et le temps d’entendre les moteurs décroître avant de couper. La version d’écoute changeait de poste plusieurs fois et balayait la piste.
 
