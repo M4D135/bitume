@@ -1546,6 +1546,32 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0221": {
+    "date": "2026-12-28",
+    "web": "0.2.534",
+    "macos": "0.2.21 (24) arm64",
+    "windows": "0.2.21 (18) x64",
+    "windows_autonome": "0.2.21 (18) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 37813681,
+      "windows_zip": 35958809,
+      "windows_autonome_zip": 70551452
+    },
+    "jeu_en_ligne": "La page 0.2.534 et les applications 0.2.21 partagent la nouvelle empreinte. Pour les rejoindre, mettre les anciennes applications à jour.",
+    "controle_windows": "Windows 11 sur Intel Graphics, 42 shaders FXC, neuf circuits et deux démos sur WebView2 et Node. Image fixe du tremplin identique. Mixage stéréo vérifié hors ligne.",
+    "production": {
+      "commit": "380d7b9fdffc854486161ef5cb12354ad2c2d4fb",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/52272716358",
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/52272716350",
+      "accueil_sha256": "fadd3c33920fccf8aed8713e2ef98d3eaf3345bbff72b9d5cf373bf36e0aebd5",
+      "web_sha256": "12c8868fd9599a535f2c13ad86b384ff656650a64e8d926650471a83d1625ce9",
+      "versions_txt_sha256": "714e06c90e90c664e2d0412df26b8ef28e3054d9722ab3b874da5373bfd55989",
+      "controles_site": "Accueil, jeu, manifeste et trois ZIP retéléchargés par HTTPS et identiques aux fichiers préparés. Le salon répond."
+    }
+  },
   "distribution_0220": {
     "date": "2026-12-24",
     "web": "0.2.533",
