@@ -98,12 +98,12 @@ def main():
                              f'<small>Apple Silicon · {version} · ZIP {mo["mac"]} Mo</small>')
     apres = remplacer_unique(apres, r'<small>x64 · (?:[0-9.]+ · )?ZIP [0-9]+ Mo</small>',
                              f'<small>x64 · {version} · ZIP {mo["win"]} Mo</small>')
-    apres = remplacer_unique(apres, r'version autonome</a> \((?:[0-9.]+ · )?ZIP [0-9]+ Mo\)\.</p>',
-                             f'version autonome</a> ({version} · ZIP {mo["seul"]} Mo).</p>')
+    apres = remplacer_unique(apres, r'<small>Autonome · (?:[0-9.]+ · )?ZIP [0-9]+ Mo</small>',
+                             f'<small>Autonome · {version} · ZIP {mo["seul"]} Mo</small>')
 
     motif_reseau = (
         r'(<p>Pour jouer ensemble en ligne, mettez chaque machine à jour\. '
-        rf'La page Web et les applications )({ENUMERATION})'
+        rf'Les applications )({ENUMERATION})'
         r'( se rejoignent, les applications )([0-9.]+)( ne les rejoignent plus\.</p>)'
     )
     m = list(re.finditer(motif_reseau, apres))

@@ -200,8 +200,8 @@ def tester_publication_py(tmp):
     for motif, neuf in ((r'(BITUME-macOS-Metal-)[0-9.]+-[0-9]+', r'\g<1>0.2.14-17'),
                         (r'(BITUME-Windows-x64-)[0-9.]+-[0-9]+', r'\g<1>0.2.14-11')):
         page, liste = re.sub(motif, neuf, page), re.sub(motif, neuf, liste)
-    page = re.sub(r'((?:<small>(?:Apple Silicon|x64) · |version autonome</a> \())[0-9.]+ · ', r'\1', page)
-    page = re.sub(r'(et les applications )[0-9.]+(?:(?:, [0-9.]+)* et [0-9.]+)?( se rejoignent, les applications )[0-9.]+',
+    page = re.sub(r'(<small>(?:Apple Silicon|x64|Autonome) · )[0-9.]+ · ', r'\1', page)
+    page = re.sub(r'(Les applications )[0-9.]+(?:(?:, [0-9.]+)* et [0-9.]+)?( se rejoignent, les applications )[0-9.]+',
                   r'\g<1>0.2.14\g<2>0.2.13', page)
     page = re.sub(r'\n[^\n]*mises à jour dès l’accueil[^\n]*', '', page)
     index.write_text(page); sha.write_text(liste)
@@ -221,7 +221,8 @@ def tester_publication_py(tmp):
     t15 = index.read_text()
     verifier('versions/BITUME-macOS-Metal-0.2.15-18.zip' in t15, 'lien mac 0.2.15 absent')
     verifier('versions/BITUME-Windows-x64-0.2.15-12.zip' in t15, 'lien win 0.2.15 absent')
-    verifier('Apple Silicon · 0.2.15 · ZIP' in t15 and 'x64 · 0.2.15 · ZIP' in t15, 'version absente des cartes 0.2.15')
+    for plateforme in ('Apple Silicon', 'x64', 'Autonome'):
+        verifier(f'{plateforme} · 0.2.15 · ZIP' in t15, f'version absente de la carte {plateforme}')
     verifier('versions/BITUME-Windows-x64-0.2.15-12-autonome.zip' in t15, 'lien autonome 0.2.15 absent')
     verifier('0.2.14 et 0.2.15 se rejoignent, les applications 0.2.13 ne les rejoignent plus.' in t15, 'texte réseau 0.2.15 incorrect')
     verifier(t15.count('mises à jour dès l’accueil') == 1, 'phrase mise à jour absente ou dupliquée')
@@ -238,16 +239,19 @@ def tester_publication_py(tmp):
     verifier('versions/BITUME-macOS-Metal-0.2.16-19.zip' in t16, 'lien mac 0.2.16 absent')
     verifier('applications 0.2.16 se rejoignent, les applications 0.2.15 ne les rejoignent plus.' in t16, 'texte réseau 0.2.16 incorrect')
     verifier(t16.count('mises à jour dès l’accueil') == 1, 'phrase mise à jour dupliquée en 0.2.16')
-    # Une suite de trois versions qui se rejoignent : la phrase les énumère.
+    # Vérifier les suites compatibles et les ruptures entre elles.
     for v, mac, win, attendu in (('0.2.18', 21, 15, 'applications 0.2.18 se rejoignent, les applications 0.2.16 '),
                                  ('0.2.19', 22, 16, 'applications 0.2.18 et 0.2.19 se rejoignent, les applications 0.2.16 '),
-                                 ('0.2.20', 23, 17, 'applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent, les applications 0.2.16 ')):
+                                 ('0.2.20', 23, 17, 'applications 0.2.18, 0.2.19 et 0.2.20 se rejoignent, les applications 0.2.16 '),
+                                 ('0.2.21', 24, 18, 'applications 0.2.21 se rejoignent, les applications 0.2.20 '),
+                                 ('0.2.22', 25, 19, 'applications 0.2.22 se rejoignent, les applications 0.2.21 '),
+                                 ('0.2.23', 26, 20, 'applications 0.2.22 et 0.2.23 se rejoignent, les applications 0.2.21 ')):
         lot = tmp / f'lot_{v}'
         fabriquer_lot(lot, v, mac, win)
         r = lancer([sys.executable, str(pub), str(lot), '--ecrire'])
         verifier(r.returncode == 0, f'publication.py {v} échoué : {r.stderr}')
         verifier(attendu in index.read_text(), f'texte réseau {v} incorrect')
-    print('OK  tools/publication/publication.py (aperçu, 0.2.14->0.2.15->0.2.16, suite 0.2.18 à 0.2.20)')
+    print('OK  tools/publication/publication.py (aperçu, 0.2.14->0.2.15->0.2.16, suites 0.2.18 à 0.2.23)')
 
 
 def installer_faux_outils(faux_bin, serveur_dir):
@@ -416,12 +420,20 @@ def tester_deposer_sh(tmp):
     # Mettre à jour index.html + publications.sha256 (avec les faux WebP) + versions.txt
     r = lancer([sys.executable, str(depot / 'tools/publication/publication.py'), str(pubs), '--ecrire'])
     verifier(r.returncode == 0, f'publication.py dans faux dépôt échoué : {r.stderr}')
-    # Récrire les empreintes des faux webp dans publications.sha256
+    # Le lot courant ne contient pas les anciennes archives, déjà en cache sur le serveur.
+    cache = serveur / 'apps/bitume/publications/sha256'
+    cache.mkdir(parents=True, exist_ok=True)
+    historiques = {}
     lignes_sha = []
     for l in (depot / 'deploiement/publications.sha256').read_text().splitlines():
         h, nom = l.split('  ', 1)
         if nom.endswith('.webp'):
             h = hashlib.sha256((pubs / nom).read_bytes()).hexdigest()
+        elif nom.endswith('.zip') and not (pubs / nom).is_file():
+            archive = f'archive conservée {nom}'.encode()
+            h = hashlib.sha256(archive).hexdigest()
+            (cache / h).write_bytes(archive)
+            historiques[nom] = h
         lignes_sha.append(f'{h}  {nom}')
     (depot / 'deploiement/publications.sha256').write_text('\n'.join(lignes_sha) + '\n', encoding='utf-8')
 
@@ -450,7 +462,7 @@ def tester_deposer_sh(tmp):
 
     # 1. Refus si versions.txt n'est pas suivi par git
     git(depot, 'add', 'construire.py', 'deposer.sh', 'dist', 'serveur', 'src', 'SIZE.json', 'VERSION.json',
-        'deploiement/index.html', 'deploiement/publications.sha256', 'deploiement/precompresser.mjs',
+        'deploiement/index.html', 'deploiement/redirection.html', 'deploiement/publications.sha256', 'deploiement/precompresser.mjs',
         'deploiement/bitume-salon.service', 'deploiement/bitume.estrasse.fr.Caddyfile')
     git(depot, 'commit', '-q', '-m', 'sans versions.txt')
     r = lancer([str(depot / 'deposer.sh')], env=env)
@@ -466,12 +478,24 @@ def tester_deposer_sh(tmp):
 
     en_ligne = serveur / 'apps/bitume/current'
     verifier(os.readlink(en_ligne) == f'releases/{commit_ok}', 'current ne pointe pas sur le bon commit')
+    accueil = (en_ligne / 'index.html').read_text()
+    verifier('bitume.html' not in accueil and 'WebGPU' not in accueil and 'page Web' not in accueil,
+             'l’accueil propose encore le jeu Web')
+    verifier(accueil.count('class="lien" download') == 3, 'les trois téléchargements doivent être visibles')
+    renvoi = (en_ligne / 'bitume.html').read_text()
+    verifier(renvoi == (depot / 'deploiement/redirection.html').read_text()
+             and 'http-equiv="refresh" content="0;url=/"' in renvoi and '<a href="/">' in renvoi
+             and '<script' not in renvoi, 'l’ancien lien doit renvoyer aux téléchargements')
     v_srv = en_ligne / 'versions.txt'
     verifier(v_srv.is_file(), 'versions.txt absent sur le serveur')
     verifier(stat.S_IMODE(v_srv.stat().st_mode) == 0o644, f'droits inattendus : {oct(stat.S_IMODE(v_srv.stat().st_mode))}')
     verifier(not (en_ligne / 'versions.txt.br').exists() and not (en_ligne / 'versions.txt.gz').exists(),
              'versions.txt ne doit pas avoir de version compressée')
     verifier(v_srv.read_bytes() == (depot / 'deploiement/versions.txt').read_bytes(), 'contenu versions.txt différent')
+    for nom, empreinte in historiques.items():
+        fichier = en_ligne / 'versions' / nom
+        verifier(fichier.is_file() and hashlib.sha256(fichier.read_bytes()).hexdigest() == empreinte,
+                 f'archive historique absente ou modifiée : {nom}')
 
     # 3. Redépôt du même commit sans BITUME_PUBLICATIONS (cache + boucle cmp)
     env_cache = dict(env)

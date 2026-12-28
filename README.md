@@ -1,23 +1,30 @@
 # BITUME
 
-Course de monoplaces d'époque dans le navigateur, entièrement procédurale : neuf circuits, onze rivaux,
-dérive et turbo. Rendu WebGPU avec FERRO. Aucune image, aucun son enregistré, aucune police chargée : une seule page
-HTML autonome. Sa taille exacte, brute et compressée, est mesurée dans `SIZE.json` à chaque construction.
+BITUME est un jeu de course de monoplaces pour Windows et macOS. Neuf circuits, onze rivaux,
+dérive et turbo. Le rendu utilise Direct3D 11 sur Windows et Metal sur Mac.
 
 Première version du 12 novembre 2026. BITUME est la refonte web de vroom-unreal, le projet Unreal de David : il garde le
 genre et les mécaniques inventées pour vroom-unreal, et ne reprend rien du Vroom de Lankhor.
 
 ## Jouer
 
-L’[accueil de BITUME](https://bitume.estrasse.fr/) propose les versions Web, macOS et Windows. Pour ouvrir directement le jeu dans le navigateur, utilisez [BITUME Web](https://bitume.estrasse.fr/bitume.html). Le navigateur doit prendre en charge WebGPU avec l’accélération graphique activée.
+[Télécharger BITUME](https://bitume.estrasse.fr/) pour Windows 10 ou 11 x64 avec DirectX 11,
+ou pour Mac Apple Silicon avec macOS 15 ou ultérieur. Si le PC ne dispose pas de WebView2,
+choisissez Windows autonome. Décompressez l’archive, puis lancez BITUME. La touche **U**
+à l’accueil permet de vérifier les mises à jour.
 
-Pour jouer hors ligne, cliquez sur **m4d135** à l’écran titre de la version Web, puis ouvrez le fichier `BITUME.html` téléchargé. Depuis le dépôt, ouvrez `dist/bitume.html`. La commande suivante reconstruit cette page autonome.
+## Développement et publication
+
+La simulation partagée et la version de référence WebGPU restent dans le dépôt pour les essais.
+La commande suivante reconstruit la référence locale dans `dist/bitume.html`.
 
 ```bash
 python3 construire.py
 ```
 
-Le sélecteur et le jeu Web restent deux pages distinctes. La publication manuelle se fait depuis un commit vérifié.
+La publication depuis le Spark distribue les applications et leurs mises à jour. L’ancienne
+adresse `/bitume.html` renvoie vers les téléchargements via `deploiement/redirection.html`.
+Après qualification du commit, pour des archives déjà en cache sur le serveur, lancer
 
 ```bash
 ./deposer.sh
@@ -37,7 +44,7 @@ Le sélecteur et le jeu Web restent deux pages distinctes. La publication manuel
   quatre chacun chez soi… L'hôte crée la partie et donne son code de quatre lettres ; les autres le saisissent. Le
   reste de la grille est à l'ordinateur. Avant chaque course, chacun règle ses pneus, sa boîte, sa vue et ses commandes,
   puis se dit prêt ; la course part quand tout le monde l'est. Chacun conduit sans attendre le réseau.
-- **Chrono** : seul en piste. Le meilleur tour devient un fantôme bleu gardé dans le navigateur, avec un record
+- **Chrono** : seul en piste. Le meilleur tour devient un fantôme bleu gardé localement, avec un record
   par circuit.
 - **Conduite** : boîte automatique ou manuelle, rupteur, vibreurs et herbe, glissières, dérive à trois niveaux de
   charge et turbo au lâcher (avec une fenêtre « parfaite »), aide au volant réglable.
@@ -75,21 +82,13 @@ Le sélecteur et le jeu Web restent deux pages distinctes. La publication manuel
 
 Les deux joueurs partent de ce profil manette. Chacun peut modifier ses affectations dans **Réglages → Commandes**.
 
+### Essais locaux de la référence WebGPU sur écran tactile
+
 Sur écran tactile : glisser le pouce à gauche pour braquer ; pédales et dérive à droite.
 Maintenir la pédale Frein à l’arrêt fait reculer ; Gaz arrête le recul avant de repartir en avant.
 La vue occupe tout l'écran ; carte et commandes sont transparentes. Dans les réglages, la carte peut être
 masquée, placée en haut à gauche ou à droite, et affichée en trois tailles. Ces choix sont mémorisés.
 Sur téléphone en portrait, le champ du cockpit est resserré et son ouverture à grande vitesse réduite.
-
-### Xbox avec Microsoft Edge
-
-Ouvrir [BITUME Web](https://bitume.estrasse.fr/bitume.html) dans Edge. Maintenir le bouton Menu permet de basculer entre les contrôles
-du navigateur et les contrôles de jeu ([aide Microsoft](https://www.microsoft.com/en-us/edge/learning-center/how-to-use-microsoft-edge-on-xbox)).
-En mode jeu, la croix parcourt les menus, A valide et View revient en arrière. En course, B déclenche le geste
-et Menu met en pause. Si le son n'a pas démarré, un clic
-sur la page avec le pointeur du navigateur permet de l'activer avant de repasser aux contrôles de jeu.
-
-La console doit fournir un adaptateur WebGPU dans Edge. Les parcours manette ont été testés dans Chromium avec une manette simulée. La compatibilité WebGPU et la fluidité sur Xbox physique restent à confirmer.
 
 ## Pour aller plus loin
 

@@ -33,7 +33,7 @@ commit=$(git -C "$depot" rev-parse HEAD)
 
 python3 "$depot/construire.py"
 [ "$(git -C "$depot" rev-parse HEAD)" = "$commit" ] && propre || { echo "La page construite diffère de celle du commit : committer dist/bitume.html et SIZE.json, puis relancer." >&2; exit 1; }
-git -C "$depot" ls-files --error-unmatch deploiement/index.html deploiement/publications.sha256 deploiement/versions.txt dist/bitume.html >/dev/null
+git -C "$depot" ls-files --error-unmatch deploiement/index.html deploiement/publications.sha256 deploiement/versions.txt deploiement/redirection.html >/dev/null
 
 paquet=$(mktemp -d)
 temp_distante=
@@ -63,7 +63,8 @@ MANIFESTE
 
 cp "$depot/deploiement/index.html" "$paquet/index.html"
 cp "$depot/deploiement/versions.txt" "$paquet/versions.txt"
-cp "$depot/dist/bitume.html" "$paquet/bitume.html"
+# Les anciens favoris ouvrent les téléchargements. Le jeu HTML reste réservé aux essais locaux.
+cp "$depot/deploiement/redirection.html" "$paquet/bitume.html"
 python3 - "$paquet/versions.txt" "$paquet/NATIFS" "${BITUME_PUBLICATIONS:-}" "$depot/tools/publication" <<'VERSIONS'
 import pathlib, re, sys
 sys.dont_write_bytecode = True

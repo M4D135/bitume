@@ -1,7 +1,7 @@
 BITUME versions 1
-macos 0.2.22 25 BITUME-macOS-Metal-0.2.22-25.zip 37805294 813e822414b8dc106b1a3af2bb282a63dff2e07479a4f93afbf34daae047b84a
-windows 0.2.22 19 BITUME-Windows-x64-0.2.22-19.zip 35958383 f3cea79e22ffdd96da95a6899ee1bc6237fae3306ed5d872038a0573a9cdeadb
-windows-autonome 0.2.22 19 BITUME-Windows-x64-0.2.22-19-autonome.zip 70551026 363e47b8a4a739779884c1a6893cb313c250eada48240b75d181c7981a92bbf7
-- Un seul passage en bord de piste après le départ de chaque démo
-- Caméra et micro fixes, sans balayage ni zoom sur chaque voiture
-- Les moteurs du peloton ont le temps de s’éloigner avant le retour aux autres vues
+macos 0.2.23 26 BITUME-macOS-Metal-0.2.23-26.zip 37773506 d4b9eea9ac134961ee40d28890a35985ef3c28612d531751ab2c1af76fa0bbc4
+windows 0.2.23 20 BITUME-Windows-x64-0.2.23-20.zip 35987813 49ca2a92574ab6997fcb8b1e95aebed8241a19143346fd6e7dc7b8c982b6a250
+windows-autonome 0.2.23 20 BITUME-Windows-x64-0.2.23-20-autonome.zip 70411633 34549815b555fe52406c9f00c9627f2aaa819c6b96a79583448519c6d57e8e5b
+- À l’approche des arbres, les branches et les feuilles apparaissent progressivement
+- Les ombres et les reflets dans les rétroviseurs suivent la même transition
+- Jeu en ligne compatible avec la version 0.2.22
