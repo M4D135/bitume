@@ -119,8 +119,9 @@ public:
         // Les efforts aux roues ne sont connus que pour la voiture 0.
         const auto etat=filmee(v);
         const auto flash=flashAudio(piste(v),etat.pilotes[0],v.sim.scene);
+        const auto micro=realisateur.micro(etat);
         v.son.emettre(etat,pluie,!chargement&&!course.fini,v.ui.volume,
-                      piste(v).ouvert?0.f:piste(v).longueur,plan.sujet?nullptr:&v.sim.sonPiste,&flash);
+                      piste(v).ouvert?0.f:piste(v).longueur,plan.sujet?nullptr:&v.sim.sonPiste,&flash,&micro);
     }
     void dessiner(const Scene& v,int w,int h){
         const auto etat=filmee(v,reste>1e-4?reste/120:0);

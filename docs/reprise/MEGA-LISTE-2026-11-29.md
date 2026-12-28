@@ -1,5 +1,19 @@
 # BITUME — grande liste des demandes de David
 
+## 28 décembre 2026 · Tremplin, démos et décor · version locale
+
+David demande de corriger l’ombre suspendue au-dessus de la voiture quand elle tombe au tremplin, de débloquer les rivaux qui poussent contre le mur et de supprimer le ralentissement collectif après un accident sur tous les circuits.
+
+En démo, David veut entendre le peloton depuis les caméras extérieures et éviter les vues trop aériennes. Garder les buissons en 3D de près et passer à la 2D au loin, y compris pour les façades des bâtiments.
+
+Web 0.2.534, macOS 0.2.21 (24), Windows 0.2.21 (18). Travail local sur `codex/tremplin-20261228`, sans publication. Profil p65 conservé. Un retour invalide le tour.
+
+- Au Grand Huit, l’ombre de contact et les traces tiennent compte de la route sous le saut. Après une chute depuis le haut, le pilote repart au moins 55 m avant la lèvre, avec un recul supplémentaire si la place est occupée. La branche basse reste indépendante.
+- Sur tous les circuits, les deux niveaux de jaune préviennent seulement du danger. Le pilotage garde l’évitement local. Après deux marches arrière sans issue contre un obstacle fixe, le secours intervient après 1,5 s de blocage continu.
+- En démo, les plans de passage et de peloton sont plus bas. Sur les caméras extérieures, jusqu’à douze moteurs suivent les positions des voitures par rapport au micro, avec panoramique, distance et effet Doppler.
+- Sur Mac et Windows, les buissons et les arbres proches ont du volume. Les silhouettes prennent le relais au loin. Les immeubles courants de Marseille passent à une façade par bâtiment loin de la caméra, avec les deux faces dans le rendu Web. Le test Metal compare 125 369 triangles de volumes à 9 368 pour leurs façades seules. Il mesure la géométrie, sans estimation du débit d’images.
+- Essais locaux du saut et de la remise en piste, des drapeaux, du son et des plans de démo. Exécutable Windows compilé par croisement sur Mac, pont de simulation et traduction HLSL vérifiés. Compilation FXC et exécution sous Windows à faire avant diffusion.
+
 ## 24 décembre 2026 · macOS 0.2.20 et Windows 0.2.20 : en ligne
 
 « go a fond spartk et antigravity pour economiser tes tokens » : la version suivante, avec ce que seule la page Web montrait encore. Publiée le 24/12 avec l’accord de David (« Publier »).

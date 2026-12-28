@@ -221,36 +221,15 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
   // contacts ; suivre de plus près, fermer la porte plus vite ou serrer les portières faisaient l'inverse (REPRISE.md).
   // À 0, rien ne change.
   const MUSCLE = Object.freeze({ attaque: .65, relance: .5, portee: .5, plonge: .12, meute: .02, faute: .03, exces: .22, duree: 2.5 });
-  // Drapeaux de course (lot L5, idées LibreCorsa du 28/11 « flags and a Virtual Safety Car », réécrites ici).
-  // Gestion de course et d'affichage uniquement : rien n'est écrit dans les états de conduite, seule la pédale
-  // et la vitesse visée de l'IA sont bornées, comme le limiteur du départ lancé. Aucune physique changée.
-  // Deux dangers lèvent les drapeaux, tous deux absents des trois courses témoins p62 (mesuré) :
-  // - l'épave : casse franche ou réparation en cours. La caisse est alors immobilisée (décision du 16/11 :
-  //   remise en piste en moins d'une seconde) ; le jaune tombe aussitôt et s'escalade en voiture de sécurité
-  //   si l'épave tient plus d'escalade s ;
-  // - la voiture en feu presque arrêtée : le feu use le moteur, la caisse peut s'interrompre sur la piste ;
-  //   arrêtée depuis arretDelai s, c'est le danger le plus grave : la voiture de sécurité sort d'emblée.
-  // Volontairement exclus : les accidents brefs (moins d'une seconde, décision du 16/11), les moteurs en feu
-  // qui roulent, les voitures qui rampent sans dégât — les témoins p62 comptent un accident d'une seconde à
-  // port-sable et au Baïkal, et restent bit à bit identiques.
-  // - drapeau jaune : le danger est levé depuis moins d'escalade s ; allure plafonnée à jauneVitesse, aucun
-  //   dépassement-engagement — sauf le contournement d'une voiture hors service (X3 : l'épave abandonnée
-  //   en travers de la trajectoire se fraye toujours) — et le jaune tient encore jauneGrace après le
-  //   dernier danger dégagé ;
-  // - voiture de sécurité virtuelle : escalade franchie ou feu arrêté ; le peloton est contenu à
-  //   securiteVitesse, à distance de sécurité les unes des autres, au moins securiteMin une fois dégagé ;
-  // - drapeau bleu : une voiture est surclassée d'au moins un tour par la plus proche qui le reprend ; elle lui
-  //   est annoncé (affichage), sans règle de conduite imposée — celui qui reprend dépasse de lui-même.
-  // Le « tour de décélération » de la fiche est l'arrivée existante : après le drapeau à damier chaque voiture
-  // freine jusqu'à son point d'arrêt (arretApresLigne), déjà en place depuis la correction fc3c5fe.
+  // Alertes visuelles uniquement. Une épave persistante ou un feu arrêté
+  // renforce le jaune. On conserve le code « securite » pour les afficheurs.
+  // Seul le trafic local intervient dans les choix de vitesse et de trajectoire.
   const DRAPEAU = Object.freeze({
-    escalade: 3,             // s d'épave sur la piste avant la voiture de sécurité
+    escalade: 3,             // s d'épave sur la piste avant l'alerte renforcée
     arretVitesse: 1.5,       // m/s : sous ce seuil, une voiture en feu est sur le point de s'interrompre
-    arretDelai: 1.2,         // s d'arrêt quasi complet du feu avant la voiture de sécurité
+    arretDelai: 1.2,         // s d'arrêt quasi complet du feu avant l'alerte renforcée
     jauneGrace: 5,           // s de jaune après le dernier danger dégagé
-    jauneVitesse: 110 / 3.6, // allure sous drapeau jaune (m/s)
-    securiteVitesse: 90 / 3.6,// allure sous voiture de sécurité virtuelle (m/s)
-    securiteMin: 8           // s minimum de voiture de sécurité virtuelle
+    securiteMin: 8           // s minimum d'alerte renforcée
   });
   // X3, mission du 10 décembre 2026 — éjection en piste, chocs fatals uniquement.
   // Quand B.feuMoteur.enflammer rend vrai (choc ≥ chocExplosion, 36 m/s) en mode course, le pilote
@@ -397,10 +376,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     const recuperer = !!ia.dehors;
     if (course.mode === 'course' && course.phase === 'course' && course.temps < ia.reaction) { ia.bloque = 0; return NEUTRE; }
     const combat = (course.combativite || 0) * clamp(((ia.agressivite || 0) - .25) / .75, 0, 1);
-    // Drapeaux (lot L5) : jaune ou voiture de sécurité en cours, aucun nouvel engagement de dépassement.
-    const dp = course.drapeaux;
-    const drapeauLibre = !(dp && dp.etat !== 'vert' && (course.phase === 'course' || course.phase === 'arrivee') && !v.fini);
-
     let hab = ia.hab * (ia.forme || 1);
     if (v.fini) hab *= 1 - .18 * clamp((course.temps - v.tempsFinal) / 5, 0, 1);
     else if (course.mode === 'course' && course.difficulte < 2 && !v.joueur && !course.joueur.fini) {
@@ -551,11 +526,7 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const horsJeu = horsService(od), contourne = horsJeu || obstacle;
       // (combatif : il se contente d'un écart de vitesse moindre et relance plus tôt après un échec)
       const atteignable = (contourne || gap <= IA_PORT) && vit - od.v > Math.max(0.3, gap * IA_ECART_VITESSE * (1 - MUSCLE.portee * combat));
-      // X3 : sous drapeau, aucun dépassement-engagement — mais contourner une voiture hors service
-      // (épave abandonnée, caisse immobilisée) n'est pas un duel : c'est déjà marqué ia.attaque false.
-      // Le contournement reste permis sous drapeau ; les duels, eux, restent coupés.
-      const peutEngager = drapeauLibre || horsJeu;
-        if (peutEngager && !recuperer && ia.cible !== devant.id && (contourne || (!ia.defend && (vit > od.v + 0.3 || aspire))) && atteignable &&
+      if (!recuperer && ia.cible !== devant.id && (contourne || (!ia.defend && (vit > od.v + 0.3 || aspire))) && atteignable &&
           gap < (obstacle ? Math.max(70, v2 / 45 + 25) : 30) && (contourne || ia.t - (ia.derniereAttaque ?? -99) >= IA_ATTENTE * (1 - MUSCLE.relance * combat))) {
         const interieur = kAv > 0 ? 1 : kAv < 0 ? -1 : (od.d > e.d ? -1 : 1);
         const douce = Math.abs(kAv) < 0.005 && (vit - od.v) > 3.5;
@@ -599,21 +570,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
           }
           if (!recuperer || od.v >= 1) cible = Math.min(cible, lim);
         }
-      }
-    }
-    // Drapeau jaune ou voiture de sécurité virtuelle (lot L5) : allure imposée à toute l'IA, aucun duel
-    // engagé maintenu — sauf le contournement d'une voiture hors service (X3, épave abandonnée) — et
-    // sous voiture de sécurité la distance de sécurité est tenue derrière la voiture qui précède dans
-    // le couloir. Rien n'est écrit dans l'état de conduite : seule la cible de vitesse baisse.
-    if (!drapeauLibre) {
-      const allure = dp.etat === 'securite' ? DRAPEAU.securiteVitesse : DRAPEAU.jauneVitesse;
-      if (cible > allure) cible = allure;
-      // X3 : les duels engagés sont coupés ; le contournement d'une voiture hors service (épave),
-      // marqué ia.attaque false, est tenu jusqu'au bout — la piste se fraye toujours.
-      if (ia.cible >= 0 && ia.attaque) { ia.cible = -1; ia.cote = 0; }
-      if (dp.etat === 'securite' && devant) {
-        const garde = 6 + vit * .8, espaceDevant = dsMin - moiLong - longueurDe(E, devantI, devant.etat);
-        if (espaceDevant < garde) cible = Math.min(cible, Math.max(0, devant.etat.v - (garde - espaceDevant) * .4));
       }
     }
     // Dehors.
@@ -736,8 +692,9 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         if (e.v > 6 || ia.degagementT >= 4) { ia.degagement = 0; ia.degagementAttente = 2; }
       }
     }
-    // CONTRAINTE TEST : ne pas modifier
-    if (ia.bloque > 15) { B.conduite.declencherAccident(e, {}); ia.bloque = 0; ia.cible = -1; ia.cote = 0; ia.decalVise = 0; ia.decalDep = 0; }
+    // Deux marches arrière suivies d'un nouvel appui contre le même
+    // obstacle : inutile de pousser encore quinze secondes contre le mur.
+    if (ia.bloque > 15 || (contactFixe && ia.degagementEssais >= 2 && ia.bloque > 1.5)) { B.conduite.declencherAccident(e, {}); ia.bloque = 0; ia.cible = -1; ia.cote = 0; ia.decalVise = 0; ia.decalDep = 0; }
     // l'IA conduit avec l'aide au volant légère
     if (!sortie) return { gaz, frein, volant, derive: false, haut: false, bas: false, boite: 'auto', aide: AIDE_IA, marcheArriere };
     sortie.gaz = gaz; sortie.frein = frein; sortie.volant = volant; sortie.derive = false; sortie.haut = false;
@@ -898,16 +855,8 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     course.classement = ids;
   }
 
-  // Allure imposée par les drapeaux (m/s), 0 quand la piste est libre : lue par l'IA et par le limiteur du joueur
-  // dans pas(). Gestion de course pure : aucun état de conduite n'est écrit ici.
-  function allureDrapeau(course) {
-    const d = course && course.drapeaux;
-    if (!d || d.etat === 'vert') return 0;
-    return d.etat === 'securite' ? DRAPEAU.securiteVitesse : DRAPEAU.jauneVitesse;
-  }
-  // Drapeaux (lot L5) : danger détenu (casse, réparation), jaune puis voiture de sécurité virtuelle à
-  // l'escalade, drapeau bleu par voiture. Appelée par pas() après majClassement ; déterministe, sans hasard :
-  // tout vient des états de dégâts des voitures.
+  // API des anciens tableaux de bord. Zéro signifie « sans limite ».
+  function allureDrapeau() { return 0; }
   function majDrapeaux(course, ev) {
     const d = course.drapeaux;
     if (!d || course.mode !== 'course') return;
@@ -1325,20 +1274,6 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
         bride.gaz = Math.min(+bride.gaz || 0, clamp((LANCE.vitesse - e.v) / LANCE.marge, 0, 1));
         if (e.turbo && e.turbo.reste > 0) B.conduite.couperTurbo(e);
       }
-      // Drapeau jaune ou voiture de sécurité virtuelle (lot L5) : la pédale ne dépasse pas l'allure imposée,
-      // pour chaque voiture, y compris le joueur conduit ici ; au-delà, le frein reprend doucement. Même
-      // mécanique que le limiteur du départ lancé : les commandes seules sont bornées, jamais la caisse.
-      const allure = allureDrapeau(course);
-      if (allure > 0 && !retenue && (course.phase === 'course' || course.phase === 'arrivee') && !v.fini && !e.stands) {
-        const bride = v._commandeDrapeau || (v._commandeDrapeau = {});
-        cmd = Object.assign(bride, cmd);
-        if (e.v > allure + 1) {
-          bride.gaz = 0;
-          bride.frein = Math.max(+cmd.frein || 0, clamp((e.v - allure) / 5, 0, 1));
-        } else if (e.v > allure - 2) {
-          bride.gaz = Math.min(+cmd.gaz || 0, clamp((allure + 1 - e.v) / 3, 0, 1));
-        }
-      }
       cmd = limiterVoiePhysX(course, v, cmd);
       const debut = ev.length, rendus = B.conduite.pas(v.etat, cmd, c, dt, retenue, ev);
       if (rendus === ev) for (let k = debut; k < ev.length; k++) ev[k].id = v.id;
@@ -1379,7 +1314,10 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
       const v = V[i], a = course.sAvant[i], b = sLigne(c, v.etat.s);
       if(v.etat.recuperation || (v.degats&&(v.degats.casse||B.degats?.uneRouePerdue(v.degats))))v.tourValide=false;
       const replacements=v.etat.repositionnements||0;
-      if(replacements!==v.repositionnements){v.tourValide=false;v.repositionnements=replacements;course.sAvant[i]=b;if(!course.sansFin)v.progression=c.ouvert?b:v.passages*L+b;if(course.chronometrage)B.chronometrage.replacer(course.chronometrage,v,b);continue;}
+      if (replacements !== v.repositionnements) {
+        enregistrerRetour(course, v, i, b);
+        continue;
+      }
       if (c.ouvert && !course.sansFin) {
         const seuil = (c.arrivee === undefined ? L : c.arrivee) - (c.depart || 0);
         if (!v.fini && a < seuil && b >= seuil) {
@@ -1431,17 +1369,32 @@ if (typeof module !== 'undefined' && module.exports && !globalThis.BITUME?.chron
     return ev;
   }
 
-  // Retour manuel : même abscisse, aucun passage ajouté, tour courant non homologué.
+  function enregistrerRetour(course, v, i, s) {
+    // Un retour manuel ou automatique annule le recul et la trajectoire
+    // d'évitement de l'ancien obstacle, sans changer le nombre de passages.
+    const ia = v.ia;
+    if (ia && (ia.degagement || ia.degagementEssais || course.c.croisement)) {
+      ia.degagement = ia.degagementEssais = ia.degagementAttente = ia.bloque = 0;
+      ia.retourBloque = ia.dehors = ia.attaque = false;
+      ia.cible = ia.sillage = -1;
+      ia.cote = ia.decalVise = ia.decalDep = 0;
+    }
+    v.tourValide = false;
+    v.repositionnements = v.etat.repositionnements || 0;
+    if (i >= 0) course.sAvant[i] = s;
+    if (!course.sansFin) v.progression = course.c.ouvert ? s : v.passages * course.c.longueur + s;
+    if (course.chronometrage) B.chronometrage.replacer(course.chronometrage, v, s);
+  }
+
+  // Retour manuel : sans gagner de terrain, aucun passage ajouté, tour courant non homologué.
   function replacer(course,v=course.joueur) {
     const c = course.c;
     // X3 : l'épave abandonnée d'un choc fatal ne passe jamais par replacer (contrat de la mission) —
     // ni le retour manuel, ni le secours « voiture coincée / hors piste » de src/jeu.js.
     if (v && v.etat && v.etat.epave) return [];
     if (c.ouvert) v.etat.s = Math.max(0, Math.min(v.etat.s, c.longueur - 20));
-    const ev=B.conduite.replacer(v.etat,c);v.tourValide=false;v.repositionnements=v.etat.repositionnements;
-    const i=course.voitures.indexOf(v);if(i>=0)course.sAvant[i]=sLigne(c,v.etat.s);
-    if (course.chronometrage) B.chronometrage.replacer(course.chronometrage, v, sLigne(c, v.etat.s));
-    if (!course.sansFin) v.progression=c.ouvert?sLigne(c,v.etat.s):v.passages*c.longueur+sLigne(c,v.etat.s);
+    const ev = B.conduite.replacer(v.etat,c);
+    enregistrerRetour(course, v, course.voitures.indexOf(v), sLigne(c,v.etat.s));
     for(const x of ev)x.id=v.id;return ev;
   }
 

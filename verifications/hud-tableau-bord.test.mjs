@@ -203,7 +203,7 @@ verifier('bandeau : jaune, sécurité, bleu par voiture, et silence à la piste 
   co.drapeaux.etat = 'securite';
   h.heure(.1);
   h.majBandeauDrapeaux(x, co, j);
-  assert.match(dom.enfants[0].textContent, /VOITURE DE SÉCURITÉ/);
+  assert.match(dom.enfants[0].textContent, /DRAPEAU JAUNE · voiture immobilisée/);
   co.drapeaux.etat = 'vert';
   co.drapeaux.bleu[j.id] = 2;
   h.majBandeauDrapeaux(x, co, j);

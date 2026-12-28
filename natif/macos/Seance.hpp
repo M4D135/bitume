@@ -863,13 +863,13 @@ struct Jeu {
             auto [echo,delai]=echoLieu();
             const auto flash=flashAudio();
             son.emettre(course,pluie,!course.fini,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai,&flash);return;
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,nullptr,echo,delai,&flash);return;
         }
         for(;n>0;--n)pas(simulation);
         auto [echo,delai]=echoLieu();
         const auto flash=flashAudio();
         son.emettre(course,pluie,phase==Phase::Piste,prefs.volume*.05f,
-                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,false,0,0,echo,delai,&flash);
+                     sansFin||piste().ouvert?0.f:piste().longueur,&physique.sonPiste,nullptr,echo,delai,&flash);
     }
     void appliquerHUD(std::vector<Carte>& cartes,int camera,float W,float H,float e,const Course& etat,int j){
         placerInstruments(cartes,prefs,camera,W,H,e);

@@ -56,7 +56,10 @@ void tester(const fs::path& circuits,const fs::path& ressources){
     auto it=std::find_if(liste.begin(),liste.end(),[](const auto& k){return k.id=="ovale-des-forges";});
     verifier(it!=liste.end(),"Autodrome absent");
     uint64_t derniereSeance=0;
-    for(int n:{12,1}){
+    // Sans neutralisation collective, le pilote de la première course
+    // sous pluie finit en feu. Vérifier également une arrivée à douze.
+    for(const auto& [n,graine]:{std::pair{12,42},std::pair{12,11},std::pair{1,42}}){
+        p.graine=graine;
         p.depart(c,*it,n,1,1);
         verifier(c.participants==n&&p.corps==n,"Corps surnuméraires");
         std::array<uint64_t,12> numeros{};
@@ -99,6 +102,13 @@ void tester(const fs::path& circuits,const fs::path& ressources){
             verifier(flammes[k],"Échappement absent pour un pilote");
             verifier(relache[k],"Feu stop absent ou resté allumé en pilotage automatique");
             derniereSeance=std::max(derniereSeance,numeros[k]);
+        }
+        if(n==12&&graine==42){
+            verifier(c.fini&&p.etats[0].abandon&&c.pilotes[0].explosions>0,"Abandon par explosion absent");
+            verifier(std::any_of(p.etats.begin()+1,p.etats.end(),[](const auto& e){return e.tempsFinal>0;}),
+                     "Aucun rival arrivé pendant l'incendie");
+            std::puts("Abandon sous la pluie, les autres pilotes finissent leur tour.");
+            continue;
         }
         std::printf("Arrivée à %d en %.3f s, meilleur %.3f s, position %d, %.1f m\n",
             n,c.temps,c.meilleur,c.position,p.etats[0].progression);

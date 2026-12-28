@@ -174,7 +174,9 @@ assert.match(programmes.get('profondeurMS'),/Texture2DMS<float,4> profondeur : r
 assert.match(programmes.get('profondeurMS'),/profondeur\.Load\(int2\(f\.position\.xy\),0\)/);
 {
   const vs=programmes.get('batiment'),ps=programmes.get('facade');
-  assert.match(vs,/float portee=float\(programme\);/);
+  assert.match(vs,/float portee=float\(programme&65535u\);/);
+  assert.match(vs,/if\(\(programme&65536u\)!=0u\)[\s\S]*0x80000000u/);
+  assert.match(ps,/f\.mot&0x80000000u/);
   assert.match(vs,/\(\(float2\)\(int2\(int\(t\.facade<<16u\),int\(t\.facade\)\)>>16\)\)\/64\.f/);
   assert.match(vs,/uint mot=\(t\.mot>>16u\)\|\(partie<<16u\);/);
   // Garde-corps : même code que l'archive, rendus comme le mur qu'ils précèdent.

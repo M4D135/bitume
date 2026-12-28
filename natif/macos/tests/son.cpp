@@ -72,6 +72,18 @@ void passages(){
     for(auto& q:peloton.rivaux)if(q.regime>0)sources++;
     exiger(sources==5&&peloton.rivaux[0].regime&&peloton.rivaux[10].regime&&peloton.rivaux[9].regime,
            "Priorité aux moteurs proches");
+    MicroDemo micro;
+    micro.fixe=true;
+    micro.sources[0]={80,.5f,-50};
+    micro.sources[1]={6,-.9f,45};
+    micro.sources[2]={8,.9f,-45};
+    auto bord=ecouter(course,0,true,1,1000,nullptr,false,&micro);
+    exiger(bord.pose&&bord.propre<.1f&&bord.propreG<bord.propreD&&bord.regime>p.regime,"Sujet au bord de piste");
+    exiger(bord.rivaux[0].gauche>bord.propre*3&&bord.rivaux[1].droite>bord.propre*3,"Passages à gauche et à droite");
+    exiger(bord.rivaux[0].regime<r.regime&&bord.rivaux[1].regime>r.regime,"Doppler des rivaux");
+    exiger(std::all_of(bord.rivaux.begin(),bord.rivaux.end(),[](auto x){return x.regime>0;}),"Peloton incomplet en démo");
+    micro.sources[0]={180,0,50};
+    exiger(ecouter(course,0,true,1,1000,nullptr,false,&micro).propre==0,"Sujet lointain encore audible");
     std::printf("Dépassement gauche, régime perçu %.0f puis %.0f tr/min, écart G/D %.5f/%.5f\n",
                 approche.rivaux[0].regime,sortie.rivaux[0].regime,ecart(gauche,seul,0),ecart(gauche,seul,1));
 }

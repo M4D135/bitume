@@ -81,7 +81,46 @@ void dater(Jeu& j){
     }
     r.traces={};
 }
+void verifierDecor(Jeu& j){
+    for(float espece:{0.f,1.f,2.f,3.f}){
+        const Plante plante={{0,0,0,2},{0,1,.5f,espece}};
+        verifier(planteProche(plante,V{0,2,12})&&!planteProche(plante,V{0,2,80}),"Distance du feuillage en volume");
+    }
+    const auto it=std::find_if(j.circuits.begin(),j.circuits.end(),[](const auto& p){return p.id=="grand-huit";});
+    verifier(it!=j.circuits.end(),"Grand Huit absent");
+    const auto& c=*it;
+    verifier(c.reception-c.envol>18,"Ouverture du Grand Huit absente");
+    Pilote p{};
+    p.s=(c.envol+c.reception)*.5f;
+    const auto vol=orientation(c,p);
+    const auto bas=solVoiture(c,p);
+    verifier(vol.p.y>bas.p.y+2,"Ombre suspendue dans le vide");
+    p.hauteur=bas.p.y-vol.p.y;p.tangage=-.6f;
+    verifier(std::abs(orientation(c,p).p.y-solVoiture(c,p).p.y)<.01f,"Ombre au-dessus de la voiture tombée");
+    p.hauteur=p.tangage=0;p.s=c.envol-2;
+    verifier(simd_length(orientation(c,p).p-solVoiture(c,p).p)<.01f,"Ombre absente de la rampe");
+
+    auto& r=j.rendu;
+    r.chargerBati(r.ressourcesDecor/"marseille.bati");
+    const auto& b=r.bati;
+    ProfilImage profil{};profil.detail=3;
+    auto compter=[&](float distance,int mode){
+        size_t triangles=0;
+        b.afficher([&](V,float,float portee){return portee>=distance;},[&](const LotBati& l,uint32_t){
+            if(l.anneau==1||l.anneau==2)return;
+            verifier((l.anneau==3)==(distance>240),"Niveau de détail du bâti incorrect");
+            if(l.anneau==3)verifier(l.nombre*2==l.sommets*3,"Façade sans ses deux triangles");
+            triangles+=l.nombre/3;
+        },mode,profil);
+        return triangles;
+    };
+    const auto pres=compter(20,0),loin=compter(300,0);
+    verifier(loin>0&&loin<pres&&compter(20,1)==pres,"Niveau de détail du bâti ou des ombres");
+    std::printf("Marseille, volumes %zu triangles, façades lointaines %zu\n",pres,loin);
+    r.chargerBati(r.ressourcesDecor/(j.piste().id+".bati"));
+}
 void enchainer(Jeu& j){
+    verifierDecor(j);
     for(int i=1;i<12;++i)verifier(std::string(Championnat::pilote(i))==regie::pilotes[i],"Pilotes différents du championnat");
     Essai e(j,960,600);
     e.image();

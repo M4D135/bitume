@@ -472,9 +472,9 @@ public:
     static constexpr const char* stationRadio(int canal){return acoustique::Radio::nom(canal);}
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr,
-                 const acoustique::Detonation* flash=nullptr){
+                 const acoustique::Detonation* flash=nullptr,const MicroDemo* micro=nullptr){
         audible=actif&&volume>0;
-        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans);
+        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans,micro);
         if(flash)c.flash=actif?*flash:acoustique::Detonation{flash->numero,0,0,0};
         c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);c.aigus=acoustique::borner(aigus);
         c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;

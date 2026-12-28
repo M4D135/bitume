@@ -91,7 +91,7 @@ verifier('poche en U : deux essais infructueux rendent la main au secours exista
   const ca=Math.cos(q.cap),sa=Math.sin(q.cap),x=q.x-sa*d,z=q.z+ca*d;
   const murLocal=(avant,cote,hx,hz)=>({type:'box',x:x+ca*avant-sa*cote,z:z+sa*avant+ca*cote,
     angle:q.cap,hx,hz,ymin:q.y-10,ymax:q.y+20,genre:'muret'});
-  // Une poche hors piste ouverte derrière, trop profonde pour que 1,8 m de recul suffise à en sortir.
+  // Une poche hors piste ouverte derrière, trop profonde pour que 3 m de recul suffise à en sortir.
   c.obstacles=O.creer([murLocal(3,0,.25,1.5),murLocal(-.5,1.4,4,.25),murLocal(-.5,-1.4,4,.25)]);
   const co=B.course.creer(c,{mode:'course',rivaux:0,graine:2047,tours:99}),v=co.joueur,e=v.etat;
   co.phase='course';co.feux.vert=true;co.temps=30;co.horloge=30;co.dt=dt;
@@ -103,14 +103,14 @@ verifier('poche en U : deux essais infructueux rendent la main au secours exista
     B.course.commandesIA(co,v,cmd);
     if(!secours) {
       if(v.ia.degagement===1&&phasePrecedente!==1)essais++;
-      maxBloque=Math.max(maxBloque,v.ia.bloque||0);
+      if(essais===2)maxBloque=Math.max(maxBloque,v.ia.bloque||0);
       assert.ok(essais<=2,'les oscillations dans la poche ne réarment pas les tentatives');
     }
     phasePrecedente=v.ia.degagement;B.course.pas(co,cmd,dt,ev);
     if(e.repositionnements>0)secours=true;
     for(let i=0;i<4;i++){assert.ok(e.etatPneus[i].usure+1e-12>=usure[i]);usure[i]=e.etatPneus[i].usure;}
   }
-  assert.equal(essais,2);assert.ok(maxBloque>14.9,'le secours conserve son délai historique de 15 secondes');
+  assert.equal(essais,2);assert.ok(maxBloque>1.45&&maxBloque<1.6,'après deux tentatives contre le mur, le secours arrive en 1,5 s');
   assert.equal(e.repositionnements,1);assert.ok(secours);
   assert.ok(Math.abs(B.circuit.ecart(c,s,e.s))>100&&e.v>8,'la voiture a repris la course');
   assert.equal(v.ia.degagementEssais,0,'le déplacement réel réarme les futurs dégagements');

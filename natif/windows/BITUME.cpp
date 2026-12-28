@@ -19,7 +19,7 @@
 namespace bitume {
 using Horloge=std::chrono::steady_clock;
 using ui::Page;
-static constexpr auto version="BITUME Windows x64 0.2.20 (17)";
+static constexpr auto version="BITUME Windows x64 0.2.21 (18)";
 static maj::Version versionInstallee(){
     const std::string_view s=version;
     const auto par=s.rfind('('),ferm=s.rfind(')');

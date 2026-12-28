@@ -574,7 +574,14 @@
       if (!Number.isFinite(ph.x + ph.y + ph.z)) throw new Error('Pose PhysX non finie');
       // X3 : une épave abandonnée ne déclenche jamais d'accident — elle reste où la physique la laisse,
       // retournée ou non ; sans cette garde, un corps retourné relancerait immobiliser/recuperer.
-      if (ph.up[1] < .1 && !ph.e.recuperation && !ph.e.epave) B.conduite.declencherAccident(ph.e, { reception: true });
+      // Au Grand Huit, la projection reste sur la branche haute en vol.
+      // Sous les deux lèvres, aucune trajectoire ne rejoint la réception.
+      // La branche basse, à un demi-tour de là, reste libre dans les deux sens.
+      const pont = ph.c.croisement;
+      const chute = pont && ph.e.s > pont.envol - 3 && ph.e.s < pont.reception + 3 &&
+        ph.y < ph.echantillon.y - 1.35;
+      if ((ph.up[1] < .1 || chute) && !ph.e.recuperation && !ph.e.epave && !ph.v.abandon)
+        B.conduite.declencherAccident(ph.e, { reception: true });
     }
     collisions(p, ev);
   }

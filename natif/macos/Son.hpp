@@ -87,7 +87,7 @@ inline void glisser(float& x,float cible,float pas){
 }
 inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume=1.f,
                          float longueur=0,const Contact* sol=nullptr,bool dedans=true,
-                         bool pose=false,float ecouteAvant=0,float ecouteCote=0,
+                         const MicroDemo* micro=nullptr,
                          float echo=0,float echoDelai=.06f) {
     const auto& p=course.pilotes[0];
     const float v=borner(std::abs(p.vitesse)/85);
@@ -121,15 +121,17 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
         // La route sans fin ne fournit pas les efforts aux roues de PhysX.
         c.crissement=borner((std::abs(p.volant)-.68f)*3.125f)*std::min(1.f,2.f*v);
     }
-    if(pose){
+    auto doppler=[](float radial){return 343.f/(343.f+std::clamp(radial,-115.f,115.f));};
+    auto attenuation=[](float d){return std::max(0.f,1-d/140)/(1+.045f*d);};
+    const auto sujet=micro?micro->sources[0]:SourceSonore{};
+    if(micro&&!dedans){
+        // Depuis le talus, le sujet fait partie du peloton. Son V12 ne reste
+        // ni au centre ni à plein volume quand une autre voiture passe devant.
         c.pose=1;
-        const float ca=std::cos(p.lacet),sa=std::sin(p.lacet);
-        const float dsE=-ecouteAvant,dE=-ecouteCote;
-        const float dist=std::sqrt(dsE*dsE+dE*dE);
-        const float pan=dist>1e-3f?std::clamp((dE*ca-dsE*sa)/dist,-.95f,.95f):0.f;
-        c.propre=std::max(0.f,(1-dist/140)/(1+.045f*dist));
-        c.propreG=1.41421356f*std::sqrt(.5f-.5f*pan);
-        c.propreD=1.41421356f*std::sqrt(.5f+.5f*pan);
+        c.propre=(micro->fixe?.44f:.76f)*attenuation(sujet.distance);
+        c.propreG=std::sqrt(1.f-sujet.pan);
+        c.propreD=std::sqrt(1.f+sujet.pan);
+        c.regime*=doppler(sujet.radiale);
     }
     // Transmettre les compteurs même en pause. Un changement de caméra,
     // de volume ou de distance ne doit jamais rejouer un ancien coup.
@@ -139,63 +141,55 @@ inline Consigne ecouter(const Course& course,float pluie,bool actif,float volume
     }
     c.eteint=p.epave!=0;
     if(!actif)return c;
-    if(!p.civil&&!p.epave)c.echappements[0]=ecouterEchappement(p.echappement,dedans);
-    {
-        const float distance=pose?std::sqrt(ecouteAvant*ecouteAvant+ecouteCote*ecouteCote):0;
-        const float pan=pose?.5f*(c.propreD*c.propreD-c.propreG*c.propreG):0;
-        c.explosions[0]=ecouterExplosion(p.explosions,distance,pan);
-        ajouterFeu(c.feu,p.feu,distance,pan);
-    }
+    if(!p.civil&&!p.epave)c.echappements[0]=ecouterEchappement(p.echappement,dedans,sujet.distance,sujet.pan);
+    c.explosions[0]=ecouterExplosion(p.explosions,sujet.distance,sujet.pan);
+    ajouterFeu(c.feu,p.feu,sujet.distance,sujet.pan);
     if(course.participants<=1)return c;
-    // Cinq sources proches, jusqu'à 140 m : depuis un bord de piste on
-    // entend la meute arriver bien avant qu'elle ne passe.
-    struct Source{int rang=-1;float distance=140,avant=0,cote=0;};
-    std::array<Source,5> proches{};
+    // Les cinq plus proches en course. En démo toute la grille peut
+    // défiler devant le micro, sans couper les voix au sixième passage.
+    struct Source{int rang=-1;SourceSonore son{140,0,0};};
+    std::array<Source,11> proches{};
+    const int budget=micro?11:5;
     const float ca=std::cos(p.lacet),sa=std::sin(p.lacet);
     for(int i=1;i<std::min(12,course.participants);i++){
         const auto& r=course.pilotes[i];
-        float ds=r.s-p.s;
-        if(longueur>0){
-            if(ds>longueur*.5f)ds-=longueur;
-            else if(ds<-longueur*.5f)ds+=longueur;
+        SourceSonore s;
+        if(micro)s=micro->sources[i];
+        else{
+            float ds=r.s-p.s;
+            if(longueur>0){
+                if(ds>longueur*.5f)ds-=longueur;
+                else if(ds<-longueur*.5f)ds+=longueur;
+            }
+            const float d=r.d-p.d;
+            s.distance=std::sqrt(ds*ds+d*d);
+            const float rayon=std::max(.001f,s.distance);
+            s.pan=std::clamp((d*ca-ds*sa)/rayon,-.95f,.95f);
+            s.radiale=((r.vitesse*std::cos(r.lacet)-p.vitesse*ca)*ds+
+                       (r.vitesse*std::sin(r.lacet)-p.vitesse*sa)*d)/rayon;
         }
-        const float d=r.d-p.d;
-        // Budget indépendant des trois moteurs. Le son traverse la ligne
-        // de chronométrage sans sauter d'un côté à l'autre de la piste.
-        if(!r.civil && r.echappement.numero){
-            const float distance=std::sqrt(ds*ds+d*d);
-            const float pan=(d*ca-ds*sa)/std::max(.001f,distance);
-            c.echappements[i]=ecouterEchappement(r.echappement,false,distance,pan);
-        }
-        const float dsE=ds-ecouteAvant,dE=d-ecouteCote;
-        const float distance=std::sqrt(dsE*dsE+dE*dE);
+        if(!r.civil&&r.echappement.numero)
+            c.echappements[i]=ecouterEchappement(r.echappement,false,s.distance,s.pan);
         if(r.explosions||r.feu>0){
-            const float pan=std::clamp((dE*ca-dsE*sa)/std::max(.001f,distance),-.95f,.95f);
-            c.explosions[size_t(i)]=ecouterExplosion(r.explosions,distance,pan);
-            ajouterFeu(c.feu,r.feu,distance,pan);
+            c.explosions[i]=ecouterExplosion(r.explosions,s.distance,s.pan);
+            ajouterFeu(c.feu,r.feu,s.distance,s.pan);
         }
-        if(r.epave||r.regime<=0||distance>=proches.back().distance)continue;
-        Source s{i,distance,dsE,dE};
-        for(auto& q:proches)if(s.distance<q.distance)std::swap(s,q);
+        if(r.epave||r.absente()||r.regime<=0||s.distance>=proches[budget-1].son.distance)continue;
+        Source candidate{i,s};
+        for(int j=0;j<budget;++j)if(candidate.son.distance<proches[j].son.distance)std::swap(candidate,proches[j]);
     }
     for(const auto& q:proches){
         if(q.rang<1)break;
         const auto& r=course.pilotes[q.rang];
-        const float rayon=std::max(.001f,q.distance);
-        const float pan=std::clamp((q.cote*ca-q.avant*sa)/rayon,-.95f,.95f);
-        const float radial=pose?
-            (r.vitesse*std::cos(r.lacet)*q.avant+r.vitesse*std::sin(r.lacet)*q.cote)/rayon:
-            ((r.vitesse*std::cos(r.lacet)-p.vitesse*ca)*q.avant+
-             (r.vitesse*std::sin(r.lacet)-p.vitesse*sa)*q.cote)/rayon;
-        const float doppler=343.f/(343.f+std::clamp(radial,-115.f,115.f));
-        const float niveau=(r.coupure>0?.20f:.42f)*std::max(0.f,1-q.distance/140)/(1+.045f*q.distance);
+        const float pan=q.son.pan;
+        const float niveau=(r.coupure>0?.20f:.42f)*attenuation(q.son.distance);
         // La course ne publie pas les gaz des rivaux. Le pilotage automatique
         // (commandesIA de course.js) n'ouvre jamais les gaz en freinant et les
         // tient ouverts en grand sous sa vitesse cible : fermés sous le feu
         // stop et pendant le passage du rapport, ouverts sinon. Il ne reste
         // d'écart qu'à vitesse tenue, où il les dose.
         const float tours=std::clamp(r.regime,1400.f,13000.f);
-        c.rivaux[q.rang-1]={tours*doppler,
+        c.rivaux[q.rang-1]={tours*doppler(q.son.radiale),
                             niveau*std::sqrt(.5f-.5f*pan),niveau*std::sqrt(.5f+.5f*pan),
                             r.coupure>0||r.feuStop?0.f:1.f,tours};
     }
@@ -761,11 +755,11 @@ public:
     static constexpr const char* stationRadio(int canal){return acoustique::Radio::nom(canal);}
     void emettre(const Course& course,float pluie,bool actif,float volume=1.f,
                  float longueur=0,const acoustique::Contact* sol=nullptr,
-                 bool pose=false,float ecouteAvant=0,float ecouteCote=0,
+                 const MicroDemo* micro=nullptr,
                  float echo=0,float echoDelai=.06f,
                  const acoustique::Detonation* flash=nullptr) {
         audible=actif&&volume>0;
-        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans,pose,ecouteAvant,ecouteCote,echo,echoDelai);
+        auto c=acoustique::ecouter(course,pluie,actif,volume,longueur,sol,dedans,micro,echo,echoDelai);
         if(flash)c.flash=actif?*flash:acoustique::Detonation{flash->numero,0,0,0};
         c.moteurs=acoustique::borner(moteurs);c.effets=acoustique::borner(effets);c.aigus=acoustique::borner(aigus);
         c.station=station;c.general=acoustique::borner(volume);c.oreille=oreille;

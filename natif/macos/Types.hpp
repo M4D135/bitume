@@ -47,6 +47,14 @@ struct Circuit {
     std::vector<std::array<uint8_t,2>> rails{};
     // Lignes de départ et d'arrivée. Une spéciale finit avant la fin du tracé.
     float depart=0,arrivee=0;
+    float envol=0,reception=0,solBas=0;
+    bool dansOuverture(float s)const{return s>envol&&s<reception;}
+};
+// Position apparente et vitesse radiale par rapport à la caméra de démo.
+struct SourceSonore {float distance=0,pan=0,radiale=0;};
+struct MicroDemo {
+    std::array<SourceSonore,12> sources{};
+    bool fixe=false;
 };
 struct Commandes {
     float gaz=0, frein=0, direction=0; // 0..1, 0..1, -1 gauche à +1 droite

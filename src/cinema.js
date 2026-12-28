@@ -394,7 +394,8 @@
       for (const q of poses) { const w = poids(q); if (w > 0) rayon = Math.max(rayon, Math.hypot(q.x - cible[0], q.z - cible[2]) * w); }
       const a = p.cap + cote * (.14 + .05 * u), recul = clamp(rayon * .80, 10, 18);
       pos[0] = cible[0] - Math.cos(a) * recul; pos[2] = cible[2] - Math.sin(a) * recul;
-      pos[1] = Math.max(cible[1] + clamp(rayon * .09, 1.8, 3.2), sol(C, pos[0], pos[2], cible[1]) + 1.15);
+      pos[1] = Math.max(cible[1] + clamp(rayon * .065, 1.45, 2.1), sol(C, pos[0], pos[2], cible[1]) + 1.15);
+      if (pos[1] > cible[1] + 3) return null;
       fov = 50;
     }
     if (!libre(C, pos, cible, marge)) return null;

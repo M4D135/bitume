@@ -93,9 +93,18 @@
     const solMed = f.solCm[1] / 100, base = f.solCm[0] / 100 - .6, h = f.h / 100;
     const s3 = (p, y) => [p[0], y, p[1]];
     const facades = g['facades-' + f.teinte];
+    // Au loin une façade verticale à deux faces, dans le grand axe de
+    // l'empreinte. Même teinte et même hauteur, sans les détails ni le toit.
+    const cadre = cadreToit(P), [nx, nz] = cadre.n;
+    const proj = P.map(p => p[0] * nz - p[1] * nx);
+    const bord = (u, y) => [nx * cadre.milieu + nz * u, y, nz * cadre.milieu - nx * u];
+    const l = Math.min(...proj), r = Math.max(...proj), y = solMed + h;
+    const a = bord(l, base), b = bord(r, base), c = bord(r, y), d = bord(l, y);
+    const loin = g.loin[f.teinte];
+    face(loin, a, b, c); face(loin, a, c, d);
+    face(loin, a, c, b); face(loin, a, d, c);
     let haut;                                   // sommet des murs vus (rive ou dessus du toit plat)
     if (f.toit === 't') {
-      const cadre = cadreToit(P);
       const montee = Math.min(h * MONTEE_MAX, cadre.demi * PENTE), rive = solMed + h - montee;
       const coupe = p => p[0] * cadre.n[0] + p[1] * cadre.n[1] - cadre.milieu;
       const yToit = p => rive + montee * Math.max(0, 1 - Math.abs(coupe(p)) / cadre.demi);
@@ -209,7 +218,7 @@
       const cle = Math.floor(f.s / ILOT);
       let g = groupes.get(cle);
       if (!g) {
-        g = { cle, empreintes: [], panneaux: 0 };
+        g = { cle, empreintes: [], panneaux: 0, loin: Array.from({length:5}, () => []) };
         for (const lot of LOTS) g[lot] = [];
         groupes.set(cle, g);
       }
@@ -221,6 +230,11 @@
       for (const lot of LOTS) {
         const info = enregistrer('ilot-' + g.cle + '-' + lot, g[lot]);
         if (!info) continue;
+        if (lot.startsWith('facades-')) {
+          info.loin = enregistrer('ilot-' + g.cle + '-loin-' + lot, g.loin[+lot.at(-1)]);
+          stats.formes++;
+          stats.triangles.loin = (stats.triangles.loin || 0) + info.loin.triangles;
+        }
         facettes[lot] = info;
         stats.formes++;
         stats.triangles[lot] = (stats.triangles[lot] || 0) + info.triangles;
@@ -263,7 +277,10 @@
         };
         if (lot.startsWith('facades-')) masque = false;
         objets.push(o);
-        if (ajouter) ajouter([o], [o], o.p[0], o.p[2]);
+        if (ajouter) {
+          const loin = f.loin ? [{...o, shape:f.loin.nom, p:f.loin.p, s:f.loin.s, trianglesMasque:[]}] : [];
+          ajouter([o], loin, o.p[0], o.p[2]);
+        }
       }
     }
     return objets;

@@ -1,7 +1,4 @@
-// Drapeaux de course (lot L5, idées LibreCorsa du 28/11, réécrites) : jaune sur épave (casse, réparation),
-// voiture de sécurité virtuelle à l'escalade, drapeau bleu du surclassement, allure imposée sans rien écrire
-// dans la caisse. Ces contrôles exercent src/course.js tel quel ; la physique n'est pas mesurée ici, les
-// empreintes p62 sont gardées par determinisme-simulation.test.mjs.
+// Les alertes informent les pilotes sans intervenir dans la conduite.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -61,12 +58,12 @@ verifier("épave (casse) : jaune d'abord, voiture de sécurité à l'escalade, v
   co.voitures[3].degats.casse = true;
   B.course.majDrapeaux(co, evs);
   assert.equal(co.drapeaux.etat, 'jaune', "la première seconde d'épave lève le jaune");
-  assert.equal(B.course.allureDrapeau(co), B.course.DRAPEAU.jauneVitesse);
+  assert.equal(B.course.allureDrapeau(co), 0);
   assert.ok(evs.some(e => e.type === 'drapeau' && e.etat === 'jaune' && e.id === 3));
   co.horloge += B.course.DRAPEAU.escalade + .1;
   B.course.majDrapeaux(co, evs);
   assert.equal(co.drapeaux.etat, 'securite', "épave tenue : la voiture de sécurité virtuelle sort");
-  assert.equal(B.course.allureDrapeau(co), B.course.DRAPEAU.securiteVitesse);
+  assert.equal(B.course.allureDrapeau(co), 0);
   assert.ok(evs.some(e => e.type === 'drapeau' && e.etat === 'securite' && e.id === 3));
   // épave dégagée mais durée minimum pas écoulée : la sécurité tient
   co.voitures[3].degats.casse = false;
@@ -142,7 +139,7 @@ verifier("drapeau bleu : surclassé d'un tour annoncé, hystérésis, relâché 
   assert.equal(co.drapeaux.bleu[5], -1);
 });
 
-verifier('en course : voiture en feu interrompue → sécurité, peloton contenu, aucun engagement, puis vert', () => {
+verifier('en course : voiture en feu interrompue → alerte sans ralentissement, puis vert', () => {
   const { co, evs } = courseRoulante(404);
   avancer(co, 20, evs);
   assert.equal(co.drapeaux.etat, 'vert', "vingt secondes paisibles d'abord");
@@ -156,14 +153,8 @@ verifier('en course : voiture en feu interrompue → sécurité, peloton contenu
   for (let k = 0; k < 120 * 3; k++) pasFige();
   assert.equal(co.drapeaux.etat, 'securite', "le feu arrêté lève la voiture de sécurité d'emblée");
   assert.ok(evs.some(e => e.type === 'drapeau' && e.etat === 'securite' && e.id === 4));
-  // le relevé d'engagements se prend ici : avant la sécurité, les duels restent libres
-  const attaquesAvant = co.statsIa.attaques;
-  // pendant la sécurité : allure contenue et aucun engagement neuf
   for (let k = 0; k < 120 * 6; k++) pasFige();
-  for (const v of co.voitures) {
-    assert.ok(v.etat.v <= B.course.DRAPEAU.securiteVitesse + 3, 'voiture ' + v.id + ' à ' + (v.etat.v * 3.6).toFixed(0) + ' km/h sous sécurité');
-  }
-  assert.equal(co.statsIa.attaques, attaquesAvant, 'aucun dépassement engagé sous voiture de sécurité');
+  assert.ok(co.voitures.some(v => !v.joueur && v.etat.v > 110 / 3.6), 'le peloton garde son élan');
   // le feu éteint, la voiture reprend : la sécurité tient sa durée minimum puis tombe
   for (let k = 0; k < 120 * 60 && co.drapeaux.etat !== 'vert'; k++) {
     e4.feu = 0;
@@ -171,6 +162,24 @@ verifier('en course : voiture en feu interrompue → sécurité, peloton contenu
   }
   assert.equal(co.drapeaux.etat, 'vert', 'la sécurité finit par tomber');
   assert.equal(B.course.allureDrapeau(co), 0);
+});
+
+verifier('jaune et alerte renforcée : commandes du joueur et des rivaux identiques au vert', () => {
+  for (const etat of ['jaune', 'securite']) {
+    const { co } = courseRoulante(408);
+    const temoin = courseRoulante(408).co;
+    for (const course of [co, temoin]) {
+      course.temps = 20;
+      for (const v of course.voitures) Object.assign(v.etat, { s: 100 + v.id * 24, v: 42, rapport: 4 });
+    }
+    const gaz = { ...NEUTRE, gaz: 1 };
+    for (let i = 0; i < 120; i++) {
+      co.drapeaux.etat = etat;
+      for (const course of [co, temoin]) B.course.pas(course, gaz, course.dt);
+    }
+    assert.deepEqual(co.voitures.map(v => v.etat), temoin.voitures.map(v => v.etat));
+    assert.deepEqual(co.statsIa, temoin.statsIa);
+  }
 });
 
 verifier('X3 : l’épave abandonnée compte tant qu’elle est sur la chaussée, plus une fois poussée dehors', () => {

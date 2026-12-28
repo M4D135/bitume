@@ -55,7 +55,13 @@ function exporterPiste(k) {
   publier(nom, buffer);
   publier(k.id + ".ia", ia);
   console.log(nom, c.n, 'points', c.longueur, 'm', c.ouvert ? 'arrivée à ' + c.arrivee : 'boucle');
-  return [k.id,k.nom,k.theme,c.longueur,c.ouvert ? 1 : 0,c.depart||0,c.ouvert ? c.arrivee : c.longueur].join('\t');
+  const ligne = [k.id,k.nom,k.theme,c.longueur,c.ouvert ? 1 : 0,c.depart||0,c.ouvert ? c.arrivee : c.longueur];
+  if (c.croisement) {
+    // Mêmes rangées que les lèvres du maillage dans decor.js.
+    const bord = s => Math.round(s/c.pas)*c.pas;
+    ligne.push(bord(c.croisement.envol), bord(c.croisement.reception), B.circuit.echantillon(c,c.croisement.bas).y);
+  }
+  return ligne.join('\t');
 }
 const index = catalogue.map(exporterPiste);
 charger(['moteur/renderer','ferro/vehicle-dynamics','pneus','usure-pneus','chaussee','conduite','course',

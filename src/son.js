@@ -168,7 +168,7 @@
 
   // Trois références dans un tampon réutilisé : pas de copie, tri global ni objet temporaire par image.
   // Les ids départagent les distances égales, indépendamment de l'ordre de parcours des voitures.
-  function selectionnerRivaux(rivaux, sortie, joueur = -1, joueur2 = -1) {
+  function selectionnerRivaux(rivaux, sortie, joueur = -1, joueur2 = -1, limite = MAX_RIVAUX) {
     sortie.length = 0;
     if (!rivaux) return sortie;
     for (let i = 0; i < rivaux.length; i++) {
@@ -178,8 +178,8 @@
       for (let k = 0; k < sortie.length; k++) if (sortie[k].id === r.id) { doublon = true; break; }
       if (doublon) continue;
       while (place < sortie.length && (sortie[place].distance < r.distance || (sortie[place].distance === r.distance && sortie[place].id < r.id))) place++;
-      if (place >= MAX_RIVAUX) continue;
-      const n = Math.min(MAX_RIVAUX - 1, sortie.length);
+      if (place >= limite) continue;
+      const n = Math.min(limite - 1, sortie.length);
       for (let k = n; k > place; k--) sortie[k] = sortie[k - 1];
       sortie[place] = r;
     }
@@ -276,7 +276,7 @@
     let musiqueOn = false, pisteRadio = null, minuteur = null, pas = 0, prochain = 0, busMus = null, echo = null;
     const vols = { general: 1, moteur: 1, effets: 1 };
     let maitre = null, busMot = null, busEff = null, bruit = null, m = null, m2 = null, vib = null, herbe = null, fouleNoeud = null, pluieNoeud = null;
-    let deuxJoueurs = false, joueur2LibereA = 0;
+    let deuxJoueurs = false, joueur2LibereA = 0, limiteRivaux = MAX_RIVAUX;
     const voix = [], proches = [], vents = [], pneus = [], raclements = [];
     let grain = null;
     // échappement : voix préparées, tampons, lecture de la file de src/echappement.js
@@ -623,8 +623,11 @@
       reglerVent(vents[0], j, t, silence, j2 ? Math.SQRT1_2 : 1, j2 ? -.24 : 0);
       reglerVent(vents[1], j2, t, silence, Math.SQRT1_2, .24);
 
-      // Les trois plus proches gardent leur voix tant qu’ils restent sélectionnés.
-      selectionnerRivaux(etat.rivaux, proches, j.muet ? -1 : j.id, j2 && !j2.muet ? j2.id : -1);
+      // Depuis le bord de piste, toutes les voitures qui passent devant le
+      // micro peuvent se faire entendre. En course, garder le budget habituel.
+      limiteRivaux = etat.micro ? 12 : MAX_RIVAUX;
+      selectionnerRivaux(etat.rivaux, proches, j.muet ? -1 : j.id, j2 && !j2.muet ? j2.id : -1, limiteRivaux);
+      while (voix.length < proches.length) voix.push(voixRival());
       for (const vx of voix) if (vx.id >= 0) {
         let garde = false;
         for (let i = 0; i < proches.length; i++) if (proches[i].id === vx.id) { garde = true; break; }
@@ -1105,7 +1108,7 @@
       if (pret) for (const v of voixKlaxon) if (ctx.currentTime < v.finA) klaxonsActifs++;
       const joueurs = pret ? 1 + (deuxJoueurs || ctx.currentTime < joueur2LibereA ? 1 : 0) : 0;
       // les claquements d'échappement ont leur propre budget, à part de celui des moteurs
-      return { actif: pret, voix: joueurs + rivaux + fondus, joueurs, rivaux, fondus, budget: 2 + MAX_RIVAUX, musique: musiqueOn && !pisteRadio, radio: pisteRadio?.nom || null,
+      return { actif: pret, voix: joueurs + rivaux + fondus, joueurs, rivaux, fondus, budget: 2 + limiteRivaux, musique: musiqueOn && !pisteRadio, radio: pisteRadio?.nom || null,
         echappement: { voix: pret ? voixEch.length : 0, actives, budget: ECH_VOIX, parImage: ECH_PAR_IMAGE, joues: echJoues, ignores: echIgnores },
         klaxons: { voix: pret ? voixKlaxon.length : 0, actives: klaxonsActifs, budget: KLAXON_VOIX, dureeMax: DUREES_KLAXON.mariage, joues: klaxonsJoues, ignores: klaxonsIgnores } };
     }

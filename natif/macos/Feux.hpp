@@ -36,7 +36,7 @@ inline AlerteFeu alerteFeu(const Pilote& p,float sante,bool service,bool route,b
     return {};
 }
 
-// Drapeau de course : la simulation bride la voiture, le pilote doit savoir pourquoi.
+// Drapeau de course : avertir le pilote sans agir sur sa vitesse.
 struct AlerteDrapeau {
     int etat=0;          // 0 rien, 1 jaune, 2 voiture de sécurité, 3 piste libre, 4 bleu
     uint32_t couleur=0;
@@ -45,10 +45,10 @@ struct AlerteDrapeau {
 };
 inline AlerteDrapeau alerteDrapeau(const Course& c,const Pilote& p,int joueur){
     if(p.arrive||p.epave)return {};
-    if(c.drapeau==1)return {1,0xffd21f,"DRAPEAU JAUNE","Danger : 110 km/h maximum, ne doublez pas"};
-    if(c.drapeau==2)return {2,0xffd21f,"VOITURE DE SÉCURITÉ","Danger : 90 km/h maximum, ne doublez pas"};
+    if(c.drapeau==1)return {1,0xffd21f,"DRAPEAU JAUNE","Danger en piste"};
+    if(c.drapeau==2)return {2,0xffd21f,"DRAPEAU JAUNE","Voiture immobilisée en piste"};
     if(c.bleus[size_t(joueur)])return {4,0x3a9be8,"DRAPEAU BLEU"," vous prend un tour, laissez passer"};
-    if(c.drapeau==3)return {3,0x4cc26a,"DRAPEAU VERT","Piste libre, la course reprend"};
+    if(c.drapeau==3)return {3,0x4cc26a,"DRAPEAU VERT","Piste dégagée"};
     return {};
 }
 

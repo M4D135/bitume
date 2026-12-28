@@ -349,8 +349,9 @@ class Realisateur {
                     const float retrait=plein+(mini-plein)*repli;
                     V pied=axe(e)+c*e.demiLargeur*cadre+c*retrait*n0;
                     const float route=std::max(e.y,pied.y),sol=std::max(route,abords->altitude(pied.x,pied.z));
-                    if(sol>route+2.5f)continue;
+                    if(sol>route+1.25f)continue;
                     pied.y=sol+(ras?.62f:abords->stands(s)?1.35f+.9f*u:(2.2f+u)*(1-.35f*repli));
+                    if(pied.y>route+3.2f||pied.y>cible.y+4.f)continue;
                     if(std::hypot(cible.x-pied.x,cible.z-pied.z)<(ras?3.5f:4.f)||!degage(pied,s,cible,v.s))continue;
                     const float part=feuillage(pied,s,v,ras);
                     if(part<voile){voile=part;mieux={true,s,route,pied};}
@@ -660,6 +661,37 @@ public:
         const float demi=5.1f+std::min(7.5f,.77f*largeur);
         q.angle=aspect*std::clamp(demi/(distance*std::max(1.f,aspect)),std::tan(4*degre),std::tan(27.5f*degre));
         return q;
+    }
+    // Distances dans le monde, y compris dans les épingles et au croisement.
+    // Le poste pivote avec le cadre, mais reste immobile pour le Doppler.
+    MicroDemo micro(const Course& c)const{
+        MicroDemo m;
+        m.fixe=posee(plan.vue);
+        const auto& p=c.pilotes[0];
+        const V avant=cap(*piste,p);
+        V oreille=lieu(*piste,p.s,p.d,p.hauteur),axeVue=avant,vitesse=avant*p.vitesse;
+        if(m.fixe){
+            const auto cadre=cadrer(c,1);
+            oreille=cadre.oeil;axeVue=cadre.cible-oreille;vitesse=V{};
+        }else{
+            switch(plan.vue){
+                case Vue::Poursuite:oreille+=V{0,2.36f,0}-6.75f*avant;break;
+                case Vue::Peloton:oreille+=V{0,2.65f,0}-9.2f*avant;break;
+                case Vue::Arriere:oreille+=V{0,1.18f,0}-2.05f*avant;axeVue=-avant;break;
+                case Vue::Arceau:oreille+=V{0,1.36f,0}-1.42f*avant;break;
+                default:break;
+            }
+        }
+        const V droit=simd_normalize(V{-axeVue.z,0,axeVue.x});
+        for(int i=0;i<c.participants;++i){
+            const auto& r=c.pilotes[i];
+            const V delta=lieu(*piste,r.s,r.d,r.hauteur)-oreille;
+            const float distance=simd_length(delta);
+            const V rayon=delta/std::max(.001f,distance);
+            m.sources[i]={distance,std::clamp(simd_dot(rayon,droit),-.95f,.95f),
+                          simd_dot(rayon,cap(*piste,r)*r.vitesse-vitesse)};
+        }
+        return m;
     }
     bool terminee(const Course& c)const{
         return c.fini||(drapeau>=0&&horloge-drapeau>=apresDrapeau)||(vu.route&&horloge>=dureeRoute)||horloge>=1800;

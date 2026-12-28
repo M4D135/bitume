@@ -73,6 +73,19 @@ inline Cadre orientation(const Circuit& c,const Pilote& p){
     r.h=simd_cross(r.d,r.a);
     return r;
 }
+// Le ruban servant au classement traverse le vide. L’ombre de contact
+// et les traces, elles, se posent sur la chaussée qui passe en dessous.
+inline Cadre solVoiture(const Circuit& c,const Pilote& p){
+    Pilote pied=p;pied.hauteur=pied.roulis=pied.tangage=0;
+    auto sol=orientation(c,pied);
+    if(c.dansOuverture(p.s)){
+        sol.p.y=c.solBas;
+        sol.h=V{0,1,0};
+        sol.a=simd_normalize(V{sol.a.x,0,sol.a.z});
+        sol.d=simd_cross(sol.a,sol.h);
+    }
+    return sol;
+}
 inline std::string erreur(NSError* e){return e?std::string(e.localizedDescription.UTF8String):"Erreur Metal";}
 }
 #include "Traces.hpp"
@@ -576,7 +589,12 @@ struct Rendu {
         }else if(vue==4){
             p+=-1.42f*r.a+1.36f*r.h;a=simd_normalize(r.a-.198f*r.h);angle=.786f;
         }else if(vue==5){
-            p+=-10.2f*r.a+4.9f*r.h;a=simd_normalize(r.a-.291f*r.h);angle=.74f;
+            if(sujet>=0){
+                p+=-9.2f*r.a+2.65f*r.h;a=simd_normalize(r.a-.166f*r.h);
+            }else{
+                p+=-10.2f*r.a+4.9f*r.h;a=simd_normalize(r.a-.291f*r.h);
+            }
+            angle=.74f;
         }else if(vue==6){
             p+=-2.05f*r.a+1.18f*r.h;a=simd_normalize(-r.a-.12f*r.h);angle=.85f;
         }else if(vue==7){
@@ -651,9 +669,10 @@ struct Rendu {
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
                        vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,float(masque)),
                        V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
-            Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
-            auto bas=orientation(c,pied);
-            contacts[i]={vec(bas.p,p.hauteur+cric),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
+            const auto bas=solVoiture(c,p);
+            const float hauteur=f.p.y-bas.p.y;
+            // Une route au-dessus du châssis ne peut recevoir son ombre.
+            contacts[i]={vec(bas.p,hauteur<-.15f?20.f:std::max(0.f,hauteur)),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
         if(plan==2&&masquerVoiture)nombre=0;
         const bool avecScene=plan!=2&&sceneAnimee!=nullptr;
@@ -900,6 +919,7 @@ struct Rendu {
                 chargeBati.triangles[mode]=chargeBati.lots[mode]=0;
                 bool repere=false;
                 bati.afficher(visible,[&](const LotBati& l,uint32_t portee){
+                    if(l.anneau==3)portee|=65536u;
                     // Les repères lointains sont des solides FERRO fermés :
                     // sans leurs faces arrière, rien ne s'y dispute la profondeur.
                     if((l.anneau==2)!=repere){
@@ -918,9 +938,30 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
+                // Séparer les plantes en volume des couronnes lointaines.
+                // Les lots hors de la zone proche restent dans le tampon statique.
+                constexpr size_t taille=3840/sizeof(Plante);
+                Plante rangee[taille];
+                auto envoyer=[&](size_t n){
+                    auto debut=std::partition(rangee,rangee+n,[&](const Plante& a){return !planteProche(a,v.oeil.xyz);});
+                    size_t plats=size_t(debut-rangee);
+                    [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
+                    if(plats)[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:plats];
+                    if(plats<n)[enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:10 vertexCount:sommetsPlante instanceCount:n-plats baseInstance:plats];
+                };
+                auto plantes=static_cast<const Plante*>(bosquet.contents);
+                auto dessinerLot=[&](const Lot& l){
+                    if(simd_distance(l.centre,v.oeil.xyz)>l.rayonArbres+72.f){
+                        [enc setVertexBuffer:bosquet offset:0 atIndex:1];
+                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
+                    }else for(size_t j=0;j<l.feuilles;j+=taille){
+                        const auto n=std::min(taille,l.feuilles-j);
+                        std::copy_n(plantes+l.arbres+j,n,rangee);
+                        envoyer(n);
+                    }
+                };
                 if(occ&&!ombresInitiales){
                     // Les cimes proches du soleil masquent les suivantes.
-                    auto arbres=static_cast<const Plante*>(bosquet.contents);
                     ordrePlantes.clear();
                     for(auto i:lots.arbres){
                         const auto& l=lots[i];
@@ -929,22 +970,17 @@ struct Rendu {
                             // Même sphère que LotsRendu pour Windows : pivot
                             // décentré, recul des pans et vent compris. Les
                             // coins de la carte sont à 154 m de son centre.
-                            const auto& a=arbres[j];
+                            const auto& a=plantes[j];
                             const V milieu=a.p.xyz+V{0,a.p.w*.5f,0};
                             if(visible(milieu,std::hypot(.5f*a.p.w,.71f*a.p.w*a.d.y)+.05f,160))
                                 ordrePlantes.emplace_back(-simd_dot(v.soleil.xyz,milieu),j);
                         }
                     }
                     std::sort(ordrePlantes.begin(),ordrePlantes.end());
-                    // Metal copie chaque tranche immédiatement. Rester sous
-                    // la limite des 4 Kio sans allouer de tampon par image.
-                    constexpr size_t taille=3840/sizeof(Plante);
-                    Plante rangee[taille];
                     for(size_t debut=0;debut<ordrePlantes.size();debut+=taille){
                         auto n=std::min(taille,ordrePlantes.size()-debut);
-                        for(size_t k=0;k<n;k++)rangee[k]=arbres[ordrePlantes[debut+k].second];
-                        [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:n];
+                        for(size_t k=0;k<n;k++)rangee[k]=plantes[ordrePlantes[debut+k].second];
+                        envoyer(n);
                     }
                 }else if(!occ){
                     // Un lot proche peut masquer les suivants avant la lecture
@@ -958,15 +994,11 @@ struct Rendu {
                             ordreArbres.emplace_back(simd_dot(direction,l.centre),j);
                     }
                     std::sort(ordreArbres.begin(),ordreArbres.end());
-                    for(auto& entree:ordreArbres){
-                        const auto& l=lots[entree.second];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
-                    }
+                    for(auto& entree:ordreArbres)dessinerLot(lots[entree.second]);
                 }else{
                     for(auto i:lots.arbres){
                         const auto& l=lots[i];
-                        if(visible(l.centre,l.rayonArbres,occ?140:profil.portee()))
-                            [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
+                        if(visible(l.centre,l.rayonArbres,140))dessinerLot(l);
                     }
                 }
             }

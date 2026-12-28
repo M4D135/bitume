@@ -30,7 +30,7 @@ static_assert(sizeof(SommetBati)==24&&sizeof(Immeuble)==48&&sizeof(LotBati)==36&
 struct Bati {
     std::vector<SommetBati> sommets;
     std::vector<uint32_t> indices;
-    std::vector<LotBati> lots;
+    std::vector<LotBati> lots,facades;
     std::vector<Immeuble> immeubles;
     std::vector<Plante> arbres;
     mutable std::vector<std::pair<uint32_t,uint32_t>> ordre; // lots visibles, rangés par couronne
@@ -82,6 +82,38 @@ struct Bati {
             }
         }
         verifier(sommet==n&&indice==h.indices,"Lots de bâti incomplets");
+        preparerFacades();
+    }
+    // Une seule face verticale par immeuble au loin. Les quatre sommets
+    // partagent le centre et les deux dimensions au sol. Le shader les
+    // oriente selon la vue, sans rebâtir de géométrie à chaque image.
+    void preparerFacades(){
+        facades.resize(lots.size());
+        for(size_t i=0;i<lots.size();i++){
+            const auto& l=lots[i];
+            if(l.anneau!=0)continue;
+            struct Limites {V bas,haut;};
+            std::map<uint32_t,Limites> boites;
+            for(size_t k=l.origine;k<l.origine+l.sommets;k++){
+                const auto& t=sommets[k];
+                const V p={t.x,t.y,t.z};
+                auto& b=boites.try_emplace(t.mot&65535u,Limites{p,p}).first->second;
+                b.bas=simd_min(b.bas,p);b.haut=simd_max(b.haut,p);
+            }
+            auto& lot=facades[i];
+            lot=l;lot.premier=uint32_t(indices.size());lot.origine=uint32_t(sommets.size());
+            lot.anneau=3;
+            for(const auto& [numero,b]:boites){
+                const V p=(b.bas+b.haut)*.5f,d=b.haut-b.bas;
+                auto cote=[](float x){return uint32_t(std::clamp(x*64.f+.5f,1.f,65535.f));};
+                const uint32_t taille=cote(d.x)|(cote(d.z)<<16),k=uint32_t(sommets.size());
+                for(uint32_t j=0;j<4;j++)
+                    sommets.push_back({p.x,j<2?b.bas.y:b.haut.y,p.z,j&1u,taille,numero});
+                indices.insert(indices.end(),{k,k+2,k+1,k+1,k+2,k+3});
+            }
+            lot.nombre=uint32_t(indices.size())-lot.premier;
+            lot.sommets=uint32_t(sommets.size())-lot.origine;
+        }
     }
     // Portées par anneau et par vue (0 principale, 1 ombres, 2 reflet, 3 et
     // 4 rétroviseurs). Le fragment éteint chaque anneau en trame sur les
@@ -113,7 +145,10 @@ struct Bati {
         }
         for(size_t rang=0;rang<rangs;++rang)for(size_t k=0;k<nombre[rang];++k){
             const auto& [i,portee]=ordre[rang*lots.size()+k];
-            dessiner(lots[i],portee);
+            const auto& l=lots[i];
+            const bool loin=!ombres&&l.anneau==0&&facades[i].nombre&&
+                !visible(V{l.x,l.y,l.z},l.rayon,std::min(240.f,volumes*.65f));
+            dessiner(loin?facades[i]:l,portee);
         }
     }
     // Arbres de la ville : un lot de cimes par case de 84 m, à la suite

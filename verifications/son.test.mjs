@@ -113,6 +113,19 @@ verifier('sélection bornée sans modifier ni recopier les rivaux', function () 
   assert.equal(tampon.length, 0, 'distances invalides ignorées');
 });
 
+verifier('passage en démo, les douze moteurs suivent le micro puis le budget de course revient', function () {
+  const fa = fauxAudio(); globalThis.window = { AudioContext: fa.Ctx };
+  try {
+    const s = B.son.creer(); s.demarrer();
+    const rivaux = Array.from({length:12}, (_, id) => ({id, distance: id * 4 + 1, regime: 6700 + 100 * id, gaz: .65, angle: 0, vRel: 0}));
+    s.mettreAJour({micro:true, joueur:{id:0, muet:true}, rivaux});
+    assert.equal(s.stats().rivaux, 12);
+    s.mettreAJour({joueur:rivaux[0], rivaux});
+    assert.equal(s.stats().rivaux, 3);
+    assert.equal(s.stats().budget, 5);
+  } finally { delete globalThis.window; }
+});
+
 verifier('deux moteurs humains conservés à toute distance et trois rivaux au maximum', function () {
   const fa = fauxAudio(); globalThis.window = { AudioContext: fa.Ctx };
   try {

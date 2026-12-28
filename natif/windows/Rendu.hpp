@@ -516,6 +516,7 @@ struct Rendu : Direct3D,Projection {
         sommet(8,batiSommets);sommet(9,batiFiches);index(batiIndices);
         bool repere=false;
         bati.afficher(visible,[&](const LotBati& l,uint32_t portee){
+            if(l.anneau==3)portee|=65536u;
             if((l.anneau==2)!=repere){
                 repere=l.anneau==2;
                 // Le reflet et les deux glaces inversent l’enroulement.
@@ -578,9 +579,10 @@ struct Rendu : Direct3D,Projection {
             objets[i]={vec(f.p,p.gomme<0?(meteo>0?2:0):p.gomme),vec(f.a,p.feuStop?1.f:0.f),
                        vec(f.d,cockpit.geste&&p.passage<1.f?p.passage:0.f),vec(f.h,float(masque)),
                        V4{p.rotation,p.braquage,p.volant,p.regime},p.epave?V4{.013f,.011f,.010f,-1}:vec(couleurs[couleur],couleur?1:0),p.debattement};
-            Pilote pied=p;pied.hauteur=0;pied.roulis=0;pied.tangage=0;
-            auto bas=orientation(c,pied);
-            contacts[i]={vec(bas.p,p.hauteur+cric),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
+            const auto bas=solVoiture(c,p);
+            const float hauteur=f.p.y-bas.p.y;
+            // Une route au-dessus du châssis ne peut recevoir son ombre.
+            contacts[i]={vec(bas.p,hauteur<-.15f?20.f:std::max(0.f,hauteur)),vec(bas.a,0),vec(bas.d,0),vec(bas.h,0),{},{}};
         }
         if(plan==2&&masquerVoiture)nombre=0;
         const bool avecScene=plan!=2&&sceneAnimee!=nullptr;
@@ -783,13 +785,19 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 if(!rangee.empty()){
+                    const auto debut=std::partition(rangee.begin(),rangee.end(),[&](const Plante& a){return !planteProche(a,v.oeil.xyz);});
+                    const UINT plats=UINT(debut-rangee.begin());
                     auto& visibles=arbresVue[mode];
                     actualiser(visibles,rangee.data(),UINT(rangee.size()));
                     passe("arbre",occ?"masque":"feuilles",occ,principal&&echantillons>1?2:0);
                     lot();sommet(8,visibles);
                     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-                    ctx->DrawInstanced(10,UINT(rangee.size()),0,0);
+                    if(plats)ctx->DrawInstanced(10,plats,0,0);
                     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+                    if(plats<rangee.size()){
+                        lot(0,plats,10);
+                        ctx->DrawInstanced(sommetsPlante,UINT(rangee.size())-plats,0,0);
+                    }
                 }
             }
             if(occ)continue;

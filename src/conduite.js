@@ -800,8 +800,20 @@ if(typeof module!=='undefined'&&module.exports&&!globalThis.BITUME?.chaussee)req
       if(!etat.recuperation)etat.recuperation={t:0,cause:'choc'};
       annuler(etat,ev);
     }
+    // Un retour sur la lèvre, ou dans l'ouverture, ferait repartir la
+    // voiture sans élan contre le remblai. Reculer sur la ligne droite et
+    // laisser de la place aux voitures déjà présentes, y compris si plusieurs
+    // ont manqué le saut dans le même pas.
+    function abscisseRetour(etat,c) {
+      const pont=c.croisement;
+      if(!pont || etat.s<pont.envol-55 || etat.s>pont.reception+3)return etat.s;
+      const voisins=etat._physx?.course?.co?.voitures;
+      let s=pont.envol-55;
+      if(voisins)while(voisins.some(v=>v.etat!==etat && Math.abs(v.etat.s-s)<6 && Math.abs(v.etat.d)<2.5))s-=12;
+      return s;
+    }
     function replacer(etat,c) {
-      const s=etat.s,distance=etat.distance,degats=etat.degats,numero=(etat.repositionnements||0)+1;
+      const s=abscisseRetour(etat,c),distance=etat.distance,degats=etat.degats,numero=(etat.repositionnements||0)+1;
       annulerDerive(etat,true);couperTurbo(etat);
       if(degats&&B.degats)B.degats.reparerUrgence(degats);   // jouable, pas neuve : la réparation complète se fait aux stands
       Object.assign(etat,creer(s,0,false));etat.distance=distance;etat.degats=degats;etat.repositionnements=numero;etat.immunite=P.accidentImm;

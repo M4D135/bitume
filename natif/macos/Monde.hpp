@@ -43,6 +43,8 @@ inline std::vector<Circuit> catalogue(const fs::path& dossier){
         std::getline(entree,c.id,'\t');std::getline(entree,c.nom,'\t');std::getline(entree,c.biome,'\t');
         entree>>c.longueur>>c.ouvert>>c.depart>>c.arrivee;
         verifier(bool(entree)&&c.longueur>100&&c.depart>=0&&c.arrivee>c.depart&&c.arrivee<=c.longueur+1,"Index de piste invalide");
+        if(entree>>c.envol)
+            verifier(bool(entree>>c.reception>>c.solBas)&&c.envol<c.reception&&c.reception<c.longueur,"Ouverture du tremplin invalide");
         c.points=flux<Point>(dossier/(c.id.ends_with(".bin")?c.id:c.id+".bin"),true);
         c.consignes=flux<std::array<float,2>>(dossier/(c.id+".ia"));
         verifier(c.consignes.size()==c.points.size(),"Consignes IA absentes");
@@ -67,6 +69,14 @@ struct Hasard {
     float operator()(){e^=e<<13;e^=e>>17;e^=e<<5;return (e>>8)*(1.f/16777216);}
 };
 struct Sol { V4 p,n,c; }; // xyz, U / normale, V / matière, paramètres
+// Le sous-bois proche a sept bouquets fermés de 7 × 4 facettes et
+// 32 facettes de feuilles ou de bois par bouquet (arbre, Piste.metal). Répartir les
+// transitions dans la profondeur, sans faire basculer une haie entière.
+constexpr unsigned sommetsPlante=7*(7*4+32)*6;
+inline bool planteProche(const Plante& a,V oeil){
+    const float seuil=38.f+12.f*std::clamp(a.d.z,0.f,1.f)+std::min(22.f,a.p.w*3.f);
+    return simd_distance(a.p.xyz,oeil)<seuil;
+}
 struct Semis { V4 p,d,a,db; };
 struct Lot {
     V centre;

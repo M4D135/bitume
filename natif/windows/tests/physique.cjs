@@ -139,7 +139,7 @@ for(let i=0;i<9;i++){
 }
 {
   // Une épave sur la piste : jaune, voiture de sécurité, puis piste libre. Le mot
-  // des feux stop le dit au tableau de bord et tout le peloton ralentit.
+  // des feux stop le dit au tableau de bord sans freiner le peloton.
   const r=lancer([depart(0,12,2),cmd(16,0),...Array(42).fill(ia(120))]);
   r.trame(2);
   const suite=[0],allures=[];
@@ -149,8 +149,8 @@ for(let i=0;i<9;i++){
     if(etat===2)allures.push(Math.max(...[...Array(11).keys()].map(k=>t[88+40*k+1])));
   }
   assert.deepEqual(suite,[0,1,2,3,0]);
-  console.log(`Épave sur la piste : voiture de sécurité ${(allures.length/120).toFixed(1)} s, puis piste libre.`);
-  assert(allures.at(-1)<27,'allure sous voiture de sécurité : '+allures.at(-1));
+  console.log(`Épave sur la piste : alerte renforcée ${(allures.length/120).toFixed(1)} s, puis piste libre.`);
+  assert(Math.max(...allures)>110/3.6,'le peloton doit garder son élan');
   r.fini();
 }
 {

@@ -503,9 +503,10 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     return half4(half3(voile(c,k==0.f?d+mirage(f.pos.xy,dot(n,vue),d,v)*(1.f-f.teinte.z):d,v)),alphaEau(rugosite>0.f,v));
 }
-// Les quatre espèces partagent une texture. Chaque pied porte une seule
-// couronne courbe. Sa silhouette, son pivot et son vent sont identiques
-// pour le soleil, les deux glaces, le reflet de la chaussée et la caméra.
+// Le lointain utilise les silhouettes des quatre espèces. Dans les premiers
+// mètres, les mêmes pigments recouvrent des branches et des couronnes en volume.
+inline uint entier(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
+inline float alea(uint x){return float(entier(x)>>8u)/16777216.f;}
 struct Houppier {
     float4 pos [[position]];
     float3 p;
@@ -513,21 +514,79 @@ struct Houppier {
     float2 uv;
     uint espece [[flat]];
     float2 graine [[flat]];
-    float2 marque [[flat]];
+    float2 marque;
 };
 vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
                       device const Plante* donnees [[buffer(1)]]){
     Plante t=donnees[inst];
     bool balise=t.d.w>=3.f;
     float genre=balise?t.d.w-3.f:t.d.w;
-    // Sapin de Noël (Monde.hpp, sapinDeNoel) : planté pour l'hiver seulement.
     bool noel=genre==1.25f;
     if(noel){
         if(v.climat.z!=3.f)return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0)};
         genre=1.f;
     }
-    uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
     float nuance=balise?fract(t.d.x*.75487766f):t.d.z;
+    if(id>=10u){
+        // Chaque bouquet est un ellipsoïde irrégulier entouré de feuilles
+        // en relief. Ni son orientation ni ses sommets ne suivent la caméra.
+        uint i=id-10u,b=i/360u,face=(i%360u)/6u,s=i%6u;
+        uint cle=uint(nuance*65535.f)*503u+b*89u;
+        float angle=t.d.x+float(b)*2.399963f;
+        float2 axe=float2(cos(angle),sin(angle));
+        float x=(s==1u||s==2u||s==4u)?1.f:0.f,y=(s==2u||s==4u||s==5u)?1.f:0.f;
+        bool bas=genre==2.f,sapin=genre==1.f;
+        float largeur=t.p.w*t.d.y;
+        if(bas)largeur=min(largeur,t.p.w<2.4f?1.86f:t.p.w<6.71f?5.25f:16.f);
+        else if(!sapin&&!balise&&t.d.x>3.141593f)largeur*=.81f;
+        float centre=b==0u?.57f:.37f+.16f*alea(cle);
+        float rayon=b==0u?.35f:.22f+.055f*alea(cle+1u);
+        float hauteur=b==0u?.39f:.34f,ecart=b==0u?0.f:.245f;
+        if(!bas){
+            // Le tronc et les six branches rejoignent le centre des bouquets.
+            // Dans l'allée, le diamètre à la base est celui du solide PhysX.
+            centre=sapin?.26f+.102f*float(b):b==0u?.765f:.52f+.22f*alea(cle);
+            hauteur=sapin?.14f:b==0u?.235f:.18f+.06f*alea(cle+2u);
+            if(sapin){rayon=.47f-.061f*float(b);ecart=b==0u?0.f:.035f;}
+            if(face>=53u){
+                float a=float((face-53u+uint(x))%7u)*.8975979f;
+                float3 n=float3(cos(a),0,sin(a));
+                float3 depart=t.p.xyz,fin=t.p.xyz;
+                depart.y+=t.p.w*(b==0u?-.025f:centre-(sapin?.065f:.23f));
+                fin.y+=t.p.w*(b==0u?(sapin?.94f:.78f):centre);
+                fin.xz+=largeur*(sapin&&b!=0u?rayon*.65f:ecart)*axe;
+                float3 dir=normalize(fin-depart);
+                n=normalize(n-dir*dot(dir,n));
+                float tronc=balise?.5f*largeur*t.d.z:clamp(t.p.w*.017f,.045f,.51f);
+                float3 p=mix(depart,fin,y)+n*tronc*(b==0u?1.f:.49f)*(1.f-.75f*y);
+                float bande=balise&&b==0u?t.p.w:0.f;
+                return {projet(p,v),p,axe,float2(a,p.y-t.p.y),7u,float2(0,nuance),float2(bande,dot(n,v.soleil.xyz))};
+            }
+        }
+        bool limbe=face>=28u;
+        uint rang=uint(y)+face/7u,col=(face%7u+uint(x))%7u;
+        float longitude=angle+(limbe?float(face)*2.399963f:float(col)*.8975979f);
+        float latitude=limbe?-.33f+1.79f*alea(cle+face):float(rang)*.78539816f-1.57079633f;
+        float3 n=float3(cos(longitude)*cos(latitude),sin(latitude),sin(longitude)*cos(latitude));
+        float3 u=float3(-sin(longitude),0,cos(longitude)),w=cross(u,n);
+        float bruit=alea(cle+rang*7u+(rang==0u||rang==4u?0u:col));
+        float3 local=n*(limbe?1.04f+.18f*alea(cle+face):.75f+.33f*bruit);
+        if(sapin)local.xz*=.92f-.58f*n.y;
+        if(limbe){
+            float coin=x+y-1.f;
+            local+=u*((x-y)*.27f)+w*(coin*.30f)+n*(.24f*coin);
+            n=normalize(n+u*(alea(cle+face+24u)-.5f));
+        }
+        float3 p=t.p.xyz;
+        p.xz+=largeur*(ecart*axe+rayon*local.xz);
+        float h=centre+hauteur*local.y;
+        p.y+=t.p.w*h;
+        p.x+=largeur*h*.004f*min(v.climat.y,4.f)*sin(v.temps.z*(.81f+.26f*min(v.climat.y,4.f))+t.d.x+.068f*t.p.x);
+        float2 uv=limbe?float2(x,y):float2(.5f)+.49f*float2(dot(local.xz,axe),local.y);
+        uint espece=bas?4u:noel?8u:sapin?6u:5u;
+        return {projet(p,v),p,axe,uv,espece,float2(genre>0.f&&!bas?1.f:0.f,nuance),float2(limbe?1.f:0.f,dot(n,v.soleil.xyz))};
+    }
+    uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
     float2 uv=float2(float(id/2u)*.25f,float(id&1u));
     bool inverse=nuance<.5f;
     float pivot=espece==1u?.353f:espece==2u?.533f:espece==3u?.44f:.5f;
@@ -559,6 +618,23 @@ inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
 // La base des obstacles de l’allée reprend la largeur du tronc de collision.
 // La même couverture s’applique aux ombres et aux images réfléchies.
 inline half4 ramage(Houppier f,texture2d_array<half> foret,sampler filtre){
+    if(f.espece==7u)return half4(.32h,.238h,.165h,1.h);
+    if(f.espece>=4u){
+        // Fibres du noisetier sur les volumes, à une échelle en mètres.
+        // Les pointes prennent le contour ajouré des petits rameaux.
+        float3 n=abs(cross(dfdx(f.p),dfdy(f.p)));
+        float2 p=(n.y>max(n.x,n.z)?f.p.xz:n.x>n.z?f.p.zy:f.p.xy)*.26f;
+        float2 q=float2(.19f,.28f)+.96f*abs(fract(p)-.5f);
+        if(f.marque.x>.5f)q=float2(.07f,.34f)+f.uv*float2(.76f,.65f);
+        half4 a=foret.sample(filtre,uvBois(q),3u);
+        if(f.marque.x<.5f){
+            // La lumière traverse aussi les ajours des bouquets intérieurs.
+            a*=smoothstep(.55h,.96h,a.a);
+            a.rgb*=.82h;
+        }
+        else a*=half(1.f-smoothstep(.17f,.25f,dot(f.uv-.5f,f.uv-.5f)));
+        return a;
+    }
     half4 a=foret.sample(filtre,uvBois(f.uv),f.espece);
     if(f.marque.x>0.f){
         float hauteur=f.uv.y*f.marque.x;
@@ -590,7 +666,8 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float feuille=smoothstep(.018f,.117f,dessin.g-.52f*dessin.r-.48f*dessin.b);
     float3 rayon=f.p-v.oeil.xyz;
     float d=length(rayon),k=f.graine.y;
-    bool sapin=f.espece==2u,buisson=f.espece==3u,persistant=f.graine.x>.5f;
+    bool bois=f.espece==7u,sapin=f.espece==2u||f.espece==6u||f.espece==8u;
+    bool buisson=f.espece==3u||f.espece==4u,persistant=f.graine.x>.5f;
     uint strate=feuille<.28f?(sapin?7u:6u):(sapin?9u:8u);
     float4 grain=motif(fibres,filtre,f.uv*.214f+k,strate,d,f.pos.xy,v);
     // La luminance de la ramure porte le relief des branches. Seule
@@ -611,8 +688,9 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     if(v.climat.z==3.f&&v.cimes.w!=3.f)
         teinte=mix(float3(.060,.078,.073),float3(.78,.84,.91),smoothstep(.33f,.71f,.65f*lumi+.17f*grain.g+.20f*f.uv.y));
     float3 base=mix(dessin*dessin*.60f,teinte*lumi*(.66f+4.4f*lumi),feuille);
-    if(f.marque.x>0.f){
-        float bande=1.f-smoothstep(.202f,.248f,abs(f.uv.y*f.marque.x-1.10f));
+    if(bois)base=float3(.056f,.032f,.018f)*(.45f+1.6f*grain.g);
+    if((bois||f.espece<4u)&&f.marque.x>0.f){
+        float bande=1.f-smoothstep(.202f,.248f,abs((bois?f.uv.y:f.uv.y*f.marque.x)-1.10f));
         base=mix(base,float3(.84f,.78f,.62f),bande);
     }
     float2 q=(f.uv-float2(.5f,buisson?.45f:.61f))*float2(2.f,1.92f);
@@ -631,15 +709,15 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float lointain=saturate(propre*voisins*mix(.75f,1.25f,f.uv.y))*(buisson?.8f:1.f);
     float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f,diffusion,float3(0),false,lointain);
     float lat=dot(f.droite,v.soleil.xz)*q.x;
-    float incidence=saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
+    float incidence=f.espece>=4u?saturate(.28f+.72f*f.marque.y):saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
     float soleil=saturate(dot(rayon,v.soleil.xyz)/max(d,.0001f));
-    float haut=.40f+.60f*f.uv.y;
+    float haut=bois?.67f:.40f+.60f*f.uv.y;
     float3 ciel=diffus(v)*haut;
     float direct=mix(ombre,incidence*.46f,.28f*feuille)*(.28f+.72f*incidence);
     float transmission=puissance4(puissance4(soleil))*feuille*(.18f+.53f*ombre);
     float3 lumiere=ciel+source(v)*(direct+.55f*transmission);
     // Les ampoules d'un sapin de Noël éclairent ses branches dès la pénombre.
-    if(f.marque.x<0.f){
+    if(f.espece==8u||(f.espece<4u&&f.marque.x<0.f)){
         float rang=5.2f*(1.f-sqrt(saturate(1.f-(f.uv.y-.17f)/.77f)))+.5f*f.uv.x;
         float proche=smoothstep(.05f,.45f,abs(fract(rang)-.5f));
         lumiere+=float3(1.5f,.80f,.34f)*(proche*smoothstep(.08f,.20f,f.uv.y)*(1.f-v.climat.x*smoothstep(.02f,.35f,v.climat.w)));
@@ -651,8 +729,6 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     return half4(half3(voile(c,d,v)),msaa?min(1.h,a.a*1.22h):1.h);
 }
-inline uint entier(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
-inline float alea(uint x){return float(entier(x)>>8u)/16777216.f;}
 struct Semis {float4 p,d,a,db;};
 // Une lame très mince peut couvrir un seul échantillon MSAA. Au centre
 // du pixel, hors de la lame, la hauteur et la position seraient extrapolées.
@@ -2734,7 +2810,17 @@ vertex Mur batiment(uint id [[vertex_id]],constant Vue& v [[buffer(0)]],device c
     float3 p=t.p;
     // Fondu de portée. Les saillies, fines, ne restent en trame que sur les
     // derniers mètres ; un volume entier a besoin de plus de chemin.
-    float portee=float(programme);
+    float portee=float(programme&65535u);
+    if((programme&65536u)!=0u){
+        float2 face=normalize(v.oeil.xz-p.xz);
+        float2 axe=float2(-face.y,face.x);
+        float2 taille=float2(float(t.facade&65535u),float(t.facade>>16u))/64.f;
+        float largeur=length(axe*taille);
+        p.xz+=axe*((float(u)-.5f)*largeur);
+        n=float3(face.x,0.f,face.y);
+        facade=float2(float(u)*largeur,p.y-m.sol);
+        mot=uint(clamp(largeur*8.f,1.f,1023.f))|0x80000000u;
+    }
     float fondu=1.f-smoothstep((partie==3u?.965f:.86f)*portee,portee,distance(p,v.oeil.xyz));
     float4 ecran=projet(p,v);
     // Murs, toits et solides fermés vus de dos : repoussés derrière le plan
@@ -2788,6 +2874,17 @@ fragment half4 facade(Mur f [[stage_in]],constant Vue& v [[buffer(0)]],texture2d
     selonU*=dfdx(f.uv.x)*dfdy(f.uv.y)-dfdy(f.uv.x)*dfdx(f.uv.y);
     if(f.uv.w<=seuil)discard_fragment();
     uint style=f.fiche.x,graine=f.fiche.y,sorte=style&15u;
+    // Deux triangles au loin. Le rythme des fenêtres et la ligne de toit
+    // suffisent, sans calculer balcons, reflets ni relief des huisseries.
+    if((f.mot&0x80000000u)!=0u){
+        float2 pas=max(f.gabarit.zy,float2(2.f));
+        float2 baie=abs(fract(xy/pas)-.5f);
+        float vitre=1.f-smoothstep(.15f,.28f,max(baie.x,baie.y*.72f));
+        vitre=mix(vitre,.25f,smoothstep(.4f,1.8f,max(finesse.x,finesse.y)));
+        float3 mur=f.teinte.rgb*(1.f-.60f*vitre);
+        float3 lumiere=diffus(v)+source(v)*saturate(dot(n,v.soleil.xyz));
+        return half4(half3(voile(film(mur*lumiere),d,v)),1.h);
+    }
     // Stores et dessous de dalles se voient des deux côtés.
     if(partie==3u&&dot(n,vue)<0.f)n=-n;
     bool repere=sorte==15u,fin=v.oeil.w==0.f;

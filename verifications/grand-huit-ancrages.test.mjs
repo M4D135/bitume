@@ -73,5 +73,58 @@ for (const kmh of [80,105]) {
     passages.push({kmh,vol:maxAir,hauteur,reception});
   } finally { B.physique.liberer(co); }
 }
+// Un départ sans élan manque réellement le saut. Le rival doit revenir
+// avant la rampe et franchir le mur en conduisant, sans tour gagné.
+for (const depart of [c.croisement.envol-3, c.croisement.bas-35]) {
+  const bas=depart>c.croisement.haut;
+  const co=B.course.creer(c,{mode:'course',rivaux:1,difficulte:0,graine:777});
+  co.phase='course';co.feux.vert=true;co.temps=20;
+  const rival=co.voitures[1],e=rival.etat;
+  Object.assign(e,{s:depart,d:0,v:bas?25:0});
+  Object.assign(co.joueur.etat,{s:c.croisement.haut+340,d:0,v:0});
+  B.physique.installer(co,decor);
+  try {
+    let tombe=false,retours=0;
+    const fin=(bas?c.croisement.bas:c.croisement.reception)+50;
+    for(let i=0;i<1200&&e.s<fin;i++){
+      const ev=B.course.pas(co,{gaz:0,frein:1,volant:0,boite:'auto'},dt);
+      if(e.s>c.croisement.envol&&e.s<c.croisement.reception&&e.y<2)tombe=true;
+      if(ev.some(x=>x.type==='retour'&&x.id===rival.id)){
+        retours++;
+        assert(e.s<c.croisement.envol-40 && !rival.tourValide,'retour en amont et tour invalidé');
+      }
+    }
+    assert.equal(tombe,!bas);assert.equal(retours,bas?0:1);
+    assert(e.s>=fin&&rival.tours===0,'le rival franchit le croisement sans changer de tour');
+  } finally {B.physique.liberer(co);}
+}
+// Deux retours simultanés alors qu'une troisième voiture circule à l'endroit
+// prévu. Ni superposition des châssis, ni gain de terrain ou de tour.
+{
+  const co=B.course.creer(c,{mode:'course',rivaux:2,graine:777});
+  const [a,b,occupant]=co.voitures;
+  const s=c.croisement.envol-55;
+  Object.assign(occupant.etat,{s,d:0});
+  Object.assign(a.etat,{s:c.croisement.haut,d:0});
+  Object.assign(b.etat,{s:c.croisement.envol-1,d:1});
+  B.physique.installer(co,decor);
+  try {
+    const avant=occupant.etat.s;
+    for(const v of [a,b]){
+      const passages=v.passages;
+      Object.assign(v.ia,{degagement:1,degagementEssais:2,bloque:1,cible:occupant.id,decalDep:3});
+      B.course.replacer(co,v);
+      assert.equal(v.ia.degagement,0);assert.equal(v.ia.degagementEssais,0);
+      assert.equal(v.ia.cible,-1);assert.equal(v.ia.decalDep,0);
+      assert.equal(v.passages,passages);
+      assert(!v.tourValide && v.etat.s<s && v.etat.s>0);
+      assert(co.voitures.every(o=>o===v||Math.abs(o.etat.s-v.etat.s)>=6));
+    }
+    assert.equal(occupant.etat.s,avant);
+    a.etat.s=c.croisement.bas;
+    B.course.replacer(co,a);
+    assert.equal(a.etat.s,c.croisement.bas);
+  } finally {B.physique.liberer(co);}
+}
 console.log(JSON.stringify({rayons,postes,passages}));
 console.log('Grand Huit : postes ancrés, deux fronts fermés, voie basse libre et deux sauts PhysX valides.');

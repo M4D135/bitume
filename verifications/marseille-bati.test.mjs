@@ -109,6 +109,18 @@ test('pose : qualité basse sans fenêtres, aucun solide, rien hors Marseille', 
   assert.equal(decor.objets.filter(o => o.architecture === 'marseille-bati').length, haut.length);
 });
 
+test('au loin, une façade double face par bâtiment et aucun détail de rue', () => {
+  let triangles = 0;
+  B.marseilleBati.poser({ id: 'marseille' }, {qualite:'high', ajouter([pres], loin) {
+    if (!pres.partie.startsWith('facades-')) return assert.equal(loin.length, 0);
+    assert.equal(loin.length, 1);
+    assert.notEqual(pres.shape, loin[0].shape);
+    assert.deepEqual(pres.color, loin[0].color);
+    triangles += formes.get(loin[0].shape).length;
+  }});
+  assert.equal(triangles, 4 * D.batiments.length);
+});
+
 test('déterminisme : deux chargements donnent les mêmes formes', () => {
   const empreinte = () => {
     const h = createHash('sha256');

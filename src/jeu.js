@@ -2572,9 +2572,9 @@
     const annoncer = (titre, ton, detail) => { for (const n of ecransEnPiste(co)) { message(titre, ton, false, n); sousMessage(detail, n); } };
     if (e.etat === 'jaune') {
       const nom = co.voitures[e.id]?.nom || 'Un pilote';
-      annoncer('Drapeau jaune', 'ambre', (nom === 'Vous' ? 'Vous êtes' : nom + ' est') + ' en danger · allure ralentie, aucun dépassement');
-    } else if (e.etat === 'securite') annoncer('Voiture de sécurité virtuelle', 'ambre', 'Danger sur la piste · le peloton est contenu, aucun dépassement');
-    else if (e.etat === 'vert') annoncer('Drapeau vert', 'vert', 'Piste libre · la course reprend');
+      annoncer('Drapeau jaune', 'ambre', (nom === 'Vous' ? 'Vous êtes' : nom + ' est') + ' en danger · surveillez la piste');
+    } else if (e.etat === 'securite') annoncer('Drapeau jaune', 'ambre', 'Voiture immobilisée en piste');
+    else if (e.etat === 'vert') annoncer('Drapeau vert', 'vert', 'Piste dégagée');
   }
 
   function traiter(S, ev) {
@@ -3803,6 +3803,7 @@
         const sol = scene.decor.sol ? scene.decor.sol(x, z) : e.y;
         const baseSol = Math.max(e.y, isFinite(sol) ? sol : e.y);
         const h = retransmission && !serre ? 2.2 + tirage * 1.0 : serre ? 1.35 + tirage * .9 : 1.55 + tirage * 1.25;
+        if (retransmission && (baseSol + h > e.y + 3.2 || baseSol + h > p.y + 4.65)) return null;
         return { s: sp, pos: [x, Math.min(baseSol + 3.2, baseSol + h), z] };
       };
       let choisi = null;
@@ -5814,7 +5815,7 @@
   const sonRivaux = [], sonCandidats = [], sonJoueur2 = {};
   const etatSon = { pause: false, joueur: {}, joueur2: null, rivaux: sonRivaux };
   function decrireMoteur(sortie, S, voiture, cam) {
-    const et = voiture.etat, exterieur = VUES_DEHORS.has(S.vue);
+    const et = voiture.etat, exterieur = S.type === 'demo' ? S.vue !== 'cockpit' : VUES_DEHORS.has(S.vue);
     sortie.id = voiture.id; sortie.regime = et.regime; sortie.gaz = et.gaz; sortie.rapport = et.rapport;
     sortie.v = Math.abs(et.v); sortie.glisse = et.glisse; sortie.surface = et.surface;
     const PR = B.conduite.params(et);
@@ -5859,7 +5860,9 @@
     const fx2 = cam2 ? Math.sin(cam2.yaw) : 0, fz2 = cam2 ? -Math.cos(cam2.yaw) : 0;
     const rx2 = cam2 ? Math.cos(cam2.yaw) : 0, rz2 = cam2 ? Math.sin(cam2.yaw) : 0;
     sonRivaux.length = 0;
-    const exterieur = VUES_DEHORS.has(S.vue), exterieur2 = S2 && VUES_DEHORS.has(S2.vue), micro = exterieur && S.type === 'demo';
+    const micro = S.type === 'demo' && S.vue !== 'cockpit';
+    const exterieur = micro || VUES_DEHORS.has(S.vue), exterieur2 = S2 && VUES_DEHORS.has(S2.vue);
+    etatSon.micro = micro;
     const ec = S.ech && son.echappement ? (S.ecouteEch || (S.ecouteEch = creationTardive('ecouteEchappement', ecouteEchappement(co.voitures.length)))) : null;
     for (let k = 0; k < co.voitures.length; k++) {
       if (ec) { ec.dedans[k] = (k === ks && !exterieur) || (k === k2 && !exterieur2) ? 1 : 0; ec.distance[k] = -1; }
@@ -5880,7 +5883,8 @@
       const v = co.voitures[k];
       // démo vue de l'extérieur : un micro d'ambiance rapproche les voitures (la caméra est à 30 à 120 m), l'effet Doppler reste celui de la caméra
       const r = sonCandidats[k] || (sonCandidats[k] = creationTardive('son', {}));
-      r.id = k; r.distance = micro ? 2 + distance * .06 : distance; r.angle = direction;
+      if (micro && (distance >= 140 || v.etat.epave || v.abandon)) continue;
+      r.id = k; r.distance = micro ? 2 + distance * .27 : distance; r.angle = direction;
       r.regime = v.etat.regime; r.gaz = v.etat.gaz; r.vRel = vitesseRelative; r.cylindres = B.conduite.params(v.etat).cylindres;
       if (ec) { ec.distance[k] = r.distance; ec.angle[k] = r.angle; }
       sonRivaux.push(r);
@@ -6838,7 +6842,7 @@
     dessinerRadar(ctx, x.radar.width, co, j, voisins);
   }
   // Bandeau des drapeaux (lot L5) : rappel visuel permanent dans l'affichage, au-dessus de la piste. Jaune et
-  // voiture de sécurité pour tous ; bleu pour celui que la voiture annonce reprend d'un tour. Clignotement lent
+  // alerte renforcée pour tous ; bleu pour celui que la voiture annonce reprend d'un tour. Clignotement lent
   // à l'heure réelle (même mouvement à toute cadence d'image), texte seul, aucune image.
   function majBandeauDrapeaux(x, co, j) {
     const dp = co.drapeaux;
@@ -6859,8 +6863,8 @@
     if (etat) {
       x.bandeau.style.background = '#FFD500'; x.bandeau.style.color = '#101010';
       x.bandeau.style.opacity = clignote ? '1' : '.55';
-      texte(x.bandeau, etat === 'securite' ? 'VOITURE DE SÉCURITÉ · peloton contenu, aucun dépassement'
-        : 'DRAPEAU JAUNE · allure ralentie, aucun dépassement');
+      texte(x.bandeau, etat === 'securite' ? 'DRAPEAU JAUNE · voiture immobilisée'
+        : 'DRAPEAU JAUNE · danger en piste');
     } else {
       const qui = co.voitures[bleu];
       x.bandeau.style.background = '#0072B2'; x.bandeau.style.color = '#fff';
