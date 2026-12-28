@@ -1546,6 +1546,37 @@
       "depart_chromium_webgpu": 12
     }
   },
+  "distribution_0223": {
+    "date": "2026-12-28",
+    "web": "Retiré de la distribution. Référence interne 0.2.535",
+    "macos": "0.2.23 (26) arm64",
+    "windows": "0.2.23 (20) x64",
+    "windows_autonome": "0.2.23 (20) x64 avec Node.js, pour les PC sans WebView2",
+    "accueil": "deploiement/index.html",
+    "versions": "deploiement/versions.txt",
+    "publications": "deploiement/publications.sha256",
+    "poids_octets": {
+      "macos_zip": 37773506,
+      "windows_zip": 35987813,
+      "windows_autonome_zip": 70411633
+    },
+    "sujet": "Transition entre les silhouettes et les arbres détaillés sur Metal et Direct3D",
+    "jeu_en_ligne": "Les applications 0.2.22 et 0.2.23 ont la même simulation et peuvent jouer ensemble.",
+    "controle_windows": "Direct3D 11 logiciel sur GitHub Actions, 42 programmes FXC. Les deux ZIP reprennent les 141 fichiers testés. La variante autonome ajoute Node.js et sa licence vérifiés par SHA-256. Cadence sur GPU Windows physique à mesurer.",
+    "production": {
+      "commit": "e7cc01693c07985e82e5d573fa97c214c93d426b",
+      "qualification": "https://github.com/M4D135/bitume/actions/runs/52360557629",
+      "qualification_windows": "https://github.com/M4D135/bitume/actions/runs/52360557363",
+      "source_natifs": "e8c49488f9d6cd598c4fbbcf72e4caebf250075d",
+      "construction_windows": "https://github.com/M4D135/bitume/actions/runs/52357572590",
+      "accueil_sha256": "e8b95fb1ea36a84d67949ff48fc5c2ab228c4e6c964ee07dd7b91be9e03ef4a2",
+      "redirection_sha256": "debc1f3572431e81c9cb956ad376aab75b01e08390f75f973106a31651b06cab",
+      "reference_interne_sha256": "2aa16bb5c71aceea2d822d20492373d5b016c05baa8a11bc715d4284a6994229",
+      "versions_txt_sha256": "a2a9c53003c1d4fc8537b2276058527de21d29a14face453fed27bb1689c25e1",
+      "portail_estrasse": "0393e74b6a95eb4128395ac7997037fb524e47c0",
+      "controles_site": "Accueil, redirection et manifeste identiques par HTTPS. Les douze ZIP de Bitume et les six ZIP officiels du portail ont les empreintes attendues. Salon actif."
+    }
+  },
   "distribution_0222": {
     "date": "2026-12-28",
     "web": "0.2.535",

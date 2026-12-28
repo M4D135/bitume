@@ -1,5 +1,11 @@
 # BITUME — grande liste des demandes de David
 
+## 28 décembre 2026 · Apparition progressive des branches à l’approche · en ligne
+
+David voit les arbres se construire trop près de la voiture. La 0.2.23 étale le passage au modèle détaillé sur une distance qui dépend de la taille de l’arbre. Metal et Direct3D appliquent le même fondu aux couronnes, aux troncs et aux ombres. Le pic de variation diminue de 89 % dans la scène d’essai à trois arbres.
+
+Dépôt `e7cc0169` depuis le Spark après les contrôles [de la simulation](https://github.com/M4D135/bitume/actions/runs/52360557629) et [Windows](https://github.com/M4D135/bitume/actions/runs/52360557363). La [fiche Estrasse](https://index.estrasse.fr/jeux/bitume/#versions) propose les trois ZIP 0.2.23. Les téléchargements précédents restent disponibles. La version jouable dans le navigateur a été retirée à la demande de David. Les applications 0.2.22 et 0.2.23 ont la même simulation et peuvent jouer ensemble.
+
 ## 28 décembre 2026 · Un seul passage du peloton par démo · en ligne
 
 Publication du commit `82dbdc17` depuis le Spark après les contrôles [Web](https://github.com/M4D135/bitume/actions/runs/52291840665) et [Windows](https://github.com/M4D135/bitume/actions/runs/52291840663). Accueil, jeu, manifeste et trois ZIP retéléchargés par HTTPS et identiques aux fichiers préparés. Le salon répond.
