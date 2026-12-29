@@ -6,6 +6,7 @@ publish.workspace = true
 
 
 [dependencies]
+ferro-route = { path = "../route" }
 ferro = { path = "../ferro", features = ["manettes"] }
 ferro-nuanceurs = { path = "../nuanceurs" }
 ferro-rendu = { path = "../rendu" }
@@ -14,4 +15,4 @@ miniz_oxide = "0.9"
 crate-type = ["rlib", "staticlib"]
 
 [features]
-reference-node = []
+reference-node = ["ferro-route/reference-node"]

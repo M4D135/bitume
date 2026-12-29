@@ -20,26 +20,26 @@ pub const PROFIL: ferro::dynamics::Profil = ferro::dynamics::Profil {
     alpha_av: 0.105,
 };
 pub mod conduite;
-pub mod natif;
+pub use ferro_route::natif;
 pub mod pneus;
-pub mod son;
+pub use ferro_route::son;
 
-pub mod composition;
+pub use ferro_route::composition;
 #[cfg(target_os = "macos")]
 pub mod metal;
-pub mod modele;
+pub use ferro_route::modele;
 
 pub mod projection;
-pub mod reflet;
+pub use ferro_route::reflet;
 pub mod suspensions;
-pub mod visibilite;
+pub use ferro_route::visibilite;
 
 pub mod chocs;
 pub mod degats;
 pub mod nez;
 mod puissance;
 pub mod secours;
-pub mod soleil;
+pub use ferro_route::soleil;
 #[cfg(target_os = "macos")]
 pub mod soleil_jsc;
 pub mod usure;
@@ -49,34 +49,34 @@ pub use ferro::manettes as manettes_ferro;
 
 // Modules du portage intégral, un lot par agent.
 pub mod animaux;
-pub mod bords;
-pub mod canopee;
+pub use ferro_route::bords;
+pub use ferro_route::canopee;
 pub mod catalogue_ferro;
 pub mod championnat;
 pub mod chaussee;
-pub mod chronometrage;
+pub use ferro_route::chronometrage;
 pub mod circuit;
 pub mod conditions;
 pub mod course;
-pub mod couverts;
+pub use ferro_route::couverts;
 pub mod decor;
-pub mod echappement;
+pub use ferro_route::echappement;
 pub mod export;
-pub mod faune;
+pub use ferro_route::faune;
 pub mod ferroview;
-pub mod feu_moteur;
-pub mod geometrie_piste;
-pub mod gerbes;
-pub mod maillage;
+pub use ferro_route::feu_moteur;
+pub use ferro_route::geometrie_piste;
+pub use ferro_route::gerbes;
+pub use ferro_route::maillage;
 pub mod main_pilote;
 pub mod matieres_cockpit;
 pub mod meteo;
-pub mod monde;
+pub use ferro_route::monde;
 pub mod mouvements_stand;
 pub mod obstacles;
 pub mod physique;
 pub mod pneus_reseau;
-pub mod pots;
+pub use ferro_route::pots;
 pub mod public;
 pub mod realisateur;
 pub mod reseau;
