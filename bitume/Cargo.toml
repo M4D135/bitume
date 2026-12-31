@@ -6,10 +6,10 @@ publish.workspace = true
 
 
 [dependencies]
-ferro-route = { path = "../route" }
-ferro = { path = "../ferro", features = ["manettes"] }
-ferro-nuanceurs = { path = "../nuanceurs" }
-ferro-rendu = { path = "../rendu" }
+ferro-route = { git = "https://github.com/M4D135/ferro.git" }
+ferro = { git = "https://github.com/M4D135/ferro.git", features = ["manettes"] }
+ferro-nuanceurs = { git = "https://github.com/M4D135/ferro.git" }
+ferro-rendu = { git = "https://github.com/M4D135/ferro.git" }
 miniz_oxide = "0.9"
 [lib]
 crate-type = ["rlib", "staticlib"]

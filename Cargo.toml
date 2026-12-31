@@ -1,0 +1,23 @@
+[workspace]
+members = ["bitume", "bitume-p65", "bitume-cso", "bitume-natif", "bitume-paquet", "bitume-web"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+opt-level = 1
+debug = false
+incremental = false
+
+# Les hachages de ferro-monde débordent exprès, comme sur le GPU.
+[profile.dev.package.ferro-monde]
+overflow-checks = false
+
+[profile.release]
+strip = true
