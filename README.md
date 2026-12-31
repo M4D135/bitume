@@ -6,6 +6,13 @@ dérive et turbo. Le rendu utilise Direct3D 11 sur Windows et Metal sur Mac.
 Première version du 12 novembre 2026. BITUME est la refonte web de vroom-unreal, le projet Unreal de David : il garde le
 genre et les mécaniques inventées pour vroom-unreal, et ne reprend rien du Vroom de Lankhor.
 
+## Dépôts
+
+- Ce dépôt, `M4D135/bitume` : le jeu, ses contenus, ses paquets et sa publication.
+- `M4D135/ferro` (privé, ex `ferro-rust`) : le moteur FERRO en Rust et le code Rust de BITUME
+  (dossiers `bitume`, `bitume-natif`, `bitume-web`, `bitume-paquet`).
+- `M4D135/ferro-js` (archivé, ex `FERRO`) : l'ancien moteur JavaScript.
+
 ## Jouer
 
 [Télécharger BITUME](https://bitume.estrasse.fr/) pour Windows 10 ou 11 x64 avec DirectX 11,
