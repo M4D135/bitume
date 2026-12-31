@@ -69,35 +69,39 @@ struct Hasard {
     float operator()(){e^=e<<13;e^=e>>17;e^=e<<5;return (e>>8)*(1.f/16777216);}
 };
 struct Sol { V4 p,n,c; }; // xyz, U / normale, V / matière, paramètres
-// 6 assises de 6 faces et 16 départs de 9 faces (arbre, Piste.metal).
-constexpr unsigned sommetsPlante=(6*6+16*9)*6;
-// Les deux triangles de chaque face partagent les coins 0 et 2. Garder les
-// numéros de sommet du shader, dont la graine et les normales dépendent.
+// Les trois budgets sont des préfixes du même maillage. Une face
+// n'en sort qu'après avoir atteint une surface nulle dans arbre().
+constexpr unsigned sommetsLointains=(6+16*2+1)*6;
+constexpr unsigned sommetsCouronne=(6*6+16*3)*6;
+constexpr unsigned sommetsPlante=sommetsCouronne+16*6*6;
 inline std::vector<uint16_t> indicesPlante(){
     std::vector<uint16_t> indices;
     indices.reserve(sommetsPlante);
-    for(unsigned i=0;i<sommetsPlante;i+=6)
-        for(unsigned coin:{0u,1u,2u,0u,2u,5u})indices.push_back(uint16_t(i+coin));
+    auto face=[&](unsigned q){
+        for(unsigned coin:{0u,1u,2u,0u,2u,5u})indices.push_back(uint16_t(q*6+coin));
+    };
+    // Base du tronc, deux éventails par nœud et la flèche entière.
+    for(unsigned q=0;q<6;q++)face(q);
+    for(unsigned q=36;q<84;q++)if(q%3!=2||q==83)face(q);
+    // Assises du tronc et troisième éventail, puis fourches et aiguilles.
+    for(unsigned q=6;q<36;q++)face(q);
+    for(unsigned q=38;q<83;q+=3)face(q);
+    for(unsigned q=84;q<180;q++)face(q);
     return indices;
 }
-// Même plage que dans arbre() : les grands sujets prennent du relief plus tôt.
-constexpr float porteeVolume=34.f+16.f+72.f+68.f;
-inline float transitionPlante(const Plante& a,V oeil){
-    const float taille=std::min(72.f,a.p.w*6.f);
-    const float plein=34.f+16.f*std::clamp(a.d.z,0.f,1.f)+taille;
-    return (simd_distance(a.p.xyz,oeil)-plein)/(32.f+.5f*taille);
-}
-// [silhouettes seules | les deux | volumes seuls]. Les deux dessins se
-// partagent les mêmes instances dans la bande, sans copie supplémentaire.
-struct PlagesPlantes {size_t finSilhouettes,debutVolumes;};
+// Un mètre de marge sur les extrémités des courbes couvre les arrondis CPU/GPU.
+constexpr float porteeRamure=420.f+1.f;
+struct PlagesPlantes {size_t lointaines,simples;};
 inline PlagesPlantes repartirPlantes(Plante* plantes,size_t n,V oeil){
-    auto volumes=std::partition(plantes,plantes+n,[&](const Plante& a){
-        return transitionPlante(a,oeil)>=1.f;
+    auto couronne=std::partition(plantes,plantes+n,[&](const Plante& a){
+        return simd_distance(a.p.xyz,oeil)>=porteeRamure;
     });
-    auto fin=std::partition(volumes,plantes+n,[&](const Plante& a){
-        return transitionPlante(a,oeil)>0.f;
+    auto fin=std::partition(couronne,plantes+n,[&](const Plante& a){
+        const float genre=a.d.w>=3.f?a.d.w-3.f:a.d.w;
+        const float limite=120.f+std::min(120.f,a.p.w*10.f)+12.f*std::clamp(a.d.z,0.f,1.f);
+        return genre==2.f||simd_distance(a.p.xyz,oeil)>=limite+1.f;
     });
-    return {size_t(fin-plantes),size_t(volumes-plantes)};
+    return {size_t(couronne-plantes),size_t(fin-plantes)};
 }
 struct Semis { V4 p,d,a,db; };
 struct Lot {

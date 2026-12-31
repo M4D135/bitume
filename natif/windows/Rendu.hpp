@@ -786,19 +786,21 @@ struct Rendu : Direct3D,Projection {
                     }
                 }
                 if(!rangee.empty()){
-                    const auto [plats,volumes]=repartirPlantes(rangee.data(),rangee.size(),v.oeil.xyz);
+                    const auto [loin,simples]=repartirPlantes(rangee.data(),rangee.size(),v.oeil.xyz);
                     auto& visibles=arbresVue[mode];
                     actualiser(visibles,rangee.data(),UINT(rangee.size()));
                     passe("arbre",occ?"masque":"feuilles",occ,principal&&echantillons>1?2:0);
-                    lot();sommet(8,visibles);
-                    ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-                    if(plats)ctx->DrawInstanced(10,UINT(plats),0,0);
+                    sommet(8,visibles);
                     ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-                    if(volumes<rangee.size()){
-                        lot(0,UINT(volumes),10);
-                        ctx->IASetIndexBuffer(facesPlante.tampon.Get(),DXGI_FORMAT_R16_UINT,0);
-                        ctx->DrawIndexedInstanced(sommetsPlante,UINT(rangee.size()-volumes),0,0,0);
-                    }
+                    ctx->IASetIndexBuffer(facesPlante.tampon.Get(),DXGI_FORMAT_R16_UINT,0);
+                    auto dessiner=[&](size_t debut,size_t compte,unsigned indices){
+                        if(!compte)return;
+                        lot(0,UINT(debut),0);
+                        ctx->DrawIndexedInstanced(indices,UINT(compte),0,0,0);
+                    };
+                    dessiner(0,loin,sommetsLointains);
+                    dessiner(loin,simples-loin,sommetsCouronne);
+                    dessiner(simples,rangee.size()-simples,sommetsPlante);
                 }
             }
             if(occ)continue;

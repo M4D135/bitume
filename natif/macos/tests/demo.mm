@@ -82,19 +82,36 @@ void dater(Jeu& j){
     r.traces={};
 }
 void verifierDecor(Jeu& j){
-    for(float espece:{0.f,1.f,sapinDeNoel,2.f,3.f,4.f}){
+    const auto faces=indicesPlante();
+    verifier(faces.size()==180*6&&sommetsCouronne==84*6,"Fût et couronne communs à tous les budgets");
+    std::array<bool,180> vues{};
+    for(size_t i=0;i<faces.size();i+=6){
+        const unsigned q=faces[i]/6;
+        verifier(q<vues.size()&&!vues[q],"Chaque face doit être envoyée une fois");
+        vues[q]=true;
+        verifier((i<sommetsLointains)==(q<6||(q>=36&&q<84&&(q%3!=2||q==83))),
+                 "Couronne persistante incomplète");
+        verifier((i<sommetsCouronne)==(q<84),"Ordre des fourches incorrect");
+        for(unsigned k=0;k<6;k++)verifier(faces[i+k]/6==q,"Indices de face mélangés");
+    }
+    const V oeil={0,0,0};
+    for(float espece:{0.f,.5f,1.f,sapinDeNoel,2.f,3.f,4.f}){
         Plante plantes[3]={{{0,0,148,12},{0,1,.5f,espece}},
                            {{0,0,12,2},{0,1,.5f,espece}},
-                           {{0,0,205,24},{0,1,1,espece}}};
-        const V oeil={0,0,0};
-        auto [plats,volumes]=repartirPlantes(plantes,3,oeil);
-        verifier(plats==2&&volumes==1&&plantes[0].p.z==205&&plantes[1].p.z==148&&plantes[2].p.z==12,
-                 "Seule la plante en transition doit participer aux deux dessins");
-        for(int d=0;d<=200;d++){
-            auto a=plantes[1];a.p.z=float(d);
-            auto plage=repartirPlantes(&a,1,oeil);
-            verifier(plage.finSilhouettes==size_t(d>114)&&plage.debutVolumes==size_t(d>=182),
-                     "Raccord entre silhouette et volume de l’arbre");
+                           {{0,0,260,24},{0,1,1,espece}}};
+        const auto [loin,simples]=repartirPlantes(plantes,3,oeil);
+        verifier(loin==0&&simples==(espece==2.f?3u:1u)&&(espece==2.f||plantes[0].p.z==260),
+                 "Ne retirer que les faces sans surface");
+        for(float taille:{2.f,8.f,12.f,24.f})for(float graine:{0.f,.5f,1.f}){
+            const float limite=120.f+std::min(taille,12.f)*10.f+12.f*graine;
+            verifier(limite+1.f<=porteeRamure,"Lot lointain trop proche");
+            for(int i=0;i<=1800;i++){
+                float d=.25f*i;
+                Plante a={{0,0,d,taille},{0,1,graine,espece}};
+                const auto plage=repartirPlantes(&a,1,oeil);
+                verifier(plage.lointaines==size_t(d>=421.f)&&plage.simples==size_t(espece==2.f||d>=limite+1.f),
+                         "Conserver les faces jusqu'à la fin du déploiement");
+            }
         }
     }
     const auto it=std::find_if(j.circuits.begin(),j.circuits.end(),[](const auto& p){return p.id=="grand-huit";});

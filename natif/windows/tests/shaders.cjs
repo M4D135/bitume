@@ -155,25 +155,29 @@ assert.doesNotMatch(source,/get_width/);
 assert.match(programmes.get('voitureExterne'),/g==8\|\|amortisseur/);
 assert.match(programmes.get('voitureExterne'),/g==13\?16\.0625f:g==14\?16\.1875f:s\.mat/);
 assert.match(programmes.get('feuilles'),/diffusionRamure\(f\.droite/);
-// La silhouette, les branches et les feuilles reçoivent le même poids,
-// constant sur l'arbre. Le masque d'ombre suit le même choix que la couleur.
-assert.match(source,/nointerpolation float volume : TEXCOORD/);
-assert.equal(programmes.get('arbre').match(/resultat\.volume=volume;/g)?.length,2);
-// Le test macOS parcourt les mêmes bornes mètre par mètre côté CPU.
-// Une dérive de la traduction laisserait un trou aux limites des lots.
+// La même couronne persiste à l'horizon. Les faces supplémentaires
+// commencent à épaisseur nulle, sans crible de pixels ni seconde silhouette.
 const arbre=programmes.get('arbre');
-assert.match(arbre,/float taille=min\(72\.f,t\.p\.w\*6\.f\);/);
-assert.match(arbre,/float plein=34\.f\+16\.f\*saturate\(t\.d\.z\)\+taille;/);
-assert.match(arbre,/smoothstep\(0\.f,32\.f\+\.5f\*taille,distancePied-plein\)/);
-assert.match(arbre,/genre==2\.f&&id>=10u\+16u\*3u\*6u/);
+assert.doesNotMatch(source,/garderRamure|nointerpolation float volume : TEXCOORD/);
+assert.match(arbre,/float taille=min\(120\.f,t\.p\.w\*10\.f\);/);
+assert.match(arbre,/float limite=120\.f\+taille\+12\.f\*saturate\(t\.d\.z\);/);
+assert.match(arbre,/approche=\(limite-distancePied\)\/\(78\.f\+\.42f\*taille\);/);
+assert.match(arbre,/genre==2\.f&&\(id<36u\*6u\|\|id>=84u\*6u\)/);
+assert.match(arbre,/1\.f-smoothstep\(230\.f\+120\.f\*retard,420\.f,distancePied\)/);
+assert.match(arbre,/pan==2u&&b!=15u\?deploiement:1\.f/);
+assert.match(arbre,/bool finitions=quad>=84u;/);
+assert.match(arbre,/sapin&&b!=15u\?pan\*7u:0u/);
+assert.match(arbre,/smoothstep\(0\.f,\.68f,approche-retard\)/);
+assert.match(arbre,/smoothstep\(0\.f,\.68f,approche-retard-\.01f\)/);
+assert.match(arbre,/rayon\*detail/);
+assert.match(arbre,/epaisseur=\(\.078f\+l\*\.157f\)\*ouverture/);
 assert.match(arbre,/sapin&&b==15u/);
-for(const nom of ['masque','feuilles'])assert.match(programmes.get(nom),/!garderRamure\(f\)\)discard;/);
-assert.match(source,/return relief==\(seuil<f\.volume\);/);
+for(const nom of ['masque','feuilles'])assert.match(programmes.get(nom),/ramage\(f,foret,/);
 assert.match(source,/\.SampleLevel\(sRepet,p,0.f\)/);
 assert.match(source,/\.SampleCmpLevelZero\(sOmbre/);
 assert.match(source,/\.GatherRed\(sProfond/);
 assert.match(source,/\.SampleBias\(f,uv,biais\)/);
-assert.match(source,/\.Sample\(filtre,float3\(uvBois\(f\.uv\),f\.espece\)\)/);
+assert.match(source,/\.Sample\(filtre,float3\(uvBois\(q\),aiguilles\?2u:buisson\?3u:0u\)\)/);
 assert.match(source,/\.SampleGrad\(filtre,uv\*echelle,dx,dy\)/);
 assert.equal((source.match(/\.Sample(?:CmpLevelZero|Bias|Level|Grad)?\(/g)||[]).length,
              (msl.match(/\.sample(?:_compare)?\(/g)||[]).length);

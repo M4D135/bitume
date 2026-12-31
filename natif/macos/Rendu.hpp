@@ -939,23 +939,29 @@ struct Rendu {
             if(bosquet){
                 [enc setRenderPipelineState:occ?arbresOmbre:(miroir||retro)?arbresMiroir:arbres];
                 [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                // Séparer les plantes en volume des couronnes lointaines.
+                // Les trois budgets partagent les mêmes faces de couronne.
                 // Les lots hors de la zone proche restent dans le tampon statique.
                 constexpr size_t taille=3840/sizeof(Plante);
                 Plante rangee[taille];
                 auto envoyer=[&](size_t n){
-                    const auto [plats,volumes]=repartirPlantes(rangee,n,v.oeil.xyz);
+                    const auto [loin,simples]=repartirPlantes(rangee,n,v.oeil.xyz);
                     [enc setVertexBytes:rangee length:n*sizeof(Plante) atIndex:1];
-                    if(plats)[enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:plats];
-                    if(volumes<n)[enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:sommetsPlante
-                                   indexType:MTLIndexTypeUInt16 indexBuffer:facesPlante indexBufferOffset:0
-                                   instanceCount:n-volumes baseVertex:10 baseInstance:volumes];
+                    auto dessiner=[&](size_t debut,size_t compte,unsigned indices){
+                        if(compte)[enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:indices
+                                    indexType:MTLIndexTypeUInt16 indexBuffer:facesPlante indexBufferOffset:0
+                                    instanceCount:compte baseVertex:0 baseInstance:debut];
+                    };
+                    dessiner(0,loin,sommetsLointains);
+                    dessiner(loin,simples-loin,sommetsCouronne);
+                    dessiner(simples,n-simples,sommetsPlante);
                 };
                 auto plantes=static_cast<const Plante*>(bosquet.contents);
                 auto dessinerLot=[&](const Lot& l){
-                    if(simd_distance(l.centre,v.oeil.xyz)>l.rayonArbres+porteeVolume){
+                    if(simd_distance(l.centre,v.oeil.xyz)>l.rayonArbres+porteeRamure){
                         [enc setVertexBuffer:bosquet offset:0 atIndex:1];
-                        [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:10 instanceCount:l.feuilles baseInstance:l.arbres];
+                        [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:sommetsLointains
+                             indexType:MTLIndexTypeUInt16 indexBuffer:facesPlante indexBufferOffset:0
+                             instanceCount:l.feuilles baseVertex:0 baseInstance:l.arbres];
                     }else for(size_t j=0;j<l.feuilles;j+=taille){
                         const auto n=std::min(taille,l.feuilles-j);
                         // Comme sous Direct3D, éviter le volume coûteux des plantes hors champ.

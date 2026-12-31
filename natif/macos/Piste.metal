@@ -503,8 +503,7 @@ fragment half4 sol(Trace f [[stage_in]],constant Vue& v [[buffer(0)]],
     }
     return half4(half3(voile(c,k==0.f?d+mirage(f.pos.xy,dot(n,vue),d,v)*(1.f-f.teinte.z):d,v)),alphaEau(rugosite>0.f,v));
 }
-// Le lointain utilise les silhouettes des quatre espèces. Dans les premiers
-// mètres, les mêmes pigments recouvrent des branches et des couronnes en volume.
+// La ramure conserve son axe et ses seize départs jusqu’au fond du décor.
 inline uint entier(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
 inline float alea(uint x){return float(entier(x)>>8u)/16777216.f;}
 struct Houppier {
@@ -515,7 +514,6 @@ struct Houppier {
     uint espece [[flat]];
     float2 graine [[flat]];
     float2 marque;
-    float volume [[flat]];
 };
 vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant Vue& v [[buffer(0)]],
                       device const Plante* donnees [[buffer(1)]]){
@@ -524,16 +522,16 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     float genre=balise?t.d.w-3.f:t.d.w;
     bool noel=genre==1.25f;
     // Le sous-bois a les mêmes seize départs, sans les faces du bois.
-    // Ne pas empiler soixante bouquets sur chaque petit noisetier.
-    if((noel&&v.climat.z!=3.f)||(genre==2.f&&id>=10u+16u*3u*6u))
-        return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0),0.f};
+    if((noel&&v.climat.z!=3.f)||(genre==2.f&&(id<36u*6u||id>=84u*6u)))
+        return {float4(0,0,-1,1),float3(0),float2(0),float2(0),0u,float2(0),float2(0)};
     if(noel)genre=1.f;
     float nuance=balise?fract(t.d.x*.75487766f):t.d.z;
-    // Même plage au pied pour tous les sommets et les passes (Monde.hpp).
-    float taille=min(72.f,t.p.w*6.f);
-    float plein=34.f+16.f*saturate(t.d.z)+taille;
+    // Deux phases par départ, réparties en spirale sur 32 créneaux.
+    // Les courbes se chevauchent sur plus des deux tiers du trajet.
+    float taille=min(120.f,t.p.w*10.f);
+    float limite=120.f+taille+12.f*saturate(t.d.z);
     float distancePied=distance(t.p.xyz,v.oeil.xyz);
-    float volume=1.f-smoothstep(0.f,32.f+.5f*taille,distancePied-plein);
+    float approche=(limite-distancePied)/(78.f+.42f*taille);
     bool bas=genre==2.f,sapin=genre==1.f,hetre=genre==0.f&&t.d.x>3.141593f;
     float largeur=t.p.w*t.d.y;
     if(bas)largeur=min(largeur,t.p.w<2.4f?1.86f:t.p.w<6.71f?5.25f:16.f);
@@ -541,187 +539,168 @@ vertex Houppier arbre(uint id [[vertex_id]],uint inst [[instance_id]],constant V
     float vent=min(v.climat.y,4.f);
     float flexion=.004f*vent*sin(v.temps.z*(.81f+.26f*vent)+t.d.x+.068f*t.p.x);
     float2 inclinaison=float2(cos(t.d.x),sin(t.d.x))*(hetre?.105f:sapin?.013f:.041f);
-    if(id>=10u){
-        // Six assises du fût puis seize départs en spirale. Dans le repère
-        // du pied, les fourches et les touffes ne tournent jamais avec l'œil.
-        uint i=id-10u,quad=i/6u,s=i%6u;
-        float x=(s==1u||s==2u||s==4u)?1.f:0.f,y=(s==2u||s==4u||s==5u)?1.f:0.f;
-        bool fut=quad<36u&&!bas;
-        uint b=bas?quad/3u:(max(quad,36u)-36u)/9u;
-        uint face=bas?quad%3u:(max(quad,36u)-36u)%9u;
-        uint cle=uint(nuance*65535.f)*503u+b*89u;
-        float etage=(float(b)+.6f*alea(cle))/16.f;
-        float a=t.d.x+float(b)*2.399963f+.38f*alea(cle+1u);
-        float2 axe=float2(cos(a),sin(a)),travers=float2(-axe.y,axe.x);
-        float tronc=balise?.5f*largeur*t.d.z:clamp(largeur*(hetre?.021f:sapin?.026f:.031f),.045f,.51f);
-        float3 p=t.p.xyz;
-        float2 centre=float2(0);
-        float h=0.f;
-        float3 n=float3(0,1,0);
-        float2 uv=float2(x,y);
-        bool bois=fut||(!bas&&!sapin&&face<6u);
-        if(fut){
-            // Le collet s'évase, mais une balise conserve le rayon de collision.
-            float r=float(quad/6u)+y;
-            h=r<1.f?-.025f:.055f+(r-1.f)*(sapin?.183f:.134f);
-            float angle=float((quad%6u+uint(x))%6u)*1.04719755f+t.d.x;
-            n=float3(cos(angle),0,sin(angle));
-            float rayon=r<1.f&&!balise?1.38f:1.f-.174f*max(r-1.f,0.f);
-            centre=inclinaison*saturate((h-.055f)*2.4f);
-            p.xz+=n.xz*tronc*rayon;
-            uv=float2((float(quad%6u)+x)*1.04719755f,h*t.p.w);
-        }else if(sapin&&b==15u){
-            // La flèche est commune aux trois derniers rameaux. Chaque pan
-            // est incurvé en trois morceaux autour du sommet du tronc.
-            float az=a+1.04719755f*float(face/3u);
-            axe=float2(cos(az),sin(az));travers=float2(-axe.y,axe.x);
-            float u=(float(face%3u)+x)/3.f-.5f;
-            centre=inclinaison+axe*(.27f*u)+travers*(.11f*u*u);
-            h=.802f+.204f*y;
-            n=float3(travers.x,.68f,travers.y)*.827f;
-            uv=float2(.484f+.27f*u,h);
-        }else if(sapin){
-            // Trois rameaux par étage, aiguille et sous-face croisées.
-            // La flèche reprend la verticale, les basses branches retombent.
-            float az=a+2.0943951f*float(face/3u);
-            axe=float2(cos(az),sin(az));travers=float2(-axe.y,axe.x);
-            float l=(.468f-.435f*etage)*(.84f+.18f*alea(cle+face/3u+3u));
-            float attache=.217f+.737f*etage;
-            float portee=x*l;
-            float retombee=portee*(.124f+.09f*alea(cle+6u)-.12f*etage);
-            float epaisseur=.078f+l*.157f;
-            h=attache-retombee;
-            centre=inclinaison*saturate((attache-.055f)*2.4f)+axe*portee;
-            if(face%3u==2u){
-                centre+=travers*((y-.5f)*epaisseur*1.72f);
-                h+=.016f;
-            }else{
-                float sens=face%3u==0u?-1.f:1.f;
-                centre+=travers*(sens*epaisseur*(y-.26f)*(.87f-.59f*x));
-                h+=epaisseur*(y-.28f)+.049f*etage*etage*y*(1.f-x);
-                n=normalize(float3(sens*travers.x,.61f,sens*travers.y));
-            }
-        }else{
-            // Chêne à fourches basses, hêtre plus élancé et dissymétrique.
-            // Deux segments de bois rejoignent le cœur de chaque groupe de feuilles.
-            float depart=(hetre?.327f:.208f)+.36f*etage;
-            float fin=(hetre?.49f:.354f)+(hetre?.355f:.49f)*etage+.090f*(alea(cle+2u)-.5f);
-            float l=(.207f+.079f*alea(cle+3u))*sqrt(1.f-etage*etage*etage)*(.84f+.32f*etage);
-            float2 pied=inclinaison*saturate((depart-.055f)*2.4f);
-            float2 bout=inclinaison+axe*l;
-            float2 coude=mix(pied,bout,.48f)+travers*(.074f*(alea(cle+4u)-.5f));
-            float noeud=mix(depart,fin,.58f);
-            if(bois){
-                bool haut=face>=3u;
-                centre=mix(haut?coude:pied,haut?bout:coude,y);
-                h=mix(haut?noeud:depart,haut?fin:noeud,y);
-                float angle=(float(face%3u)+x)*2.0943951f;
-                float2 cote=travers*cos(angle)+axe*(sin(angle)*.65f);
-                n=float3(cote.x,-sin(angle)*.77f,cote.y);
-                float rayon=tronc*(.49f-.19f*etage)*(1.f-.44f*(float(haut)+y));
-                p+=n*rayon;
-                uv=float2(angle,h*t.p.w);
-            }else{
-                // Trois éventails ajourés autour du même nœud, inclinés et
-                // décalés l'un par rapport à l'autre. Aucun noyau plein.
-                uint rang=face%3u;
-                float phase=a+1.04719755f*float(rang);
-                float2 cote=float2(cos(phase),sin(phase)),avant=float2(-cote.y,cote.x);
-                float rayon=.145f+.069f*alea(cle+5u);
-                if(bas){
-                    fin=.24f+.48f*alea(cle+6u);
-                    bout=axe*(.308f*sqrt(alea(cle+7u)));
-                    rayon=.15f+.092f*alea(cle+5u);
-                }
-                float pente=(float(rang)-1.f)*.33f+.17f*(alea(cle+8u)-.5f);
-                float tour=(alea(cle+rang+14u)-.5f)*1.76f;
-                float2 feuille=float2((x-.5f)*cos(tour)-(y-.5f)*sin(tour),
-                                      (x-.5f)*sin(tour)+(y-.5f)*cos(tour));
-                // En vue rasante, les deux autres éventails reprennent
-                // la couverture avant que celui-ci se réduise à un trait.
-                float3 normale=normalize(float3(avant.x,-pente*largeur/t.p.w,avant.y));
-                float3 oeil=v.oeil.w==1.f?v.soleil.xyz:v.oeil.xyz-t.p.xyz-float3(bout.x*largeur,fin*t.p.w,bout.y*largeur);
-                float vue=abs(dot(oeil,normale))/max(.001f,length(oeil));
-                // Rétrécir autour du nœud évite de faire tomber tout le
-                // rameau d'un coup au seuil de découpe des pixels opaques.
-                rayon*=smoothstep(.07f,.54f,vue);
-                centre=bout+rayon*2.f*(cote*feuille.x+avant*(feuille.y*pente));
-                h=fin+feuille.y*rayon*(bas?2.45f:1.65f);
-                // Éclairage à l'échelle de la branche et non du plan des feuilles.
-                float2 direction=axe+cote*feuille.x;
-                n=normalize(float3(direction.x,.32f+feuille.y,direction.y));
-                uv.x=alea(cle+rang+9u)<.5f?x:1.f-x;
-            }
-        }
-        p.xz+=largeur*centre;
-        p.y+=t.p.w*h;
-        p.x+=largeur*max(h,0.f)*flexion;
-        uint espece=bois?7u:bas?4u:noel?8u:sapin?6u:5u;
-        float bande=balise&&fut?t.p.w:sapin&&b==15u?-1.f:0.f;
-        return {projet(p,v),p,axe,uv,espece,float2(genre>0.f&&!bas?1.f:0.f,nuance),float2(bande,dot(n,v.soleil.xyz)),volume};
+    uint quad=id/6u,s=id%6u;
+    float x=(s==1u||s==2u||s==4u)?1.f:0.f,y=(s==2u||s==4u||s==5u)?1.f:0.f;
+    // Fût, trois pans par étage, puis six faces secondaires.
+    // Un buisson n'a que ses trois éventails, sans fût ni fourches.
+    bool fut=quad<36u&&!bas;
+    bool finitions=quad>=84u;
+    uint numero=finitions?quad-84u:max(quad,36u)-36u;
+    uint b=numero/(finitions?6u:3u);
+    uint pan=numero%3u;
+    uint face=finitions?numero%6u:6u+pan;
+    if(sapin){
+        // Une aile par rameau, puis sa seconde aile et sa sous-face.
+        // Au sommet garder les trois segments courbes du premier pan.
+        if(b==15u)face=finitions?3u+numero%6u:pan;
+        else face=3u*pan+(finitions?1u+(numero%6u)/3u:0u);
     }
-    uint espece=genre==2.f?3u:genre==1.f?2u:uint(t.d.x>3.141593f);
-    float2 uv=float2(float(id/2u)*.25f,float(id&1u));
-    bool inverse=nuance<.5f;
-    float pivot=espece==1u?.353f:espece==2u?.533f:espece==3u?.44f:.5f;
-    // Une colonne passe exactement par le pivot même sur un fût excentré.
-    // Sa position est indépendante du sens de projection de la couronne.
-    float pied=inverse?1.f-pivot:pivot;
-    float x=(uv.x-.5f)*2.f*(uv.x<.5f?pied:1.f-pied);
-    uv.x=pied+x;
-    float2 vue=v.oeil.w==1.f?v.soleil.xz:v.oeil.xz-t.p.xz;
-    float2 face=normalize(dot(vue,vue)<1.e-6f?float2(0,1):vue);
-    float2 droite=float2(face.y,-face.x);
-    // Recaler la cime peinte sur le même axe que les grosses branches
-    // en projetant leur inclinaison dans le plan de la vue.
-    if(!bas)x+=uv.y*(dot(inclinaison,droite)+(hetre?(inverse?.147f:-.147f):0.f));
-    // Les extrémités de la couronne reculent au lieu de dupliquer le tronc.
+    uint cran=(b*13u+(sapin&&b!=15u?pan*7u:0u))%16u;
+    float retard=fut?0.f:.01f*float(cran*2u);
+    float detail=smoothstep(0.f,.68f,approche-retard);
+    float complement=smoothstep(0.f,.68f,approche-retard-.01f);
+    // Chaque groupe se replie sur son propre axe, avec vitesse nulle
+    // aux deux bouts. Garder les trois segments contigus de la flèche.
+    float deploiement=1.f-smoothstep(230.f+120.f*retard,420.f,distancePied);
+    float eventail=pan==2u&&b!=15u?deploiement:1.f;
+    uint cle=uint(nuance*65535.f)*503u+b*89u;
+    float etage=(float(b)+.6f*alea(cle))/16.f;
+    float a=t.d.x+float(b)*2.399963f+.38f*alea(cle+1u);
+    float2 axe=float2(cos(a),sin(a)),travers=float2(-axe.y,axe.x);
+    float tronc=balise?.5f*largeur*t.d.z:clamp(largeur*(hetre?.021f:sapin?.026f:.031f),.045f,.51f);
     float3 p=t.p.xyz;
-    p.xz+=largeur*(droite*x-face*(x*x*.48f));
-    p.x+=largeur*uv.y*flexion;
-    p.y+=t.p.w*uv.y;
-    if(inverse)uv.x=1.f-uv.x;
-    // Conifère (1) ou pin (.5, Marseille) : vert en toute saison.
-    float persistant=genre>0.f&&genre<1.5f?1.f:0.f;
-    return {projet(p,v),p,inverse?-droite:droite,uv,espece,float2(persistant,nuance),
-            noel?float2(-1.f,0.f):balise?float2(t.p.w,t.d.z):float2(0),volume};
-}
-// Trame fixe, indépendante du temps. À chaque pixel, le volume (espèces
-// 4 à 8) prend exactement la place laissée par la silhouette (0 à 3).
-inline bool garderRamure(Houppier f){
-    bool relief=f.espece>=4u;
-    // Décaler les motifs entre arbres, jamais entre les deux dessins d’un arbre.
-    float seuil=fract(52.982f*fract(dot(floor(f.pos.xy),float2(.06711056f,.00583715f)))+f.graine.y);
-    return relief==(seuil<f.volume);
+    float2 centre=float2(0);
+    float h=0.f;
+    float3 n=float3(0,1,0);
+    float2 uv=float2(x,y);
+    bool bois=fut||(!bas&&!sapin&&face<6u);
+    if(fut){
+        // Le collet s'évase, mais une balise conserve le rayon de collision.
+        float r=float(quad/6u)+y;
+        h=r<1.f?-.025f:.055f+(r-1.f)*(sapin?.183f:.134f);
+        float angle=float((quad%6u+uint(x))%6u)*1.04719755f+t.d.x;
+        n=float3(cos(angle),0,sin(angle));
+        float rayon=r<1.f&&!balise?1.38f:1.f-.174f*max(r-1.f,0.f);
+        centre=inclinaison*saturate((h-.055f)*2.4f);
+        // Souder les cinq assises hautes au sommet. Le premier anneau
+        // reste attaché au pied et partage son bord avec le suivant.
+        if(r>0.f){
+            h=mix(sapin?.97f:.725f,h,deploiement);
+            rayon=mix(.13f,rayon,deploiement);
+            centre=mix(inclinaison,centre,deploiement);
+        }
+        p.xz+=n.xz*tronc*rayon;
+        uv=float2((float(quad%6u)+x)*1.04719755f,h*t.p.w);
+    }else if(sapin&&b==15u){
+        // La flèche est commune aux trois derniers rameaux. Chaque pan
+        // est incurvé en trois morceaux autour du sommet du tronc.
+        float az=a+1.04719755f*float(face/3u);
+        axe=float2(cos(az),sin(az));travers=float2(-axe.y,axe.x);
+        float u=((float(face%3u)+x)/3.f-.5f)*(face<3u?1.f:face<6u?detail:complement);
+        centre=inclinaison+axe*(.27f*u)+travers*(.11f*u*u);
+        h=.802f+.204f*y;
+        n=float3(travers.x,.68f,travers.y)*.827f;
+        uv=float2(.484f+.27f*u,h);
+    }else if(sapin){
+        // Trois rameaux par étage, aiguille et sous-face croisées.
+        // La flèche reprend la verticale, les basses branches retombent.
+        float az=a+2.0943951f*float(face/3u);
+        axe=float2(cos(az),sin(az));travers=float2(-axe.y,axe.x);
+        float l=(.468f-.435f*etage)*(.84f+.18f*alea(cle+face/3u+3u));
+        float attache=.217f+.737f*etage;
+        float ouverture=face%3u==0u?eventail:face%3u==1u?detail:complement;
+        float portee=x*l;
+        float retombee=portee*(.124f+.09f*alea(cle+6u)-.12f*etage);
+        float epaisseur=(.078f+l*.157f)*ouverture;
+        h=attache-retombee;
+        centre=inclinaison*saturate((attache-.055f)*2.4f)+axe*portee;
+        if(face%3u==2u){
+            centre+=travers*((y-.5f)*epaisseur*1.72f);
+            h+=.016f;
+        }else{
+            float sens=face%3u==0u?-1.f:1.f;
+            centre+=travers*(sens*epaisseur*(y-.26f)*(.87f-.59f*x));
+            h+=epaisseur*(y-.28f)+.049f*etage*etage*y*(1.f-x)*ouverture;
+            n=normalize(float3(sens*travers.x,.61f,sens*travers.y));
+        }
+    }else{
+        // Chêne à fourches basses, hêtre plus élancé et dissymétrique.
+        // Deux segments de bois rejoignent le cœur de chaque groupe de feuilles.
+        float depart=(hetre?.327f:.208f)+.36f*etage;
+        float fin=(hetre?.49f:.354f)+(hetre?.355f:.49f)*etage+.090f*(alea(cle+2u)-.5f);
+        float l=(.207f+.079f*alea(cle+3u))*sqrt(1.f-etage*etage*etage)*(.84f+.32f*etage);
+        float2 pied=inclinaison*saturate((depart-.055f)*2.4f);
+        float2 bout=inclinaison+axe*l;
+        float2 coude=mix(pied,bout,.48f)+travers*(.074f*(alea(cle+4u)-.5f));
+        float noeud=mix(depart,fin,.58f);
+        if(bois){
+            bool haut=face>=3u;
+            centre=mix(haut?coude:pied,haut?bout:coude,y);
+            h=mix(haut?noeud:depart,haut?fin:noeud,y);
+            float angle=(float(face%3u)+x)*2.0943951f;
+            float2 cote=travers*cos(angle)+axe*(sin(angle)*.65f);
+            n=float3(cote.x,-sin(angle)*.77f,cote.y);
+            float rayon=tronc*(.49f-.19f*etage)*(1.f-.44f*(float(haut)+y));
+            p+=n*(rayon*detail);
+            uv=float2(angle,h*t.p.w);
+        }else{
+            // Trois éventails ajourés autour du même nœud, inclinés et
+            // décalés l'un par rapport à l'autre. Aucun noyau plein.
+            uint rang=face%3u;
+            float phase=a+1.04719755f*float(rang);
+            float2 cote=float2(cos(phase),sin(phase)),avant=float2(-cote.y,cote.x);
+            float rayon=.145f+.069f*alea(cle+5u);
+            if(bas){
+                fin=.24f+.48f*alea(cle+6u);
+                bout=axe*(.308f*sqrt(alea(cle+7u)));
+                rayon=.15f+.092f*alea(cle+5u);
+            }
+            float pente=(float(rang)-1.f)*.33f+.17f*(alea(cle+8u)-.5f);
+            float tour=(alea(cle+rang+14u)-.5f)*1.76f;
+            float2 feuille=float2((x-.5f)*cos(tour)-(y-.5f)*sin(tour),
+                                  (x-.5f)*sin(tour)+(y-.5f)*cos(tour));
+            // En vue rasante, les deux autres éventails reprennent
+            // la couverture avant que celui-ci se réduise à un trait.
+            float3 normale=normalize(float3(avant.x,-pente*largeur/t.p.w,avant.y));
+            float3 oeil=v.oeil.w==1.f?v.soleil.xyz:v.oeil.xyz-t.p.xyz-float3(bout.x*largeur,fin*t.p.w,bout.y*largeur);
+            float vue=abs(dot(oeil,normale))/max(.001f,length(oeil));
+            // Rétrécir autour du nœud évite de faire tomber tout le
+            // rameau d'un coup au seuil de découpe des pixels opaques.
+            rayon*=smoothstep(.07f,.54f,vue);
+            // Deux éventails gardent le contour. Le troisième s'étoffe
+            // autour du même nœud, sans rendre le feuillage transparent.
+            if(rang==2u)rayon*=eventail*(.84f+.16f*complement);
+            centre=bout+rayon*2.f*(cote*feuille.x+avant*(feuille.y*pente));
+            h=fin+feuille.y*rayon*(bas?2.45f:1.65f);
+            // Éclairage à l'échelle de la branche et non du plan des feuilles.
+            float2 direction=axe+cote*feuille.x;
+            n=normalize(float3(direction.x,.32f+feuille.y,direction.y));
+            uv.x=alea(cle+rang+9u)<.5f?x:1.f-x;
+        }
+    }
+    p.xz+=largeur*centre;
+    p.y+=t.p.w*h;
+    p.x+=largeur*max(h,0.f)*flexion;
+    uint espece=bois?7u:bas?4u:noel?8u:sapin?6u:5u;
+    float bande=balise&&fut?t.p.w:sapin&&b==15u?-1.f:0.f;
+    return {projet(p,v),p,axe,uv,espece,float2(genre>0.f&&!bas?1.f:0.f,nuance),float2(bande,dot(n,v.soleil.xyz))};
 }
 inline float2 uvBois(float2 uv){return float2(uv.x,1.f-uv.y);}
 // La base des obstacles de l’allée reprend la largeur du tronc de collision.
 // La même couverture s’applique aux ombres et aux images réfléchies.
 inline half4 ramage(Houppier f,texture2d_array<half> foret,sampler filtre){
     if(f.espece==7u)return half4(.32h,.238h,.165h,1.h);
-    if(f.espece>=4u){
-        // Aiguilles et bouquets proviennent des mêmes dessins que les
-        // arbres lointains. Couper juste au-dessus du tronc du chêne.
-        bool aiguilles=f.espece==6u||f.espece==8u;
-        bool buisson=f.espece==4u;
-        bool fleche=aiguilles&&f.marque.x<0.f;
-        float2 q=fleche?f.uv:aiguilles?float2(.533f+.46f*f.uv.x,.118f+.26f*f.uv.y):
-                 buisson?f.uv:float2(f.uv.x,.19f+.81f*f.uv.y);
-        half4 a=foret.sample(filtre,uvBois(q),aiguilles?2u:buisson?3u:0u);
-        if(fleche)a*=half(smoothstep(.802f,.845f,f.uv.y));
-        else if(aiguilles)a*=half(1.f-smoothstep(.32f,.5f,abs(f.uv.y-.5f)));
-        else if(!buisson)a*=half(smoothstep(.01f,.16f,f.uv.y));
-        return a;
-    }
-    half4 a=foret.sample(filtre,uvBois(f.uv),f.espece);
-    if(f.marque.x>0.f){
-        float hauteur=f.uv.y*f.marque.x;
-        float pivot=f.espece==1u?.353f:f.espece==2u?.533f:.5f;
-        float bord=abs(f.uv.x-pivot)/f.marque.y;
-        float fondu=1.f-smoothstep(1.48f,3.2f,hauteur);
-        half bois=half(1.f-smoothstep(.47f,.52f,bord));
-        a=mix(a,half4(.29h,.22h,.16h,1.h)*bois,half(fondu));
-    }
+    // Aiguilles et bouquets empruntent les pigments des arbres peints.
+    // Couper juste au-dessus du tronc du chêne.
+    bool aiguilles=f.espece==6u||f.espece==8u;
+    bool buisson=f.espece==4u;
+    bool fleche=aiguilles&&f.marque.x<0.f;
+    float2 q=fleche?f.uv:aiguilles?float2(.533f+.46f*f.uv.x,.118f+.26f*f.uv.y):
+             buisson?f.uv:float2(f.uv.x,.19f+.81f*f.uv.y);
+    half4 a=foret.sample(filtre,uvBois(q),aiguilles?2u:buisson?3u:0u);
+    if(fleche)a*=half(smoothstep(.802f,.845f,f.uv.y));
+    else if(aiguilles)a*=half(1.f-smoothstep(.32f,.5f,abs(f.uv.y-.5f)));
+    else if(!buisson)a*=half(smoothstep(.01f,.16f,f.uv.y));
     return a;
 }
 fragment void masque(Houppier f [[stage_in]],texture2d_array<half> foret [[texture(3)]]){
@@ -731,21 +710,21 @@ fragment void masque(Houppier f [[stage_in]],texture2d_array<half> foret [[textu
     half4 feuille=ramage(f,foret,bord);
     half limbe=smoothstep(.008h,.048h,feuille.g-feuille.r);
     half ajour=feuille.g+(.119h*half(f.graine.y)-.06h);
-    if(feuille.a<.48h||limbe*ajour>.34h||!garderRamure(f))discard_fragment();
+    if(feuille.a<.48h||limbe*ajour>.34h)discard_fragment();
 }
 fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
                        depth2d<float> ombres [[texture(1)]],texture2d_array<half> foret [[texture(3)]],
                        sampler feuillage [[sampler(0)]],texture2d<float> fibres [[texture(6)]],sampler filtre [[sampler(1)]]){
     half4 a=ramage(f,foret,feuillage);
     bool msaa=v.oeil.w==0.f&&v.soleil.w!=1.f;
-    if(a.a<(msaa?.12h:.38h)||!garderRamure(f))discard_fragment();
+    if(a.a<(msaa?.12h:.38h))discard_fragment();
     // Le filtrage en alpha prémultiplié conserve les couleurs dans les trous.
     float3 dessin=float3(a.rgb/max(a.a,.1h));
     float feuille=smoothstep(.018f,.117f,dessin.g-.52f*dessin.r-.48f*dessin.b);
     float3 rayon=f.p-v.oeil.xyz;
     float d=length(rayon),k=f.graine.y;
-    bool bois=f.espece==7u,sapin=f.espece==2u||f.espece==6u||f.espece==8u;
-    bool buisson=f.espece==3u||f.espece==4u,persistant=f.graine.x>.5f;
+    bool bois=f.espece==7u,sapin=f.espece==6u||f.espece==8u;
+    bool buisson=f.espece==4u,persistant=f.graine.x>.5f;
     uint strate=feuille<.28f?(sapin?7u:6u):(sapin?9u:8u);
     float2 fibresBois=bois?float2(1.43f,.27f):float2(.214f);
     float4 grain=motif(fibres,filtre,f.uv*fibresBois+k,strate,d,f.pos.xy,v);
@@ -768,8 +747,8 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
         teinte=mix(float3(.060,.078,.073),float3(.78,.84,.91),smoothstep(.33f,.71f,.65f*lumi+.17f*grain.g+.20f*f.uv.y));
     float3 base=mix(dessin*dessin*.60f,teinte*lumi*(.66f+4.4f*lumi),feuille);
     if(bois)base=float3(.056f,.032f,.018f)*(.45f+1.6f*grain.g);
-    if((bois||f.espece<4u)&&f.marque.x>0.f){
-        float bande=1.f-smoothstep(.202f,.248f,abs((bois?f.uv.y:f.uv.y*f.marque.x)-1.10f));
+    if(bois&&f.marque.x>0.f){
+        float bande=1.f-smoothstep(.202f,.248f,abs(f.uv.y-1.10f));
         base=mix(base,float3(.84f,.78f,.62f),bande);
     }
     float2 q=(f.uv-float2(.5f,buisson?.45f:.61f))*float2(2.f,1.92f);
@@ -787,8 +766,7 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
                       smoothstep(.2f,.65f,v.soleil.y));
     float lointain=saturate(propre*voisins*mix(.75f,1.25f,f.uv.y))*(buisson?.8f:1.f);
     float ombre=eclat(f.p+float3(0,relief*.46f,0),v,ombres,.0012f,diffusion,float3(0),false,lointain);
-    float lat=dot(f.droite,v.soleil.xz)*q.x;
-    float incidence=f.espece>=4u?saturate(.28f+.72f*f.marque.y):saturate(.43f+.59f*lat+.50f*q.y+.25f*(grain.y-.5f));
+    float incidence=saturate(.28f+.72f*f.marque.y);
     float soleil=saturate(dot(rayon,v.soleil.xyz)/max(d,.0001f));
     float haut=bois?.67f:.40f+.60f*f.uv.y;
     float3 ciel=diffus(v)*haut;
@@ -796,7 +774,7 @@ fragment half4 feuilles(Houppier f [[stage_in]],constant Vue& v [[buffer(0)]],
     float transmission=puissance4(puissance4(soleil))*feuille*(.18f+.53f*ombre);
     float3 lumiere=ciel+source(v)*(direct+.55f*transmission);
     // Les ampoules d'un sapin de Noël éclairent ses branches dès la pénombre.
-    if(f.espece==8u||(f.espece<4u&&f.marque.x<0.f)){
+    if(f.espece==8u){
         float rang=5.2f*(1.f-sqrt(saturate(1.f-(f.uv.y-.17f)/.77f)))+.5f*f.uv.x;
         float proche=smoothstep(.05f,.45f,abs(fract(rang)-.5f));
         lumiere+=float3(1.5f,.80f,.34f)*(proche*smoothstep(.08f,.20f,f.uv.y)*(1.f-v.climat.x*smoothstep(.02f,.35f,v.climat.w)));
