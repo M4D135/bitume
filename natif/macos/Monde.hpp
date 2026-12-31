@@ -69,9 +69,8 @@ struct Hasard {
     float operator()(){e^=e<<13;e^=e>>17;e^=e<<5;return (e>>8)*(1.f/16777216);}
 };
 struct Sol { V4 p,n,c; }; // xyz, U / normale, V / matière, paramètres
-// Le sous-bois proche a sept bouquets fermés de 7 × 4 facettes et
-// 32 facettes de feuilles ou de bois par bouquet (arbre, Piste.metal).
-constexpr unsigned sommetsPlante=7*(7*4+32)*6;
+// 6 assises de 6 faces et 16 départs de 9 faces (arbre, Piste.metal).
+constexpr unsigned sommetsPlante=(6*6+16*9)*6;
 // Les deux triangles de chaque face partagent les coins 0 et 2. Garder les
 // numéros de sommet du shader, dont la graine et les normales dépendent.
 inline std::vector<uint16_t> indicesPlante(){
@@ -82,11 +81,11 @@ inline std::vector<uint16_t> indicesPlante(){
     return indices;
 }
 // Même plage que dans arbre() : les grands sujets prennent du relief plus tôt.
-constexpr float porteeVolume=28.f+12.f+22.f+42.f;
+constexpr float porteeVolume=34.f+16.f+72.f+68.f;
 inline float transitionPlante(const Plante& a,V oeil){
-    const float taille=std::min(22.f,a.p.w*2.f);
-    const float plein=28.f+12.f*std::clamp(a.d.z,0.f,1.f)+taille;
-    return (simd_distance(a.p.xyz,oeil)-plein)/(20.f+taille);
+    const float taille=std::min(72.f,a.p.w*6.f);
+    const float plein=34.f+16.f*std::clamp(a.d.z,0.f,1.f)+taille;
+    return (simd_distance(a.p.xyz,oeil)-plein)/(32.f+.5f*taille);
 }
 // [silhouettes seules | les deux | volumes seuls]. Les deux dessins se
 // partagent les mêmes instances dans la bande, sans copie supplémentaire.

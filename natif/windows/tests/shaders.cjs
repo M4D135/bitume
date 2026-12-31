@@ -158,7 +158,15 @@ assert.match(programmes.get('feuilles'),/diffusionRamure\(f\.droite/);
 // La silhouette, les branches et les feuilles reçoivent le même poids,
 // constant sur l'arbre. Le masque d'ombre suit le même choix que la couleur.
 assert.match(source,/nointerpolation float volume : TEXCOORD/);
-assert.equal(programmes.get('arbre').match(/resultat\.volume=volume;/g)?.length,3);
+assert.equal(programmes.get('arbre').match(/resultat\.volume=volume;/g)?.length,2);
+// Le test macOS parcourt les mêmes bornes mètre par mètre côté CPU.
+// Une dérive de la traduction laisserait un trou aux limites des lots.
+const arbre=programmes.get('arbre');
+assert.match(arbre,/float taille=min\(72\.f,t\.p\.w\*6\.f\);/);
+assert.match(arbre,/float plein=34\.f\+16\.f\*saturate\(t\.d\.z\)\+taille;/);
+assert.match(arbre,/smoothstep\(0\.f,32\.f\+\.5f\*taille,distancePied-plein\)/);
+assert.match(arbre,/genre==2\.f&&id>=10u\+16u\*3u\*6u/);
+assert.match(arbre,/sapin&&b==15u/);
 for(const nom of ['masque','feuilles'])assert.match(programmes.get(nom),/!garderRamure\(f\)\)discard;/);
 assert.match(source,/return relief==\(seuil<f\.volume\);/);
 assert.match(source,/\.SampleLevel\(sRepet,p,0.f\)/);

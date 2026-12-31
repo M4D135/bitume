@@ -83,17 +83,17 @@ void dater(Jeu& j){
 }
 void verifierDecor(Jeu& j){
     for(float espece:{0.f,1.f,sapinDeNoel,2.f,3.f,4.f}){
-        Plante plantes[3]={{{0,0,77,12},{0,1,.5f,espece}},
+        Plante plantes[3]={{{0,0,148,12},{0,1,.5f,espece}},
                            {{0,0,12,2},{0,1,.5f,espece}},
-                           {{0,0,120,24},{0,1,1,espece}}};
+                           {{0,0,205,24},{0,1,1,espece}}};
         const V oeil={0,0,0};
         auto [plats,volumes]=repartirPlantes(plantes,3,oeil);
-        verifier(plats==2&&volumes==1&&plantes[0].p.z==120&&plantes[1].p.z==77&&plantes[2].p.z==12,
+        verifier(plats==2&&volumes==1&&plantes[0].p.z==205&&plantes[1].p.z==148&&plantes[2].p.z==12,
                  "Seule la plante en transition doit participer aux deux dessins");
-        for(int d=0;d<=110;d++){
+        for(int d=0;d<=200;d++){
             auto a=plantes[1];a.p.z=float(d);
             auto plage=repartirPlantes(&a,1,oeil);
-            verifier(plage.finSilhouettes==size_t(d>56)&&plage.debutVolumes==size_t(d>=98),
+            verifier(plage.finSilhouettes==size_t(d>114)&&plage.debutVolumes==size_t(d>=182),
                      "Raccord entre silhouette et volume de l’arbre");
         }
     }
