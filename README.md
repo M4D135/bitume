@@ -8,10 +8,9 @@ genre et les mécaniques inventées pour vroom-unreal, et ne reprend rien du Vro
 
 ## Dépôts
 
-- Ce dépôt, `M4D135/bitume` : le jeu, ses contenus, ses paquets et sa publication.
-- `M4D135/ferro` (privé, ex `ferro-rust`) : le moteur FERRO en Rust et le code Rust de BITUME
-  (dossiers `bitume`, `bitume-natif`, `bitume-web`, `bitume-paquet`).
-- `M4D135/ferro-js` (archivé, ex `FERRO`) : l'ancien moteur JavaScript.
+- Ce dépôt, `M4D135/bitume` : le jeu sur `main`, son portage Rust sur la branche `rust`
+  (crates `bitume`, `bitume-natif`, `bitume-web`, `bitume-paquet`, `bitume-p65`, `bitume-cso` et leurs contrôles).
+- `M4D135/ferro` (privé) : le moteur FERRO en Rust, dont dépend la branche `rust`.
 
 ## Jouer
 
