@@ -340,6 +340,8 @@ impl Blocs<'_> {
             }
         }
         // Au moins deux codes de fréquence non nulle, pour qu'un bit au moins soit envoyé.
+        let mut bits_fictifs = 0;
+        let mut bits_statiques_fictifs = 0;
         while self.taille_tas < 2 {
             let noeud = if dernier < 2 {
                 dernier += 1;
@@ -351,9 +353,9 @@ impl Blocs<'_> {
             self.tas[self.taille_tas] = noeud;
             arbre.freq[noeud] = 1;
             self.profondeur[noeud] = 0;
-            self.opt_len = self.opt_len.wrapping_sub(1);
+            bits_fictifs += 1;
             if let Some(s) = g.statique {
-                self.static_len = self.static_len.wrapping_sub(u64::from(s.len[noeud]));
+                bits_statiques_fictifs += u64::from(s.len[noeud]);
             }
         }
         let dernier = dernier as usize;
@@ -384,6 +386,10 @@ impl Blocs<'_> {
         self.haut_tas -= 1;
         self.tas[self.haut_tas] = self.tas[1];
         self.longueurs(arbre, dernier, g);
+        // Les symboles fictifs ont maintenant été comptés. Les déduire avant
+        // le calcul des longueurs ferait déborder les compteurs d’un bloc vide.
+        self.opt_len -= bits_fictifs;
+        self.static_len -= bits_statiques_fictifs;
         let compte = self.compte;
         arbre.coder(dernier, &compte);
         dernier

@@ -35,7 +35,8 @@ fn contenu(graine: u32, taille: usize, alphabet: u32) -> Vec<u8> {
 
 #[test]
 fn compression_de_node_sur_de_petits_textes() {
-    // `zlib.deflateRawSync(texte, { level: 6 })` sous Node 24.
+    // Node 24 produit ces mêmes octets aux niveaux 4 à 9, y compris si
+    // le bloc est vide ou si son arbre de distances n’a aucun symbole réel.
     for (texte, attendu) in [
         ("", "0300"),
         ("a", "4b0400"),
@@ -43,7 +44,13 @@ fn compression_de_node_sur_de_petits_textes() {
         ("abcdeXabcde", "4b4c4a4e498d48049100"),
         ("QabcXQabcYQabc", "0b4c4c4a8e084c4c4a8e041100"),
     ] {
-        assert_eq!(hexa(&deflater(texte.as_bytes(), 6)), attendu, "{texte}");
+        for niveau in 4..=9 {
+            assert_eq!(
+                hexa(&deflater(texte.as_bytes(), niveau)),
+                attendu,
+                "{texte:?}, niveau {niveau}"
+            );
+        }
     }
     // La zlib d'origine range les chaînes par trois octets : elle trouve la répétition que Chromium laisse.
     assert_eq!(

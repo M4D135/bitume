@@ -15,9 +15,5 @@ opt-level = 1
 debug = false
 incremental = false
 
-# Les hachages de ferro-monde débordent exprès, comme sur le GPU.
-[profile.dev.package.ferro-monde]
-overflow-checks = false
-
 [profile.release]
 strip = true

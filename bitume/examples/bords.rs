@@ -2,12 +2,8 @@
 //! bords ENTREES SORTIES
 use bitume::{
     bords::{self, Danger, Stands, TypeDanger, Zone},
-    couverts::{self, Boite, Cote, Couvert, Couverts, Emprise, Erreur, Genre, Trace},
+    couverts::{self, Boite, Cote, Couvert, Couverts, Emprise, Erreur, Genre, Trace, math},
 };
-// Les fonctions des couverts, privées dans la bibliothèque, dans la même variante.
-#[allow(dead_code)]
-#[path = "../src/couverts/math.rs"]
-mod math;
 use std::{env, error::Error, fs};
 
 struct Entrees {
